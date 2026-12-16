@@ -34,6 +34,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .hb small{color:var(--dim);font-size:11px}
 .meter{width:56px;height:8px;background:#0b1118;border-radius:4px;overflow:hidden}
 .meter i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.vu{position:relative;background:linear-gradient(90deg,#2fae55 0 58%,#ffcf3f 58% 80%,#ff5a4f 80%)}.vu i{background:#0b1118;margin-left:auto;transition:none;width:100%}.vu u{position:absolute;top:0;bottom:0;width:2px;background:#fff;left:0;opacity:.85}
+#hDb.hot{color:#ff8a4a}
 #safeBtn{border:1px solid #3a5068}
 #spec{width:64px;height:20px}
 </style>
@@ -41,7 +43,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="hb" title="Budget restant"><svg viewBox="0 0 20 20"><ellipse cx="10" cy="14" rx="7" ry="3" fill="#c98f12"/><ellipse cx="10" cy="11" rx="7" ry="3" fill="#e9b320"/><ellipse cx="10" cy="8" rx="7" ry="3" fill="#ffd24a"/></svg><b id="hBud">0 €</b></div>
   <div class="hb" title="Charge électrique (kW)"><svg viewBox="0 0 20 20"><path d="M11 1 3 12h6l-2 7 9-12h-6z" fill="#ffcf3f"/></svg><div><b id="hKw">0</b> <small id="hKwc">/ 10 kW</small><div class="meter"><i id="mKw"></i></div></div></div>
   <div class="hb" title="Charge de levage sur les ponts (kg)"><svg viewBox="0 0 20 20"><path d="M10 2v6M6 8h8l-1 3H7z" stroke="#c9d0d8" stroke-width="2" fill="#c9d0d8"/><rect x="5" y="12" width="10" height="6" rx="1" fill="#8a96a3"/></svg><div><b id="hKg">0</b> <small id="hKgc">/ 0 kg</small><div class="meter"><i id="mKg"></i></div></div></div>
-  <div class="hb" title="Couverture sonore du public"><svg viewBox="0 0 20 20"><path d="M3 8h3l5-4v12l-5-4H3z" fill="#ff8a4a"/><path d="M14 6q3 4 0 8" stroke="#ff8a4a" stroke-width="2" fill="none"/></svg><canvas id="spec" width="128" height="40"></canvas><div><b id="hDb">—</b> <small id="hCov">0 %</small></div></div>
+  <div class="hb" title="Couverture sonore du public"><svg viewBox="0 0 20 20"><path d="M3 8h3l5-4v12l-5-4H3z" fill="#ff8a4a"/><path d="M14 6q3 4 0 8" stroke="#ff8a4a" stroke-width="2" fill="none"/></svg><canvas id="spec" width="128" height="40"></canvas><div><b id="hDb">—</b> <small id="hCov">0 %</small><div class="meter vu"><i id="mDb"></i><u id="pDb"></u></div></div></div>
   <button class="hb" id="safeBtn" title="Sécurité : voir les alertes"><svg viewBox="0 0 20 20"><path d="M10 1 3 4v5c0 5 3 8 7 10 4-2 7-5 7-10V4z" fill="#4cd36b" id="shield"/></svg><div><b id="hSafe">100 %</b><div class="meter"><i id="mSafe"></i></div></div></button>
 </div>
 
@@ -175,7 +177,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.0.2';
+const VERSION='3.1.0';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -435,7 +437,7 @@ function updateHud(){const s=stats;
  const kp=s.kw/s.kwCap;$('mKw').style.width=Math.min(100,kp*100)+'%';$('mKw').style.background=kp>1?'var(--bad)':kp>.8?'var(--warn)':'var(--acc)';
  $('hKg').textContent=fmt(s.kg)+' kg';$('hKgc').textContent='/ '+fmt(s.kgCap)+' kg';
  const gp=s.kgCap?s.kg/s.kgCap:(s.kg?2:0);$('mKg').style.width=Math.min(100,gp*100)+'%';$('mKg').style.background=gp>.85?'var(--bad)':gp>.5?'var(--warn)':'var(--acc)';
- $('hDb').textContent=s.db?s.db+' dB':'—';$('hCov').textContent=Math.round(s.cov*100)+' %';
+ $('hDb').textContent=s.db?s.db+' dB':'—';$('hDb').classList.remove('hot');$('hCov').textContent=Math.round(s.cov*100)+' %';
  $('hSafe').textContent=s.safe+' %';$('mSafe').style.width=s.safe+'%';const sc=s.safe>=85?'var(--ok)':s.safe>=60?'var(--warn)':'var(--bad)';$('mSafe').style.background=sc;$('shield').setAttribute('fill',s.safe>=85?'#4cd36b':s.safe>=60?'#ffcf3f':'#ff5a4f');
 }
 
@@ -589,10 +591,12 @@ function drawItem(it){
   line(A(.02,.15),A(.98,.15),c,2);line(A(.02,1.05),A(.98,1.05),c,2.4);line(A(.02,.1),A(.02,1.05),c,2);line(A(.98,.1),A(.98,1.05),c,2);
   for(let i=1;i<9;i++)line(A(i/9,.15),A(i/9,1.05),'#9aa2ab',1.2);break}
  case'linearray':drawLA(it,d,x,y,z,r);break;
- case'sub':{const b=ob(.88,.88,.85);box(...b,'#1c2026',{top:'#262c35'});
-  if(ff){fquad(b,ff,.05,.06,.95,.94,'#101317');fcirc(b,ff,.5,.48,.37,.38,'#2a3039','#566072',1.2);fcirc(b,ff,.5,.48,.24,.25,'#1d2229');fcirc(b,ff,.5,.48,.11,.12,'#4a5260');fquad(b,ff,.05,.06,.95,.94,dpat('#06070a'));fquad(b,ff,.05,.9,.95,.94,'#3a414d')}
+ case'sub':{const shk=showing?beat.kick*SPEC[0]:0;if(shk>.35){g.save();g.translate((Math.random()-.5)*shk*1.6,(Math.random()-.5)*shk)}const b=ob(.88,.88,.85);box(...b,'#1c2026',{top:'#262c35'});
+  if(ff){const ex=showing?Math.min(1,beat.kick*.8+SPEC[0]*.4):0;fquad(b,ff,.05,.06,.95,.94,'#101317');fcirc(b,ff,.5,.48,.37,.38,'#2a3039','#566072',1.2);
+   fcirc(b,ff,.5,.48,.3+ex*.03,.31+ex*.03,ex>.3?`rgba(120,140,170,${ex*.35})`:'#22272f');fcirc(b,ff,.5,.48,.24*(1-ex*.12),.25*(1-ex*.12),'#1d2229');fcirc(b,ff,.5,.48+ex*.01,.11*(1+ex*.3),.12*(1+ex*.3),ex>.5?'#5d6676':'#4a5260');
+   fquad(b,ff,.05,.06,.95,.94,dpat('#06070a'));fquad(b,ff,.05,.9,.95,.94,'#3a414d')}
   else backPanel(b,bkf,1);
-  for(const sf of VIS())if(sf!==ff&&sf!==bkf){fquad(b,sf,.33,.58,.67,.7,'#07080a');fquad(b,sf,.36,.6,.64,.64,'#3a414d')}break}
+  for(const sf of VIS())if(sf!==ff&&sf!==bkf){fquad(b,sf,.33,.58,.67,.7,'#07080a');fquad(b,sf,.36,.6,.64,.64,'#3a414d')}if(shk>.35)g.restore();break}
  case'wedge':drawWedge(cx,cy,z,r);break;
  case'amprack':{const b=ob(.72,.6,1.2,.08);for(const[a,c2] of [[-.28,-.22],[.28,-.22],[-.28,.22],[.28,.22]]){const q=P(cx+a,cy+c2,z+.04);g.fillStyle='#0b0d10';g.fillRect(q[0]-2,q[1]-2,4,4)}
   box(...b,'#1c2026',{top:'#2a303a'});
@@ -651,8 +655,14 @@ function drawItem(it){
  case'ledwall':{const ev=r%2===0;const b=ev?[x,y+.35,z,w,.28,3.2]:[x+.35,y,z,.28,dd,3.2];box(...b,'#121316');
   const f=ff||bkf;const cols=24,rows=12;
   if(!ff){fquad(b,f,.01,.02,.99,.98,'#1c2026');for(let i=1;i<8;i++)line(FP(b,f,i/8,.02),FP(b,f,i/8,.98),'#2e3540',1.5);for(let j=1;j<4;j++)line(FP(b,f,.01,j/4),FP(b,f,.99,j/4),'#2e3540',1.5);for(let i=0;i<8;i++){const q=FP(b,f,(i+.5)/8,.9);g.fillStyle='#4cd36b';g.fillRect(q[0]-1,q[1]-1,2,2)}}
-  else if(showing){for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){const u=i/cols,v=j/rows;const c=ledColor(u,1-v);fquad(b,f,u+.004,v+.01,u+1/cols-.004,v+1/rows-.01,c)}}
-  else{fquad(b,f,.01,.02,.99,.98,'#0d1a26');for(let i=1;i<8;i++)line(FP(b,f,i/8,.02),FP(b,f,i/8,.98),'#1f3446');for(let j=1;j<4;j++)line(FP(b,f,.01,j/4),FP(b,f,.99,j/4),'#1f3446')}
+  else if(showing){fquad(b,f,.01,.02,.99,.98,'#040509');for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){const u=i/cols,v=j/rows;const c=ledCell(u,v,i,j,cols,rows);if(c)fquad(b,f,u+.004,v+.01,u+1/cols-.004,v+1/rows-.01,c)}}
+  else{ // veille : mire de test discrète (barres couleur + rampe de gris + ligne de balayage)
+   fquad(b,f,.01,.02,.99,.98,'#0a0d12');const bars=['#b8b8b8','#b8b800','#00b8b8','#00b800','#b800b8','#b80000','#0000b8'];
+   for(let i=0;i<7;i++)fquad(b,f,.02+i*.137,.34,.02+(i+1)*.137,.96,rgba(bars[i],.42));
+   for(let i=0;i<8;i++){const c=Math.round(i*255/7).toString(16).padStart(2,'0');fquad(b,f,.02+i*.12,.05,.02+(i+1)*.12,.3,rgba('#'+c+c+c,.4))}
+   const sv=.04+((T*.22)%1)*.92;fquad(b,f,.02,sv,.98,Math.min(.97,sv+.025),'rgba(255,255,255,.28)');
+   const q=FP(b,f,.5,.65),r0=Math.abs(FP(b,f,.62,.65)[0]-q[0])+3;g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=1;g.beginPath();g.ellipse(q[0],q[1],r0,r0*.9,0,0,7);g.stroke();
+   for(let i=1;i<8;i++)line(FP(b,f,i/8,.02),FP(b,f,i/8,.98),'rgba(10,13,18,.8)',1)}
   break}
  }
 }
@@ -1175,6 +1185,16 @@ function ledColor(u,v){
  const[r1,g1,b1]=hex2(p[0]),[r2,g2,b2]=hex2(p[1]);const m=(Math.sin(u*3+t)+1)/2;const s=Math.min(1,a*(.6+.6*k));
  return`rgb(${(r1*m+r2*(1-m))*s|0},${(g1*m+g2*(1-m))*s|0},${(b1*m+b2*(1-m))*s|0})`;
 }
+function ledCell(u,v,i,j,cols,rows){ // v : 0 = bas
+ const p=pal(),k=beat.kick,t=T,mode=beat.drop?4:Math.floor(beat.bar/4)%4;const c1=hex2(p[0]),c2=hex2(p[1]);
+ const mix=(m,s)=>`rgb(${(c1[0]*m+c2[0]*(1-m))*s|0},${(c1[1]*m+c2[1]*(1-m))*s|0},${(c1[2]*m+c2[2]*(1-m))*s|0})`;
+ if(mode===0){ // égaliseur graphique
+  const lv=SPEC[Math.floor(i*24/cols)]*(.85+.3*k),top=(j+1)/rows;if(v>lv)return (Math.abs(v-lv)<1/rows&&j>0)?'#ffffff':null;return mix(v,.45+.55*top)}
+ if(mode===1){const a=.5+.5*Math.sin(u*9-t*3+Math.sin(v*4+t));return mix((Math.sin(u*3+t)+1)/2,Math.min(1,a*(.55+.6*k)))}
+ if(mode===2){const d=Math.abs(v-.5-.35*Math.sin(u*6+t*2)*(.6+SPEC[2]*.6));return d<.1?mix(u,1):d<.2?mix(u,.25):null}
+ if(mode===3){const cx=u-.5,cy=(v-.5)*.5,a=Math.atan2(cy,cx),r=Math.hypot(cx,cy);const s=.5+.5*Math.sin(a*6+t*2-r*14);return s>.55?mix(r*2,.4+.6*k):null}
+ // drop : anneaux qui pulsent depuis le centre au rythme du kick
+ const r=Math.hypot(u-.5,(v-.5)*.5),w=(r*6-t*4)%1;return (w<.35)?mix(Math.sin(r*8+t),.35+.65*k):(k>.8&&((i+j+beat.step)%3===0)?'#ffffff':null)}
 const PALS=[['#ff2d55','#ff9f0a'],['#0a84ff','#5ac8fa'],['#bf5af2','#ff2d55'],['#30d158','#ffd60a'],['#ffffff','#64d2ff'],['#ff375f','#5e5ce6'],['#ff9f0a','#ffd60a']];
 const pal=()=>PALS[Math.floor(beat.bar/2)%PALS.length];
 
@@ -1213,24 +1233,35 @@ function buildShowPeople(){
 
 // ================= SHOW : FAISCEAUX & BRUME =================
 let haze=[],hazeLevel=0;
+let puffImg=null;
+function puffSprite(){if(puffImg)return puffImg;const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
+ for(const[a,b,r,o] of [[64,64,46,.55],[44,58,30,.45],[86,60,32,.45],[60,44,28,.4],[70,82,30,.4],[38,76,22,.3],[92,80,22,.3]]){const gr=x.createRadialGradient(a,b,0,a,b,r);gr.addColorStop(0,`rgba(255,255,255,${o})`);gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.beginPath();x.arc(a,b,r,0,7);x.fill()}
+ return puffImg=c}
 function spawnHaze(dt){
  for(const it of items){if(it.t!=='hazer'&&it.t!=='fog')continue;const fog=it.t==='fog';const f=F[it.r];
-  const rate=(showing?(fog?18:10):2)*dt;for(let i=0;i<rate+(Math.random()<rate%1?1:0)-1;i++)
-   haze.push({x:it.x+.5,y:it.y+.5,z:it.z+.3,vx:f[0]*(fog?.9:.5)+(Math.random()-.5)*.4,vy:f[1]*(fog?.9:.5)+(Math.random()-.5)*.4,vz:fog?-.05:.25+Math.random()*.25,life:0,max:fog?5:9,r:fog?.5:.8,fog})}
- for(const p of haze){p.life+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z=Math.max(p.fog?0:.2,p.z+p.vz*dt);p.vx*=.995;p.vy*=.995;p.r+=dt*(p.fog?.35:.45)}
+  const jet=fog&&showing&&(beat.bar%4===0||beat.drop&&beat.step<4);
+  const rate=(showing?(fog?(jet?45:6):10):(fog?1.2:2))*dt;for(let i=0;i<rate+(Math.random()<rate%1?1:0)-1;i++)
+   {const sp=jet?2.6:1;haze.push({x:it.x+.5+f[0]*.35,y:it.y+.5+f[1]*.35,z:it.z+.25,vx:(f[0]*(fog?.9:.5)+(Math.random()-.5)*.4)*sp,vy:(f[1]*(fog?.9:.5)+(Math.random()-.5)*.4)*sp,vz:fog?-.05:.25+Math.random()*.25,life:0,max:fog?5.5:9,r:fog?.3:.55,fog,rot:Math.random()*6.3,spin:(Math.random()-.5)*.8,seed:Math.random()*10})}}
+ for(const p of haze){p.life+=dt;p.vx+=Math.sin(p.y*1.3+T*.6+p.seed)*.18*dt;p.vy+=Math.cos(p.x*1.1+T*.5+p.seed)*.18*dt;p.rot+=p.spin*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z=Math.max(p.fog?0:.2,p.z+p.vz*dt);p.vx*=.995;p.vy*=.995;p.r+=dt*(p.fog?.35:.45)}
  haze=haze.filter(p=>p.life<p.max&&p.x>-2&&p.y>-2&&p.x<GW+2&&p.y<GH+2);if(haze.length>500)haze.splice(0,haze.length-500);
 }
-function drawHaze(){
- for(const p of haze){const[sx,sy]=P(p.x,p.y,p.z);const a=Math.sin(Math.PI*p.life/p.max)*(p.fog?.22:.12)*(showing?1.3:.7);const R=p.r*TW*.5;
-  const gr=g.createRadialGradient(sx,sy,0,sx,sy,R);const c=showing?'200,210,255':'220,225,235';gr.addColorStop(0,`rgba(${c},${a})`);gr.addColorStop(1,`rgba(${c},0)`);g.fillStyle=gr;g.beginPath();g.ellipse(sx,sy,R,R*.7,0,0,7);g.fill()}
-}
+function drawHaze(){const img=puffSprite();
+ for(const p of haze){const[sx,sy]=P(p.x,p.y,p.z);const lf=p.life/p.max,a=Math.min(1,lf*6)*(1-lf)*(p.fog?.55:.3)*(showing?1.25:.8);if(a<.01)continue;const R=p.r*TW*.55;
+  g.globalAlpha=a;g.save();g.translate(sx,sy);g.rotate(p.rot);g.scale(1,p.fog?.55:.75);g.drawImage(img,-R,-R,R*2,R*2);g.restore()}
+ g.globalAlpha=1}
 function stageCenter(){const ds=items.filter(i=>i.t==='deck');if(!ds.length)return[GW/2,8];let sx=0,sy=0;for(const d of ds){sx+=d.x+fw(d)/2;sy+=d.y+fd(d)/2}return[sx/ds.length,sy/ds.length]}
 let SC=[10,7];
 function aimLights(){ // calcule la cible de chaque projecteur
- const lights=items.filter(i=>D[i.t].light);const t=T,pat=Math.floor(beat.bar/4)%4,sp=beat.drop?1.8:1;
+ const lights=items.filter(i=>D[i.t].light);const t=T,pat=Math.floor(beat.bar/4)%4,pat6=Math.floor(beat.bar/2)%6,sp=beat.drop?1.8:1;
  lights.forEach((it,i)=>{const L=D[it.t].light,hang=it.mode==='hang',cx=it.x+.5,cy=it.y+.5,f=F[it.r];let tx,ty,tz;
   if(L==='par'||L==='bar'||L==='strobe'){if(hang){tx=cx+f[0]*1.2;ty=cy+Math.max(1.5,f[1]*1.5);tz=surfH(Math.floor(tx),Math.floor(ty))}else{tx=cx+f[0]*2;ty=cy+f[1]*2+1;tz=it.z+5}}
-  else if(hang){if(pat===0){tx=cx+Math.sin(t*.9*sp+i*.6)*3;ty=cy+3+Math.cos(t*.7*sp+i)*1.6}else if(pat===1){tx=cx+Math.sin(t*.6*sp)*(i%2?2.5:-2.5);ty=cy+4}else if(pat===2){tx=SC[0]+Math.sin(t*2+i)*.6;ty=SC[1]+Math.cos(t*2+i)*.4}else{tx=cx+Math.sin(t*sp+i)*2.5;ty=AUD_Y+3+Math.cos(t*1.3*sp+i)*2.5}
+  else if(hang){const ph=t*sp;
+   if(pat6===0){tx=cx+Math.sin(ph*.9)*3;ty=cy+3.5+Math.cos(ph*.45)*1.2} // balayage synchronisé
+   else if(pat6===1){const w=ph*1.3-cx*.5;tx=cx+Math.sin(w)*2.6;ty=cy+3.2+Math.cos(w)*1.3} // vague gauche → droite
+   else if(pat6===2){const m=.55+.45*Math.sin(ph*.8);tx=SC[0]+(SC[0]-cx)*m;ty=cy+4+Math.sin(ph*.8+1.5)*.8} // croisements
+   else if(pat6===3){tx=SC[0]+Math.sin(t*2+i)*.6;ty=SC[1]+Math.cos(t*2+i)*.4} // focus sur le centre
+   else if(pat6===4){tx=SC[0]+(cx-SC[0])*1.9;ty=AUD_Y+3+Math.sin(ph+i*.5)*1.8} // éventail sur le public
+   else{tx=cx+Math.sin(ph+i)*2.5;ty=AUD_Y+3+Math.cos(ph*1.3+i)*2.5} // ballyhoo
    tx=Math.max(0,Math.min(GW,tx));ty=Math.max(0,Math.min(GH,ty));tz=surfH(Math.floor(tx),Math.floor(ty))}
   else{tx=cx+Math.sin(t*1.1*sp+i)*3.5;ty=cy+2+Math.cos(t*.8*sp+i*.7)*1.5;tz=TZ+3}
   const lz=hang?it.z+.25:it.z+(L==='bar'?.2:.6);it._src=[cx,cy,lz];it._tgt=[tx,ty,tz];it._aim=P(tx,ty,tz);it._lens=P(cx,cy,lz);
@@ -1243,7 +1274,7 @@ function drawBeams(lights){
  const ord=order||items,idx=new Map(ord.map((o,i)=>[o,i])),EB=ord.map(o=>{const e=ext(o);return{e,b:sbb(e)}});
  const hidden=(it,S,zs)=>{const i0=idx.get(it)??-1;for(let j=i0+1;j<ord.length;j++){const o=ord[j];if(o===it||layerOf(o)==='air'||layerOf(o)==='hoist')continue;const{e,b}=EB[j];if(e[5]>zs+.05&&S[0]>b[0]+2&&S[0]<b[2]-2&&S[1]>b[1]+2&&S[1]<b[3]-2)return true}return false};
  g.globalCompositeOperation='lighter';
- lights.forEach((it,i)=>{const L=D[it.t].light;let col=L==='strobe'?'#ffffff':p[i%2];
+ lights.forEach((it,i)=>{const L=D[it.t].light;const sh=beat.drop?(beat.step>>2):(Math.floor(beat.bar/2)%6===1?Math.floor((T*1.5-(it.x||0)*.3))&1:0);let col=L==='strobe'?'#ffffff':p[(i+sh)%2];
   if(L==='beam')col=mixHex(col,'#c8f4ff',.45);else if(L==='spot')col=mixHex(col,'#ffd9a0',.3);it._col=col;
   if(L==='strobe'){if(!(beat.drop&&beat.step%2===0&&k>.6))return;const S=P(...it._src);const gr=g.createRadialGradient(S[0],S[1],0,S[0],S[1],160);gr.addColorStop(0,'rgba(255,255,255,.9)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(S[0]-160,S[1]-160,320,320);return}
   // départ : optique réelle ; arrivée : prolongement de l'axe de la tête jusqu'au sol (ou cible)
@@ -1307,7 +1338,18 @@ function updateBeat(){
 
 // ================= RENDU PRINCIPAL =================
 const spec=$('spec'),sg=spec.getContext('2d');
-function drawSpec(){sg.clearRect(0,0,128,40);const n=16;for(let i=0;i<n;i++){let v;if(showing&&an&&master){an.getByteFrequencyData(anData);v=anData[Math.min(anData.length-1,i*2)]/255}else if(showing){v=Math.random()*.4+beat.kick*.5}else v=stats.cov*(.35+.5*Math.abs(Math.sin(i*1.7)));
+const SPEC=new Float32Array(24);let dbLive=0,dbPeak=0,dbTxtT=0;
+function updSpec(dt){const live=showing&&an&&master;if(live)an.getByteFrequencyData(anData);
+ for(let i=0;i<24;i++){let v;if(live)v=anData[Math.min(anData.length-1,Math.floor(i*1.2))]/255;
+  else if(showing){const lo=1-i/24;v=Math.min(1,beat.kick*(.25+.75*lo)+.18+.22*Math.abs(Math.sin(T*(2.3+i*.37)+i))*(.5+.5*Math.sin(T*.7+i*.4)))}
+  else v=.04+.03*Math.sin(T*1.5+i*.6);
+  SPEC[i]=v>SPEC[i]?v:SPEC[i]+(v-SPEC[i])*Math.min(1,dt*9)}}
+function updDb(dt){const base=stats.db||0;let lv;
+ if(showing&&base){let avg=0;for(let i=0;i<8;i++)avg+=SPEC[i];avg/=8;const tgt=base-7+beat.kick*6+avg*5+(beat.drop?2:0);dbLive+=(tgt-dbLive)*Math.min(1,dt*14);lv=(dbLive-70)/45}
+ else{dbLive=base;lv=base?(base-70)/45:0}
+ lv=Math.max(0,Math.min(1,lv));dbPeak=Math.max(lv,dbPeak-dt*.25);$('mDb').style.width=(100-lv*100)+'%';$('pDb').style.left=`calc(${dbPeak*100}% - 2px)`;$('pDb').style.display=showing&&base?'':'none';
+ if(showing&&base&&T-dbTxtT>.12){dbTxtT=T;const e=$('hDb');e.textContent=Math.round(dbLive)+' dB';e.classList.toggle('hot',dbLive>=105)}}
+function drawSpec(){sg.clearRect(0,0,128,40);const n=16;for(let i=0;i<n;i++){let v=showing?SPEC[Math.floor(i*1.5)]:stats.cov*(.35+.5*Math.abs(Math.sin(i*1.7)));
  const h=Math.max(2,v*38);const c=i<10?'#4cd36b':i<13?'#ffcf3f':'#ff5a4f';sg.fillStyle=c;sg.fillRect(i*8,40-h,5,h)}}
 function drawVenue(){
  const WH=8,yw=SY>0?0:GH,xw=SX>0?0:GW,xo=xw?0:GW,yo=yw?0:GH;
@@ -1391,7 +1433,9 @@ function render(){
  drawHaze();
  if(showing){ID();g.fillStyle=`rgba(4,5,14,${.55-beat.kick*.05})`;g.fillRect(0,0,LW,LH);W2();
   drawBeams(lights);
-  g.globalCompositeOperation='lighter';for(const it of items){if(it.t==='ledwall'){g.globalAlpha=.85;drawItem(it);g.globalAlpha=1}}g.globalCompositeOperation='source-over';
+  g.globalCompositeOperation='lighter';for(const it of items){if(it.t!=='ledwall')continue;g.globalAlpha=.85;drawItem(it);g.globalAlpha=1;
+   const f=F[it.r],c=P(it.x+fw(it)/2+f[0]*1.2,it.y+fd(it)/2+f[1]*1.2,it.z),pp=pal(),R=TW*2.4;const gr=g.createRadialGradient(c[0],c[1],0,c[0],c[1],R);gr.addColorStop(0,rgba(mixHex(pp[0],pp[1],.5+.5*Math.sin(T)),.16+.14*beat.kick));gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.ellipse(c[0],c[1],R,R*.5,0,0,7);g.fill()}
+  g.globalCompositeOperation='source-over';
   if(hazeLevel>.2){ID();const p=pal();const gr=g.createLinearGradient(0,0,0,LH);gr.addColorStop(0,rgba(p[0],.05*hazeLevel));gr.addColorStop(1,rgba(p[1],.03*hazeLevel));g.fillStyle=gr;g.fillRect(0,0,LW,LH);W2()}
  }else{
   // halos chauds / froids projetés par les projecteurs sur le plateau
@@ -1423,7 +1467,7 @@ function editOverlays(){
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
  if(showing){updateBeat();hazeLevel=Math.min(1,hazeLevel+dt*.15*stats.haze);}
- spawnHaze(dt);render();drawSpec();updPlaceBar();requestAnimationFrame(frame)}
+ updSpec(dt);updDb(dt);spawnHaze(dt);render();drawSpec();updPlaceBar();requestAnimationFrame(frame)}
 
 // ================= UI =================
 function thumb(t){const ca=camA;camA=0;setView();try{return thumb0(t)}finally{camA=ca;setView()}}
