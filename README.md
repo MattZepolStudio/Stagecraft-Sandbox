@@ -8,3 +8,8 @@ Ouvre `index.html` dans un navigateur, ou via GitHub Pages : https://mattzepolst
 ## Commandes
 - Clic / tap : poser · Glisser : se déplacer (souris : peindre praticables, ponts, barrières)
 - Molette / pincer : zoom · R ou clic droit : rotation · Suppr : supprimer · G : grille · Ctrl+Z : annuler · Espace : Showtime
+
+## Installer comme une application (plein écran)
+Dans Chrome sur Android : menu ⋮ → **Installer l'application** (ou « Ajouter à l'écran d'accueil »).
+Le jeu se lance alors en plein écran, sans barre d'adresse, et fonctionne hors ligne.
+Dans le navigateur, le bouton ⛶ (ou la touche F) passe aussi en plein écran.

@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Stagecraft Sandbox</title>
 <meta name="claude:search" content="Jeu de bac à sable isométrique où l'on monte une scène de concert : praticables, ponts alu, moteurs, line arrays, lyres, machines à brume, backline et câblage. Le joueur gère budget, puissance électrique, charge de levage, couverture sonore et sécurité, puis lance un mode Showtime avec lumières, brouillard, foule et musique. Style diorama pixel, proche d'un jeu de gestion cozy ou d'un simulateur de régie.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0d1117">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -102,6 +109,7 @@ body.showing #cats,body.showing #bar,body.showing #dock,body.showing #info{displ
   <button class="tb on" id="bGrid" title="Grille (G)" data-k="G"><svg viewBox="0 0 24 24" fill="none" stroke="#e8eef5" stroke-width="1.8"><path d="M12 3 22 8 12 13 2 8zM2 8v0M7 5.5l10 5M17 5.5l-10 5"/></svg></button>
   <button class="tb" id="bDb" title="Carte sonore (dB)"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z" fill="#ff8a4a"/><path d="M16 8q3 4 0 8M19 5q5 7 0 14" stroke="#ff8a4a" stroke-width="2" fill="none"/></svg></button>
   <button class="tb" id="bUndo" title="Annuler (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="#e8eef5" stroke-width="2.4"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+  <button class="tb" id="bFs" title="Plein écran (F)"><svg viewBox="0 0 24 24" fill="none" stroke="#e8eef5" stroke-width="2.4"><path id="fsPath" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   <button class="tb" id="bMenu" title="Menu"><svg viewBox="0 0 24 24" stroke="#e8eef5" stroke-width="2.6"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
 </div>
 
@@ -134,12 +142,13 @@ body.showing #showHud{display:flex}
   <h2>Stagecraft Sandbox</h2>
   <p>Monte ta scène de concert de A à Z : praticables, ponts alu, son, lumières, backline… puis lance le <b>SHOWTIME</b>.</p>
   <p class="small">Clic / tap : poser · Glisser : se déplacer (ou peindre les praticables et ponts à la souris) · Molette / pincer : zoom · R : rotation · Suppr : supprimer · G : grille</p>
+  <button class="btn pri" id="wInstall" style="display:none;width:100%;margin-bottom:8px">Installer l'application (plein écran)</button>
   <div class="btns"><button class="btn pri" id="wEx">Scène d'exemple</button><button class="btn" id="wNew">Partir de zéro</button><button class="btn" id="wCont" style="display:none">Reprendre</button></div>
 </div></div>
 <div class="modal" id="mMenu"><div class="card panel">
   <h2>Menu</h2>
   <p class="small">La partie est aussi sauvegardée automatiquement dans ce navigateur.</p>
-  <div class="btns"><button class="btn" id="mSave">Sauvegarder</button><button class="btn" id="mLoad">Charger</button><button class="btn" id="mEx">Scène d'exemple</button><button class="btn red" id="mReset">Réinitialiser</button><button class="btn pri" id="mClose">Fermer</button></div>
+  <div class="btns"><button class="btn pri" id="mInstall" style="display:none">Installer l'application</button><button class="btn" id="mFs">Plein écran</button><button class="btn" id="mSave">Sauvegarder</button><button class="btn" id="mLoad">Charger</button><button class="btn" id="mEx">Scène d'exemple</button><button class="btn red" id="mReset">Réinitialiser</button><button class="btn pri" id="mClose">Fermer</button></div>
 </div></div>
 <div class="modal" id="mWarn"><div class="card panel">
   <h2>Sécurité</h2>
@@ -820,6 +829,25 @@ addEventListener('keydown',e=>{if(document.querySelector('.modal.open'))return;c
  if(k==='r')rotate();else if(k==='delete'||k==='backspace'){e.preventDefault();deleteSel()}else if(k==='g')$('bGrid').click();
  else if(k==='escape'){tool=null;sel=null;cableStart=null;ghost=null;renderItems();showInfo()}else if(k==='z'&&(e.ctrlKey||e.metaKey)){e.preventDefault();undo()}
  else if(k===' '&&!e.repeat){e.preventDefault();$('show').click()}});
+
+// ================= PLEIN ÉCRAN & APPLICATION =================
+const isApp=()=>matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches||navigator.standalone;
+const touch=matchMedia('(pointer: coarse)').matches;
+function goFs(){const de=document.documentElement;const rq=de.requestFullscreen||de.webkitRequestFullscreen;if(!rq)return Promise.reject();try{return Promise.resolve(rq.call(de,{navigationUI:'hide'}))}catch(e){return Promise.reject(e)}}
+function toggleFs(){if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else goFs().catch(()=>toast('Plein écran indisponible ici : installe l’application'))}
+function fsUi(){const on=!!(document.fullscreenElement||document.webkitFullscreenElement);$('fsPath').setAttribute('d',on?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5');$('bFs').classList.toggle('on',on);$('mFs').textContent=on?'Quitter le plein écran':'Plein écran'}
+for(const ev of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,()=>{fsUi();setTimeout(()=>{resize();fit()},120)});
+$('bFs').onclick=toggleFs;$('mFs').onclick=()=>{toggleFs();close('mMenu')};
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='f'&&!document.querySelector('.modal.open'))toggleFs()});
+let installEv=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;$('mInstall').style.display='';$('wInstall').style.display=''});
+const doInstall=async()=>{if(!installEv)return;installEv.prompt();const r=await installEv.userChoice.catch(()=>null);installEv=null;$('mInstall').style.display='none';$('wInstall').style.display='none';if(r&&r.outcome==='accepted')toast('Application installée : lance-la depuis ton écran d’accueil')};
+$('mInstall').onclick=()=>{close('mMenu');doInstall()};$('wInstall').onclick=doInstall;
+addEventListener('appinstalled',()=>{$('mInstall').style.display='none';$('wInstall').style.display='none'});
+// sur téléphone dans le navigateur : plein écran dès le premier choix du menu d'accueil
+for(const id of ['wEx','wNew','wCont'])$(id).addEventListener('click',()=>{if(touch&&!isApp())goFs().catch(()=>{})});
+if(isApp())$('bFs').style.display='none';
+try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 
 // ================= DÉMARRAGE =================
 resize();rebuild();renderCats();renderItems();
