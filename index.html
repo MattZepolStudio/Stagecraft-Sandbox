@@ -174,7 +174,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='2.3.4';
+const VERSION='2.3.5';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -200,11 +200,11 @@ const D={
  hoist:{n:'Moteur de levage',c:'struct',w:1,d:1,h:.4,cost:900,kw:1.5,kg:60,m:'hoist',sup:750,desc:'Palan accroché sur un pont : ajoute 750 kg de capacité (charge de travail).'},
  barrier:{n:'Crash barrière',c:'struct',w:1,d:1,h:1.1,cost:120,m:'ground',paint:1,rot:1,desc:'À aligner devant la scène, côté public.'},
  linearray:{n:'Line array',c:'audio',w:1,d:1,h:2.2,cost:6000,kw:2.5,kg:400,m:'hang',rot:1,la:1,desc:'Grappe suspendue sous un pont, idéalement avec un moteur. La zone de dispersion s’affiche au placement.'},
- amprack:{n:"Rack d'amplis",c:'audio',w:1,d:1,h:1.3,cost:2200,kw:2.5,m:'ground',rot:1,desc:'Amplis de puissance sur roulettes, LED d’état en façade. À placer en coulisses près de la scène.'},
- sub:{n:'Caisson de basses',c:'audio',w:1,d:1,h:.85,cost:1800,kw:1.5,m:'ground',rot:1,desc:'Au sol, devant la scène.'},
+ amprack:{n:"Rack d'amplis",c:'audio',w:1,d:1,h:1.3,cost:2200,kw:2.5,m:'surface',rot:1,desc:'Amplis de puissance sur roulettes, LED d’état en façade. À placer en coulisses près de la scène.'},
+ sub:{n:'Caisson de basses',c:'audio',w:1,d:1,h:.85,cost:1800,kw:1.5,m:'surface',rot:1,desc:'Au sol, devant la scène.'},
  wedge:{n:'Retour de scène',c:'audio',w:1,d:1,h:.35,cost:600,kw:.4,m:'surface',rot:1,desc:'Retour de scène : oriente-le vers le musicien.'},
- foh:{n:'Régie façade',c:'audio',w:2,d:1,h:1,cost:3500,kw:1,m:'ground',rot:1,desc:'Console son dans le public. Relie-la à la scène avec un multipaire.'},
- mon:{n:'Régie retours',c:'audio',w:2,d:1,h:1,cost:2500,kw:.8,m:'ground',rot:1,desc:'Console retours, en bord de scène.'},
+ foh:{n:'Régie façade',c:'audio',w:2,d:1,h:1,cost:3500,kw:1,m:'surface',rot:1,desc:'Console son dans le public. Relie-la à la scène avec un multipaire.'},
+ mon:{n:'Régie retours',c:'audio',w:2,d:1,h:1,cost:2500,kw:.8,m:'surface',rot:1,desc:'Console retours, en bord de scène.'},
  spot:{n:'Lyre Spot',c:'light',w:1,d:1,h:.8,cost:1400,kw:.45,kg:25,m:'both',rot:1,light:'spot',desc:"S'accroche sous un pont alu (aimantée) ou se pose au sol."},
  beam:{n:'Lyre Beam',c:'light',w:1,d:1,h:.75,cost:1300,kw:.35,kg:20,m:'both',rot:1,light:'beam',desc:'Faisceau serré et puissant. Sous un pont ou au sol.'},
  wash:{n:'Lyre Wash',c:'light',w:1,d:1,h:.8,cost:1200,kw:.5,kg:24,m:'both',rot:1,light:'wash',desc:'Grand bain de couleur. Sous un pont ou au sol.'},
@@ -213,8 +213,8 @@ const D={
  strobe:{n:'Stroboscope',c:'light',w:1,d:1,h:.3,cost:500,kw:1,kg:8,m:'both',rot:1,light:'strobe',desc:'Flashs sur les refrains.'},
  hazer:{n:'Machine à brume',c:'light',w:1,d:1,h:.35,cost:700,kw:1.2,m:'surface',rot:1,desc:'Brume fine qui révèle les faisceaux en Show Mode.'},
  fog:{n:'Machine à fumée',c:'light',w:1,d:1,h:.3,cost:400,kw:1.5,m:'surface',rot:1,desc:'Fumée lourde qui rampe au sol.'},
- lightdesk:{n:'Console DMX',c:'light',w:1,d:1,h:1,cost:3000,kw:.4,m:'ground',rot:1,desc:'Console lumière, à placer en régie.'},
- distro:{n:'Armoire électrique',c:'power',w:1,d:1,h:1.4,cost:1500,cap:50,m:'ground',rot:1,desc:'Power distro : +50 kW. À raccorder avec un câble d’alim.'},
+ lightdesk:{n:'Console DMX',c:'light',w:1,d:1,h:1,cost:3000,kw:.4,m:'surface',rot:1,desc:'Console lumière, à placer en régie.'},
+ distro:{n:'Armoire électrique',c:'power',w:1,d:1,h:1.4,cost:1500,cap:50,m:'surface',rot:1,desc:'Power distro : +50 kW. À raccorder avec un câble d’alim.'},
  generator:{n:'Groupe électrogène',c:'power',w:2,d:1,h:1.5,cost:4000,cap:120,m:'ground',rot:1,desc:'+120 kW. À placer en backstage.'},
  snake:{n:'Multipaire (signal)',c:'power',tool:'snake',cpm:12,desc:'Outil : touche un équipement puis un autre pour tirer un multipaire (ex. régie façade → scène).'},
  power:{n:"Câble d'alim",c:'power',tool:'power',cpm:8,desc:'Outil : touche l’armoire puis l’équipement à alimenter.'},
@@ -225,7 +225,7 @@ const D={
  mic:{n:'Micro sur pied',c:'deco',w:1,d:1,h:1.6,cost:120,m:'surface',rot:1,desc:'Le chanteur se place derrière.'},
  keys:{n:'Clavier',c:'deco',w:2,d:1,h:1,cost:900,kw:.1,m:'surface',rot:1,desc:'Clavier sur stand en X.'},
  ledwall:{n:'Mur LED',c:'deco',w:4,d:1,h:3.2,cost:5000,kw:3,m:'surface',rot:1,desc:'Écran de fond de scène animé pendant le show.'},
- flight:{n:'Flight case',c:'deco',w:1,d:1,h:.8,cost:150,m:'ground',paint:1,desc:'Pour habiller les coulisses.'},
+ flight:{n:'Flight case',c:'deco',w:1,d:1,h:.8,cost:150,m:'surface',paint:1,desc:'Pour habiller les coulisses.'},
 };
 for(const k in D){D[k].id=k;D[k].kw=D[k].kw||0;D[k].kg=D[k].kg||0}
 
@@ -320,6 +320,7 @@ function computeGhost(){
  if(d.m==='truss'){const[fx,fy]=tileAt(hover.wx,hover.wy,TZ);const[x,y]=anchor(fx,fy);ghost={...canPlace(tool,x,y,r),x,y,r,z:TZ,t:tool};return}
  // sol / scène : essayer d'abord le dessus des praticables
  let[fx,fy]=tileAt(hover.wx,hover.wy,1);
+ if(d.m==='ground'&&at('deck',Math.floor(fx),Math.floor(fy))){const x=Math.round(fx-w/2),y=Math.round(fy-dd/2);ghost={ok:0,x,y,r,t:tool,z:1,why:d.n+' : se pose au sol, pas sur la scène'};return}
  if(d.m==='deck'||d.m==='ground'||!at('deck',Math.floor(fx),Math.floor(fy)))[fx,fy]=tileAt(hover.wx,hover.wy,0);
  const[x,y]=anchor(fx,fy);let c=canPlace(tool,x,y,r);
  if(!c.ok&&(d.m==='deck'||d.m==='riser')){ // aimantation magnétique sur les voisins
