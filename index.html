@@ -174,7 +174,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='2.3.7';
+const VERSION='2.3.8';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -220,7 +220,7 @@ const D={
  power:{n:"Câble d'alim",c:'power',tool:'power',cpm:8,desc:'Outil : touche l’armoire puis l’équipement à alimenter.'},
  ramp:{n:'Passe-câble',c:'power',w:1,d:1,h:.08,cost:60,m:'ground',paint:1,rot:1,desc:'Protège les câbles qui traversent le public.'},
  drums:{n:'Batterie',c:'deco',w:2,d:2,h:1.2,cost:1500,m:'surface',rot:1,desc:'Idéalement sur un praticable batterie.'},
- gtramp:{n:'Stack guitare',c:'deco',w:1,d:1,h:1.8,cost:1200,kw:.3,m:'surface',rot:1,desc:'Tête + 2 baffles 4×12.'},
+ gtramp:{n:'Stack guitare',c:'deco',w:1,d:1,h:1.92,cost:1200,kw:.3,m:'surface',rot:1,desc:'Tête à lampes + 2 baffles 4×12, style ampli britannique.'},
  bassamp:{n:'Ampli basse',c:'deco',w:1,d:1,h:1.3,cost:900,kw:.5,m:'surface',rot:1,desc:'Tête + baffle 8×10.'},
  mic:{n:'Micro sur pied',c:'deco',w:1,d:1,h:1.6,cost:120,m:'surface',rot:1,desc:'Le chanteur se place derrière.'},
  keys:{n:'Clavier',c:'deco',w:2,d:1,h:1,cost:900,kw:.1,m:'surface',rot:1,desc:'Clavier sur stand en X.'},
@@ -623,14 +623,14 @@ function drawItem(it){
    [()=>{const q=D2(1,1.44),[ks,ky]=P(q[0],q[1],z+.42);g.fillStyle='#b5202a';g.beginPath();g.ellipse(ks,ky,17,18,0,0,7);g.fill();g.fillStyle='#f4f1ea';g.beginPath();g.ellipse(ks+2,ky+1,14,15,0,0,7);g.fill();g.strokeStyle='#888';g.stroke()},D2(1,1.44)],
    [()=>R(.85,1.0,.95,8,4,'#f4f1ea','#b22'),D2(.85,1)],[()=>R(1.2,1.0,.95,9,4,'#f4f1ea','#b22'),D2(1.2,1)],[()=>R(.65,1.4,.65,9,4,'#f4f1ea','#999'),D2(.65,1.4)]];
   parts.sort((a,b)=>(a[1][0]+a[1][1])-(b[1][0]+b[1][1]));for(const pt of parts)pt[0]();break}
- case'gtramp':case'bassamp':{const big=it.t==='gtramp';const cabs=big?[[0,.78],[.78,.78]]:[[0,1]];
+ case'gtramp':drawGuitarStack(ob,ff,bkf,z);break;
+ case'bassamp':{const cabs=[[0,1]];
   for(const[z0,h] of cabs){const b=ob(.8,.5,h-.02,z0);box(...b,'#17171a');
-   if(ff){fquad(b,ff,.06,.06,.94,.94,big?'#2b2b31':'#24242a');if(!big)for(let i=0;i<4;i++)for(let j=0;j<2;j++)fcirc(b,ff,.27+j*.46,.15+i*.23,.16,.08,'#1a1a1e','#444')}
+   if(ff){fquad(b,ff,.06,.06,.94,.94,'#24242a');for(let i=0;i<4;i++)for(let j=0;j<2;j++)fcirc(b,ff,.27+j*.46,.15+i*.23,.16,.08,'#1a1a1e','#444')}
    else{fquad(b,bkf,.08,.08,.92,.92,'#1f1f23');fquad(b,bkf,.4,.42,.6,.52,'#0b0b0d');fquad(b,bkf,.42,.44,.58,.5,'#55555c')}}
-  const hb=ob(.8,.5,.26,big?1.56:1);box(...hb,'#1f1f23');
-  if(ff){fquad(hb,ff,.05,.15,.95,.85,big?'#c2a45a':'#2e2e34');for(let i=0;i<5;i++){const p=FP(hb,ff,.15+i*.17,.5);g.fillStyle=big?'#111':'#ddd';g.fillRect(p[0]-1,p[1]-1,2,2)}
-   const lp=FP(ob(.8,.5,big?1.5:.95),ff,.5,.9);g.fillStyle='#c9a85a';g.fillRect(lp[0]-6,lp[1]-1,12,2)}
-  else{fquad(hb,bkf,.1,.25,.9,.75,'#141417');for(let i=0;i<3;i++){const p=FP(hb,bkf,.25+i*.25,.5);g.fillStyle='#55555c';g.fillRect(p[0]-1,p[1]-1,2,2)}}break}
+  const hb=ob(.8,.5,.26,1);box(...hb,'#1f1f23');
+  if(ff){fquad(hb,ff,.05,.15,.95,.85,'#2e2e34');for(let i=0;i<5;i++){const p=FP(hb,ff,.15+i*.17,.5);g.fillStyle='#ddd';g.fillRect(p[0]-1,p[1]-1,2,2)}}
+  else{fquad(hb,bkf,.1,.25,.9,.75,'#141417')}break}
  case'mic':{const b=P(cx,cy,z),t=P(cx,cy,z+1.45);for(const a of [0,2.1,4.2])line(b,P(cx+Math.cos(a)*.25,cy+Math.sin(a)*.25,z),'#333',2);line(b,t,'#4a4a4f',2);
   const f=F[r];const m=P(cx+f[0]*.25,cy+f[1]*.25,z+1.55);line(t,m,'#4a4a4f',2);g.fillStyle='#111';g.beginPath();g.arc(m[0],m[1],3,0,7);g.fill();break}
  case'keys':{const ev=r%2===0;const s=(u)=>ev?[x+u*w,cy]:[cx,y+u*dd];
@@ -719,6 +719,30 @@ function drawTower(x,y){
  zig(0,1,1,1,'#c3cfdc',1.1);zig(1,0,1,1,'#aebbc9',1.1);L(C(1,1,z0),C(1,1,z1),front,2.3);
  // manchons au pied des 4 membrures
  for(const[i,j] of [[0,0],[1,0],[0,1],[1,1]]){const a=C(i,j,.05),b2=C(i,j,.22);line(a,b2,'#2a303a',3.2);line([a[0]+.6,a[1]],[b2[0]+.6,b2[1]],'#8f9cab',1)}
+}
+// Stack guitare façon tête + 2 baffles 4×12 britanniques : tolex noir, passepoil blanc, toile beige tressée,
+// coins de protection, panneau de commandes doré avec boutons noirs, plaque blanche (sans marque)
+function drawGuitarStack(ob,ff,bkf,z){
+ const TOL='#151517',CLOTH='#b8ab90',WEAVE='rgba(90,80,60,.55)',PIPE='#ece8dd',GOLD='#d6b55c';
+ const piping=(b,f,i)=>{fquad(b,f,i,i,1-i,i+.018,PIPE);fquad(b,f,i,1-i-.018,1-i,1-i,PIPE);fquad(b,f,i,i,i+.012,1-i,PIPE);fquad(b,f,1-i-.012,i,1-i,1-i,PIPE)};
+ const corners=(b,f)=>{for(const[u,v] of [[0,0],[.88,0],[0,.86],[.88,.86]])fquad(b,f,u,v,u+.12,v+.14,'#2b2b30','#0b0b0d')};
+ const weave=(b,f,u0,v0,u1,v1)=>{fquad(b,f,u0,v0,u1,v1,CLOTH);const n=9;for(let k=0;k<=n;k++){const t=k/n;line(FP(b,f,u0+(u1-u0)*t,v0),FP(b,f,u0+(u1-u0)*Math.min(1,t+.35),v0+(v1-v0)*Math.min(1,(1-t)/.35>1?1:(1-t)/.35)),WEAVE,.8);line(FP(b,f,u0+(u1-u0)*t,v1),FP(b,f,u0+(u1-u0)*Math.min(1,t+.35),v1-(v1-v0)*Math.min(1,(1-t)/.35)),WEAVE,.8)}
+  for(let k=1;k<6;k++){const v=v0+(v1-v0)*k/6;line(FP(b,f,u0,v),FP(b,f,u1,v),'rgba(255,255,255,.08)',.6)}};
+ // 2 baffles 4×12
+ for(const z0 of [0,.8]){const b=ob(.82,.5,.78,z0);box(...b,TOL,{top:'#222226'});
+  if(ff){weave(b,ff,.07,.08,.93,.92);piping(b,ff,.05);corners(b,ff);const lp=FP(b,ff,.5,.8);g.fillStyle='#f2efe6';g.fillRect(lp[0]-5,lp[1]-1.5,10,3)}
+  else{fquad(b,bkf,.06,.06,.94,.94,'#1c1c20');corners(b,bkf);fquad(b,bkf,.42,.42,.58,.54,'#0b0b0d');fquad(b,bkf,.45,.45,.55,.51,'#8a8f98')}
+  // poignées latérales encastrées
+  for(const sf of ['L','R'])if(sf!==ff&&sf!==bkf)fquad(b,sf,.3,.55,.7,.68,'#0b0b0d')}
+ // tête d'ampli
+ const hb=ob(.82,.46,.32,1.6);box(...hb,TOL,{top:'#222226'});
+ if(ff){weave(hb,ff,.06,.08,.94,.42);fquad(hb,ff,.04,.48,.96,.94,GOLD,'#8d7330');piping(hb,ff,.03);
+  for(let i=0;i<8;i++){const q=FP(hb,ff,.14+i*.1,.7);g.fillStyle='#0d0d0f';g.beginPath();g.arc(q[0],q[1],2.1,0,7);g.fill();g.fillStyle='#e6c56d';g.fillRect(q[0]-.4,q[1]-2,.8,1.4)}
+  const sw=FP(hb,ff,.9,.7);g.fillStyle='#b01e24';g.fillRect(sw[0]-1.6,sw[1]-1.6,3.2,3.2);
+  const pl=FP(hb,ff,.5,.25);g.fillStyle='#f2efe6';g.fillRect(pl[0]-7,pl[1]-1.6,14,3.2)}
+ else{fquad(hb,bkf,.08,.15,.92,.85,'#1c1c20');for(let i=0;i<4;i++){const q=FP(hb,bkf,.2+i*.2,.5);g.fillStyle='#e3a14a';g.beginPath();g.arc(q[0],q[1],1.6,0,7);g.fill()}}
+ // poignée de transport sur le dessus
+ const t0=FP(hb,'T',.35,.5),t1=FP(hb,'T',.65,.5);g.strokeStyle='#0b0b0d';g.lineWidth=2.4;g.beginPath();g.moveTo(t0[0],t0[1]);g.quadraticCurveTo((t0[0]+t1[0])/2,(t0[1]+t1[1])/2-5,t1[0],t1[1]);g.stroke();
 }
 function drawLA(it,d,x,y,z,r){
  const f=F[r],U=[-f[1],f[0]],cx=x+.5,cy=y+.5,top=z+d.h;
