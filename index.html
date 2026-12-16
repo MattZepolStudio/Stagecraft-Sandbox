@@ -174,7 +174,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='2.3.0';
+const VERSION='2.3.1';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -423,11 +423,11 @@ function undo(){lastPlaced=null;if(!undoStack.length){toast('Rien à annuler');r
 
 // ================= ACTIONS =================
 let tTimer;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tTimer);tTimer=setTimeout(()=>t.classList.remove('on'),2200)}
-let lastPlaced=null,lastTouch=false; // dernier objet posé avec l'outil en main
+let lastPlaced=null,lastTouch=false,placedAt=-9,placedIt=null; // dernier objet posé avec l'outil en main
 function placeGhost(){
  if(!ghost)return;if(!ghost.ok){toast(ghost.why||'Placement impossible');return}
  if(budgetLeft()<D[ghost.t].cost){toast('Budget insuffisant');return}
- pushUndo();lastPlaced=addItem(ghost);changed();computeGhost();
+ pushUndo();lastPlaced=addItem(ghost);placedIt=lastPlaced;placedAt=T;changed();computeGhost();
 }
 function deleteItem(it){if(!it)return;pushUndo();items=items.filter(i=>i!==it);cables=cables.filter(c=>c.a!==it.id&&c.b!==it.id);if(sel===it)sel=null;if(lastPlaced===it)lastPlaced=null;recomputeZ();changed();showInfo();computeGhost()}
 function deleteSel(){if(sel)deleteItem(sel);else if(tool&&lastPlaced&&items.includes(lastPlaced))deleteItem(lastPlaced)}
@@ -451,7 +451,7 @@ function centerGhost(){if(!tool||D[tool].tool)return;const[wx,wy]=toWorld(VW/2,V
 const pb=$('placeBar');
 function updPlaceBar(){const show=lastTouch&&tool&&!D[tool].tool&&ghost&&!showing&&!document.querySelector('.modal.open');pb.style.display=show?'flex':'none';if(!show)return;
  const d=D[ghost.t],w=ghost.r%2?d.d:d.w,dd=ghost.r%2?d.w:d.d;const top=(ghost.mode==='hang'||d.m==='hang')?TZ:(ghost.z||0)+d.h;const p=P(ghost.x+w/2,ghost.y+dd/2,top);
- let sx=p[0]*cam.z+cam.x,sy=p[1]*cam.z+cam.y-18;sx=Math.max(90,Math.min(VW-90,sx));sy=Math.max(120,Math.min(VH-200,sy));pb.style.left=sx+'px';pb.style.top=sy+'px';
+ let sx=p[0]*cam.z+cam.x,sy=p[1]*cam.z+cam.y-Math.max(46,TH*cam.z*1.6);sx=Math.max(90,Math.min(VW-90,sx));sy=Math.max(120,Math.min(VH-200,sy));pb.style.left=sx+'px';pb.style.top=sy+'px';
  pb.classList.toggle('bad',!ghost.ok);$('pbOk').textContent=ghost.ok?'Poser ici':'Impossible ici'}
 $('pbOk').onclick=()=>placeAndAdvance();$('pbRot').onclick=()=>{curRot=(curRot+1)%4;manualRot=true;if(ghost){ghostCenterTo(ghost)}computeGhost()};
 function dropTool(){tool=null;cableStart=null;ghost=null;lastPlaced=null;renderItems();showInfo()}
@@ -854,6 +854,8 @@ function drawDbMap(las,alpha){
  if(!las.length)return;for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const L=soundAt(x+.5,y+.5,las);if(L<88)continue;const c=L>=101?'76,211,107':L>=95?'255,207,63':'255,90,79';
   poly([P(x,y,0),P(x+1,y,0),P(x+1,y+1,0),P(x,y+1,0)],`rgba(${c},${alpha*(L>=101?1:.8)})`)}
 }
+function prism(x,y,z,w,d,h,fill,stroke,lw){const t=[P(x,y,z+h),P(x+w,y,z+h),P(x+w,y+d,z+h),P(x,y+d,z+h)];
+ poly([P(x,y+d,z),P(x+w,y+d,z),P(x+w,y+d,z+h),P(x,y+d,z+h)],fill,stroke,lw);poly([P(x+w,y,z),P(x+w,y+d,z),P(x+w,y+d,z+h),P(x+w,y,z+h)],fill,stroke,lw);poly(t,fill,stroke,lw)}
 function footprint(x,y,z,w,d,col,lw,fa){poly([P(x,y,z),P(x+w,y,z),P(x+w,y+d,z),P(x,y+d,z)],col.replace(/[\d.]+\)$/,(fa||.18)+')'),col,lw||2)}
 // ombre douce sous les objets posés (ancrage au sol)
 function dropShadow(it){const L=layerOf(it);if(L==='air'||L==='hang'||L==='hoist'||L==='cov')return;const w=fw(it),d=fd(it),h=D[it.t].h;
@@ -898,13 +900,15 @@ function render(){
  ID(); const vg=mg.createRadialGradient(cv.width/2,cv.height*.45,Math.min(cv.width,cv.height)*.35,cv.width/2,cv.height*.45,Math.max(cv.width,cv.height)*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.35)');mg.fillStyle=vg;mg.fillRect(0,0,cv.width,cv.height);
 }
 function editOverlays(){
- if(tool&&lastPlaced&&items.includes(lastPlaced)){const it=lastPlaced;footprint(it.x,it.y,it.z,fw(it),fd(it),'rgba(143,208,255,1)',1.5)}
+ if(placedIt&&T-placedAt<.6&&items.includes(placedIt)){const it=placedIt,k=1-(T-placedAt)/.6;prism(it.x,it.y,it.z,fw(it),fd(it),Math.min(D[it.t].h,3.2),`rgba(255,255,255,${.35*k})`,`rgba(255,236,150,${k})`,2)}
+ if(tool&&lastPlaced&&items.includes(lastPlaced)){const it=lastPlaced;footprint(it.x,it.y,it.z,fw(it),fd(it),'rgba(143,208,255,.5)',1,.0001)}
  if(sel){const w=fw(sel),d=fd(sel);footprint(sel.x,sel.y,sel.z,w,d,'rgba(255,207,63,1)',2.5);const top=P(sel.x+w/2,sel.y+d/2,sel.z+D[sel.t].h+.3);g.fillStyle='#ffcf3f';g.beginPath();g.moveTo(top[0],top[1]);g.lineTo(top[0]-6,top[1]-10);g.lineTo(top[0]+6,top[1]-10);g.fill()}
  if(cableStart){const a=cableStart;footprint(a.x,a.y,a.z,fw(a),fd(a),'rgba(255,159,10,1)',2.5);if(hover){const A=P(a.x+fw(a)/2,a.y+fd(a)/2,a.z);g.setLineDash([5,4]);line(A,[hover.wx,hover.wy],'#ff9f0a',2);g.setLineDash([])}}
  if(ghost){const d=D[ghost.t],w=ghost.r%2?d.d:d.w,dd=ghost.r%2?d.w:d.d;const col=ghost.ok?'rgba(79,179,232,1)':'rgba(255,90,79,1)';
   const fz=d.m==='hang'||ghost.mode==='hang'?TZ:d.m==='hoist'?TZ:ghost.z;
   footprint(ghost.x,ghost.y,fz,w,dd,col,3,.35);if(fz!==ghost.z&&!(d.m==='hang'||ghost.mode==='hang'))footprint(ghost.x,ghost.y,ghost.z,w,dd,col,2,.2);
-  if(ghost.ok){g.globalAlpha=.8;drawItem({id:-1,t:ghost.t,x:ghost.x,y:ghost.y,r:ghost.r,z:ghost.z,mode:ghost.mode});g.globalAlpha=1}
+  if(ghost.ok){g.globalAlpha=.4;drawItem({id:-1,t:ghost.t,x:ghost.x,y:ghost.y,r:ghost.r,z:ghost.z,mode:ghost.mode});g.globalAlpha=1;
+   const gz=(ghost.mode==='hang'||d.m==='hang')?TZ-d.h:ghost.z;g.setLineDash([6,4]);g.lineDashOffset=-T*24;prism(ghost.x,ghost.y,gz,w,dd,Math.min(d.h,3.2),'rgba(79,179,232,.16)','rgba(143,208,255,.95)',1.6);g.setLineDash([]);g.lineDashOffset=0}
   if(ghost.ok&&(ghost.mode==='hang'||d.m==='hang')){const a=P(ghost.x+w/2,ghost.y+dd/2,TZ),b=P(ghost.x+w/2,ghost.y+dd/2,surfH(ghost.x,ghost.y));g.setLineDash([5,4]);line(a,b,'#ffcf3f',1.5);g.setLineDash([]);
    for(const p of [a,b]){g.strokeStyle='#ffcf3f';g.lineWidth=2.5;g.beginPath();g.moveTo(p[0]-7,p[1]-4);g.lineTo(p[0]+7,p[1]+4);g.moveTo(p[0]+7,p[1]-4);g.lineTo(p[0]-7,p[1]+4);g.stroke()}}
   if(ghost.snap&&ghost.ok){const c=P(ghost.x+w/2,ghost.y+dd/2,fz);g.strokeStyle='#ffcf3f';g.lineWidth=2;g.beginPath();g.arc(c[0],c[1],12+Math.sin(T*8)*2,0,7);g.stroke()}
