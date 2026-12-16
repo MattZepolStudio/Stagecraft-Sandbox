@@ -195,7 +195,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.7.2';
+const VERSION='3.7.3';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -1691,22 +1691,22 @@ function drawDolly(it){const f=F[it.r],W=D.dolly.w,cx=it.x+fw(it)/2,cy=it.y+fd(i
 function drawShoulder(it){const f0=F[it.r],cx=it.x+.5,cy=it.y+.5,z=it.z;
  const sw=showing?Math.sin(T*.6+it.id)*.38+Math.sin(T*1.7+it.id*2)*.06:0,f=[f0[0]*Math.cos(sw)-f0[1]*Math.sin(sw),f0[0]*Math.sin(sw)+f0[1]*Math.cos(sw)],bob=showing?Math.sin(T*BPM/60*Math.PI)*.012:0;
  if(!it._look){let sd=(it.id*6151+7919)%233280;const r=()=>(sd=(sd*9301+49297)%233280)/233280;const pk=a=>a[Math.floor(r()*a.length)];it._look={skin:pk(SKINS),hair:pk(HAIRS),hs:r()<.6?'capback':'buzz',hat:pk(['#1b1d22','#1d3d6b','#7a1b1b']),beard:r()<.4,ph:r()*6}}
- const lk=it._look,R=Rig(cx,cy,z+bob,f),OL='#0b0d10',SP=(a,b,c)=>P(...R.Lw(a,b,c));
- const CA=.17,C0=1.4;
+ const lk=it._look,R=Rig(cx,cy,z+bob,f),RF=Rig(cx,cy,z+bob,f),OL='#0b0d10',SP=(a,b,c)=>P(...R.Lw(a,b,c));
+ const CA=.21,C0=1.4;
  // épaulière + boîtier
  R.box(CA-.05,CA+.05,-.12,.08,C0-.04,C0,'#0e0f11',{top:'#1a1c20'});
  R.box(CA-.065,CA+.065,-.2,.14,C0,C0+.17,'#1a1c20',{top:'#25282e',deco:v=>{for(const k of ['am','ap'])if(v[k]){R.rq(v[k],.1,.3,.9,.36,'#0e0f11');R.rq(v[k],.62,.55,.86,.78,'#2a2e35')}}});
  // poignée de portage sur le dessus
  R.custom([[CA-.02,-.12,C0+.17],[CA+.02,.1,C0+.26]],()=>{const a=SP(CA,-.1,C0+.17),b=SP(CA,-.08,C0+.24),c=SP(CA,.06,C0+.24),d=SP(CA,.08,C0+.17);g.strokeStyle=OL;g.lineWidth=2.6;g.lineJoin='round';g.beginPath();g.moveTo(...a);g.lineTo(...b);g.lineTo(...c);g.lineTo(...d);g.stroke();g.strokeStyle='#3a3f47';g.lineWidth=1.2;g.stroke()});
  // objectif zoom + bague + pare-soleil carré + lentille vitrée
- R.box(CA-.05,CA+.05,.14,.36,C0+.03,C0+.13,'#111215',{top:'#1d1f23',deco:v=>{if(v.top){R.rq(v.top,.15,.3,.85,.42,'#c9a227');R.rq(v.top,.15,.6,.85,.68,'#8e98a3')}}});
- R.box(CA-.072,CA+.072,.36,.44,C0+.005,C0+.155,'#0b0c0e',{top:'#15171a',deco:v=>{const q=v.bp;if(!q)return;const c=R.S(q,.5,.5),gl=g.createRadialGradient(c[0]-1,c[1]-1,0,c[0],c[1],3.6);gl.addColorStop(0,'#9fd6ff');gl.addColorStop(.45,'#1f3f63');gl.addColorStop(1,'#05070a');g.fillStyle=gl;g.beginPath();g.arc(c[0],c[1],3,0,7);g.fill();g.strokeStyle='#3a3f47';g.lineWidth=.6;g.stroke()}});
+ RF.box(CA-.05,CA+.05,.14,.36,C0+.03,C0+.13,'#111215',{top:'#1d1f23',deco:v=>{if(v.top){RF.rq(v.top,.15,.3,.85,.42,'#c9a227');RF.rq(v.top,.15,.6,.85,.68,'#8e98a3')}}});
+ RF.box(CA-.072,CA+.072,.36,.44,C0+.005,C0+.155,'#0b0c0e',{top:'#15171a',deco:v=>{const q=v.bp;if(!q)return;const c=RF.S(q,.5,.5),gl=g.createRadialGradient(c[0]-1,c[1]-1,0,c[0],c[1],3.6);gl.addColorStop(0,'#9fd6ff');gl.addColorStop(.45,'#1f3f63');gl.addColorStop(1,'#05070a');g.fillStyle=gl;g.beginPath();g.arc(c[0],c[1],3,0,7);g.fill();g.strokeStyle='#3a3f47';g.lineWidth=.6;g.stroke()}});
  // viseur latéral collé à l'œil droit
  R.box(.05,CA-.065,.05,.13,C0+.12,C0+.17,'#15171a');R.box(.035,.07,.06,.12,C0+.11,C0+.18,'#0b0c0e');
  // écran LCD de retour rabattu sur le côté extérieur
  R.box(CA+.065,CA+.08,-.06,.1,C0+.06,C0+.17,'#202329',{deco:v=>{const q=v.ap||v.am;if(!q)return;const[TL,TR,BL]=faceQuad((u,w)=>R.S(q,.1+u*.8,.12+w*.76));blitQuad(feedFor(3),TL,TR,BL)}});
  // tally
- R.box(CA-.018,CA+.018,.08,.11,C0+.17,C0+.2,showing?'#ff2a1f':'#5a1a16',{top:showing?'#ff6a5f':'#6a2420'});
+ RF.box(CA-.018,CA+.018,.08,.11,C0+.17,C0+.2,showing?'#ff2a1f':'#5a1a16',{top:showing?'#ff6a5f':'#6a2420'});
  // émetteur vidéo HF à l'arrière de la caméra (liaison sans fil vers la régie vidéo)
  R.box(CA-.055,CA+.055,-.27,-.2,C0+.02,C0+.15,'#2a2e35',{top:'#353a42',deco:v=>{const q=v.bm;if(!q)return;const lp=R.S(q,.3,.75);g.fillStyle=showing?(Math.sin(T*9)>0?'#4cd36b':'#1d3b22'):'#4cd36b';g.fillRect(lp[0]-.9,lp[1]-.9,1.8,1.8);const lp2=R.S(q,.55,.75);g.fillStyle='#3d8bff';g.fillRect(lp2[0]-.9,lp2[1]-.9,1.8,1.8)}});
  for(const k of [-1,1])R.custom([[CA+k*.04-.01,-.26,C0+.15],[CA+k*.04+.01,-.22,C0+.36]],()=>{const a=SP(CA+k*.04,-.24,C0+.15),b=SP(CA+k*.05,-.26,C0+.34);g.lineCap='round';line(a,b,OL,1.8);line(a,b,'#3a3f47',.8);g.lineCap='butt';g.fillStyle='#0e0f11';g.beginPath();g.arc(b[0],b[1],1,0,7);g.fill()});
@@ -1714,11 +1714,12 @@ function drawShoulder(it){const f0=F[it.r],cx=it.x+.5,cy=it.y+.5,z=it.z;
  const skin=lk.skin;const limb3=(pts,sleeve)=>{const S=pts.map(w=>SP(...w));g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(...S[0]);for(const p of S.slice(1))g.lineTo(...p);g.strokeStyle=OLP;g.lineWidth=4;g.stroke();g.strokeStyle=skin;g.lineWidth=2.5;g.stroke();
   const m=[S[0][0]+(S[1][0]-S[0][0])*.65,S[0][1]+(S[1][1]-S[0][1])*.65];g.beginPath();g.moveTo(...S[0]);g.lineTo(...m);g.strokeStyle=OLP;g.lineWidth=4.5;g.stroke();g.strokeStyle=sleeve;g.lineWidth=3;g.stroke();
   const h=S[S.length-1];g.beginPath();g.arc(h[0],h[1],1.6,0,7);g.fillStyle=skin;g.fill();g.strokeStyle=OLP;g.lineWidth=.9;g.stroke()};
- const arms=[[[.19,-.02,1.36],[.25,.04,1.12],[CA,.09,C0-.02]],[[-.19,-.02,1.36],[-.1,.17,1.13],[CA-.04,.27,C0+.02]]];
- for(const a of arms)R.custom(a,()=>limb3(a,'#17191e'));
+ const arms=[[[.19,-.02,1.36],[.27,.05,1.12],[CA,.09,C0-.02]],[[-.19,-.02,1.36],[-.08,.18,1.13],[CA-.04,.27,C0+.02]]];
+ for(const a of arms)RF.custom(a,()=>limb3(a,'#17191e'));
  const front=f[0]*SX+f[1]*SY>0;
  const drawP=()=>person(cx,cy,z+bob,{...lk,fx:f[0],fy:f[1],role:'tech',noArms:1,crew:1,phones:1,boom:1,shirt:'#17191e',pants:'#1c1f26',knee:2.5,sneak:1,rim:showing?rgba(pal()[0],.4):null});
- if(front){drawP();R.flush()}else{R.flush();drawP()}
+ const rightToViewer=(-f[1])*SX+f[0]*SY>0; // épaule droite (côté caméra) tournée vers la vue ?
+ if(front){R.flush();drawP();RF.flush()}else{RF.flush();R.flush();drawP()}
  if(showing){const t=SP(CA,.095,C0+.2);g.save();g.globalCompositeOperation='lighter';const gr=g.createRadialGradient(t[0],t[1],0,t[0],t[1],8);gr.addColorStop(0,'rgba(255,60,40,.9)');gr.addColorStop(1,'rgba(255,40,20,0)');g.fillStyle=gr;g.beginPath();g.arc(t[0],t[1],8,0,7);g.fill();
   const an=SP(CA,-.25,C0+.36);for(let k=0;k<3;k++){const ph=((T*.9+k/3)%1),r=4+ph*16;g.strokeStyle=`rgba(127,227,255,${(1-ph)*.55})`;g.lineWidth=1;g.beginPath();g.arc(an[0],an[1]-2,r,Math.PI*1.15,Math.PI*1.85);g.stroke()}g.restore()}}
 // --- régie vidéo : serveur média, mélangeur, mur de 4 moniteurs multi-view
