@@ -175,7 +175,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='2.5.1';
+const VERSION='2.6.0';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -224,7 +224,9 @@ const D={
  gtramp:{n:'Stack guitare',c:'deco',w:1,d:1,h:1.75,cost:1200,kw:.3,m:'surface',rot:1,desc:'Demi-stack : tête à lampes sur baffle 4×12 incliné, style ampli britannique.'},
  bassamp:{n:'Ampli basse',c:'deco',w:1,d:1,h:1.3,cost:900,kw:.5,m:'surface',rot:1,desc:'Tête + baffle 8×10.'},
  mic:{n:'Micro sur pied',c:'deco',w:1,d:1,h:1.6,cost:120,m:'surface',rot:1,desc:'Le chanteur se place derrière.'},
- keys:{n:'Clavier',c:'deco',w:2,d:1,h:1,cost:900,kw:.1,m:'surface',rot:1,desc:'Clavier sur stand en X.'},
+ gtrstand:{n:'Guitare sur stand',c:'deco',w:1,d:1,h:1.45,cost:1100,m:'surface',rot:1,desc:'Guitare électrique posée sur son stand trépied.'},
+ bassstand:{n:'Basse sur stand',c:'deco',w:1,d:1,h:1.65,cost:950,m:'surface',rot:1,desc:'Basse 4 cordes sur stand trépied.'},
+ keys:{n:'Clavier',c:'deco',w:2,d:1,h:1,cost:900,kw:.1,m:'surface',rot:1,desc:'Synthétiseur sur stand en X double, avec pupitre.'},
  ledwall:{n:'Mur LED',c:'deco',w:4,d:1,h:3.2,cost:5000,kw:3,m:'surface',rot:1,desc:'Écran de fond de scène animé pendant le show.'},
  flight:{n:'Flight case',c:'deco',w:1,d:1,h:.8,cost:150,m:'surface',paint:1,desc:'Pour habiller les coulisses.'},
 };
@@ -521,7 +523,7 @@ function buildExample(){
  for(let x=2;x<=17;x++)put('barrier',x,12,0);
  for(let y=10;y<=18;y++)put('ramp',9,y,1);
  const foh=put('foh',8,19,2);const ld=put('lightdesk',10,19,2);
- const mon=put('mon',17,6,1);put('stairs',16,5,3);
+ put('gtrstand',4,6,0);put('bassstand',15,6,0);const mon=put('mon',17,6,1);put('stairs',16,5,3);
  const dis=put('distro',18,2,2);const ar1=put('amprack',18,4,3);put('amprack',18,5,3);const gen=put('generator',15,0,0);
  for(const[x,y] of [[1,1],[2,1],[1,2],[5,1],[6,1],[0,5],[0,6]])put('flight',x,y);
  const gt=items.find(i=>i.t==='gtramp');
@@ -636,14 +638,7 @@ function drawItem(it){
    for(const u of [.22,.66]){fquad(b,f,u,.7,u+.12,.8,'#c9d3de');fquad(b,f,u+.035,.725,u+.085,.775,'#4a5568')}
    fquad(b,f,.4,.46,.6,.53,'#15181d')}
   for(const[a2,c2] of [[0,0],[1,0],[1,1],[0,1]])fquad(b,'T',a2?.9:0,c2?.9:0,a2?1:.1,c2?1:.1,'#c9d3de');break}
- case'drums':{const U=[fv[1],-fv[0]],D2=(a,b)=>{const u=a*w/2-1,v=b*dd/2-1;return[cx+u*U[0]+v*fv[0],cy+u*U[1]+v*fv[1]]};
-  const R=(a,b,h,rx,ry,col,rim)=>{const q=D2(a,b),[sx,sy]=P(q[0],q[1],z+h);g.fillStyle=col;g.strokeStyle=rim||'#000';g.lineWidth=1.5;g.beginPath();g.ellipse(sx,sy,rx,ry,0,0,7);g.fill();g.stroke();return[sx,sy]};
-  const stand=(a,b,h)=>{const q=D2(a,b);line(P(q[0],q[1],z),P(q[0],q[1],z+h),'#8f979f',1.5)};
-  const parts=[[()=>{stand(.5,.9,1.3);R(.5,.9,1.3,15,4,'#e3b341','#9b7413')},D2(.5,.9)],[()=>{stand(1.6,.9,1.35);R(1.6,.9,1.35,16,4,'#e3b341','#9b7413')},D2(1.6,.9)],
-   [()=>R(1,.55,.45,8,4,'#2a2a2a'),D2(1,.55)],[()=>{stand(.45,1.25,1);R(.45,1.25,1,10,3,'#e3b341','#9b7413')},D2(.45,1.25)],[()=>R(1.45,1.35,.5,11,5,'#fafafa','#b22'),D2(1.45,1.35)],
-   [()=>{const q=D2(1,1.44),[ks,ky]=P(q[0],q[1],z+.42);g.fillStyle='#b5202a';g.beginPath();g.ellipse(ks,ky,17,18,0,0,7);g.fill();g.fillStyle='#f4f1ea';g.beginPath();g.ellipse(ks+2,ky+1,14,15,0,0,7);g.fill();g.strokeStyle='#888';g.stroke()},D2(1,1.44)],
-   [()=>R(.85,1.0,.95,8,4,'#f4f1ea','#b22'),D2(.85,1)],[()=>R(1.2,1.0,.95,9,4,'#f4f1ea','#b22'),D2(1.2,1)],[()=>R(.65,1.4,.65,9,4,'#f4f1ea','#999'),D2(.65,1.4)]];
-  parts.sort((a,b)=>(SX*a[1][0]+SY*a[1][1])-(SX*b[1][0]+SY*b[1][1]));for(const pt of parts)pt[0]();break}
+ case'drums':drawDrumKit(cx,cy,z,r);break;
  case'gtramp':drawGuitarStack(ob,ff,bkf,z,r,cx,cy);break;
  case'bassamp':{const cabs=[[0,1]];
   for(const[z0,h] of cabs){const b=ob(.8,.5,h-.02,z0);box(...b,'#17171a');
@@ -652,12 +647,10 @@ function drawItem(it){
   const hb=ob(.8,.5,.26,1);box(...hb,'#1f1f23');
   if(ff){fquad(hb,ff,.05,.36,.95,.64,'#9aa3ad');for(let i=0;i<9;i++){const q=FP(hb,ff,.14+i*.09,.5);g.fillStyle='#14161a';g.beginPath();g.arc(q[0],q[1],.55,0,7);g.fill()}}
   else{fquad(hb,bkf,.1,.25,.9,.75,'#141417')}break}
- case'mic':{const b=P(cx,cy,z),t=P(cx,cy,z+1.45);for(const a of [0,2.1,4.2])line(b,P(cx+Math.cos(a)*.25,cy+Math.sin(a)*.25,z),'#333',2);line(b,t,'#4a4a4f',2);
-  const f=F[r];const m=P(cx+f[0]*.25,cy+f[1]*.25,z+1.55);line(t,m,'#4a4a4f',2);g.fillStyle='#111';g.beginPath();g.arc(m[0],m[1],3,0,7);g.fill();break}
- case'keys':{const ev=r%2===0;const s=(u)=>ev?[x+u*w,cy]:[cx,y+u*dd];
-  for(const u of [.3,.7]){const[a,b]=s(u);line(P(ev?a-.2:a-.3,ev?b-.3:b-.2,z),P(ev?a+.2:a+.3,ev?b+.3:b+.2,z+.8),'#555',2.5);line(P(ev?a+.2:a-.3,ev?b-.3:b+.2,z),P(ev?a-.2:a+.3,ev?b+.3:b-.2,z+.8),'#555',2.5)}
-  const kb=ev?[x+.1,y+.3,z+.8,w-.2,.38,.1]:[x+.3,y+.1,z+.8,.38,dd-.2,.1];box(...kb,'#1b1b1e');
-  const n=22;for(let i=0;i<n;i++){const u=(i+.5)/n;const p1=FP(kb,'T',ev?u:.55,ev?.55:u),p2=FP(kb,'T',ev?u:.95,ev?.95:u);line(p1,p2,'#f2f2f2',2)}break}
+ case'mic':drawMicStand(cx,cy,z,r);break;
+ case'gtrstand':drawInstrStand(cx,cy,z,r,0);break;
+ case'bassstand':drawInstrStand(cx,cy,z,r,1);break;
+ case'keys':drawKeys(x,y,z,w,dd,r);break;
  case'ledwall':{const ev=r%2===0;const b=ev?[x,y+.35,z,w,.28,3.2]:[x+.35,y,z,.28,dd,3.2];box(...b,'#121316');
   const f=ff||bkf;const cols=24,rows=12;
   if(!ff){fquad(b,f,.01,.02,.99,.98,'#1c2026');for(let i=1;i<8;i++)line(FP(b,f,i/8,.02),FP(b,f,i/8,.98),'#2e3540',1.5);for(let j=1;j<4;j++)line(FP(b,f,.01,j/4),FP(b,f,.99,j/4),'#2e3540',1.5);for(let i=0;i<8;i++){const q=FP(b,f,(i+.5)/8,.9);g.fillStyle='#4cd36b';g.fillRect(q[0]-1,q[1]-1,2,2)}}
@@ -795,6 +788,101 @@ function drawGuitarStack(ob,ff,bkf,z,r,cx,cy){
  else{fquad(hb,bkf,.08,.15,.92,.85,'#1c1c20');fquad(hb,bkf,.1,.42,.9,.58,'#9aa3ad');for(let i=0;i<8;i++){const q=FP(hb,bkf,.18+i*.09,.5);g.fillStyle='#14161a';g.beginPath();g.arc(q[0],q[1],.55,0,7);g.fill()}}
  const t0=FP(hb,'T',.35,.5),t1=FP(hb,'T',.65,.5);g.strokeStyle='#0b0b0d';g.lineWidth=2.4;g.beginPath();g.moveTo(t0[0],t0[1]);g.quadraticCurveTo((t0[0]+t1[0])/2,(t0[1]+t1[1])/2-5,t1[0],t1[1]);g.stroke();
 }
+// ================= BACKLINE 3D : fûts, cymbales, pieds, micro, guitares, clavier =================
+const RX=TW/2*Math.SQRT2,RY=TH/2*Math.SQRT2; // demi-axes écran d'un cercle horizontal de rayon 1
+function ringPts(x,y,z,r,n=28){const o=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2;o.push(P(x+r*Math.cos(a),y+r*Math.sin(a),z))}return o}
+function softShadow(x,y,z,r,a=.35){const c=P(x,y,z);const gr=g.createRadialGradient(c[0],c[1],0,c[0],c[1],r*RX);gr.addColorStop(0,`rgba(0,0,0,${a})`);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.ellipse(c[0],c[1],r*RX,r*RY,0,0,7);g.fill()}
+// fût vertical : fond, flanc dégradé, peau de frappe, cerclages, coquilles
+function vDrum(x,y,z,r,h,shell){const c0=P(x,y,z),c1=P(x,y,z+h),rx=r*RX,ry=r*RY;
+ g.fillStyle=sh(shell,-.45);g.beginPath();g.ellipse(c0[0],c0[1],rx,ry,0,0,7);g.fill();
+ const gr=g.createLinearGradient(c1[0]-rx,0,c1[0]+rx,0);gr.addColorStop(0,sh(shell,-.55));gr.addColorStop(.35,sh(shell,.18));gr.addColorStop(.55,shell);gr.addColorStop(1,sh(shell,-.6));
+ g.fillStyle=gr;g.fillRect(c1[0]-rx,c1[1],rx*2,c0[1]-c1[1]);
+ g.strokeStyle='#cfd6de';g.lineWidth=1.2;g.beginPath();g.ellipse(c0[0],c0[1],rx,ry,0,0,Math.PI);g.stroke();
+ for(let i=0;i<6;i++){const a=.35+i*(Math.PI-.7)/5,q=[c1[0]+Math.cos(a)*rx*.98,c1[1]+Math.sin(a)*ry*.98];g.fillStyle='#e3e8ee';g.fillRect(q[0]-.7,q[1]+(c0[1]-c1[1])*.3,1.4,(c0[1]-c1[1])*.35)}
+ const hg=g.createRadialGradient(c1[0]-rx*.3,c1[1]-ry*.3,0,c1[0],c1[1],rx);hg.addColorStop(0,'#fbf8f0');hg.addColorStop(1,'#d9d2c2');
+ g.fillStyle=hg;g.beginPath();g.ellipse(c1[0],c1[1],rx,ry,0,0,7);g.fill();g.strokeStyle='#dfe5ec';g.lineWidth=1.3;g.stroke()}
+// grosse caisse : cylindre horizontal d'axe f, peau visible selon la caméra
+function kickDrum(cx,cy,z,r,v0,v1,f,U,shell){const pt=(v,a)=>P(cx+f[0]*v+U[0]*Math.cos(a)*r,cy+f[1]*v+U[1]*Math.cos(a)*r,z+r+Math.sin(a)*r);
+ const pts=[];for(let i=0;i<32;i++){const a=i/32*Math.PI*2;pts.push(pt(v0,a),pt(v1,a))}
+ pts.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],hi=[];
+ for(const p of pts){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}for(const p of [...pts].reverse()){while(hi.length>1&&cr(hi[hi.length-2],hi[hi.length-1],p)<=0)hi.pop();hi.push(p)}
+ const hull=lo.slice(0,-1).concat(hi.slice(0,-1));let ytop=1e9,ybot=-1e9;for(const p of hull){ytop=Math.min(ytop,p[1]);ybot=Math.max(ybot,p[1])}
+ const gr=g.createLinearGradient(0,ytop,0,ybot);gr.addColorStop(0,sh(shell,.15));gr.addColorStop(.45,shell);gr.addColorStop(1,sh(shell,-.6));poly(hull,gr,'rgba(0,0,0,.45)',.6);
+ const front=f[0]*SX+f[1]*SY>0,vh=front?v1:v0,head=[];for(let i=0;i<32;i++)head.push(pt(vh,i/32*Math.PI*2));
+ poly(head,front?'#1a1a1d':'#efe9dc','#cfd6de',1.6);
+ if(front){const inner=[];for(let i=0;i<32;i++){const a=i/32*Math.PI*2;inner.push(P(cx+f[0]*vh+U[0]*Math.cos(a)*r*.45,cy+f[1]*vh+U[1]*Math.cos(a)*r*.45,z+r+Math.sin(a)*r*.45))}poly(inner,'#2a2a2e');
+  const pc=P(cx+f[0]*vh+U[0]*r*.5,cy+f[1]*vh+U[1]*r*.5,z+r*.6);g.fillStyle='#050506';g.beginPath();g.ellipse(pc[0],pc[1],2.4,2.4,0,0,7);g.fill()}
+ for(let i=0;i<8;i++){const a=i/8*Math.PI*2;for(const v of [v0+.03,v1-.03]){const q=pt(v,a);g.fillStyle='#e3e8ee';g.fillRect(q[0]-.6,q[1]-.6,1.2,1.2)}}}
+// cymbale : disque bronze dégradé + cloche centrale
+function cymbal(x,y,z,r){const c=P(x,y,z),rx=r*RX,ry=r*RY;const gr=g.createRadialGradient(c[0]-rx*.2,c[1]-ry*.3,0,c[0],c[1],rx);gr.addColorStop(0,'#f6dc86');gr.addColorStop(.45,'#d4af37');gr.addColorStop(1,'#8d6e23');
+ g.fillStyle=gr;g.beginPath();g.ellipse(c[0],c[1],rx,ry,0,0,7);g.fill();g.strokeStyle='#6b521a';g.lineWidth=.6;g.stroke();
+ g.strokeStyle='rgba(255,240,190,.35)';g.lineWidth=.5;g.beginPath();g.ellipse(c[0],c[1],rx*.62,ry*.62,0,0,7);g.stroke();
+ const b=P(x,y,z+.025);g.fillStyle='#e9c75a';g.beginPath();g.ellipse(b[0],b[1],rx*.2,ry*.24,0,0,7);g.fill();g.fillStyle='#b8902c';g.beginPath();g.ellipse(b[0],b[1]+.6,rx*.08,ry*.08,0,0,7);g.fill()}
+// pied chromé : tige + trépied au sol
+function stand(x,y,z,h,col='#b0bec5'){for(let i=0;i<3;i++){const a=i*2.094+.5;line(P(x,y,z+.22),P(x+Math.cos(a)*.17,y+Math.sin(a)*.17,z),'#5f6b75',1.2)}line(P(x,y,z+.05),P(x,y,z+h),col,1.4)}
+function drawDrumKit(cx,cy,z,r){const f=F[r],U=[f[1],-f[0]],L=(u,v)=>[cx+U[0]*u+f[0]*v,cy+U[1]*u+f[1]*v];const RED='#8e1b22';
+ const parts=[];const add=(u,v,zz,fn)=>{const q=L(u,v);parts.push({d:SX*q[0]+SY*q[1]+zz*.35,fn:()=>fn(q)})};
+ add(0,-.6,.3,q=>{stand(q[0],q[1],z,.45,'#5f6b75');vDrum(q[0],q[1],z+.45,.16,.08,'#222226')}); // tabouret
+ add(-.32,-.22,.5,q=>{stand(q[0],q[1],z,.48);vDrum(q[0],q[1],z+.48,.17,.16,'#c9ced6')}); // caisse claire
+ add(.46,-.22,.4,q=>{for(let i=0;i<3;i++){const a=i*2.094;line(P(q[0]+Math.cos(a)*.15,q[1]+Math.sin(a)*.15,z+.25),P(q[0]+Math.cos(a)*.2,q[1]+Math.sin(a)*.2,z),'#b0bec5',1.2)}vDrum(q[0],q[1],z+.12,.2,.42,RED)}); // tom basse
+ add(0,.12,.3,q=>{for(const s of [-1,1]){const a=L(s*.3,.3),b=L(s*.38,.42);line(P(a[0],a[1],z+.12),P(b[0],b[1],z),'#b0bec5',1.3)}kickDrum(q[0],q[1],z,.28,-.2,.25,f,U,RED)}); // grosse caisse + pieds pique
+ add(-.16,.0,.9,q=>{line(P(q[0],q[1],z+.56),P(q[0],q[1],z+.68),'#b0bec5',1.4);vDrum(q[0],q[1],z+.66,.12,.17,RED)}); // tom médium 1
+ add(.16,.0,.9,q=>{line(P(q[0],q[1],z+.56),P(q[0],q[1],z+.66),'#b0bec5',1.4);vDrum(q[0],q[1],z+.64,.13,.18,RED)}); // tom médium 2
+ add(-.62,-.12,1.1,q=>{stand(q[0],q[1],z,.98);cymbal(q[0],q[1],z+.95,.17);cymbal(q[0],q[1],z+1.0,.17)}); // charleston
+ add(-.5,.38,1.4,q=>{stand(q[0],q[1],z,1.25);cymbal(q[0],q[1],z+1.25,.21)}); // crash
+ add(.6,.22,1.3,q=>{stand(q[0],q[1],z,1.12);cymbal(q[0],q[1],z+1.12,.24)}); // ride
+ parts.sort((a,b)=>a.d-b.d);for(const p of parts)p.fn()}
+// micro sur pied : socle fonte, tube chromé, perche, pince, capsule type dynamique
+function drawMicStand(cx,cy,z,r){const f=F[r];const b=P(cx,cy,z+.03),rx=.15*RX,ry=.15*RY;
+ g.fillStyle='#0f1012';g.beginPath();g.ellipse(b[0],b[1]+1,rx,ry,0,0,7);g.fill();g.fillStyle='#24262b';g.beginPath();g.ellipse(b[0],b[1],rx,ry,0,0,7);g.fill();g.strokeStyle='#3a3d44';g.lineWidth=.6;g.stroke();
+ const top=P(cx,cy,z+1.22);line(b,top,'#5f6b75',2.6);line([b[0]+.5,b[1]],[top[0]+.5,top[1]],'#dfe6ee',1.1);
+ const t2=[cx+f[0]*.34,cy+f[1]*.34],end=P(t2[0],t2[1],z+1.42);line(top,end,'#5f6b75',2.2);line([top[0]+.4,top[1]-.3],[end[0]+.4,end[1]-.3],'#dfe6ee',.8);
+ const clip=P(t2[0],t2[1],z+1.42);g.fillStyle='#111214';g.fillRect(clip[0]-1.6,clip[1]-1.4,3.2,2.8);
+ const t3=[cx+f[0]*.44,cy+f[1]*.44],body=P(t3[0],t3[1],z+1.47),cap=P(cx+f[0]*.52,cy+f[1]*.52,z+1.51);
+ line(clip,body,'#1b1c1f',3);const cg=g.createRadialGradient(cap[0]-1,cap[1]-1,0,cap[0],cap[1],3.6);cg.addColorStop(0,'#ffffff');cg.addColorStop(.5,'#c3cad3');cg.addColorStop(1,'#6e7782');
+ g.fillStyle=cg;g.beginPath();g.arc(cap[0],cap[1],3.3,0,7);g.fill();g.strokeStyle='rgba(60,66,74,.6)';g.lineWidth=.4;for(const k of [-1.4,0,1.4]){g.beginPath();g.moveTo(cap[0]-3,cap[1]+k);g.lineTo(cap[0]+3,cap[1]+k);g.stroke()}}
+// guitare / basse sur stand : trépied, corps profilé dans le plan face au public, manche, tête, cordes
+function drawInstrStand(cx,cy,z,r,bass){const f=F[r],U=[-f[1],f[0]];const lean=.28;
+ const wp=(u,h)=>P(cx+U[0]*u-f[0]*(h*lean-.05),cy+U[1]*u-f[1]*(h*lean-.05),z+h);
+ for(const a of [.0,2.2,4.1]){line(P(cx-f[0]*.05,cy-f[1]*.05,z+.32),P(cx+Math.cos(a)*.2-f[0]*.15,cy+Math.sin(a)*.2-f[1]*.15,z),'#1c1d21',1.8)}
+ line(P(cx-f[0]*.1,cy-f[1]*.1,z+.32),P(cx-f[0]*.25,cy-f[1]*.25,z+.75),'#1c1d21',1.6);
+ const out=[];const N=40;for(let i=0;i<N;i++){const t=i/N*Math.PI*2,c=Math.cos(t),s=Math.sin(t);
+  const low=s<0;const wdt=(bass?.23:.22)*(low?1:.8)*(1+.07*Math.cos(3*t));let u=c*wdt,h=.42+s*(low?.25:.2);if(!bass&&s>.55&&c>0)h+=.06*(s-.55)*6;out.push(wp(u+(bass?0:.01),h))}
+ const front=f[0]*SX+f[1]*SY>0;
+ let bx=1e9,by=1e9,bX=-1e9,bY=-1e9;for(const p of out){bx=Math.min(bx,p[0]);bX=Math.max(bX,p[0]);by=Math.min(by,p[1]);bY=Math.max(bY,p[1])}
+ const gr=g.createRadialGradient((bx+bX)/2,(by+bY)/2+3,1,(bx+bX)/2,(by+bY)/2,Math.max(bX-bx,bY-by)*.7);
+ if(bass){gr.addColorStop(0,'#2e2f35');gr.addColorStop(1,'#0c0c0e')}else{gr.addColorStop(0,'#f6b13a');gr.addColorStop(.55,'#c4561a');gr.addColorStop(1,'#3b1206')}
+ poly(out,front?gr:(bass?'#141416':'#5a3216'),'rgba(0,0,0,.6)',.7);
+ const neckLen=bass?.92:.68,n0=.6,n1=n0+neckLen;
+ poly([wp(-.025,n0),wp(.025,n0),wp(.022,n1),wp(-.022,n1)],front?'#2b1a10':'#6b4426','rgba(0,0,0,.5)',.5);
+ const hd=[wp(-.035,n1),wp(.04,n1),wp(.05,n1+.14),wp(-.02,n1+.16)];poly(hd,bass?'#141416':'#e8dcc4','rgba(0,0,0,.55)',.5);
+ for(let i=0;i<(bass?4:6);i++){const q=wp(i%2?.055:-.04,n1+.03+Math.floor(i/2)*.045);g.fillStyle='#cfd6de';g.fillRect(q[0]-.8,q[1]-.8,1.6,1.6)}
+ if(front){if(bass){poly([wp(-.15,.3),wp(.0,.24),wp(.1,.36),wp(.02,.52),wp(-.12,.48)],'#f1eee6','rgba(0,0,0,.3)',.4)}
+  else{poly([wp(.02,.24),wp(.15,.3),wp(.13,.44),wp(.04,.46)],'#f1eee6','rgba(0,0,0,.3)',.4)}
+  for(const h of (bass?[.4,.5]:[.34,.43,.52]))poly([wp(-.045,h),wp(.045,h),wp(.045,h+.03),wp(-.045,h+.03)],'#1d1d20');
+  for(let i=0;i<(bass?4:6);i++){const du=(i-(bass?1.5:2.5))*.008;line(wp(du,.27),wp(du*.8,n1),'rgba(235,238,242,.3)',.25)}
+  const br=[wp(-.05,.25),wp(.05,.25),wp(.05,.28),wp(-.05,.28)];poly(br,'#9aa5b2')}}
+// clavier sur stand en X double : croisillons, clavier détaillé, molettes, pupitre, câble jack
+function drawKeys(x,y,z,w,dd,r){const f=F[r],U=[-f[1],f[0]],cx=x+w/2,cy=y+dd/2,L2=(u,v,h)=>P(cx+U[0]*u+f[0]*v,cy+U[1]*u+f[1]*v,z+h);
+ for(const u of [-.55,.55]){line(L2(u-.18,-.22,0),L2(u+.18,.22,.78),'#26282d',2.6);line(L2(u+.18,-.22,0),L2(u-.18,.22,.78),'#26282d',2.6);line(L2(u-.18,-.22,0),L2(u+.18,.22,.78),'#6b7480',.7)}
+ line(L2(-.55,0,.39),L2(.55,0,.39),'#26282d',1.6);
+ const kb=(u0,u1,v0,v1,h0,h1)=>[L2(u0,v0,h0),L2(u1,v0,h0),L2(u1,v1,h1),L2(u0,v1,h1)];
+ const back=f[0]*SX+f[1]*SY<0;
+ // caisse
+ const top=[L2(-.82,-.2,.9),L2(.82,-.2,.9),L2(.82,.2,.9),L2(-.82,.2,.9)];
+ poly([L2(-.82,.2,.8),L2(.82,.2,.8),L2(.82,.2,.9),L2(-.82,.2,.9)],'#18191c','rgba(0,0,0,.6)',.5);poly([L2(-.82,-.2,.8),L2(.82,-.2,.8),L2(.82,-.2,.9),L2(-.82,-.2,.9)],'#141518','rgba(0,0,0,.6)',.5);
+ for(const s of [-1,1])poly([L2(s*.82,-.2,.8),L2(s*.82,.2,.8),L2(s*.82,.2,.9),L2(s*.82,-.2,.9)],'#101113','rgba(0,0,0,.6)',.5);
+ poly(top,'#1c1d21','rgba(0,0,0,.6)',.5);
+ // touches blanches + noires
+ const k0=-.62,k1=.78,n=36;poly([L2(k0,-.02,.905),L2(k1,-.02,.905),L2(k1,.18,.905),L2(k0,.18,.905)],'#f4f2ec');
+ for(let i=1;i<n;i++){const u=k0+(k1-k0)*i/n;line(L2(u,-.02,.906),L2(u,.18,.906),'rgba(0,0,0,.35)',.4)}
+ for(let i=0;i<n-1;i++){const m=i%7;if(m===2||m===6)continue;const u=k0+(k1-k0)*(i+1)/n;poly([L2(u-.008,-.02,.91),L2(u+.008,-.02,.91),L2(u+.008,.08,.91),L2(u-.008,.08,.91)],'#141416')}
+ // molettes pitch/modulation + écran
+ for(const u of [-.75,-.69])poly(kb(u-.015,u+.015,-.02,.14,.905,.905),'#3a3d44','#000',.4);
+ poly(kb(-.3,.1,-.17,-.06,.905,.905),'#0f2533','#000',.4);for(let i=0;i<5;i++){const q=L2(.2+i*.07,-.12,.905);g.fillStyle='#2a2c31';g.beginPath();g.arc(q[0],q[1],1,0,7);g.fill()}
+ // pupitre incliné + câble jack
+ poly([L2(-.35,-.24,.92),L2(.35,-.24,.92),L2(.35,-.3,1.22),L2(-.35,-.3,1.22)],back?'#26282d':'#1b1c20','rgba(0,0,0,.6)',.5);
+ g.strokeStyle='#0a0b0d';g.lineWidth=1.3;g.beginPath();const j0=L2(.8,-.2,.85),j1=L2(.95,-.4,.3),j2=L2(1.0,-.5,0);g.moveTo(...j0);g.quadraticCurveTo(j1[0],j1[1],j2[0],j2[1]);g.stroke()}
 function drawLA(it,d,x,y,z,r){
  const f=F[r],U=[-f[1],f[0]],cx=x+.5,cy=y+.5,top=z+d.h;
  const W=.86,DD=.5,H=.255,ang=[0,1,2.5,4.5,7,10.5,15];
@@ -997,7 +1085,10 @@ function prism(x,y,z,w,d,h,fill,stroke,lw){const t=[P(x,y,z+h),P(x+w,y,z+h),P(x+
  poly([P(x,yy,z),P(x+w,yy,z),P(x+w,yy,z+h),P(x,yy,z+h)],fill,stroke,lw);poly([P(xx,y,z),P(xx,y+d,z),P(xx,y+d,z+h),P(xx,y,z+h)],fill,stroke,lw);poly(t,fill,stroke,lw)}
 function footprint(x,y,z,w,d,col,lw,fa){poly([P(x,y,z),P(x+w,y,z),P(x+w,y+d,z),P(x,y+d,z)],col.replace(/[\d.]+\)$/,(fa||.18)+')'),col,lw||2)}
 // ombre douce sous les objets posés (ancrage au sol)
-function dropShadow(it){const L=layerOf(it);if(L==='air'||L==='hang'||L==='hoist'||L==='cov')return;const w=fw(it),d=fd(it),h=D[it.t].h;
+function dropShadow(it){const L=layerOf(it);if(L==='air'||L==='hang'||L==='hoist'||L==='cov')return;
+ if(['drums','mic','gtrstand','bassstand','keys'].includes(it.t)){const cx=it.x+fw(it)/2,cy=it.y+fd(it)/2,z=it.z+.005,f=F[it.r],U=[f[1],-f[0]],Lq=(u,v)=>[cx+U[0]*u+f[0]*v,cy+U[1]*u+f[1]*v];
+  const pts=it.t==='drums'?[[0,.12,.42],[-.32,-.22,.2],[.46,-.22,.22],[0,-.6,.2],[-.62,-.12,.18],[-.5,.38,.18],[.6,.22,.18]]:it.t==='keys'?[[-.55,0,.3],[.55,0,.3]]:it.t==='mic'?[[0,0,.2]]:[[0,-.05,.25]];
+  for(const[u,v,rr] of pts){const q=Lq(u,v);softShadow(q[0],q[1],z,rr)}return}const w=fw(it),d=fd(it),h=D[it.t].h;
  const o=Math.min(.45,.1+h*.12),q0=unrotW(0,0),q1=unrotW(o,-o*.35),x=it.x+.06+q1[0]-q0[0],y=it.y+.06+q1[1]-q0[1],z=it.z+.005,ww=w-.12,ddd=d-.12;
  poly([P(x,y,z),P(x+ww,y,z),P(x+ww,y+ddd,z),P(x,y+ddd,z)],'rgba(10,12,18,.28)')}
 // ================= RENDU PRINCIPAL (vectoriel lisse HD) =================
