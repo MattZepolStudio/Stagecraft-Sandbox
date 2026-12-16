@@ -105,6 +105,7 @@ body.showing #cats,body.showing #bar,body.showing #dock,body.showing #info{displ
 <div id="bar" class="panel"><button class="arr" id="aL">◀</button><div id="items"></div><button class="arr" id="aR">▶</button></div>
 <div id="info" class="panel"><h3 id="iN"></h3><p id="iD"></p><div class="st" id="iS"></div></div>
 <div id="dock" class="panel">
+  <button class="tb on" id="bHand" title="Ranger l'outil / sélectionner (Échap)" data-k="Esc"><svg viewBox="0 0 24 24" fill="#e8eef5" stroke="#12161f" stroke-width="1.2" stroke-linejoin="round"><path d="M6 3l13 9-6 1 3.5 6.5-2.6 1.4-3.5-6.6L6 18z"/></svg></button>
   <button class="tb" id="bRot" title="Rotation (R)" data-k="R"><svg viewBox="0 0 24 24" fill="none" stroke="#e8eef5" stroke-width="2.4"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M18 2v5h-5"/></svg></button>
   <button class="tb" id="bDel" title="Supprimer (Suppr)" data-k="Del"><svg viewBox="0 0 24 24" fill="none" stroke="#ff8a80" stroke-width="2.2"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v8M14 10v8"/></svg></button>
   <button class="tb on" id="bGrid" title="Grille (G)" data-k="G"><svg viewBox="0 0 24 24" fill="none" stroke="#e8eef5" stroke-width="1.8"><path d="M12 3 22 8 12 13 2 8zM2 8v0M7 5.5l10 5M17 5.5l-10 5"/></svg></button>
@@ -167,7 +168,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='2.1.0';
+const VERSION='2.2.0';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -412,20 +413,27 @@ function pushUndo(){undoStack.push(snap());if(undoStack.length>60)undoStack.shif
 function restore(js){try{const o=JSON.parse(js);items=(o.items||[]).filter(i=>D[i.t]);cables=o.cables||[];nid=o.nid||items.reduce((m,i)=>Math.max(m,i.id),0)+1;sel=null;recomputeZ();changed(false)}catch(e){toast('Sauvegarde illisible')}}
 function fixRamps(){let ch=false;for(const it of items){if(it.t!=='ramp')continue;const isR=(a,b)=>at('cov',a,b);const h=isR(it.x-1,it.y)||isR(it.x+1,it.y),v=isR(it.x,it.y-1)||isR(it.x,it.y+1);const nr=v&&!h?1:h&&!v?0:it.r;if(nr%2!==it.r%2){it.r=nr;ch=true}}if(ch)rebuild()}
 function changed(save=true){rebuild();fixRamps();computeStats();if(save){try{localStorage.setItem('stagecraft-auto',snap())}catch(e){}}}
-function undo(){if(!undoStack.length){toast('Rien à annuler');return}restore(undoStack.pop());try{localStorage.setItem('stagecraft-auto',snap())}catch(e){}}
+function undo(){lastPlaced=null;if(!undoStack.length){toast('Rien à annuler');return}restore(undoStack.pop());try{localStorage.setItem('stagecraft-auto',snap())}catch(e){}}
 
 // ================= ACTIONS =================
 let tTimer;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tTimer);tTimer=setTimeout(()=>t.classList.remove('on'),2200)}
+let lastPlaced=null,lastTouch=false; // dernier objet posé avec l'outil en main
 function placeGhost(){
  if(!ghost)return;if(!ghost.ok){toast(ghost.why||'Placement impossible');return}
  if(budgetLeft()<D[ghost.t].cost){toast('Budget insuffisant');return}
- pushUndo();addItem(ghost);changed();computeGhost();
+ pushUndo();lastPlaced=addItem(ghost);changed();computeGhost();
 }
-function deleteSel(){if(!sel)return;pushUndo();items=items.filter(i=>i!==sel);cables=cables.filter(c=>c.a!==sel.id&&c.b!==sel.id);sel=null;recomputeZ();changed();showInfo()}
+function deleteItem(it){if(!it)return;pushUndo();items=items.filter(i=>i!==it);cables=cables.filter(c=>c.a!==it.id&&c.b!==it.id);if(sel===it)sel=null;if(lastPlaced===it)lastPlaced=null;recomputeZ();changed();showInfo();computeGhost()}
+function deleteSel(){if(sel)deleteItem(sel);else if(tool&&lastPlaced&&items.includes(lastPlaced))deleteItem(lastPlaced)}
+function rotItem(it){const nr=(it.r+1)%4;const c=canPlace(it.t,it.x,it.y,nr,it);if(!c.ok){toast('Pas la place pour tourner');return false}pushUndo();it.r=nr;it.z=c.z;it.mode=c.mode;changed();return true}
 function rotate(){
- if(sel&&D[sel.t].rot){const nr=(sel.r+1)%4;const c=canPlace(sel.t,sel.x,sel.y,nr,sel);if(c.ok){pushUndo();sel.r=nr;sel.z=c.z;sel.mode=c.mode;changed()}else toast('Pas la place pour tourner');return}
+ if(sel&&D[sel.t].rot){rotItem(sel);return}
+ // outil en main : l'objet qu'on vient de poser tourne en même temps que l'aperçu
+ const lp=tool&&lastPlaced&&items.includes(lastPlaced)&&D[lastPlaced.t].rot&&(lastTouch||!ghost||!ghost.ok)?lastPlaced:null;
+ if(lp){if(rotItem(lp))curRot=lp.r;manualRot=true;computeGhost();return}
  curRot=(curRot+1)%4;manualRot=true;computeGhost();
 }
+function dropTool(){tool=null;cableStart=null;ghost=null;lastPlaced=null;renderItems();showInfo()}
 function cableTap(it){
  if(!it){cableStart=null;return}
  if(!cableStart){cableStart=it;toast('Touche maintenant le second équipement');return}
@@ -869,6 +877,7 @@ function render(){
  ID(); const vg=mg.createRadialGradient(cv.width/2,cv.height*.45,Math.min(cv.width,cv.height)*.35,cv.width/2,cv.height*.45,Math.max(cv.width,cv.height)*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.35)');mg.fillStyle=vg;mg.fillRect(0,0,cv.width,cv.height);
 }
 function editOverlays(){
+ if(tool&&lastPlaced&&items.includes(lastPlaced)){const it=lastPlaced;footprint(it.x,it.y,it.z,fw(it),fd(it),'rgba(143,208,255,1)',1.5)}
  if(sel){const w=fw(sel),d=fd(sel);footprint(sel.x,sel.y,sel.z,w,d,'rgba(255,207,63,1)',2.5);const top=P(sel.x+w/2,sel.y+d/2,sel.z+D[sel.t].h+.3);g.fillStyle='#ffcf3f';g.beginPath();g.moveTo(top[0],top[1]);g.lineTo(top[0]-6,top[1]-10);g.lineTo(top[0]+6,top[1]-10);g.fill()}
  if(cableStart){const a=cableStart;footprint(a.x,a.y,a.z,fw(a),fd(a),'rgba(255,159,10,1)',2.5);if(hover){const A=P(a.x+fw(a)/2,a.y+fd(a)/2,a.z);g.setLineDash([5,4]);line(A,[hover.wx,hover.wy],'#ff9f0a',2);g.setLineDash([])}}
  if(ghost){const d=D[ghost.t],w=ghost.r%2?d.d:d.w,dd=ghost.r%2?d.w:d.d;const col=ghost.ok?'rgba(79,179,232,1)':'rgba(255,90,79,1)';
@@ -896,17 +905,18 @@ function thumb(t){const c=document.createElement('canvas');c.width=144;c.height=
 const thumbs={};
 function renderCats(){$('cats').innerHTML=CATS.map(c=>`<button class="cat${c.id===cat?' on':''}" data-c="${c.id}">${c.ic}<span>${c.n}</span></button>`).join('');
  for(const b of document.querySelectorAll('.cat'))b.onclick=()=>{cat=b.dataset.c;renderCats();renderItems()}}
-function renderItems(){const box=$('items');box.innerHTML='';
+function renderItems(){const box=$('items');box.innerHTML='';$('bHand').classList.toggle('on',!tool);
  for(const k in D){const d=D[k];if(d.c!==cat)continue;const b=document.createElement('button');b.className='it'+(tool===k?' on':'');b.dataset.t=k;
   thumbs[k]=thumbs[k]||thumb(k);const cc=document.createElement('canvas');cc.width=144;cc.height=120;cc.getContext('2d').drawImage(thumbs[k],0,0);b.appendChild(cc);
   const sp=document.createElement('span');sp.textContent=d.n;b.appendChild(sp);const em=document.createElement('em');em.textContent=d.tool?d.cpm+' €/m':fmt(d.cost)+' €';b.appendChild(em);
-  b.onclick=()=>{tool=tool===k?null:k;manualRot=false;sel=null;cableStart=null;renderItems();showInfo();computeGhost()};box.appendChild(b)}}
+  b.onclick=()=>{tool=tool===k?null:k;manualRot=false;lastPlaced=null;sel=null;cableStart=null;renderItems();showInfo();computeGhost()};box.appendChild(b)}}
 function showInfo(){const k=tool||(sel&&sel.t);const el=$('info');if(!k){el.style.display='none';return}const d=D[k];el.style.display='block';
  $('iN').textContent=(sel&&!tool?'Sélection : ':'')+d.n;$('iD').textContent=d.desc||'';
  const st=[];if(d.cost)st.push(fmt(d.cost)+' €');if(d.kw)st.push(d.kw+' kW');if(d.kg)st.push(d.kg+' kg');if(d.cap)st.push('+'+d.cap+' kW');if(d.sup)st.push('porte '+d.sup+' kg');if(d.w)st.push(d.w+'×'+d.d+' m');
  $('iS').textContent=st.join(' · ')}
 $('aL').onclick=()=>$('items').scrollBy({left:-220,behavior:'smooth'});$('aR').onclick=()=>$('items').scrollBy({left:220,behavior:'smooth'});
-$('bRot').onclick=rotate;$('bDel').onclick=()=>{if(sel)deleteSel();else toast('Sélectionne un objet (sans outil actif)')};
+$('bRot').onclick=rotate;$('bDel').onclick=()=>{if(sel||(tool&&lastPlaced&&items.includes(lastPlaced)))deleteSel();else toast('Touche la main, puis l’objet à supprimer')};
+$('bHand').onclick=()=>{const had=!!tool;dropTool();if(had)toast('Outil rangé : touche un objet pour le sélectionner')};
 $('bGrid').onclick=()=>{showGrid=!showGrid;$('bGrid').classList.toggle('on',showGrid)};
 $('bDb').onclick=()=>{showDb=!showDb;$('bDb').classList.toggle('on',showDb);if(showDb&&!items.some(i=>i.t==='linearray'))toast('Aucun line array placé')};
 $('bUndo').onclick=undo;
@@ -943,13 +953,13 @@ function fit(){lastMode=layoutMode();const x0=-GH*TW/2,x1=GW*TW/2,y0=-(TZ+3.5)*Z
 addEventListener('resize',()=>{resize();if(layoutMode()!==lastMode)fit()});
 const ptrs=new Map();let drag=null,pinch=null;
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+cv.addEventListener('pointerdown',e=>{lastTouch=e.pointerType!=='mouse';cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,my:(a.y+b.y)/2,z:cam.z,cx:cam.x,cy:cam.y};drag=null;return}
  const[wx,wy]=toWorld(e.clientX,e.clientY);hover={wx,wy};computeGhost();
  drag={sx:e.clientX,sy:e.clientY,cx:cam.x,cy:cam.y,moved:false,btn:e.button,mouse:e.pointerType==='mouse',paint:e.pointerType==='mouse'&&e.button===0&&tool&&D[tool].paint&&!showing,painted:new Set()};
  if(drag.paint){pushUndo();paintAt()}
 });
-function paintAt(){if(ghost&&ghost.ok){const k=ghost.x+','+ghost.y;if(!drag.painted.has(k)&&budgetLeft()>=D[ghost.t].cost){addItem(ghost);drag.painted.add(k);changed();computeGhost()}}}
+function paintAt(){if(ghost&&ghost.ok){const k=ghost.x+','+ghost.y;if(!drag.painted.has(k)&&budgetLeft()>=D[ghost.t].cost){lastPlaced=addItem(ghost);drag.painted.add(k);changed();computeGhost()}}}
 cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(p){p.x=e.clientX;p.y=e.clientY}
  if(pinch&&ptrs.size===2){const[a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;const nz=Math.max(.3,Math.min(3,pinch.z*d/pinch.d));
   cam.z=nz;cam.x=mx-(pinch.mx-pinch.cx)*nz/pinch.z;cam.y=my-(pinch.my-pinch.cy)*nz/pinch.z;return}
@@ -972,7 +982,7 @@ cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){hover=null;gh
 cv.addEventListener('wheel',e=>{e.preventDefault();const nz=Math.max(.3,Math.min(3,cam.z*Math.exp(-e.deltaY*.0015)));cam.x=e.clientX-(e.clientX-cam.x)*nz/cam.z;cam.y=e.clientY-(e.clientY-cam.y)*nz/cam.z;cam.z=nz;if(hover){const[wx,wy]=toWorld(e.clientX,e.clientY);hover={wx,wy};computeGhost()}},{passive:false});
 addEventListener('keydown',e=>{if(document.querySelector('.modal.open'))return;const k=e.key.toLowerCase();
  if(k==='r')rotate();else if(k==='delete'||k==='backspace'){e.preventDefault();deleteSel()}else if(k==='g')$('bGrid').click();
- else if(k==='escape'){tool=null;sel=null;cableStart=null;ghost=null;renderItems();showInfo()}else if(k==='z'&&(e.ctrlKey||e.metaKey)){e.preventDefault();undo()}
+ else if(k==='escape'){sel=null;dropTool()}else if(k==='z'&&(e.ctrlKey||e.metaKey)){e.preventDefault();undo()}
  else if(k===' '&&!e.repeat){e.preventDefault();$('show').click()}});
 
 // ================= PLEIN ÉCRAN & APPLICATION =================
