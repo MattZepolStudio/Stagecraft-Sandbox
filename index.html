@@ -148,7 +148,7 @@ body.showing #showHud{display:flex}
 </style>
 <div id="toast"></div>
 <div id="placeBar"><button id="pbRot" title="Tourner"><svg viewBox="0 0 24 24" fill="none" stroke="#1b1200" stroke-width="2.6"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M18 2v5h-5"/></svg></button><button id="pbOk">Poser ici</button></div>
-<div id="showHud" class="panel"><div><div id="stars">★★★☆☆</div><div id="verdict"></div></div><button class="tb" id="bMute" title="Son"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z" fill="#e8eef5"/><path id="muteWave" d="M16 8q3 4 0 8" stroke="#e8eef5" stroke-width="2" fill="none"/></svg></button></div>
+<div id="showHud" class="panel"><div><div id="stars">★★★☆☆</div><div id="verdict"></div></div><button class="tb" id="bMute" title="Son"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z" fill="#e8eef5"/><path id="muteWave" d="M16 8q3 4 0 8" stroke="#e8eef5" stroke-width="2" fill="none"/></svg></button><button class="tb" id="bCamShow" title="Changer d'angle de caméra (Q / E)"><svg viewBox="0 0 24 24" fill="none" stroke="#e8eef5" stroke-width="2"><path d="M4 9l8-4 8 4-8 4z"/><path d="M4 9v6l8 4 8-4V9"/><path d="M20 3.5a4 4 0 0 1-3 4" stroke="#ffcf3f"/><path d="M17.5 2.2l2.6 1.3-1.3 2.6" stroke="#ffcf3f"/></svg></button></div>
 
 <div class="modal" id="mWelcome"><div class="card panel">
   <h2>Stagecraft Sandbox <span class="ver"></span></h2>
@@ -177,7 +177,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.3.3';
+const VERSION='3.3.4';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -488,7 +488,7 @@ function rotateCam(d){const[wx,wy]=toWorld(VW/2,VH/2);const[fx,fy]=tileAt(wx,wy,
  try{const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);camFade={c,t:T}}catch(e){}
  camA=(camA+d+4)%4;setView();order=null;const p=P(fx,fy,0);cam.x=VW/2-p[0]*cam.z;cam.y=VH/2-p[1]*cam.z;
  $('bCam').dataset.k=CAMS[camA];if(ghost&&hover)computeGhost();toast('Vue '+CAMN[camA])}
-$('bCam').onclick=()=>rotateCam(1);
+$('bCam').onclick=()=>rotateCam(1);$('bCamShow').onclick=()=>rotateCam(1);
 function dropTool(){tool=null;cableStart=null;ghost=null;lastPlaced=null;renderItems();showInfo()}
 function cableTap(it){
  if(!it){cableStart=null;return}
