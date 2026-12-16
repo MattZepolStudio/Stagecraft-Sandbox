@@ -195,7 +195,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.6.1';
+const VERSION='3.7.0';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -256,6 +256,7 @@ const D={
  imag:{n:'Écran IMAG',c:'video',w:2,d:1,h:1.9,cost:4500,kw:1.5,kg:90,m:'hang',rot:1,desc:'Écran LED de rappel suspendu sous un pont (à côté des line arrays), idéalement avec un moteur : gros plans des musiciens en direct pendant le show.'},
  bcam:{n:'Caméra broadcast',c:'video',w:1,d:1,h:1.8,cost:3500,kw:.25,m:'surface',rot:1,desc:'Caméra sur trépied lourd avec son cadreur, en fosse ou en régie. La flèche indique l’objectif. À relier à la régie vidéo (câble SDI).'},
  dolly:{n:'Caméra sur rail',c:'video',w:4,d:1,h:1.2,cost:5000,kw:.4,m:'ground',rot:1,desc:'Travelling au sol devant la scène : le chariot glisse pendant le show. À relier à la régie vidéo (câble SDI).'},
+ shoulder:{n:'Cadreur caméra épaule',c:'video',w:1,d:1,h:1.85,cost:2500,kw:.1,m:'surface',rot:1,desc:'Cadreur mobile avec caméra ENG à l’épaule : en fosse, en coulisses ou sur le plateau. La flèche indique son cadrage. À relier à la régie vidéo (câble SDI).'},
  vidreg:{n:'Régie vidéo',c:'video',w:2,d:1,h:1.7,cost:6000,kw:1.2,m:'surface',rot:1,desc:'Serveur média, mélangeur et mur de 4 moniteurs multi-view. Les caméras s’y raccordent en SDI / fibre.'},
  sdi:{n:'Câble SDI / fibre',c:'video',tool:'sdi',cpm:6,desc:'Outil : touche une caméra puis la régie vidéo pour envoyer son image.'},
  flight:{n:'Flight case',c:'deco',w:1,d:1,h:.8,cost:150,m:'surface',paint:1,desc:'Pour habiller les coulisses.'},
@@ -445,7 +446,7 @@ function computeStats(){
  const foh=items.filter(i=>i.t==='foh');
  if(foh.length&&!foh.some(f=>cables.some(c=>c.type==='snake'&&(c.a===f.id||c.b===f.id))))s.warn.push(['Régie façade non reliée (multipaire)',6]);
  if(!foh.length&&has('linearray'))s.warn.push(['Pas de régie façade pour mixer',5]);
- const vr=items.filter(i=>i.t==='vidreg'),vcam=items.filter(i=>i.t==='bcam'||i.t==='dolly'),vlink=c=>cables.some(k=>k.type==='sdi'&&((k.a===c.id&&vr.some(v=>v.id===k.b))||(k.b===c.id&&vr.some(v=>v.id===k.a))));
+ const vr=items.filter(i=>i.t==='vidreg'),vcam=items.filter(i=>i.t==='bcam'||i.t==='dolly'||i.t==='shoulder'),vlink=c=>cables.some(k=>k.type==='sdi'&&((k.a===c.id&&vr.some(v=>v.id===k.b))||(k.b===c.id&&vr.some(v=>v.id===k.a))));
  s.vcams=vcam.filter(vlink).length;
  if(vcam.length&&!vr.length)s.warn.push(['Caméras sans régie vidéo',3]);else if(vcam.some(c=>!vlink(c)))s.warn.push(['Caméra non reliée à la régie vidéo (câble SDI)',3]);
  if(has('imag')&&!vr.length)s.warn.push(['Écran IMAG sans régie vidéo',2]);
@@ -560,7 +561,7 @@ function buildExample(){
  for(const x of [5,6,13,14])put('sub',x,11,0);
  for(let x=2;x<=17;x++)put('barrier',x,12,0);
  for(const x of [7,11,16])put('security',x,11,0);
- put('imag',1,11,0);put('imag',17,11,0);put('hoist',1,11);put('hoist',18,11);const cam1=put('bcam',12,11,2),cam2=put('bcam',7,19,2),dl=put('dolly',10,10,2),vr=put('vidreg',11,19,2);
+ put('imag',1,11,0);put('imag',17,11,0);put('hoist',1,11);put('hoist',18,11);const sh1=put('shoulder',15,10,2),cam1=put('bcam',12,11,2),cam2=put('bcam',7,19,2),dl=put('dolly',10,10,2),vr=put('vidreg',11,19,2);
  for(let y=10;y<=18;y++)put('ramp',9,y,1);
  const foh=put('foh',8,19,2);const ld=put('lightdesk',10,19,2);
  put('gtrstand',4,6,0);put('bassstand',15,6,0);const mon=put('mon',17,6,1);put('stairs',16,5,3);
@@ -568,7 +569,7 @@ function buildExample(){
  for(const[x,y] of [[1,1],[2,1],[1,2],[5,1],[6,1],[0,5],[0,6]])put('flight',x,y);
  const gt=items.find(i=>i.t==='gtramp');
  const C=(a,b,type)=>{if(a&&b){const len=Math.max(2,Math.hypot(a.x-b.x,a.y-b.y));cables.push({a:a.id,b:b.id,type,cost:Math.round(len*D[type].cpm)})}};
- for(const k of [cam1,cam2,dl])if(k&&vr)C(k,vr,'sdi');C(foh,mon,'snake');C(ld,mon,'snake');C(gen,dis,'power');C(dis,mon,'power');C(dis,gt,'power');C(dis,ar1,'power');
+ for(const k of [cam1,cam2,dl,sh1])if(k&&vr)C(k,vr,'sdi');C(foh,mon,'snake');C(ld,mon,'snake');C(gen,dis,'power');C(dis,mon,'power');C(dis,gt,'power');C(dis,ar1,'power');
  sel=null;undoStack=[];changed();fit();
 }
 
@@ -659,6 +660,7 @@ function drawItem(it){
  case'drape':drawDrape(it);break;
  case'bcam':drawBcam(it);break;
  case'dolly':drawDolly(it);break;
+ case'shoulder':drawShoulder(it);break;
  case'vidreg':drawVidreg(it);break;
  case'imag':{const ev=r%2===0,top=TZ-.35,z0=top-1.5;const b=ev?[x+.06,y+.44,z0,w-.12,.12,1.5]:[x+.44,y+.06,z0,.12,dd-.12,1.5];
   for(const k of [.12,.88]){const pa=ev?[x+w*k,y+.5]:[x+.5,y+dd*k];line(P(pa[0],pa[1],TZ),P(pa[0],pa[1],top),'#9aa4ae',1.3)}
@@ -1434,6 +1436,7 @@ function person(x,y,z,o){
  const st=o.hs||'short';
  const backHair=()=>{if(st==='long'||st==='rocker'){const w=st==='rocker'?6.2:5,d=st==='rocker'?11:8.5;path([['M',hx-w,hy-1],['Q',hx-w-.4,hy+d*.6,hx-w*.7,hy+d],['Q',hx,hy+d+1.6,hx+w*.7,hy+d],['Q',hx+w+.4,hy+d*.6,hx+w,hy-1],['Q',hx,hy-6,hx-w,hy-1]],hair)}
   if(st==='afro'){const pts=[];for(let i=0;i<14;i++){const a=i/14*6.283,r=6.6+((i%2)?.7:0);pts.push(['L',hx+Math.cos(a)*r,hy-1.8+Math.sin(a)*r*.95])}pts[0][0]='M';path(pts,hair)}
+  if(st==='capback'&&front)path([['M',hx-3.6,hy-5.4],['Q',hx,hy-9.6,hx+3.6,hy-5.4],['L',hx+3,hy-4.6],['Q',hx,hy-7.4,hx-3,hy-4.6]],sh(o.hat||'#1b1d22',-.2));
   if(st==='pony'&&!front)path([['M',hx-1.2,hy-1],['Q',hx-1.6,hy+5,hx,hy+8.5],['Q',hx+1.6,hy+5,hx+1.2,hy-1]],hair)};
  const head=()=>{g.beginPath();g.ellipse(X(hx),Y(hy),4.1*s,4.9*s,0,0,7);g.fillStyle=skin;g.fill();g.strokeStyle=OLP;g.lineWidth=1*s;g.stroke();
   const sd=front?-tn:tn;path([['M',hx+sd*.6,hy-4.8],['Q',hx+sd*4.6,hy-4,hx+sd*4.1,hy+.4],['Q',hx+sd*3.8,hy+4.4,hx+sd*.6,hy+4.8],['Q',hx+sd*2.6,hy,hx+sd*.6,hy-4.8]],'rgba(0,0,0,.2)',null);
@@ -1444,6 +1447,7 @@ function person(x,y,z,o){
   if(!front){ // vu de dos : les cheveux couvrent l'arrière du crâne
    if(st==='buzz'){g.beginPath();g.ellipse(X(hx),Y(hy-.8),4.2*s,4.3*s,0,0,7);g.fillStyle=rgba(hex3(hair),.55);g.fill();return}
    if(st==='mohawk'){path([['M',hx-1.1,hy-5],['L',hx-1,hy+3.6],['L',hx+1,hy+3.6],['L',hx+1.1,hy-5],['L',hx,hy-8.5]],hair);return}
+   if(st==='capback'){path([['M',hx-4.4,hy-.2],['Q',hx-4.8,hy-6.8,hx,hy-6.6],['Q',hx+4.8,hy-6.8,hx+4.4,hy-.2]],o.hat||'#1b1d22');path([['M',hx-1.4,hy-3],['L',hx+1.4,hy-3],['L',hx+1.4,hy-1.6],['L',hx-1.4,hy-1.6]],'#d9dde2',null);g.beginPath();g.ellipse(X(hx),Y(hy+.4),4.2*s,1.8*s,0,0,Math.PI);g.fillStyle=sh(o.hat||'#1b1d22',-.25);g.fill();g.strokeStyle=OLP;g.lineWidth=.8*s;g.stroke();path([['M',hx-3.6,hy+.6],['L',hx+3.6,hy+.6],['L',hx+3,hy+3.2],['L',hx-3,hy+3.2]],hair,null);return}
    if(st==='beanie'){path([['M',hx-4.4,hy-.4],['Q',hx-4.8,hy-7.4,hx,hy-7.2],['Q',hx+4.8,hy-7.4,hx+4.4,hy-.4]],o.hat||'#8a1c24');path([['M',hx-4.5,hy-1.6],['L',hx+4.5,hy-1.6],['L',hx+4.4,hy+.4],['L',hx-4.4,hy+.4]],sh(o.hat||'#8a1c24',-.25));path([['M',hx-3.8,hy+.4],['L',hx+3.8,hy+.4],['L',hx+3,hy+3],['L',hx-3,hy+3]],hair,null);return}
    path([['M',hx-4.3,hy+1.6],['Q',hx-4.9,hy-6.6,hx,hy-6.3],['Q',hx+4.9,hy-6.6,hx+4.3,hy+1.6],['Q',hx,hy+(st==='short'||st==='pony'?3.4:4.8),hx-4.3,hy+1.6]],hair);
    if(st==='long'||st==='rocker'){const w=st==='rocker'?6:4.8,d=st==='rocker'?11:8.5;path([['M',hx-w,hy],['Q',hx-w,hy+d*.7,hx-w*.6,hy+d],['L',hx+w*.6,hy+d],['Q',hx+w,hy+d*.7,hx+w,hy],['Q',hx,hy-3,hx-w,hy]],hair)}
@@ -1453,6 +1457,7 @@ function person(x,y,z,o){
   const fr=tn*1.2;
   if(st==='buzz'){path([['M',hx-4.1,hy-1.4],['Q',hx-4.2,hy-5.6,hx,hy-5.3],['Q',hx+4.2,hy-5.6,hx+4.1,hy-1.4],['Q',hx,hy-3.6,hx-4.1,hy-1.4]],rgba(hex3(hair),.7),null);return}
   if(st==='mohawk'){path([['M',hx-1.3,hy-4.4],['L',hx-1.6+fr*.3,hy-9.4],['L',hx-.3,hy-6.4],['L',hx+.4+fr*.3,hy-10.4],['L',hx+1,hy-6.6],['L',hx+1.9+fr*.3,hy-8.8],['L',hx+1.4,hy-4.4]],hair);return}
+  if(st==='capback'){path([['M',hx-4.5,hy-.8],['Q',hx-4.9,hy-7.6,hx,hy-7.4],['Q',hx+4.9,hy-7.6,hx+4.5,hy-.8],['Q',hx,hy-2.4,hx-4.5,hy-.8]],o.hat||'#1b1d22');return}
   if(st==='beanie'){path([['M',hx-4.5,hy-1.2],['Q',hx-4.9,hy-8,hx,hy-7.8],['Q',hx+4.9,hy-8,hx+4.5,hy-1.2]],o.hat||'#8a1c24');path([['M',hx-4.6,hy-2.6],['L',hx+4.6,hy-2.6],['L',hx+4.5,hy-.8],['L',hx-4.5,hy-.8]],sh(o.hat||'#8a1c24',-.25));return}
   if(st==='afro'){for(const[a,b,r] of [[-3,-4.6,2.4],[0,-5.6,2.6],[3,-4.6,2.4],[-4.2,-2,1.8],[4.2,-2,1.8]]){g.beginPath();g.arc(X(hx+a),Y(hy+b),r*s,0,7);g.fillStyle=hair;g.fill()}return}
   // courte / longue / queue de cheval / rock : calotte + frange
@@ -1490,12 +1495,13 @@ function person(x,y,z,o){
  legs();
  if(!front){ // de dos : bras vers l'avant (cachés) d'abord, puis buste
   if(o.role==='gtr'){const ns=ls;limb([[lean+ns*5,hipY-6],[lean+ns*13,hipY-15]],'#5a3a22',1.6);}
-  if(!armsUp&&o.role!=='drum'){for(const S of [Ls,Rs])arm(S,[S[0]*.5,shY+14],S[0]<0?1:-1)}
+  if(!armsUp&&o.role!=='drum'&&!o.boom){for(const S of [Ls,Rs])arm(S,[S[0]*.5,shY+14],S[0]<0?1:-1)}
   backHair();torso();if(o.role==='gtr'){const sh1=ls>0?Rs:Ls;limb([[sh1[0],sh1[1]],[-sh1[0]*.7,hipY-2]],'#1c1a17',1.5)}
   head();frontHair();
   if(armsUp){arm(Ls,[-8.5+(o.wave||0)*1.5,shY-17],1);arm(Rs,[8.5-(o.wave||0)*1.5,shY-17],-1)}
   else if(o.role==='drum'){for(const[k,tgt] of [[0,o._h1],[1,o._h2]]){const S=k?(ls>0?Ls:Rs):(ls>0?Rs:Ls);const H=tgt||[S[0]*1.6,shY+6];const h=arm(S,H,k?-1:1);const tip=[h[0]+(k?1:-1)*3,h[1]-9+(o._lift?o._lift[k]*-3:0)];line(pt(...h),pt(...tip),'#e8d4a6',1.1*s)}}
   else if(o.role==='sing'&&o.raise)arm(Rs,[9,shY-16+(o.wave||0)*2],-1);
+  else if(o.boom&&o._k1){arm(Ls,o._k1,1,{low:1});arm(Rs,o._k2,-1,{low:1})}
   rim();return}
  backHair();
  if(o.role==='drum'){torso();head();frontHair();
@@ -1517,7 +1523,8 @@ function person(x,y,z,o){
  else if(pose==='clap'){const c=(o.kick||0)>.5?0:2;arm(Ls,[-1.2-c,shY+4],-1);arm(Rs,[1.2+c,shY+4],1)}
  else{arm(Ls,[-7.4,hipY-1+(o.wave||0)*.6],-1);arm(Rs,[7.4,hipY-1-(o.wave||0)*.6],1)}
  if(o.phones){g.lineCap='round';g.strokeStyle=OLP;g.lineWidth=2.2*s;g.beginPath();g.ellipse(X(hx),Y(hy-.6),4.9*s,6*s,0,Math.PI+.15,2*Math.PI-.15);g.stroke();g.strokeStyle='#3a3f47';g.lineWidth=1.1*s;g.stroke();
-  for(const k of [-1,1]){g.beginPath();g.ellipse(X(hx+k*4.5),Y(hy+.4),1.5*s,2.3*s,0,0,7);g.fillStyle='#15171b';g.fill();g.strokeStyle=OLP;g.lineWidth=.8*s;g.stroke()}}
+  for(const k of [-1,1]){g.beginPath();g.ellipse(X(hx+k*4.5),Y(hy+.4),1.5*s,2.3*s,0,0,7);g.fillStyle='#15171b';g.fill();g.strokeStyle=OLP;g.lineWidth=.8*s;g.stroke()}
+  if(o.boom&&front){const k=-ls;g.lineCap='round';line(pt(hx+k*4.4,hy+1.4),pt(hx+tn*1.3,hy+3.4),OLP,1.6*s);line(pt(hx+k*4.4,hy+1.4),pt(hx+tn*1.3,hy+3.4),'#3a3f47',.7*s);dot(hx+tn*1.3,hy+3.4,.9,'#15171b')}}
  if(o.radio&&front){const rx=lean+(ls>0?-4.2:4.2);path([['M',rx-1,hipY-3],['L',rx+1,hipY-3],['L',rx+1,hipY+1.5],['L',rx-1,hipY+1.5]],'#202329');line(pt(rx+.6,hipY-3),pt(rx+.6,hipY-6),'#111',.6*s)}
  rim();
 }
@@ -1679,6 +1686,35 @@ function drawDolly(it){const f=F[it.r],W=D.dolly.w,cx=it.x+fw(it)/2,cy=it.y+fd(i
  {const a=rot(.06,-.18);R.custom([[p-.1,-.3,c1],[p+.15,-.1,Cz+.1]],()=>{const A=SP(a[0],a[1],Cz+.05),M=SP(p+.16,-.3,.45),B=SP(p+.1,-.2,c1);g.strokeStyle=OL;g.lineWidth=2;g.beginPath();g.moveTo(A[0],A[1]);g.bezierCurveTo(A[0]+8,A[1]+4,M[0]+6,M[1]-4,M[0],M[1]);g.quadraticCurveTo(M[0]-5,M[1]+6,B[0],B[1]);g.stroke();g.strokeStyle='#2a2e35';g.lineWidth=1;g.stroke()})}
  R.flush();
  if(showing){const t=SP(...rot(0,.05),Cz+.225);g.save();g.globalCompositeOperation='lighter';const gr=g.createRadialGradient(t[0],t[1],0,t[0],t[1],8);gr.addColorStop(0,'rgba(255,60,40,.9)');gr.addColorStop(1,'rgba(255,40,20,0)');g.fillStyle=gr;g.beginPath();g.arc(t[0],t[1],8,0,7);g.fill();g.restore()}}
+// --- cadreur caméra épaule (ENG) : personnage CREW + caméra 3D sur l'épaule droite
+function drawShoulder(it){const f0=F[it.r],cx=it.x+.5,cy=it.y+.5,z=it.z;
+ const sw=showing?Math.sin(T*.6+it.id)*.38+Math.sin(T*1.7+it.id*2)*.06:0,f=[f0[0]*Math.cos(sw)-f0[1]*Math.sin(sw),f0[0]*Math.sin(sw)+f0[1]*Math.cos(sw)],bob=showing?Math.sin(T*BPM/60*Math.PI)*.012:0;
+ if(!it._look){let sd=(it.id*6151+7919)%233280;const r=()=>(sd=(sd*9301+49297)%233280)/233280;const pk=a=>a[Math.floor(r()*a.length)];it._look={skin:pk(SKINS),hair:pk(HAIRS),hs:r()<.6?'capback':'buzz',hat:pk(['#1b1d22','#1d3d6b','#7a1b1b']),beard:r()<.4,ph:r()*6}}
+ const lk=it._look,R=Rig(cx,cy,z+bob,f),OL='#0b0d10',SP=(a,b,c)=>P(...R.Lw(a,b,c));
+ const CA=.17,C0=1.4;
+ // épaulière + boîtier
+ R.box(CA-.05,CA+.05,-.12,.08,C0-.04,C0,'#0e0f11',{top:'#1a1c20'});
+ R.box(CA-.065,CA+.065,-.2,.14,C0,C0+.17,'#1a1c20',{top:'#25282e',deco:v=>{for(const k of ['am','ap'])if(v[k]){R.rq(v[k],.1,.3,.9,.36,'#0e0f11');R.rq(v[k],.62,.55,.86,.78,'#2a2e35')}}});
+ // poignée de portage sur le dessus
+ R.custom([[CA-.02,-.12,C0+.17],[CA+.02,.1,C0+.26]],()=>{const a=SP(CA,-.1,C0+.17),b=SP(CA,-.08,C0+.24),c=SP(CA,.06,C0+.24),d=SP(CA,.08,C0+.17);g.strokeStyle=OL;g.lineWidth=2.6;g.lineJoin='round';g.beginPath();g.moveTo(...a);g.lineTo(...b);g.lineTo(...c);g.lineTo(...d);g.stroke();g.strokeStyle='#3a3f47';g.lineWidth=1.2;g.stroke()});
+ // objectif zoom + bague + pare-soleil carré + lentille vitrée
+ R.box(CA-.05,CA+.05,.14,.36,C0+.03,C0+.13,'#111215',{top:'#1d1f23',deco:v=>{if(v.top){R.rq(v.top,.15,.3,.85,.42,'#c9a227');R.rq(v.top,.15,.6,.85,.68,'#8e98a3')}}});
+ R.box(CA-.072,CA+.072,.36,.44,C0+.005,C0+.155,'#0b0c0e',{top:'#15171a',deco:v=>{const q=v.bp;if(!q)return;const c=R.S(q,.5,.5),gl=g.createRadialGradient(c[0]-1,c[1]-1,0,c[0],c[1],3.6);gl.addColorStop(0,'#9fd6ff');gl.addColorStop(.45,'#1f3f63');gl.addColorStop(1,'#05070a');g.fillStyle=gl;g.beginPath();g.arc(c[0],c[1],3,0,7);g.fill();g.strokeStyle='#3a3f47';g.lineWidth=.6;g.stroke()}});
+ // viseur latéral collé à l'œil droit
+ R.box(.05,CA-.065,.05,.13,C0+.12,C0+.17,'#15171a');R.box(.035,.07,.06,.12,C0+.11,C0+.18,'#0b0c0e');
+ // écran LCD de retour rabattu sur le côté extérieur
+ R.box(CA+.065,CA+.08,-.06,.1,C0+.06,C0+.17,'#202329',{deco:v=>{const q=v.ap||v.am;if(!q)return;const[TL,TR,BL]=faceQuad((u,w)=>R.S(q,.1+u*.8,.12+w*.76));blitQuad(feedFor(3),TL,TR,BL)}});
+ // tally
+ R.box(CA-.018,CA+.018,.08,.11,C0+.17,C0+.2,showing?'#ff2a1f':'#5a1a16',{top:showing?'#ff6a5f':'#6a2420'});
+ // câble SDI souple : arrière de la caméra → ceinture → sol
+ R.custom([[CA-.1,-.55,0],[CA+.1,-.18,C0]],()=>{const A=SP(CA,-.2,C0+.06),B=SP(.12,-.12,1),C=SP(.05,-.5,.01);g.lineCap='round';for(const[cc,w] of [[OL,2.3],['#2f7fd8',1.1]]){g.strokeStyle=cc;g.lineWidth=w;g.beginPath();g.moveTo(...A);g.bezierCurveTo(A[0]+4,A[1]+6,B[0]+5,B[1]-6,B[0],B[1]);g.quadraticCurveTo(B[0]-3,B[1]+14,C[0],C[1]);g.stroke()}g.lineCap='butt'});
+ // personnage : mains sur la poignée (droite) et sur la bague de zoom (gauche)
+ const pp=P(cx,cy,z),loc=w=>{const q=P(...R.Lw(...w));return[q[0]-pp[0],q[1]-pp[1]]};const ql=P(cx+f[1],cy-f[0],z),lsx=ql[0]>=pp[0];
+ const right=loc([CA,.1,C0-.03]),left=loc([CA-.03,.3,C0+.02]);
+ const drawP=()=>person(cx,cy,z+bob,{...lk,fx:f[0],fy:f[1],role:'tech',crew:1,phones:1,boom:1,shirt:'#17191e',pants:'#1c1f26',knee:2.5,sneak:1,_k1:lsx?right:left,_k2:lsx?left:right,rim:showing?rgba(pal()[0],.4):null});
+ const camDepth=SX*(f[0]*.1-f[1]*CA)+SY*(f[1]*.1+f[0]*CA);
+ if(camDepth>0){drawP();R.flush()}else{R.flush();drawP()}
+ if(showing){const t=SP(CA,.095,C0+.2);g.save();g.globalCompositeOperation='lighter';const gr=g.createRadialGradient(t[0],t[1],0,t[0],t[1],8);gr.addColorStop(0,'rgba(255,60,40,.9)');gr.addColorStop(1,'rgba(255,40,20,0)');g.fillStyle=gr;g.beginPath();g.arc(t[0],t[1],8,0,7);g.fill();g.restore()}}
 // --- régie vidéo : serveur média, mélangeur, mur de 4 moniteurs multi-view
 function drawVidreg(it){const f=F[it.r],cx=it.x+fw(it)/2,cy=it.y+fd(it)/2,z=it.z,R=Rig(cx,cy,z,f),H=.62,AL='#8e98a3';
  const a0=-.97,a1=.44,b0=-.4,b1=.2,lg=.045;
@@ -1931,7 +1967,7 @@ function prism(x,y,z,w,d,h,fill,stroke,lw){const t=[P(x,y,z+h),P(x+w,y,z+h),P(x+
  poly([P(x,yy,z),P(x+w,yy,z),P(x+w,yy,z+h),P(x,yy,z+h)],fill,stroke,lw);poly([P(xx,y,z),P(xx,y+d,z),P(xx,y+d,z+h),P(xx,y,z+h)],fill,stroke,lw);poly(t,fill,stroke,lw)}
 function footprint(x,y,z,w,d,col,lw,fa){poly([P(x,y,z),P(x+w,y,z),P(x+w,y+d,z),P(x,y+d,z)],col.replace(/[\d.]+\)$/,(fa||.18)+')'),col,lw||2)}
 // ombre douce sous les objets posés (ancrage au sol)
-function dropShadow(it){const L=layerOf(it);if(L==='air'||L==='hang'||L==='hoist'||L==='cov'||L==='drape'||it.t==='security')return;
+function dropShadow(it){const L=layerOf(it);if(L==='air'||L==='hang'||L==='hoist'||L==='cov'||L==='drape'||it.t==='security'||it.t==='shoulder')return;
  if(it.t==='bcam'){softShadow(it.x+.5,it.y+.5,it.z+.005,.42);return}if(it.t==='dolly')return;
  if(['spot','beam','wash','par'].includes(it.t)){softShadow(it.x+.5,it.y+.5,it.z+.005,.24);return}
  if(['drums','mic','gtrstand','bassstand','keys'].includes(it.t)){const cx=it.x+fw(it)/2,cy=it.y+fd(it)/2,z=it.z+.005,f=F[it.r],U=[f[1],-f[0]],Lq=(u,v)=>[cx+U[0]*u+f[0]*v,cy+U[1]*u+f[1]*v];
