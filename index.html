@@ -195,7 +195,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.7.0';
+const VERSION='3.7.1';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -256,7 +256,7 @@ const D={
  imag:{n:'Écran IMAG',c:'video',w:2,d:1,h:1.9,cost:4500,kw:1.5,kg:90,m:'hang',rot:1,desc:'Écran LED de rappel suspendu sous un pont (à côté des line arrays), idéalement avec un moteur : gros plans des musiciens en direct pendant le show.'},
  bcam:{n:'Caméra broadcast',c:'video',w:1,d:1,h:1.8,cost:3500,kw:.25,m:'surface',rot:1,desc:'Caméra sur trépied lourd avec son cadreur, en fosse ou en régie. La flèche indique l’objectif. À relier à la régie vidéo (câble SDI).'},
  dolly:{n:'Caméra sur rail',c:'video',w:4,d:1,h:1.2,cost:5000,kw:.4,m:'ground',rot:1,desc:'Travelling au sol devant la scène : le chariot glisse pendant le show. À relier à la régie vidéo (câble SDI).'},
- shoulder:{n:'Cadreur caméra épaule',c:'video',w:1,d:1,h:1.85,cost:2500,kw:.1,m:'surface',rot:1,desc:'Cadreur mobile avec caméra ENG à l’épaule : en fosse, en coulisses ou sur le plateau. La flèche indique son cadrage. À relier à la régie vidéo (câble SDI).'},
+ shoulder:{n:'Cadreur caméra épaule',c:'video',w:1,d:1,h:1.85,cost:2500,kw:.1,m:'surface',rot:1,desc:'Cadreur mobile avec caméra ENG à l’épaule : en fosse, en coulisses ou sur le plateau. La flèche indique son cadrage. Liaison vidéo sans fil (HF) : il suffit d’une régie vidéo.'},
  vidreg:{n:'Régie vidéo',c:'video',w:2,d:1,h:1.7,cost:6000,kw:1.2,m:'surface',rot:1,desc:'Serveur média, mélangeur et mur de 4 moniteurs multi-view. Les caméras s’y raccordent en SDI / fibre.'},
  sdi:{n:'Câble SDI / fibre',c:'video',tool:'sdi',cpm:6,desc:'Outil : touche une caméra puis la régie vidéo pour envoyer son image.'},
  flight:{n:'Flight case',c:'deco',w:1,d:1,h:.8,cost:150,m:'surface',paint:1,desc:'Pour habiller les coulisses.'},
@@ -446,9 +446,9 @@ function computeStats(){
  const foh=items.filter(i=>i.t==='foh');
  if(foh.length&&!foh.some(f=>cables.some(c=>c.type==='snake'&&(c.a===f.id||c.b===f.id))))s.warn.push(['Régie façade non reliée (multipaire)',6]);
  if(!foh.length&&has('linearray'))s.warn.push(['Pas de régie façade pour mixer',5]);
- const vr=items.filter(i=>i.t==='vidreg'),vcam=items.filter(i=>i.t==='bcam'||i.t==='dolly'||i.t==='shoulder'),vlink=c=>cables.some(k=>k.type==='sdi'&&((k.a===c.id&&vr.some(v=>v.id===k.b))||(k.b===c.id&&vr.some(v=>v.id===k.a))));
+ const vr=items.filter(i=>i.t==='vidreg'),vcam=items.filter(i=>i.t==='bcam'||i.t==='dolly'||i.t==='shoulder'),vlink=c=>(c.t==='shoulder'&&vr.length>0)||cables.some(k=>k.type==='sdi'&&((k.a===c.id&&vr.some(v=>v.id===k.b))||(k.b===c.id&&vr.some(v=>v.id===k.a))));
  s.vcams=vcam.filter(vlink).length;
- if(vcam.length&&!vr.length)s.warn.push(['Caméras sans régie vidéo',3]);else if(vcam.some(c=>!vlink(c)))s.warn.push(['Caméra non reliée à la régie vidéo (câble SDI)',3]);
+ if(vcam.length&&!vr.length)s.warn.push(['Caméras sans régie vidéo',3]);else if(vcam.some(c=>!vlink(c)))s.warn.push(['Caméra sur trépied ou sur rail non reliée à la régie vidéo (câble SDI)',3]);
  if(has('imag')&&!vr.length)s.warn.push(['Écran IMAG sans régie vidéo',2]);
  const src=items.filter(i=>D[i.t].cap);if(src.some(i=>!cables.some(c=>c.type==='power'&&(c.a===i.id||c.b===i.id))))s.warn.push(["Source d'énergie non raccordée (câble d'alim)",5]);
  const byId=id=>items.find(i=>i.id===id);
@@ -569,7 +569,7 @@ function buildExample(){
  for(const[x,y] of [[1,1],[2,1],[1,2],[5,1],[6,1],[0,5],[0,6]])put('flight',x,y);
  const gt=items.find(i=>i.t==='gtramp');
  const C=(a,b,type)=>{if(a&&b){const len=Math.max(2,Math.hypot(a.x-b.x,a.y-b.y));cables.push({a:a.id,b:b.id,type,cost:Math.round(len*D[type].cpm)})}};
- for(const k of [cam1,cam2,dl,sh1])if(k&&vr)C(k,vr,'sdi');C(foh,mon,'snake');C(ld,mon,'snake');C(gen,dis,'power');C(dis,mon,'power');C(dis,gt,'power');C(dis,ar1,'power');
+ for(const k of [cam1,cam2,dl])if(k&&vr)C(k,vr,'sdi');C(foh,mon,'snake');C(ld,mon,'snake');C(gen,dis,'power');C(dis,mon,'power');C(dis,gt,'power');C(dis,ar1,'power');
  sel=null;undoStack=[];changed();fit();
 }
 
@@ -1706,15 +1706,17 @@ function drawShoulder(it){const f0=F[it.r],cx=it.x+.5,cy=it.y+.5,z=it.z;
  R.box(CA+.065,CA+.08,-.06,.1,C0+.06,C0+.17,'#202329',{deco:v=>{const q=v.ap||v.am;if(!q)return;const[TL,TR,BL]=faceQuad((u,w)=>R.S(q,.1+u*.8,.12+w*.76));blitQuad(feedFor(3),TL,TR,BL)}});
  // tally
  R.box(CA-.018,CA+.018,.08,.11,C0+.17,C0+.2,showing?'#ff2a1f':'#5a1a16',{top:showing?'#ff6a5f':'#6a2420'});
- // câble SDI souple : arrière de la caméra → ceinture → sol
- R.custom([[CA-.1,-.55,0],[CA+.1,-.18,C0]],()=>{const A=SP(CA,-.2,C0+.06),B=SP(.12,-.12,1),C=SP(.05,-.5,.01);g.lineCap='round';for(const[cc,w] of [[OL,2.3],['#2f7fd8',1.1]]){g.strokeStyle=cc;g.lineWidth=w;g.beginPath();g.moveTo(...A);g.bezierCurveTo(A[0]+4,A[1]+6,B[0]+5,B[1]-6,B[0],B[1]);g.quadraticCurveTo(B[0]-3,B[1]+14,C[0],C[1]);g.stroke()}g.lineCap='butt'});
+ // émetteur vidéo HF à l'arrière de la caméra (liaison sans fil vers la régie vidéo)
+ R.box(CA-.055,CA+.055,-.27,-.2,C0+.02,C0+.15,'#2a2e35',{top:'#353a42',deco:v=>{const q=v.bm;if(!q)return;const lp=R.S(q,.3,.75);g.fillStyle=showing?(Math.sin(T*9)>0?'#4cd36b':'#1d3b22'):'#4cd36b';g.fillRect(lp[0]-.9,lp[1]-.9,1.8,1.8);const lp2=R.S(q,.55,.75);g.fillStyle='#3d8bff';g.fillRect(lp2[0]-.9,lp2[1]-.9,1.8,1.8)}});
+ for(const k of [-1,1])R.custom([[CA+k*.04-.01,-.26,C0+.15],[CA+k*.04+.01,-.22,C0+.36]],()=>{const a=SP(CA+k*.04,-.24,C0+.15),b=SP(CA+k*.05,-.26,C0+.34);g.lineCap='round';line(a,b,OL,1.8);line(a,b,'#3a3f47',.8);g.lineCap='butt';g.fillStyle='#0e0f11';g.beginPath();g.arc(b[0],b[1],1,0,7);g.fill()});
  // personnage : mains sur la poignée (droite) et sur la bague de zoom (gauche)
  const pp=P(cx,cy,z),loc=w=>{const q=P(...R.Lw(...w));return[q[0]-pp[0],q[1]-pp[1]]};const ql=P(cx+f[1],cy-f[0],z),lsx=ql[0]>=pp[0];
  const right=loc([CA,.1,C0-.03]),left=loc([CA-.03,.3,C0+.02]);
  const drawP=()=>person(cx,cy,z+bob,{...lk,fx:f[0],fy:f[1],role:'tech',crew:1,phones:1,boom:1,shirt:'#17191e',pants:'#1c1f26',knee:2.5,sneak:1,_k1:lsx?right:left,_k2:lsx?left:right,rim:showing?rgba(pal()[0],.4):null});
  const camDepth=SX*(f[0]*.1-f[1]*CA)+SY*(f[1]*.1+f[0]*CA);
  if(camDepth>0){drawP();R.flush()}else{R.flush();drawP()}
- if(showing){const t=SP(CA,.095,C0+.2);g.save();g.globalCompositeOperation='lighter';const gr=g.createRadialGradient(t[0],t[1],0,t[0],t[1],8);gr.addColorStop(0,'rgba(255,60,40,.9)');gr.addColorStop(1,'rgba(255,40,20,0)');g.fillStyle=gr;g.beginPath();g.arc(t[0],t[1],8,0,7);g.fill();g.restore()}}
+ if(showing){const t=SP(CA,.095,C0+.2);g.save();g.globalCompositeOperation='lighter';const gr=g.createRadialGradient(t[0],t[1],0,t[0],t[1],8);gr.addColorStop(0,'rgba(255,60,40,.9)');gr.addColorStop(1,'rgba(255,40,20,0)');g.fillStyle=gr;g.beginPath();g.arc(t[0],t[1],8,0,7);g.fill();
+  const an=SP(CA,-.25,C0+.36);for(let k=0;k<3;k++){const ph=((T*.9+k/3)%1),r=4+ph*16;g.strokeStyle=`rgba(127,227,255,${(1-ph)*.55})`;g.lineWidth=1;g.beginPath();g.arc(an[0],an[1]-2,r,Math.PI*1.15,Math.PI*1.85);g.stroke()}g.restore()}}
 // --- régie vidéo : serveur média, mélangeur, mur de 4 moniteurs multi-view
 function drawVidreg(it){const f=F[it.r],cx=it.x+fw(it)/2,cy=it.y+fd(it)/2,z=it.z,R=Rig(cx,cy,z,f),H=.62,AL='#8e98a3';
  const a0=-.97,a1=.44,b0=-.4,b1=.2,lg=.045;
