@@ -175,7 +175,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='2.7.0';
+const VERSION='2.8.0';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -650,7 +650,7 @@ function drawItem(it){
  case'mic':if(!drawSprite('mic',r,cx,cy,z))drawMicStand(cx,cy,z,r);break;
  case'gtrstand':if(!drawSprite('gtr',r,cx,cy,z))drawInstrStand(cx,cy,z,r,0);break;
  case'bassstand':if(!drawSprite('bass',r,cx,cy,z))drawInstrStand(cx,cy,z,r,1);break;
- case'keys':drawKeys(x,y,z,w,dd,r);break;
+ case'keys':if(!drawSprite('keys',r,cx,cy,z))drawKeys(x,y,z,w,dd,r);break;
  case'ledwall':{const ev=r%2===0;const b=ev?[x,y+.35,z,w,.28,3.2]:[x+.35,y,z,.28,dd,3.2];box(...b,'#121316');
   const f=ff||bkf;const cols=24,rows=12;
   if(!ff){fquad(b,f,.01,.02,.99,.98,'#1c2026');for(let i=1;i<8;i++)line(FP(b,f,i/8,.02),FP(b,f,i/8,.98),'#2e3540',1.5);for(let j=1;j<4;j++)line(FP(b,f,.01,j/4),FP(b,f,.99,j/4),'#2e3540',1.5);for(let i=0;i<8;i++){const q=FP(b,f,(i+.5)/8,.9);g.fillStyle='#4cd36b';g.fillRect(q[0]-1,q[1]-1,2,2)}}
@@ -907,7 +907,7 @@ function svgSprite(key,build,scale=5){
  img.onload=()=>{sp.ready=true;if(--spritesPending===0)spritesLoaded()};img.onerror=()=>{if(--spritesPending===0)spritesLoaded()};
  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);SPRITES[key]=sp;
 }
-function spritesLoaded(){if(typeof thumbs!=='undefined'){for(const k of ['drums','mic','gtrstand','bassstand'])delete thumbs[k];if(typeof renderItems==='function')renderItems()}}
+function spritesLoaded(){if(typeof thumbs!=='undefined'){for(const k of ['drums','mic','gtrstand','bassstand','keys'])delete thumbs[k];if(typeof renderItems==='function')renderItems()}}
 // dessin d'un sprite selon l'orientation de l'objet et l'angle de caméra
 function drawSprite(name,r,cx,cy,z){const f=F[r],o=P(cx,cy,z),e=P(cx+f[0],cy+f[1],z),fx=e[0]-o[0],fy=e[1]-o[1];
  const front=fy>0,sp=SPRITES[name+(front?'F':'B')];if(!sp||!sp.ready)return false;const mirror=front?fx>0:fx<0;
@@ -919,56 +919,65 @@ function buildKit(A,back){const s=back?-1:1,W=(u,v,z)=>A.T(s*u,s*v,z);const RED=
  const steel='#b0bec5';
  const tripod=(u,v,z0,h)=>{for(let i=0;i<3;i++){const a=i*2.094+.5;A.line(W(u,v,.2),W(u+Math.cos(a)*.16,v+Math.sin(a)*.16,0),'#7d8893',.9)}A.line(W(u,v,0.04),W(u,v,h),steel,1.1)};
  const drum=(u,v,z,r,h,shell)=>{const c0=W(u,v,z),c1=W(u,v,z+h),rx=r*KR,ry=r*KRy;
-  A.ell(c0,rx,ry,'#2a0a0d');
+  A.ell(c0,rx,ry,'#2a0a0d','#121216',.5);
   A.poly([[c1[0]-rx,c1[1]],[c1[0]+rx,c1[1]],[c0[0]+rx,c0[1]],[c0[0]-rx,c0[1]]],A.lin([c1[0]-rx,0],[c1[0]+rx,0],[[0,sh(shell,-.55)],[.3,sh(shell,.22)],[.5,shell],[1,sh(shell,-.62)]]));
+  A.line([c1[0]-rx,c1[1]],[c0[0]-rx,c0[1]],'#121216',.5);A.line([c1[0]+rx,c1[1]],[c0[0]+rx,c0[1]],'#121216',.5);
   A.raw(`M${A.f2(c0[0]-rx)} ${A.f2(c0[1])}A${A.f2(rx)} ${A.f2(ry)} 0 0 0 ${A.f2(c0[0]+rx)} ${A.f2(c0[1])}`,null,'#d6dde5',.7);
   for(let i=0;i<7;i++){const a=.3+i*(Math.PI-.6)/6,dx=Math.cos(a)*rx,dy=Math.sin(a)*ry;A.line([c1[0]+dx,c1[1]+dy+1],[c0[0]+dx,c0[1]+dy-1],'#c2ccd6',.45,.5)}
-  A.ell(c1,rx,ry,A.rad([c1[0]-rx*.25,c1[1]-ry*.35],rx,[[0,'#fbf8f0'],[1,'#d6cfbf']]),'#e3e8ee',.7)};
+  A.ell(c1,rx+.35,ry+.2,null,'#121216',.5);A.ell(c1,rx,ry,A.rad([c1[0]-rx*.25,c1[1]-ry*.35],rx,[[0,'#fbf8f0'],[1,'#d6cfbf']]),'#e3e8ee',.6)};
  const cym=(u,v,z,r)=>{const c=W(u,v,z),rx=r*KR,ry=r*KRy;
   A.ell(c,rx,ry,A.rad([c[0]-rx*.15,c[1]-ry*.3],rx,[[0,'#f6dc86'],[.5,'#d4af37'],[1,'#8d6e23']]),'#6b521a',.45);
   A.ell(c,rx*.62,ry*.62,null,'rgba(255,240,190,.35)',.4);A.ell([c[0],c[1]-.8],rx*.2,ry*.25,'#e6c35a','#9a7a26',.3);A.ell([c[0],c[1]-1],rx*.06,ry*.08,'#fff2c0')};
+ const pedal=(u,v)=>{A.poly([W(u-.05,v-.1,.012),W(u+.05,v-.1,.012),W(u+.05,v+.1,.05),W(u-.05,v+.1,.05)],'#3b3f46','#121216',.4);A.line(W(u-.05,v+.1,.012),W(u+.05,v+.1,.012),'#121216',.6)};
  // tabouret
  add(0,-.62,.3,()=>{tripod(0,-.62,0,.44);drum(0,-.62,.44,.15,.07,'#222226')});
  // caisse claire
- add(-.34,-.24,.5,()=>{tripod(-.34,-.24,0,.48);drum(-.34,-.24,.48,.17,.15,'#c7ccd3')});
+ add(-.34,-.24,.5,()=>{tripod(-.34,-.24,0,.5);drum(-.34,-.24,.5,.17,.12,'#c7ccd3')});
  // tom basse sur 3 pieds
- add(.46,-.24,.4,()=>{for(let i=0;i<3;i++){const a=i*2.094+.3;A.line(W(.46+Math.cos(a)*.16,-.24+Math.sin(a)*.16,.3),W(.46+Math.cos(a)*.21,-.24+Math.sin(a)*.21,0),steel,1)}drum(.46,-.24,.12,.2,.4,RED)});
+ add(.46,-.24,.4,()=>{for(let i=0;i<3;i++){const a=i*2.094+.3;A.line(W(.46+Math.cos(a)*.16,-.24+Math.sin(a)*.16,.3),W(.46+Math.cos(a)*.21,-.24+Math.sin(a)*.21,0),steel,.9)}drum(.46,-.24,.16,.19,.32,RED)});
  // grosse caisse, axe strictement le long de la grille, pieds pique
+ add(0,-.32,.05,()=>{pedal(0,-.36);A.line(W(0,-.24,.06),W(0,-.12,.3),'#b0bec5',.8);A.ell(W(0,-.12,.31),1.3,1.3,'#ececec','#121216',.3)});
  add(0,.1,.32,()=>{const r=.28,v0=-.18,v1=.28;for(const k of [-1,1])A.line(W(k*.24,.22,.1),W(k*.36,.4,0),steel,1.1);
   const C=(v,a)=>W(Math.cos(a)*r,v,r+Math.sin(a)*r);const pts=[];for(let i=0;i<48;i++){const a=i/48*Math.PI*2;pts.push(C(v0,a),C(v1,a))}
   pts.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],hi=[];
   for(const p of pts){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}for(const p of [...pts].reverse()){while(hi.length>1&&cr(hi[hi.length-2],hi[hi.length-1],p)<=0)hi.pop();hi.push(p)}
   const hull=lo.slice(0,-1).concat(hi.slice(0,-1));let y0=1e9,y1=-1e9;for(const p of hull){y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}
-  A.poly(hull,A.lin([0,y0],[0,y1],[[0,sh(RED,.2)],[.45,RED],[1,sh(RED,-.6)]]),'rgba(0,0,0,.4)',.5);
+  A.poly(hull,A.lin([0,y0],[0,y1],[[0,sh(RED,.2)],[.45,RED],[1,sh(RED,-.6)]]),'#121216',.5);
   for(let i=0;i<8;i++){const a=-.3-i*.33;A.line(C(v0+.04,a),C(v1-.04,a),'#c2ccd6',.45,.5)}
   const frontVis=!back;const vh=frontVis?v1:v0,head=[],inner=[];for(let i=0;i<40;i++){const a=i/40*Math.PI*2;head.push(C(vh,a));inner.push(W(Math.cos(a)*r*.42,vh,r+Math.sin(a)*r*.42))}
   A.poly(head,frontVis?'#16161a':A.rad(C(vh,1.9),r*KR,[[0,'#fbf8f0'],[1,'#d6cfbf']]),'#d6dde5',1.1);
   if(frontVis){A.poly(inner,'#24242a');const pc=W(r*.48,vh,r*.62);A.ell(pc,2.2,2.2,'#050506')}});
  // toms médiums posés symétriquement sur la grosse caisse
- for(const k of [-1,1])add(k*.15,.05,.95,()=>{A.line(W(k*.15,.05,.56),W(k*.15,.05,.66),steel,1.2);drum(k*.15,.05,.64,.12,.17,RED)});
+ for(const k of [-1,1])add(k*.15,.05,.95,()=>{A.line(W(k*.15,.05,.56),W(k*.15,.05,.66),steel,1.1);drum(k*.15,.05,.64,.11,.12,RED)});
  // charleston, crash, ride : tige verticale depuis la cloche
- add(-.64,-.12,1.1,()=>{tripod(-.64,-.12,0,.96);cym(-.64,-.12,.94,.17);cym(-.64,-.12,.99,.17)});
+ add(-.64,-.12,1.1,()=>{pedal(-.64,-.34);tripod(-.64,-.12,0,.96);cym(-.64,-.12,.94,.17);cym(-.64,-.12,.99,.17)});
  add(-.5,.4,1.4,()=>{tripod(-.5,.4,0,1.24);cym(-.5,.4,1.24,.21)});
  add(.62,.22,1.3,()=>{tripod(.62,.22,0,1.1);cym(.62,.22,1.1,.24)});
  parts.sort((a,b)=>a.d-b.d);for(const p of parts)p.fn()}
 // ---------- micro sur pied ----------
 function buildMic(A,back){const s=back?-1:1,W=(u,v,z)=>A.T(s*u,s*v,z);
- const b=W(0,0,0),bt=W(0,0,.018);A.ell([b[0],b[1]+.4],.075*KR,.075*KRy,'#0c0d0f');A.ell(bt,.075*KR,.075*KRy,'#26282d','#3d4148',.4);
- const top=W(0,0,.95);A.line(bt,top,'#6f7a85',1.2);A.line([bt[0]+.3,bt[1]],[top[0]+.3,top[1]],'#eef2f6',.45);
- const L=.36,end=W(0,L*.70,.95+L*.70);A.line(top,end,'#6f7a85',1);A.line([top[0]+.25,top[1]-.2],[end[0]+.25,end[1]-.2],'#eef2f6',.35);
- A.ell(top,1.1,.8,'#15161a');
- const dir=[end[0]-top[0],end[1]-top[1]],dl=Math.hypot(...dir),ux=dir[0]/dl,uy=dir[1]/dl;
- const clip=[end[0],end[1]];A.poly([[clip[0]-1.2*uy-.8*ux,clip[1]+1.2*ux-.8*uy],[clip[0]+1.2*uy-.8*ux,clip[1]-1.2*ux-.8*uy],[clip[0]+1.2*uy+1.4*ux,clip[1]-1.2*ux+1.4*uy],[clip[0]-1.2*uy+1.4*ux,clip[1]+1.2*ux+1.4*uy]],'#121315');
- const hb=[clip[0]+ux*2,clip[1]+uy*2],he=[clip[0]+ux*6.5,clip[1]+uy*6.5];A.line(hb,he,'#2a2c31',1.9,null,'round');
- const g0=[clip[0]+ux*8.3,clip[1]+uy*8.3],ang=Math.atan2(uy,ux)*180/Math.PI;
- A.ell(g0,2.4,1.75,A.rad([g0[0]-.6,g0[1]-.7],2.6,[[0,'#ffffff'],[.55,'#c8cfd8'],[1,'#7a838e']]),'#5a636e',.3,`transform="rotate(${A.f2(ang)} ${A.f2(g0[0])} ${A.f2(g0[1])})"`);
+ const top=W(0,0,.95),hub=W(0,0,.2);
+ for(const a of [.6,2.7,4.8]){A.line(hub,W(Math.cos(a)*.22,Math.sin(a)*.22,0),'#16171a',1.1);A.ell(W(Math.cos(a)*.22,Math.sin(a)*.22,0),.8,.5,'#0c0d0f')}
+ A.line(W(0,0,.04),top,'#6f7a85',.9);A.line([hub[0]+.25,hub[1]],[top[0]+.25,top[1]],'#eef2f6',.35);A.ell(hub,1.1,.7,'#16171a');
+ const L=.36,end=W(0,L*.70,.95+L*.70);A.line(top,end,'#6f7a85',.8);A.line([top[0]+.2,top[1]-.2],[end[0]+.2,end[1]-.2],'#eef2f6',.3);A.ell(top,.9,.6,'#15161a');
+ const dir=[end[0]-top[0],end[1]-top[1]],dl=Math.hypot(...dir),ux=dir[0]/dl,uy=dir[1]/dl,clip=[end[0],end[1]];
+ A.poly([[clip[0]-1.1*uy-.7*ux,clip[1]+1.1*ux-.7*uy],[clip[0]+1.1*uy-.7*ux,clip[1]-1.1*ux-.7*uy],[clip[0]+1.1*uy+1.3*ux,clip[1]-1.1*ux+1.3*uy],[clip[0]-1.1*uy+1.3*ux,clip[1]+1.1*ux+1.3*uy]],'#121315','#000',.3);
+ const hb=[clip[0]+ux*2,clip[1]+uy*2],he=[clip[0]+ux*6.3,clip[1]+uy*6.3];A.line(hb,he,'#2a2c31',1.8);
+ // câble souple : sort du micro, longe la perche puis tombe au sol en boucle
+ const c0=[clip[0]-ux*1.5,clip[1]-uy*1.5],fl=W(.12,-.18,0),fl2=W(.28,-.3,0);
+ A.raw(`M${A.pt(c0)}C${A.pt([top[0]-2,top[1]+2])} ${A.pt([top[0]+3,top[1]+30])} ${A.pt(fl)}S${A.pt(W(.4,-.1,0))} ${A.pt(fl2)}`,null,'#0b0c0e',.7);
+ const g0=[clip[0]+ux*8.1,clip[1]+uy*8.1],ang=Math.atan2(uy,ux)*180/Math.PI;
+ A.ell(g0,2.4,1.75,A.rad([g0[0]-.6,g0[1]-.7],2.6,[[0,'#ffffff'],[.55,'#c8cfd8'],[1,'#7a838e']]),'#3d434c',.35,`transform="rotate(${A.f2(ang)} ${A.f2(g0[0])} ${A.f2(g0[1])})"`);
  for(const k of [-.8,0,.8])A.line([g0[0]+k*ux-1.6*uy,g0[1]+k*uy+1.6*ux],[g0[0]+k*ux+1.6*uy,g0[1]+k*uy-1.6*ux],'rgba(70,78,88,.55)',.25)}
 // ---------- guitare / basse sur stand (silhouette à double échancrure en Bézier) ----------
 function buildGuitar(A,back,bass){const s=back?-1:1,lean=.22,base=.1,k=bass?1.08:1;
  const M=(u,h)=>A.T(s*u*k,s*(-h*lean+.02),base+h*k);const p=(u,h)=>A.pt(M(u,h));
- // stand trépied
- for(const a of [.2,2.3,4.3])A.line(A.T(0,s*-.02,.34),A.T(Math.cos(a)*.2,s*-.1+Math.sin(a)*.12,0),'#1c1d21',1.4);
- A.line(A.T(-.13,s*.02,.12),A.T(.13,s*.02,.12),'#1c1d21',1.6);A.line(A.T(0,s*-.02,.34),A.T(0,s*-.16,.78),'#1c1d21',1.2);
+ const S=(u,v,z)=>A.T(s*u,s*v,z),TB='#17181b';
+ // support en A tubulaire : deux montants arrière + patins au sol + berceau qui tient le bas du corps
+ const apex=S(0,-.2,.66);
+ const standBack=()=>{for(const k2 of [-1,1]){A.line(S(k2*.17,-.12,0),apex,TB,1.3);A.line(S(k2*.17,-.24,0),S(k2*.17,.06,0),TB,1.5)}A.line(S(-.1,-.15,.28),S(.1,-.15,.28),TB,1)};
+ const standFront=()=>{for(const k2 of [-1,1]){A.line(S(k2*.17,.06,0),S(k2*.13,.06,.1),TB,1.2);A.line(S(k2*.13,.06,.1),S(k2*.13,.1,.15),TB,1.2)}A.line(S(-.13,.06,.1),S(.13,.06,.1),TB,1.3)};
+ if(!back)standBack();else standFront();
  const body=bass?
   `M${p(0,0)}C${p(.11,0)} ${p(.19,.06)} ${p(.19,.16)}C${p(.19,.24)} ${p(.12,.25)} ${p(.12,.3)}C${p(.12,.37)} ${p(.2,.42)} ${p(.18,.5)}C${p(.16,.54)} ${p(.11,.5)} ${p(.08,.45)}C${p(.06,.41)} ${p(.04,.41)} ${p(.03,.43)}L${p(-.03,.43)}C${p(-.05,.4)} ${p(-.07,.41)} ${p(-.09,.44)}C${p(-.11,.47)} ${p(-.16,.45)} ${p(-.15,.39)}C${p(-.14,.33)} ${p(-.12,.31)} ${p(-.12,.27)}C${p(-.12,.21)} ${p(-.19,.2)} ${p(-.19,.13)}C${p(-.19,.05)} ${p(-.11,0)} ${p(0,0)}Z`:
   `M${p(0,0)}C${p(.1,0)} ${p(.17,.05)} ${p(.17,.14)}C${p(.17,.21)} ${p(.11,.22)} ${p(.11,.27)}C${p(.11,.33)} ${p(.16,.37)} ${p(.15,.44)}C${p(.14,.47)} ${p(.1,.45)} ${p(.08,.4)}C${p(.06,.36)} ${p(.04,.36)} ${p(.03,.38)}L${p(-.03,.38)}C${p(-.05,.35)} ${p(-.07,.36)} ${p(-.08,.39)}C${p(-.1,.43)} ${p(-.15,.41)} ${p(-.14,.36)}C${p(-.13,.3)} ${p(-.11,.28)} ${p(-.11,.25)}C${p(-.11,.2)} ${p(-.17,.19)} ${p(-.17,.13)}C${p(-.17,.05)} ${p(-.1,0)} ${p(0,0)}Z`;
@@ -981,7 +990,7 @@ function buildGuitar(A,back,bass){const s=back?-1:1,lean=.22,base=.1,k=bass?1.08
   A.raw(`M${p(-.02,nh1)}C${p(-.03,nh1+.04)} ${p(-.035,nh1+hh*.7)} ${p(-.01,nh1+hh)}C${p(.02,nh1+hh*1.05)} ${p(.045,nh1+hh*.8)} ${p(.04,nh1+hh*.55)}C${p(.035,nh1+.04)} ${p(.022,nh1+.02)} ${p(.019,nh1)}Z`,bass?'#141416':'#c69c6d','rgba(40,25,10,.7)',.35);
   for(let i=0;i<(bass?4:6);i++){const h=nh1+.025+i*(hh-.04)/((bass?4:6)-1);A.ell(M(-.034,h),.55,.55,'#dfe5ec','#7a838e',.2)}};
  if(back)neck();
- A.raw(body,fill,'rgba(0,0,0,.55)',.45);
+ A.raw(body,fill,'#121216',.5);
  if(!back){
   const q=(u,h)=>bass?p(-.03+(u+.03)*.7,.3+(h-.3)*.7):p(.01+(u-.01)*.7,.22+(h-.22)*.7);
   if(bass)A.raw(`M${q(-.15,.33)}C${q(-.12,.22)} ${q(-.02,.16)} ${q(.08,.2)}C${q(.12,.28)} ${q(.06,.4)} ${q(.03,.42)}L${q(-.04,.42)}C${q(-.08,.38)} ${q(-.12,.38)} ${q(-.15,.33)}Z`,'#f3f0e8','rgba(0,0,0,.25)',.3);
@@ -991,8 +1000,39 @@ function buildGuitar(A,back,bass){const s=back?-1:1,lean=.22,base=.1,k=bass?1.08
   A.poly([M(-.045,.07),M(.045,.07),M(.045,.1),M(-.045,.1)],'#9aa5b2','#555',.2);
   for(const[u,h] of (bass?[[.1,.12],[.12,.08]]:[[.09,.1],[.11,.06],[.12,.13]]))A.ell(M(u,h),.55,.45,'#e8e8e8','#555',.15);
   const n=bass?4:6;for(let i=0;i<n;i++){const du=(i-(n-1)/2)*.006;A.line(M(du,.08),M(du*.8,nh1),'#eef2f6',.18,.8)}}
+ if(!back)standFront();else standBack();
 }
-for(const b of [0,1]){const t=b?'B':'F';svgSprite('kit'+t,A=>buildKit(A,b));svgSprite('mic'+t,A=>buildMic(A,b),7);svgSprite('gtr'+t,A=>buildGuitar(A,b,0),7);svgSprite('bass'+t,A=>buildGuitar(A,b,1),7)}
+// ---------- clavier sur double stand en X ----------
+function buildKeys(A,back){const s=back?-1:1,W=(u,v,z)=>A.T(s*u,s*v,z),vis=(nu,nv,nz)=>s*nu+s*nv+1.067*nz>1e-4,TB='#1a1b1f',OL='#0c0d10';
+ const pieces=[];const add=(u,v,fn)=>pieces.push({d:s*u+s*v,fn});
+ // patins au sol (tubes alignés sur la grille) + embouts
+ for(const k of [-1,1])add(k*.5,0,()=>{A.line(W(k*.5,-.2,.02),W(k*.5,.2,.02),TB,2.2);A.line(W(k*.5,-.2,.03),W(k*.5,.2,.03),'#4b5058',.5);for(const v of [-.2,.2])A.ell(W(k*.5,v,.02),1.2,.8,'#08090a')});
+ // pédale de sustain + câble
+ add(.3,-.42,()=>{A.poly([W(.25,-.5,.012),W(.35,-.5,.012),W(.35,-.34,.045),W(.25,-.34,.045)],'#202227',OL,.4);A.raw(`M${A.pt(W(.3,-.34,.03))}Q${A.pt(W(.5,-.2,0))} ${A.pt(W(.62,-.05,.84))}`,null,'#0b0c0e',.6)});
+ // deux X parallèles (v=±0,1) + barre centrale
+ for(const v of [-.1,.1])add(0,v,()=>{A.line(W(-.5,v,.02),W(.42,v,.8),TB,1.6);A.line(W(.5,v,.02),W(-.42,v,.8),TB,1.6);A.line(W(-.5,v,.02),W(.42,v,.8),'#5b616b',.4);A.ell(W(0,v,.41),1,.7,'#2a2c31',OL,.3)});
+ add(0,0,()=>{A.line(W(0,-.1,.41),W(0,.1,.41),TB,1.4)});
+ // bras supports
+ for(const k of [-1,1])add(k*.42,0,()=>{A.line(W(k*.42,-.2,.8),W(k*.42,.2,.8),TB,1.6)});
+ pieces.sort((a,b)=>a.d-b.d);for(const p of pieces)p.fn();
+ // châssis : face joueur (v-), face arrière (v+) plus haute, flancs profilés, dessus (touches + bandeau incliné)
+ const z0=.84,zk=.95,zp=1.02,U=.82,V=.2,vk=-.02;
+ const prof=[[-V,z0],[-V,zk],[vk,zk],[V,zp],[V,z0]];
+ const faces=[{n:[0,-1,0],p:[W(-U,-V,z0),W(U,-V,z0),W(U,-V,zk),W(-U,-V,zk)],c:'#141518'},{n:[0,1,0],p:[W(-U,V,z0),W(U,V,z0),W(U,V,zp),W(-U,V,zp)],c:'#17181b'},
+  {n:[-1,0,0],p:prof.map(([v,z])=>W(-U,v,z)),c:'#101113'},{n:[1,0,0],p:prof.map(([v,z])=>W(U,v,z)),c:'#0d0e10'}];
+ for(const f of faces)if(vis(...f.n))A.poly(f.p,f.c,OL,.5);
+ const keysTop=()=>{A.poly([W(-U,-V,zk),W(U,-V,zk),W(U,vk,zk),W(-U,vk,zk)],'#1c1d21',OL,.5);
+  const k0=-.74,k1=.78,n=44,kz=zk+.004;A.poly([W(k0,-V+.015,kz),W(k1,-V+.015,kz),W(k1,vk-.01,kz),W(k0,vk-.01,kz)],'#f5f3ee','#9aa0a8',.3);
+  for(let i=1;i<n;i++){const u=k0+(k1-k0)*i/n;A.line(W(u,-V+.015,kz),W(u,vk-.01,kz),'#9aa0a8',.22)}
+  for(let i=0;i<n-1;i++){const m=i%7;if(m===2||m===6)continue;const u=k0+(k1-k0)*(i+1)/n;A.poly([W(u-.006,-.1,kz+.004),W(u+.006,-.1,kz+.004),W(u+.006,vk-.012,kz+.004),W(u-.006,vk-.012,kz+.004)],'#141416')}
+  for(const u of [-.8,-.77])A.poly([W(u-.009,-.16,kz),W(u+.009,-.16,kz),W(u+.009,-.05,kz),W(u-.009,-.05,kz)],'#3a3d44',OL,.25)};
+ const panel=()=>{A.poly([W(-U,vk,zk),W(U,vk,zk),W(U,V,zp),W(-U,V,zp)],'#212328',OL,.5);
+  const P2=(u,t)=>W(u,vk+(V-vk)*t,zk+(zp-zk)*t);
+  A.poly([P2(-.22,.3),P2(.12,.3),P2(.12,.75),P2(-.22,.75)],'#0e3a4a','#000',.3);A.poly([P2(-.2,.38),P2(-.02,.38),P2(-.02,.5),P2(-.2,.5)],'#2fd3c9',null,null,.55);
+  for(let i=0;i<8;i++){const q=P2(.2+i*.075,.55);A.ell(q,1,.6,'#0b0b0d','#4d525a',.25)}
+  for(let i=0;i<6;i++){const q=P2(-.7+i*.07,.5);A.poly([[q[0]-1,q[1]-.6],[q[0]+1,q[1]-.6],[q[0]+1,q[1]+.6],[q[0]-1,q[1]+.6]],i===2?'#ff5a4f':'#5b616b')}};
+ if(s>0){keysTop();panel()}else{panel();keysTop()}}
+for(const b of [0,1]){const t=b?'B':'F';svgSprite('kit'+t,A=>buildKit(A,b));svgSprite('mic'+t,A=>buildMic(A,b),7);svgSprite('gtr'+t,A=>buildGuitar(A,b,0),7);svgSprite('bass'+t,A=>buildGuitar(A,b,1),7);svgSprite('keys'+t,A=>buildKeys(A,b),5)}
 function drawLA(it,d,x,y,z,r){
  const f=F[r],U=[-f[1],f[0]],cx=x+.5,cy=y+.5,top=z+d.h;
  const W=.86,DD=.5,H=.255,ang=[0,1,2.5,4.5,7,10.5,15];
@@ -1197,7 +1237,7 @@ function footprint(x,y,z,w,d,col,lw,fa){poly([P(x,y,z),P(x+w,y,z),P(x+w,y+d,z),P
 // ombre douce sous les objets posés (ancrage au sol)
 function dropShadow(it){const L=layerOf(it);if(L==='air'||L==='hang'||L==='hoist'||L==='cov')return;
  if(['drums','mic','gtrstand','bassstand','keys'].includes(it.t)){const cx=it.x+fw(it)/2,cy=it.y+fd(it)/2,z=it.z+.005,f=F[it.r],U=[f[1],-f[0]],Lq=(u,v)=>[cx+U[0]*u+f[0]*v,cy+U[1]*u+f[1]*v];
-  const pts=it.t==='drums'?[[0,.12,.42],[-.32,-.22,.2],[.46,-.22,.22],[0,-.6,.2],[-.62,-.12,.18],[-.5,.38,.18],[.6,.22,.18]]:it.t==='keys'?[[-.55,0,.3],[.55,0,.3]]:it.t==='mic'?[[0,0,.12]]:[[0,-.05,.25]];
+  const pts=it.t==='drums'?[[0,.12,.42],[-.34,-.24,.18],[.46,-.24,.22],[0,-.62,.17],[-.64,-.12,.17],[-.5,.4,.17],[.62,.22,.17],[0,-.36,.1]]:it.t==='keys'?[[-.5,-.12,.13],[-.5,.12,.13],[.5,-.12,.13],[.5,.12,.13],[0,0,.18],[.3,-.42,.08]]:it.t==='mic'?[[0,0,.2]]:[[0,-.08,.2],[0,.06,.12]];
   for(const[u,v,rr] of pts){const q=Lq(u,v);softShadow(q[0],q[1],z,rr)}return}const w=fw(it),d=fd(it),h=D[it.t].h;
  const o=Math.min(.45,.1+h*.12),q0=unrotW(0,0),q1=unrotW(o,-o*.35),x=it.x+.06+q1[0]-q0[0],y=it.y+.06+q1[1]-q0[1],z=it.z+.005,ww=w-.12,ddd=d-.12;
  poly([P(x,y,z),P(x+ww,y,z),P(x+ww,y+ddd,z),P(x,y+ddd,z)],'rgba(10,12,18,.28)')}
