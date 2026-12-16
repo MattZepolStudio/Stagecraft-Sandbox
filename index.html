@@ -175,7 +175,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.0.0';
+const VERSION='3.0.1';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -1239,6 +1239,9 @@ function aimLights(){ // calcule la cible de chaque projecteur
 }
 function drawBeams(lights){
  const p=pal(),k=beat.kick,hz=Math.min(1,.15+hazeLevel);
+ // occultation : une source cachée par un objet placé devant elle (plus haut qu'elle) ne doit pas briller à travers
+ const ord=order||items,idx=new Map(ord.map((o,i)=>[o,i])),EB=ord.map(o=>{const e=ext(o);return{e,b:sbb(e)}});
+ const hidden=(it,S,zs)=>{const i0=idx.get(it)??-1;for(let j=i0+1;j<ord.length;j++){const o=ord[j];if(o===it||layerOf(o)==='air'||layerOf(o)==='hoist')continue;const{e,b}=EB[j];if(e[5]>zs+.05&&S[0]>b[0]+2&&S[0]<b[2]-2&&S[1]>b[1]+2&&S[1]<b[3]-2)return true}return false};
  g.globalCompositeOperation='lighter';
  lights.forEach((it,i)=>{const L=D[it.t].light;let col=L==='strobe'?'#ffffff':p[i%2];
   if(L==='beam')col=mixHex(col,'#c8f4ff',.45);else if(L==='spot')col=mixHex(col,'#ffd9a0',.3);it._col=col;
@@ -1247,17 +1250,17 @@ function drawBeams(lights){
   const sw=it._lensW||it._src;let tw=it._tgt;
   if(it._lensW&&(L==='spot'||L==='beam'||L==='wash')){const dd=[Math.cos(it._tilt)*Math.cos(it._pan),Math.cos(it._tilt)*Math.sin(it._pan),Math.sin(it._tilt)];
    if(dd[2]<-.05){const zf=surfH(Math.floor(sw[0]+dd[0]*((sw[2]-1)/-dd[2])),Math.floor(sw[1]+dd[1]*((sw[2]-1)/-dd[2])))||0,tt=(sw[2]-zf)/-dd[2];tw=[sw[0]+dd[0]*tt,sw[1]+dd[1]*tt,zf]}else{const tt=7;tw=[sw[0]+dd[0]*tt,sw[1]+dd[1]*tt,sw[2]+dd[2]*tt]}}
-  const S=P(...sw),Tt=P(...tw),dist=Math.hypot(tw[0]-sw[0],tw[1]-sw[1],tw[2]-sw[2]);
+  const S=P(...sw),Tt=P(...tw),dist=Math.hypot(tw[0]-sw[0],tw[1]-sw[1],tw[2]-sw[2]),occ=hidden(it,S,sw[2]);
   const spread={spot:.09,beam:.022,wash:.32,par:.2,bar:.35}[L];const W=Math.max(2,dist*spread*TW*.5);
   let inten={spot:.5,beam:.85,wash:.26,par:.3,bar:.28}[L]*(.65+.55*k);if(L==='beam'&&beat.drop)inten*=1.3;
   const dx=Tt[0]-S[0],dy=Tt[1]-S[1],len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len,w0=L==='beam'?1.2:L==='wash'?5:2.5;
-  const cone=(wf,a0,a1)=>{const gr=g.createLinearGradient(S[0],S[1],Tt[0],Tt[1]);gr.addColorStop(0,rgba(col,a0));gr.addColorStop(1,rgba(col,a1));g.fillStyle=gr;g.beginPath();g.moveTo(S[0]+nx*w0*wf,S[1]+ny*w0*wf);g.lineTo(Tt[0]+nx*W*wf,Tt[1]+ny*W*wf);g.lineTo(Tt[0]-nx*W*wf,Tt[1]-ny*W*wf);g.lineTo(S[0]-nx*w0*wf,S[1]-ny*w0*wf);g.fill()};
+  const cone=(wf,a0,a1)=>{const gr=g.createLinearGradient(S[0],S[1],Tt[0],Tt[1]);if(occ){gr.addColorStop(0,rgba(col,0));gr.addColorStop(.35,rgba(col,a0*.5))}else gr.addColorStop(0,rgba(col,a0));gr.addColorStop(1,rgba(col,a1));g.fillStyle=gr;g.beginPath();g.moveTo(S[0]+nx*w0*wf,S[1]+ny*w0*wf);g.lineTo(Tt[0]+nx*W*wf,Tt[1]+ny*W*wf);g.lineTo(Tt[0]-nx*W*wf,Tt[1]-ny*W*wf);g.lineTo(S[0]-nx*w0*wf,S[1]-ny*w0*wf);g.fill()};
   if(L==='beam'){cone(2.2,inten*hz*.25,inten*hz*.05);cone(1,inten*hz,inten*hz*.35);cone(.35,inten*hz*.8,inten*hz*.3)}
   else if(L==='spot'){cone(1.35,inten*hz*.3,inten*hz*.05);cone(1,inten*hz*.75,inten*hz*.18)}
   else if(L==='wash'){cone(1.2,inten*hz*.45,inten*hz*.08);cone(.8,inten*hz*.35,inten*hz*.1)}
   else cone(1,inten*hz,inten*hz*.2);
   if(tw[2]<3){const R=W*(L==='wash'?1.3:1.1);const pg=g.createRadialGradient(Tt[0],Tt[1],0,Tt[0],Tt[1],R);pg.addColorStop(0,rgba(col,Math.min(.9,.6*inten/.5)));pg.addColorStop(.6,rgba(col,.25*inten));pg.addColorStop(1,rgba(col,0));g.fillStyle=pg;g.beginPath();g.ellipse(Tt[0],Tt[1],R,R*.5,0,0,7);g.fill()}
-  const lg=g.createRadialGradient(S[0],S[1],0,S[0],S[1],16);lg.addColorStop(0,rgba('#ffffff',.9));lg.addColorStop(.3,rgba(col,.7));lg.addColorStop(1,rgba(col,0));g.fillStyle=lg;g.fillRect(S[0]-16,S[1]-16,32,32);
+  if(!occ){const lg=g.createRadialGradient(S[0],S[1],0,S[0],S[1],16);lg.addColorStop(0,rgba('#ffffff',.9));lg.addColorStop(.3,rgba(col,.7));lg.addColorStop(1,rgba(col,0));g.fillStyle=lg;g.fillRect(S[0]-16,S[1]-16,32,32)}
  });
  g.globalCompositeOperation='source-over';
 }
