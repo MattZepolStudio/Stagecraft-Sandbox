@@ -23,7 +23,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #hud{position:fixed;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:6px;padding:6px;align-items:center;z-index:5;max-width:calc(100% - 16px)}
 .hb{display:flex;align-items:center;gap:6px;background:#17212d;border:1px solid #3a5068;border-radius:7px;padding:4px 8px;white-space:nowrap;min-height:36px}
 .hb svg{width:18px;height:18px;flex:none}
-.hb b{font-family:"Pixelify Sans";font-size:15px;font-weight:700}
+.hb b{font-family:Inter,system-ui,'Segoe UI',Roboto,sans-serif;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.3px}
 .hb small{color:var(--dim);font-size:11px}
 .meter{width:56px;height:8px;background:#0b1118;border-radius:4px;overflow:hidden}
 .meter i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
@@ -78,6 +78,19 @@ body.showing #cats,body.showing #bar,body.showing #dock,body.showing #info{displ
  .it{width:88px}.it canvas{width:62px;height:52px}.it span{font-size:11.5px}
  #dock{bottom:196px;right:6px;padding:3px;gap:3px}.tb{width:38px;height:38px}.tb svg{width:20px;height:20px}
  #info{left:6px;bottom:196px;max-width:calc(100% - 70px)}
+}
+@media (orientation:landscape) and (max-height:550px){
+ #hud{top:0;left:0;right:0;transform:none;height:44px;max-width:none;border-radius:0;border-width:0 0 2px;flex-wrap:nowrap;gap:4px;padding:4px 132px 4px 6px;overflow-x:auto;scrollbar-width:none}
+ .hb{flex:0 0 auto;min-height:34px;padding:2px 8px;gap:5px}.hb b{font-size:13.5px}.hb small{display:none}.hb svg{width:15px;height:15px}.meter{width:40px;height:5px}#spec{display:none}
+ #show{top:4px;right:6px;height:36px;padding:0 14px;font-size:16px}
+ #cats{top:44px;right:0;left:auto;bottom:auto;transform:none;width:264px;height:54px;flex-direction:row;gap:4px;padding:5px;border-radius:0;border-width:0 0 0 2px;box-shadow:none}
+ .cat{flex:1;width:auto;padding:0;justify-content:center}.cat span{display:none}.cat svg{width:28px;height:28px}
+ #bar{top:98px;right:0;left:auto;bottom:0;width:264px;padding:5px;border-radius:0;border-width:0 0 0 2px;box-shadow:none}
+ #items{display:grid;grid-template-columns:1fr 1fr;align-content:start;overflow-y:auto;overflow-x:hidden;scroll-snap-type:none;gap:5px}
+ .it{width:auto}.it canvas{width:66px;height:52px}.it span{font-size:11.5px}.arr{display:none}
+ #dock{top:52px;bottom:auto;right:272px;padding:3px;gap:3px}.tb{width:36px;height:36px}.tb svg{width:19px;height:19px}.tb[data-k]::after{display:none}
+ #info{left:8px;bottom:8px;max-width:calc(100% - 340px)}
+ #toast{top:54px}#showHud{bottom:8px;padding:5px 10px}#stars{font-size:18px}
 }
 </style>
 <div id="cats" class="panel"></div>
@@ -161,9 +174,9 @@ const D={
  deck:{n:'Praticable 2×1',c:'struct',w:2,d:1,h:1,cost:250,m:'deck',paint:1,desc:"Plateau de scène modulaire de 1 m de haut. S'aimante aux praticables voisins."},
  riser:{n:'Praticable batterie',c:'struct',w:2,d:2,h:.4,cost:300,m:'riser',desc:'Estrade 2×2 à poser sur les praticables.'},
  stairs:{n:'Escalier',c:'struct',w:1,d:1,h:1,cost:150,m:'ground',rot:1,desc:"Accès scène, à coller contre un praticable. La flèche indique la descente."},
- tower:{n:'Tour alu + embase',c:'struct',w:1,d:1,h:TZ,cost:600,kg:0,m:'ground',sup:500,desc:'Pied de structure : porte le pont à 6 m et supporte 500 kg.'},
+ tower:{n:'Tour alu + embase',c:'struct',w:1,d:1,h:TZ,cost:600,kg:0,m:'ground',sup:400,desc:'Pied de structure : porte le pont à 6 m et supporte 400 kg.'},
  truss:{n:'Pont alu (1 m)',c:'struct',w:1,d:1,h:.45,cost:180,kg:10,m:'truss',paint:1,desc:"Segment à 6 m. Angles, T et croix se raccordent seuls. Doit reposer sur des tours ou des moteurs."},
- hoist:{n:'Moteur de levage',c:'struct',w:1,d:1,h:.4,cost:900,kw:1.5,kg:60,m:'hoist',sup:1000,desc:'Palan 1 t accroché sur un pont : ajoute 1000 kg de capacité.'},
+ hoist:{n:'Moteur de levage',c:'struct',w:1,d:1,h:.4,cost:900,kw:1.5,kg:60,m:'hoist',sup:750,desc:'Palan accroché sur un pont : ajoute 750 kg de capacité (charge de travail).'},
  barrier:{n:'Crash barrière',c:'struct',w:1,d:1,h:1.1,cost:120,m:'ground',paint:1,rot:1,desc:'À aligner devant la scène, côté public.'},
  linearray:{n:'Line array',c:'audio',w:1,d:1,h:2.2,cost:6000,kw:2.5,kg:400,m:'hang',rot:1,la:1,desc:'Grappe suspendue sous un pont, idéalement avec un moteur. La zone de dispersion s’affiche au placement.'},
  sub:{n:'Caisson de basses',c:'audio',w:1,d:1,h:.85,cost:1800,kw:1.5,m:'ground',rot:1,desc:'Au sol, devant la scène.'},
@@ -242,7 +255,8 @@ function canPlace(t,x,y,r,ignore){
  if(m==='both'){if(all('air')&&free('hang')){m='hang';mode='hang'}else{m='surface';mode='surf'}}
  if(m==='deck'){if(!free('deck'))return{ok:0,why:'Déjà un praticable ici'};if(!free('obj'))return{ok:0,why:'Un objet gêne au sol'};z=0}
  else if(m==='riser'){if(!all('deck'))return{ok:0,why:'À poser sur des praticables'};if(!free('riser')||!free('obj'))return{ok:0,why:'Emplacement occupé'};z=1}
- else if(m==='ground'){if(tiles.some(([a,b])=>at('deck',a,b)))return{ok:0,why:'Se pose au sol, pas sur la scène'};if(!free('obj'))return{ok:0,why:'Emplacement occupé'};z=0}
+ else if(m==='ground'){if(tiles.some(([a,b])=>at('deck',a,b)))return{ok:0,why:'Se pose au sol, pas sur la scène'};if(!free('obj'))return{ok:0,why:'Emplacement occupé'};z=0;
+  if(t==='stairs'){const f=F[r];if(!at('deck',x-f[0],y-f[1]))return{ok:0,why:"L'escalier se colle contre le bord d'un praticable"}}}
  else if(m==='surface'){if(!free('obj'))return{ok:0,why:'Emplacement occupé'};const hs=tiles.map(([a,b])=>surfH(a,b));if(hs.some(v=>v!==hs[0]))return{ok:0,why:'Surface non plane'};z=hs[0]}
  else if(m==='truss'){if(!free('air'))return{ok:0,why:'Déjà un pont ici'};z=TZ}
  else if(m==='hoist'){if(!all('air'))return{ok:0,why:"Un moteur s'accroche sur un pont alu"};if(!free('hoist'))return{ok:0,why:'Déjà un moteur ici'};z=TZ+.45}
@@ -272,6 +286,9 @@ function computeGhost(){
   for(const[,x,y] of near(fx,fy,d.m==='both'?1.1:1.7)){if(!at('air',x,y))continue;const c=canPlace(tool,x,y,r);if(c.ok&&(d.m!=='both'||c.mode==='hang')){ghost={...c,snap:1};return}}
   if(d.m!=='both'){const[x,y]=anchor(fx+.5,fy+.5);ghost={ok:0,x,y,r,z:d.m==='hoist'?TZ+.45:TZ-d.h,t:tool,why:d.m==='hoist'?"Un moteur s'accroche sur un pont alu":"S'accroche sous un pont alu"};return}
  }
+ if(tool==='stairs'){const[fx,fy]=tileAt(hover.wx,hover.wy,0);
+  for(const[,x,y] of near(fx,fy,2.3)){for(let k=0;k<4;k++){const rr=(curRot+k)%4,c=canPlace('stairs',x,y,rr);if(c.ok){ghost={...c,snap:1};return}}}
+  ghost={ok:0,x:Math.floor(fx),y:Math.floor(fy),r:curRot,z:0,t:tool,why:"L'escalier se colle contre le bord d'un praticable"};return}
  if(d.m==='truss'){const[fx,fy]=tileAt(hover.wx,hover.wy,TZ);const[x,y]=anchor(fx,fy);ghost={...canPlace(tool,x,y,r),x,y,r,z:TZ,t:tool};return}
  // sol / scène : essayer d'abord le dessus des praticables
  let[fx,fy]=tileAt(hover.wx,hover.wy,1);
@@ -290,7 +307,7 @@ function pickItem(px,py){
  return best;
 }
 const LORD={deck:0,riser:1,obj:2,air:3,hoist:4,hang:5};
-function sortKey(it){return (it.x+fw(it)/2+it.y+fd(it)/2)*10+LORD[layerOf(it)]*.6}
+function sortKey(it){const L=layerOf(it);return (it.x+fw(it)/2+it.y+fd(it)/2)*10+LORD[L]*.6+(L==='hang'?12:0)}
 
 // ================= STATS, SÉCURITÉ, SON =================
 function laLevel(la,tx,ty){const f=F[la.r],vx=tx-(la.x+.5),vy=ty-(la.y+.5),dist=Math.max(1,Math.hypot(vx,vy));const cos=(vx*f[0]+vy*f[1])/dist;const ang=Math.acos(Math.max(-1,Math.min(1,cos)))*180/Math.PI;return 130-20*Math.log10(dist)-(ang>45?(ang-45)*.55:0)}
@@ -303,11 +320,13 @@ function computeStats(){
  const seen=new Set();s.kg=0;s.kgCap=0;s.groups=[];
  for(const it of items){if(it.t!=='truss')continue;const k=it.x+','+it.y;if(seen.has(k))continue;
   const q=[[it.x,it.y]],tiles=[];seen.add(k);while(q.length){const[x,y]=q.pop();tiles.push([x,y]);for(const[dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,kk=nx+','+ny;if(!seen.has(kk)&&at('air',nx,ny)){seen.add(kk);q.push([nx,ny])}}}
-  let cap=0,load=0,sup=0;for(const[x,y] of tiles){load+=10;const o=at('obj',x,y);if(o&&o.t==='tower'){cap+=500;sup++}const h=at('hoist',x,y);if(h){cap+=1000;sup++;load+=60}const hg=at('hang',x,y);if(hg)load+=D[hg.t].kg}
+  let cap=0,load=0,sup=0;for(const[x,y] of tiles){load+=10;const o=at('obj',x,y);if(o&&o.t==='tower'){cap+=D.tower.sup;sup++}const h=at('hoist',x,y);if(h){cap+=D.hoist.sup;sup++;load+=60}const hg=at('hang',x,y);if(hg)load+=D[hg.t].kg}
   s.kg+=load;s.kgCap+=cap;s.groups.push({tiles,cap,load,sup});
   if(sup===0)s.warn.push([`Pont de ${tiles.length} m sans tour ni moteur`,25]);
   else if(sup===1&&tiles.length>3)s.warn.push([`Pont de ${tiles.length} m tenu par un seul point`,10]);
-  if(load>cap&&sup>0)s.warn.push([`Pont en surcharge (${load} / ${cap} kg)`,25]);
+  const ratio=cap?load/cap:0;
+  if(sup>0&&ratio>1)s.warn.push([`Pont en surcharge : ${fmt(load)} / ${fmt(cap)} kg (${Math.round(ratio*100)} %)`,Math.min(55,Math.round(25+(ratio-1)*60))]);
+  else if(sup>0&&ratio>.75)s.warn.push([`Pont chargé à ${Math.round(ratio*100)} % (seuil 75 %) : ajoute une tour ou un moteur`,Math.max(1,Math.round((ratio-.75)/.25*25))]);
  }
  const has=t=>items.some(i=>i.t===t),count=t=>items.filter(i=>i.t===t).length;
  for(const la of items.filter(i=>i.t==='linearray'))if(!at('hoist',la.x,la.y)){s.warn.push(['Line array accroché sans moteur de levage',8]);break}
@@ -332,13 +351,13 @@ function computeStats(){
  s.score=Math.min(1,s.cov)*28+Math.min(1,s.lights/18)*24+(s.haze?8:0)+Math.min(1,s.band/4)*16+s.safe/100*16+(has('ledwall')?4:0)+(has('sub')?4:0);
  stats=s;updateHud();
 }
-function fmt(n){return Math.round(n).toLocaleString('fr-FR')}
+function fmt(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,' ')}
 function updateHud(){const s=stats;
  $('hBud').textContent=fmt(s.budget)+' €';$('hBud').style.color=s.budget<0?'var(--bad)':'';
- $('hKw').textContent=s.kw.toFixed(1);$('hKwc').textContent='/ '+s.kwCap+' kW';
+ $('hKw').textContent=s.kw.toFixed(1).replace('.',',')+' kW';$('hKwc').textContent='/ '+s.kwCap+' kW';
  const kp=s.kw/s.kwCap;$('mKw').style.width=Math.min(100,kp*100)+'%';$('mKw').style.background=kp>1?'var(--bad)':kp>.8?'var(--warn)':'var(--acc)';
- $('hKg').textContent=fmt(s.kg);$('hKgc').textContent='/ '+fmt(s.kgCap)+' kg';
- const gp=s.kgCap?s.kg/s.kgCap:(s.kg?2:0);$('mKg').style.width=Math.min(100,gp*100)+'%';$('mKg').style.background=gp>1?'var(--bad)':gp>.8?'var(--warn)':'var(--acc)';
+ $('hKg').textContent=fmt(s.kg)+' kg';$('hKgc').textContent='/ '+fmt(s.kgCap)+' kg';
+ const gp=s.kgCap?s.kg/s.kgCap:(s.kg?2:0);$('mKg').style.width=Math.min(100,gp*100)+'%';$('mKg').style.background=gp>1?'var(--bad)':gp>.75?'var(--warn)':'var(--acc)';
  $('hDb').textContent=s.db?s.db+' dB':'—';$('hCov').textContent=Math.round(s.cov*100)+' %';
  $('hSafe').textContent=s.safe+' %';$('mSafe').style.width=s.safe+'%';const sc=s.safe>=85?'var(--ok)':s.safe>=60?'var(--warn)':'var(--bad)';$('mSafe').style.background=sc;$('shield').setAttribute('fill',s.safe>=85?'#4cd36b':s.safe>=60?'#ffcf3f':'#ff5a4f');
 }
@@ -398,7 +417,7 @@ function buildExample(){
  for(let x=2;x<=17;x++)put('barrier',x,12,0);
  for(let y=13;y<=18;y++)put('ramp',9,y,0);
  const foh=put('foh',8,19,2);const ld=put('lightdesk',10,19,2);
- const mon=put('mon',17,6,1);put('stairs',16,8,3);put('stairs',4,10,0);
+ const mon=put('mon',17,6,1);put('stairs',16,8,3);put('stairs',16,5,3);
  const dis=put('distro',18,2,2);const gen=put('generator',15,0,0);
  for(const[x,y] of [[1,1],[2,1],[1,2],[5,1],[6,1],[0,5],[0,6]])put('flight',x,y);
  const gt=items.find(i=>i.t==='gtramp');
@@ -447,8 +466,10 @@ function drawItem(it){
   poly([P(x+.04,y+.04,1),P(x+w-.04,y+.04,1),P(x+w-.04,y+dd-.04,1),P(x+.04,y+dd-.04,1)],null,'rgba(255,255,255,.09)');
   if(w>dd)line(P(x+1,y,1),P(x+1,y+dd,1),'rgba(0,0,0,.35)');else line(P(x,y+1,1),P(x+w,y+1,1),'rgba(0,0,0,.35)');break}
  case'riser':box(x+.03,y+.03,z,w-.06,dd-.06,.4,'#2a2c32',{top:'#4b2f2a'});break;
- case'stairs':for(let k=0;k<3;k++){const hh=(r===0||r===3)?(3-k)/3:(k+1)/3;if(r%2===0)box(x+.1,y+k/3,z,.8,1/3,hh,'#5a5e66');else box(x+k/3,y+.1,z,1/3,.8,hh,'#5a5e66')}
-  line(P(x+.1,y+.1,z+1.05),P(x+.1,y+.9,z+1.05),'#999',1.5);break;
+ case'stairs':{const f=F[r];for(let k=0;k<3;k++){const hh=(r===0||r===3)?(3-k)/3:(k+1)/3;if(r%2===0)box(x+.1,y+k/3,0,.8,1/3,hh,'#5a5e66',{top:'#6d727b'});else box(x+k/3,y+.1,0,1/3,.8,hh,'#5a5e66',{top:'#6d727b'})}
+  // main courante inclinée, du haut (côté scène) vers le bas
+  for(const sd of [.12,.88]){const sx=r%2===0?x+sd:null,sy=r%2?y+sd:null;const hi=r%2===0?[sx,cy-f[1]*.45]:[cx-f[0]*.45,sy],lo=r%2===0?[sx,cy+f[1]*.45]:[cx+f[0]*.45,sy];
+   line(P(hi[0],hi[1],1),P(hi[0],hi[1],1.8),'#8f979f',1.5);line(P(lo[0],lo[1],.33),P(lo[0],lo[1],1.1),'#8f979f',1.5);line(P(hi[0],hi[1],1.8),P(lo[0],lo[1],1.1),'#c3c9d0',2)}break}
  case'tower':box(x+.15,y+.15,0,.7,.7,.06,'#8a929c');lattice(x+.3,y+.3,.06,.4,.4,TZ-.06,'z');break;
  case'truss':{const A=(a,b)=>hasAir(a,b);const zz=TZ;
   if(THUMB){lattice(x-.4,y+.3,zz,1.8,.4,.45,'x');break}
@@ -462,9 +483,9 @@ function drawItem(it){
   for(const u of [.08,.92]){if(ev)box(x+u-.06,y+.15,z,.12,.7,.05,'#7d858f');else box(x+.15,y+u-.06,z,.7,.12,.05,'#7d858f')}
   line(A(.02,.15),A(.98,.15),c,2);line(A(.02,1.05),A(.98,1.05),c,2.4);line(A(.02,.1),A(.02,1.05),c,2);line(A(.98,.1),A(.98,1.05),c,2);
   for(let i=1;i<9;i++)line(A(i/9,.15),A(i/9,1.05),'#9aa2ab',1.2);break}
- case'linearray':{const top=z+d.h;line(P(cx,cy,top),P(cx,cy,top+.3),'#999',1.5);
-  box(x+.12,y+.2,top-.15,.76,.6,.12,'#2b2b2b');const f=F[r];
-  for(let k=0;k<6;k++){const off=k*k*.018;const bx=x+.12+f[0]*off,by=y+.2+f[1]*off,bz=top-.15-(k+1)*.33;const b=[bx,by,bz,.76,.6,.31];
+ case'linearray':{const top=z+d.h;for(const[a,b] of [[.2,.3],[.8,.7]])line(P(x+a,y+b,top),P(x+a,y+b,top-.15),'#aab2bb',1.5);
+  box(x+.12,y+.2,top-.2,.76,.6,.06,'#3a3d42');const f=F[r];
+  for(let k=0;k<6;k++){const off=k*k*.018;const bx=x+.12+f[0]*off,by=y+.2+f[1]*off,bz=top-.2-(k+1)*.33;const b=[bx,by,bz,.76,.6,.31];
    box(...b,'#1c1d20');if(ff){fquad(b,ff,.06,.12,.94,.88,'#26272b','#000');for(let q=1;q<6;q++)line(FP(b,ff,q/6,.15),FP(b,ff,q/6,.85),'rgba(0,0,0,.45)')}}
   break}
  case'sub':{const b=[x+.06,y+.06,z,.88,.88,.85];box(...b,'#1b1c1f');const f2=ff||'L';fcirc(b,f2,.5,.48,.36,.38,'#2c2d31','#555',1.2);fcirc(b,f2,.5,.48,.13,.14,'#45474d');break}
@@ -644,13 +665,16 @@ const spec=$('spec'),sg=spec.getContext('2d');
 function drawSpec(){sg.clearRect(0,0,128,40);const n=16;for(let i=0;i<n;i++){let v;if(showing&&an&&master){an.getByteFrequencyData(anData);v=anData[Math.min(anData.length-1,i*2)]/255}else if(showing){v=Math.random()*.4+beat.kick*.5}else v=stats.cov*(.35+.5*Math.abs(Math.sin(i*1.7)));
  const h=Math.max(2,v*38);const c=i<10?'#4cd36b':i<13?'#ffcf3f':'#ff5a4f';sg.fillStyle=c;sg.fillRect(i*8,40-h,5,h)}}
 function drawVenue(){
- const WH=9;
+ const WH=8;
  poly([P(0,0,0),P(GW,0,0),P(GW,0,WH),P(0,0,WH)],'#1a202b');poly([P(0,0,0),P(0,GH,0),P(0,GH,WH),P(0,0,WH)],'#212836');
+ poly([P(0,0,0),P(GW,0,0),P(GW,0,.25),P(0,0,.25)],'#11151c');poly([P(0,0,0),P(0,GH,0),P(0,GH,.25),P(0,0,.25)],'#161b24');
  for(let i=1;i<GW;i+=2)line(P(i,0,0),P(i,0,WH),'rgba(255,255,255,.03)',1);for(let i=1;i<GH;i+=2)line(P(0,i,0),P(0,i,WH),'rgba(0,0,0,.15)',1);
  poly([P(10,0,0),P(12,0,0),P(12,0,3),P(10,0,3)],'#0f141b','#2c3644');// porte de quai
  poly([P(0,19,0),P(0,20.3,0),P(0,20.3,2.3),P(0,19,2.3)],'#2d3a4a','#4a5a6c');poly([P(0,19.2,2.6),P(0,20.1,2.6),P(0,20.1,3.1),P(0,19.2,3.1)],showing?'#3dff7a':'#2fbf5c');
  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){let c=(x+y)%2?'#3a3f47':'#373c44';if(y<BACK_Y)c=(x+y)%2?'#2c3037':'#2a2e35';else if(y>=AUD_Y)c=(x+y)%2?'#333842':'#31363f';
   poly([P(x,y,0),P(x+1,y,0),P(x+1,y+1,0),P(x,y+1,0)],c,showGrid?'rgba(255,255,255,.07)':null)}
+ for(const[a,b] of [[[0,0,WH],[GW,0,WH]],[[0,0,WH],[0,GH,WH]],[[0,0,0],[0,0,WH]],[[GW,0,0],[GW,0,WH]],[[0,GH,0],[0,GH,WH]]])line(P(...a),P(...b),'#3b4a5e',2);
+ poly([P(0,0,0),P(GW,0,0),P(GW,GH,0),P(0,GH,0)],null,'#4b5b70',2);
  g.setLineDash([6,5]);line(P(0,AUD_Y,0),P(GW,AUD_Y,0),'rgba(255,207,63,.35)',1.5);line(P(0,BACK_Y,0),P(GW,BACK_Y,0),'rgba(143,208,255,.25)',1.5);g.setLineDash([]);
  g.save();g.transform(TW/40,TH/40,-TW/40,TH/40,0,0);g.font='700 22px "Pixelify Sans",sans-serif';g.fillStyle='rgba(255,255,255,.07)';g.fillText('BACKSTAGE',8*20,2.1*20);g.font='700 44px "Pixelify Sans",sans-serif';g.fillText('PUBLIC',7*20,19*20);g.restore();
 }
@@ -756,9 +780,13 @@ $('show').onclick=()=>{
 
 // ================= ENTRÉES =================
 function resize(){DPR=Math.min(2.5,window.devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=VW*DPR;cv.height=VH*DPR}
-function fit(){const x0=-GH*TW/2,x1=GW*TW/2,y0=-(TZ+3.5)*ZH,y1=(GW+GH)*TH/2;const mob=VW<760;const top=mob?78:70,bot=mob?200:150,left=mob?8:104,right=mob?56:70;
+const isLand=()=>matchMedia('(orientation:landscape) and (max-height:550px)').matches;
+const layoutMode=()=>isLand()?'L':VW<760?'M':'D';let lastMode='';
+function fit(){lastMode=layoutMode();const x0=-GH*TW/2,x1=GW*TW/2,y0=-(TZ+3.5)*ZH,y1=(GW+GH)*TH/2;
+ if(lastMode==='L'){const top=48,bot=6,left=6,right=318;const z=Math.min((VW-left-right)/(x1-x0),(VH-top-bot)/(y1-y0));cam.z=Math.max(.3,Math.min(2.2,z*1.45));const c=P(GW/2,9.5,1.5);cam.x=left+(VW-left-right)/2-c[0]*cam.z;cam.y=top+(VH-top-bot)/2-c[1]*cam.z;return}
+ const mob=VW<760;const top=mob?78:70,bot=mob?200:150,left=mob?8:104,right=mob?56:70;
  const z=Math.min((VW-left-right)/(x1-x0),(VH-top-bot)/(y1-y0));cam.z=Math.max(.3,Math.min(2.2,z*(mob?1.6:1.25)));const c=P(GW/2,mob?8.5:10,1.5);cam.x=left+(VW-left-right)/2-c[0]*cam.z;cam.y=top+(VH-top-bot)/2-c[1]*cam.z}
-addEventListener('resize',()=>{resize()});
+addEventListener('resize',()=>{resize();if(layoutMode()!==lastMode)fit()});
 const ptrs=new Map();let drag=null,pinch=null;
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
