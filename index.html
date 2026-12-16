@@ -135,12 +135,13 @@ body.showing #showHud{display:flex}
 #stars{font-family:"Pixelify Sans";font-size:22px;color:#ffd24a;letter-spacing:2px}
 #verdict{font-size:13px;color:#c9d6e3;max-width:260px}
 .small{font-size:12px;color:var(--dim)}
+.ver{font:600 13px Inter,system-ui,sans-serif;color:#ffd86a;vertical-align:middle;white-space:nowrap}
 </style>
 <div id="toast"></div>
 <div id="showHud" class="panel"><div><div id="stars">★★★☆☆</div><div id="verdict"></div></div><button class="tb" id="bMute" title="Son"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z" fill="#e8eef5"/><path id="muteWave" d="M16 8q3 4 0 8" stroke="#e8eef5" stroke-width="2" fill="none"/></svg></button></div>
 
 <div class="modal" id="mWelcome"><div class="card panel">
-  <h2>Stagecraft Sandbox</h2>
+  <h2>Stagecraft Sandbox <span class="ver"></span></h2>
   <p>Monte ta scène de concert de A à Z : praticables, ponts alu, son, lumières, backline… puis lance le <b>SHOWTIME</b>.</p>
   <p class="small">Clic / tap : poser · Glisser : se déplacer (ou peindre les praticables et ponts à la souris) · Molette / pincer : zoom · R : rotation · Suppr : supprimer · G : grille</p>
   <button class="btn pri" id="wInstall" style="display:none;width:100%;margin-bottom:8px">Installer l'application (plein écran)</button>
@@ -148,7 +149,7 @@ body.showing #showHud{display:flex}
 </div></div>
 <div class="modal" id="mMenu"><div class="card panel">
   <h2>Menu</h2>
-  <p class="small">La partie est aussi sauvegardée automatiquement dans ce navigateur.</p>
+  <p class="small">Version <b class="ver"></b> · La partie est aussi sauvegardée automatiquement dans ce navigateur.</p>
   <div class="btns"><button class="btn pri" id="mInstall" style="display:none">Installer l'application</button><button class="btn" id="mFs">Plein écran</button><button class="btn" id="mSave">Sauvegarder</button><button class="btn" id="mLoad">Charger</button><button class="btn" id="mEx">Scène d'exemple</button><button class="btn red" id="mReset">Réinitialiser</button><button class="btn pri" id="mClose">Fermer</button></div>
 </div></div>
 <div class="modal" id="mWarn"><div class="card panel">
@@ -165,6 +166,9 @@ body.showing #showHud{display:flex}
 
 <script>
 {
+// ================= VERSION =================
+const VERSION='1.5.0';
+for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
 const F=[[0,1],[-1,0],[0,-1],[1,0]]; // rot -> direction de face
@@ -904,7 +908,12 @@ addEventListener('appinstalled',()=>{$('mInstall').style.display='none';$('wInst
 // sur téléphone dans le navigateur : plein écran dès le premier choix du menu d'accueil
 for(const id of ['wEx','wNew','wCont'])$(id).addEventListener('click',()=>{if(touch&&!isApp())goFs().catch(()=>{})});
 if(isApp())$('bFs').style.display='none';
-try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&location.protocol==='https:'){
+ const hadSW=!!navigator.serviceWorker.controller;let reloaded=false;
+ navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});
+ // nouvelle version installée → on recharge une fois pour l'afficher
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadSW&&!reloaded){reloaded=true;location.reload()}});
+}}catch(e){}
 
 // ================= DÉMARRAGE =================
 resize();rebuild();renderCats();renderItems();
