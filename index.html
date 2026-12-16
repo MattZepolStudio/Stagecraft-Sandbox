@@ -334,8 +334,8 @@ function computeStats(){
   if(sup===0)s.warn.push([`Pont de ${tiles.length} m sans tour ni moteur`,25]);
   else if(sup===1&&tiles.length>3)s.warn.push([`Pont de ${tiles.length} m tenu par un seul point`,10]);
   const ratio=cap?load/cap:0;
-  if(sup>0&&ratio>1)s.warn.push([`Pont en surcharge : ${fmt(load)} / ${fmt(cap)} kg (${Math.round(ratio*100)} %)`,Math.min(55,Math.round(25+(ratio-1)*60))]);
-  else if(sup>0&&ratio>.75)s.warn.push([`Pont chargé à ${Math.round(ratio*100)} % (seuil 75 %) : ajoute une tour ou un moteur`,Math.max(1,Math.round((ratio-.75)/.25*25))]);
+  if(sup>0&&ratio>1)s.warn.push([`Pont en surcharge : ${fmt(load)} / ${fmt(cap)} kg (${Math.round(ratio*100)} %)`,Math.min(100,Math.round(90+(ratio-1)*100))]);
+  else if(sup>0&&ratio>.5)s.warn.push([`Pont chargé à ${Math.round(ratio*100)} % de sa capacité : ajoute une tour ou un moteur`,Math.max(1,Math.round((ratio-.5)*180))]);
  }
  const has=t=>items.some(i=>i.t===t),count=t=>items.filter(i=>i.t===t).length;
  for(const la of items.filter(i=>i.t==='linearray'))if(!at('hoist',la.x,la.y)){s.warn.push(['Line array accroché sans moteur de levage',8]);break}
@@ -366,7 +366,7 @@ function updateHud(){const s=stats;
  $('hKw').textContent=s.kw.toFixed(1).replace('.',',')+' kW';$('hKwc').textContent='/ '+s.kwCap+' kW';
  const kp=s.kw/s.kwCap;$('mKw').style.width=Math.min(100,kp*100)+'%';$('mKw').style.background=kp>1?'var(--bad)':kp>.8?'var(--warn)':'var(--acc)';
  $('hKg').textContent=fmt(s.kg)+' kg';$('hKgc').textContent='/ '+fmt(s.kgCap)+' kg';
- const gp=s.kgCap?s.kg/s.kgCap:(s.kg?2:0);$('mKg').style.width=Math.min(100,gp*100)+'%';$('mKg').style.background=gp>1?'var(--bad)':gp>.75?'var(--warn)':'var(--acc)';
+ const gp=s.kgCap?s.kg/s.kgCap:(s.kg?2:0);$('mKg').style.width=Math.min(100,gp*100)+'%';$('mKg').style.background=gp>.9?'var(--bad)':gp>.5?'var(--warn)':'var(--acc)';
  $('hDb').textContent=s.db?s.db+' dB':'—';$('hCov').textContent=Math.round(s.cov*100)+' %';
  $('hSafe').textContent=s.safe+' %';$('mSafe').style.width=s.safe+'%';const sc=s.safe>=85?'var(--ok)':s.safe>=60?'var(--warn)':'var(--bad)';$('mSafe').style.background=sc;$('shield').setAttribute('fill',s.safe>=85?'#4cd36b':s.safe>=60?'#ffcf3f':'#ff5a4f');
 }
@@ -406,15 +406,15 @@ function buildExample(){
  const put=(t,x,y,r=0)=>{const c=canPlace(t,x,y,r);if(!c.ok){console.warn('ex',t,x,y,c.why);return null}return addItem(c,1)};
  for(let y=4;y<=9;y++)for(let x=4;x<=14;x+=2)put('deck',x,y);
  put('riser',9,5);
- for(const[x,y] of [[3,3],[16,3],[3,10],[16,10]])put('tower',x,y);
- for(let x=3;x<=16;x++)put('truss',x,3);
- for(let x=0;x<=19;x++)put('truss',x,10);
- for(let y=4;y<=9;y++){put('truss',3,y);put('truss',16,y)}
- put('hoist',1,10);put('hoist',18,10);put('linearray',1,10,0);put('linearray',18,10,0);
- for(let x=4;x<=15;x++)put(x%2?'spot':'beam',x,3,0);
- for(const x of [4,6,8,11,13,15])put('wash',x,10,0);
- put('strobe',9,10);put('strobe',10,10);
- for(const y of [5,7,9]){put('par',3,y,3);put('par',16,y,1)}
+ for(const[x,y] of [[2,2],[17,2],[2,11],[17,11]])put('tower',x,y);
+ for(let x=2;x<=17;x++)put('truss',x,2);
+ for(let x=0;x<=19;x++)put('truss',x,11);
+ for(let y=3;y<=10;y++){put('truss',2,y);put('truss',17,y)}
+ put('hoist',0,11);put('hoist',19,11);put('linearray',0,11,0);put('linearray',19,11,0);
+ for(let x=4;x<=15;x++)put(x%2?'spot':'beam',x,2,0);
+ for(const x of [4,6,8,11,13,15])put('wash',x,11,0);
+ put('strobe',9,11);put('strobe',10,11);
+ for(const y of [4,6,8,10]){put('par',2,y,3);put('par',17,y,1)}
  put('ledwall',7,4,0);put('drums',9,5,0);
  put('gtramp',5,5,0);put('gtramp',6,5,0);put('bassamp',13,5,0);put('keys',12,7,0);
  for(const x of [6,9,13])put('mic',x,8,0);
@@ -426,7 +426,7 @@ function buildExample(){
  for(let x=2;x<=17;x++)put('barrier',x,12,0);
  for(let y=13;y<=18;y++)put('ramp',9,y,0);
  const foh=put('foh',8,19,2);const ld=put('lightdesk',10,19,2);
- const mon=put('mon',17,6,1);put('stairs',16,8,3);put('stairs',16,5,3);
+ const mon=put('mon',17,6,1);put('stairs',16,5,3);
  const dis=put('distro',18,2,2);const gen=put('generator',15,0,0);
  for(const[x,y] of [[1,1],[2,1],[1,2],[5,1],[6,1],[0,5],[0,6]])put('flight',x,y);
  const gt=items.find(i=>i.t==='gtramp');
@@ -710,6 +710,9 @@ function render(){
  if(!showing&&ghost&&ghost.ok&&ghost.t==='linearray')drawDbMap([{x:ghost.x,y:ghost.y,r:ghost.r}],.3);
  if(!showing&&sel&&sel.t==='linearray'&&!showDb)drawDbMap([sel],.25);
  drawCables();
+ for(const it of items){if(it.t!=='linearray')continue;const z=surfH(it.x,it.y)+.01;const c=P(it.x+.5,it.y+.5,z);
+  const gr=g.createRadialGradient(c[0],c[1],0,c[0],c[1],26);gr.addColorStop(0,'rgba(0,0,0,.45)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.ellipse(c[0],c[1],26,13,0,0,7);g.fill();
+  if(it.t==='linearray'&&!showing){g.setLineDash([2,5]);line(P(it.x+.5,it.y+.5,it.z),P(it.x+.5,it.y+.5,z),'rgba(255,207,63,.35)',1.2);g.setLineDash([])}}
  let lights=[];if(showing)lights=aimLights();
  const dr=items.map(it=>({k:sortKey(it),f:()=>drawItem(it)}));
  if(showing){const ph=T*BPM/60*Math.PI*2;
