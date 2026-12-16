@@ -174,7 +174,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='2.3.5';
+const VERSION='2.3.6';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -320,7 +320,15 @@ function computeGhost(){
  if(d.m==='truss'){const[fx,fy]=tileAt(hover.wx,hover.wy,TZ);const[x,y]=anchor(fx,fy);ghost={...canPlace(tool,x,y,r),x,y,r,z:TZ,t:tool};return}
  // sol / scène : essayer d'abord le dessus des praticables
  let[fx,fy]=tileAt(hover.wx,hover.wy,1);
- if(d.m==='ground'&&at('deck',Math.floor(fx),Math.floor(fy))){const x=Math.round(fx-w/2),y=Math.round(fy-dd/2);ghost={ok:0,x,y,r,t:tool,z:1,why:d.n+' : se pose au sol, pas sur la scène'};return}
+ if(d.m==='ground'&&tool!=='stairs'){
+  // tour : s'aimante sous un pont existant (le doigt vise le pont, en hauteur)
+  if(tool==='tower'){const[tx,ty]=tileAt(hover.wx,hover.wy,TZ*.6);for(const[,x,y] of near(tx,ty,1.4)){if(!at('air',x,y))continue;const c=canPlace(tool,x,y,r);if(c.ok){ghost={...c,snap:1};return}}}
+  // sinon : case au sol libre la plus proche du point visé (les cases cachées derrière la scène deviennent accessibles)
+  const[gx,gy]=tileAt(hover.wx,hover.wy,0),onDeck=at('deck',Math.floor(fx),Math.floor(fy));
+  const cand=onDeck?near(fx,fy,2.3):near(gx,gy,.8); // sur la scène : case au sol la plus proche du bord visé
+  for(const[,cx2,cy2] of cand){const x=Math.round(cx2+.5-w/2),y=Math.round(cy2+.5-dd/2),c=canPlace(tool,x,y,r);if(c.ok){ghost={...c,snap:onDeck?1:0};return}}
+  if(onDeck){const x=Math.round(fx-w/2),y=Math.round(fy-dd/2);ghost={ok:0,x,y,r,t:tool,z:1,why:d.n+' : se pose au sol, pas sur la scène'};return}
+ }
  if(d.m==='deck'||d.m==='ground'||!at('deck',Math.floor(fx),Math.floor(fy)))[fx,fy]=tileAt(hover.wx,hover.wy,0);
  const[x,y]=anchor(fx,fy);let c=canPlace(tool,x,y,r);
  if(!c.ok&&(d.m==='deck'||d.m==='riser')){ // aimantation magnétique sur les voisins
