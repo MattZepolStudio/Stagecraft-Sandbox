@@ -174,7 +174,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='2.3.3';
+const VERSION='2.3.4';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -272,14 +272,14 @@ function layerOf(it){if(it.t==='ramp')return'cov';const m=D[it.t].m;return m==='
 function rebuild(){order=null;occ={};for(const it of items){const L=layerOf(it);for(let i=0;i<fw(it);i++)for(let j=0;j<fd(it);j++)occ[L+(it.x+i)+','+(it.y+j)]=it}}
 const at=(L,x,y)=>occ[L+x+','+y];
 const surfH=(x,y)=>at('deck',x,y)?1+(at('riser',x,y)?.4:0):0;
-function canPlace(t,x,y,r,ignore){
+function canPlace(t,x,y,r,ignore,support){ // support=true : on vérifie seulement que l'objet existant est encore porté (pas les places libres)
  const d=D[t],w=r%2?d.d:d.w,dd=r%2?d.w:d.d;
  if(x<0||y<0||x+w>GW||y+dd>GH)return{ok:0,why:'Hors du terrain'};
  const tiles=[];for(let i=0;i<w;i++)for(let j=0;j<dd;j++)tiles.push([x+i,y+j]);
- const free=L=>tiles.every(([a,b])=>{const o=at(L,a,b);return!o||o===ignore});
+ const free=L=>support||tiles.every(([a,b])=>{const o=at(L,a,b);return!o||o===ignore});
  const all=L=>tiles.every(([a,b])=>at(L,a,b));
  let m=d.m,mode=null,z=0;
- if(m==='both'){if(all('air')&&free('hang')){m='hang';mode='hang'}else{m='surface';mode='surf'}}
+ if(m==='both'){if(support?(ignore&&ignore.mode==='hang'&&all('air')):(all('air')&&free('hang'))){m='hang';mode='hang'}else{m='surface';mode='surf'}}
  if(m==='deck'){if(!free('deck'))return{ok:0,why:'Déjà un praticable ici'};if(!free('obj'))return{ok:0,why:'Un objet gêne au sol'};z=0}
  else if(m==='riser'){if(!all('deck'))return{ok:0,why:'À poser sur des praticables'};if(!free('riser')||!free('obj'))return{ok:0,why:'Emplacement occupé'};z=1}
  else if(t==='ramp'){if(tiles.some(([a,b])=>at('deck',a,b)))return{ok:0,why:'Se pose au sol, pas sur la scène'};if(!free('cov'))return{ok:0,why:'Déjà un passe-câble ici'};z=0}
@@ -297,7 +297,7 @@ function addItem(res,skipBudget){
  const it={id:nid++,t:res.t,x:res.x,y:res.y,r:d.rot?res.r:0,z:res.z,mode:res.mode};items.push(it);rebuild();return it;
 }
 function recomputeZ(){ // après suppression d'un praticable, recalculer les hauteurs
- let changed=true,guard=0;while(changed&&guard++<5){changed=false;rebuild();for(const it of [...items]){const c=canPlace(it.t,it.x,it.y,it.r,it);if(!c.ok){items=items.filter(o=>o!==it);cables=cables.filter(k=>k.a!==it.id&&k.b!==it.id);changed=true}else if(c.z!==it.z||c.mode!==it.mode){it.z=c.z;it.mode=c.mode}}}
+ let changed=true,guard=0;while(changed&&guard++<5){changed=false;rebuild();for(const it of [...items]){const c=canPlace(it.t,it.x,it.y,it.r,it,true);if(!c.ok){items=items.filter(o=>o!==it);cables=cables.filter(k=>k.a!==it.id&&k.b!==it.id);changed=true}else if(c.z!==it.z||c.mode!==it.mode){it.z=c.z;it.mode=c.mode}}}
  rebuild();
 }
 
