@@ -177,7 +177,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.3.0';
+const VERSION='3.3.1';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -1028,12 +1028,12 @@ function svgSprite(key,build,scale=5){
 function spritesLoaded(){if(typeof thumbs!=='undefined'){for(const k of ['drums','mic','gtrstand','bassstand','keys','spot','beam','wash','par'])delete thumbs[k];if(typeof renderItems==='function')renderItems()}}
 // dessin d'un sprite selon l'orientation de l'objet et l'angle de caméra
 function drawSprite(name,r,cx,cy,z){const f=F[r],o=P(cx,cy,z),e=P(cx+f[0],cy+f[1],z),fx=e[0]-o[0],fy=e[1]-o[1];
- const front=fy>0,sp=SPRITES[name+(front?'F':'B')];if(!sp||!sp.ready)return false;const mirror=front?fx>0:fx<0;
+ const front=fy>0,mirror=front?fx>0:fx<0,spM=mirror&&SPRITES[name+(front?'F':'B')+'M'],sp=spM&&spM.ready?spM:SPRITES[name+(front?'F':'B')];if(!sp||!sp.ready)return false;
  g.save();g.translate(o[0],o[1]);if(mirror)g.scale(-1,1);g.drawImage(sp.img,sp.vx,sp.vy,sp.vw,sp.vh);g.restore();return true}
 const KR=32*Math.SQRT2,KRy=16*Math.SQRT2; // demi-axes d'un cercle horizontal de 1 m
 // ---------- batterie ----------
-function buildKit(A,back){const s=back?-1:1,W=(u,v,z)=>A.T(s*u,s*v,z);const RED='#8e1b22';const parts=[];
- const add=(u,v,zz,fn)=>parts.push({d:s*u+s*v+zz*.35,fn});
+function buildKit(A,back,mu=-1){const s=back?-1:1,W=(u,v,z)=>A.T(s*u*mu,s*v,z);const RED='#8e1b22';const parts=[];
+ const add=(u,v,zz,fn)=>parts.push({d:s*u*mu+s*v+zz*.35,fn});
  const steel='#b0bec5';
  const tripod=(u,v,z0,h)=>{for(let i=0;i<3;i++){const a=i*2.094+.5;A.line(W(u,v,.2),W(u+Math.cos(a)*.16,v+Math.sin(a)*.16,0),'#7d8893',.9)}A.line(W(u,v,0.04),W(u,v,h),steel,1.1)};
  const drum=(u,v,z,r,h,shell)=>{const c0=W(u,v,z),c1=W(u,v,z+h),rx=r*KR,ry=r*KRy;
@@ -1200,7 +1200,7 @@ function buildPar(A,back,hang){const s=back?-1:1,W=(u,v,z)=>A.T(s*u,s*v,z),OL='#
   for(let i=0;i<12;i++){const a=i/12*Math.PI*2,rr=R*.66;const ux=Math.cos(a)*rr,uz=Math.sin(a)*rr,nz=[0,-Math.sin(tilt),Math.cos(tilt)];const q=W(ux+ax[0]*tf,ax[1]*tf+nz[1]*uz,zc+ax[2]*tf+nz[2]*uz);A.ell(q,.9,.9,cols[i%6],'#000',.15)}
   const q0=W(ax[0]*tf,ax[1]*tf,zc+ax[2]*tf);A.ell(q0,1.3,1.3,'#ffffff','#000',.15,'opacity="0.9"')}
  for(const k of [-1,1]){const c=W(k*(R+.035),0,zc);A.ell(c,1.6,1.6,'#90a4ae',OL,.3)}}
-for(const b of [0,1]){const t=b?'B':'F';svgSprite('kit'+t,A=>buildKit(A,b));svgSprite('mic'+t,A=>buildMic(A,b),7);svgSprite('gtr'+t,A=>buildGuitar(A,b,0),7);svgSprite('bass'+t,A=>buildGuitar(A,b,1),7);svgSprite('keys'+t,A=>buildKeys(A,b),5);for(const k of ['spot','beam','wash'])for(const h of [0,1])svgSprite(k+(h?'H':'G')+t,A=>buildMover(A,b,k,h),7);for(const h of [0,1])svgSprite('par'+(h?'H':'G')+t,A=>buildPar(A,b,h),7);for(const h of [0,1])svgSprite('mbase'+(h?'H':'G')+t,A=>buildMover(A,b,'spot',h,1),7)}
+for(const b of [0,1]){const t=b?'B':'F';svgSprite('kit'+t,A=>buildKit(A,b));svgSprite('kit'+t+'M',A=>buildKit(A,b,1));svgSprite('mic'+t,A=>buildMic(A,b),7);svgSprite('gtr'+t,A=>buildGuitar(A,b,0),7);svgSprite('bass'+t,A=>buildGuitar(A,b,1),7);svgSprite('keys'+t,A=>buildKeys(A,b),5);for(const k of ['spot','beam','wash'])for(const h of [0,1])svgSprite(k+(h?'H':'G')+t,A=>buildMover(A,b,k,h),7);for(const h of [0,1])svgSprite('par'+(h?'H':'G')+t,A=>buildPar(A,b,h),7);for(const h of [0,1])svgSprite('mbase'+(h?'H':'G')+t,A=>buildMover(A,b,'spot',h,1),7)}
 // crochets acier serrés sur les deux tubes inférieurs du pont + barre de suspension
 function drawClamps(x,y){const alongY=!THUMB&&(at('air',x,y-1)||at('air',x,y+1))&&!(at('air',x-1,y)||at('air',x+1,y));
  const A1=alongY?[x+.3,y+.5]:[x+.5,y+.3],A2=alongY?[x+.7,y+.5]:[x+.5,y+.7];const z=TZ;
@@ -1315,7 +1315,7 @@ const OLP='#12161f';
 const HAIRSTYLES=['short','long','mohawk','afro','beanie','pony','buzz','rocker'];
 function person(x,y,z,o){
  const[sx,sy0]=P(x,y,z);const s=o.s||1;const jump=(o.jump||0)*ZH;const by=sy0-jump;
- const fx=o.fx??0,fy=o.fy??1,front=fx*SX+fy*SY>0;const qf=P(x+fx,y+fy,z);const tn=(qf[0]-sx)>=0?1:-1; // côté écran vers lequel le corps est tourné
+ const fx=o.fx??0,fy=o.fy??1,front=fx*SX+fy*SY>0;const qf=P(x+fx,y+fy,z);const tn=(qf[0]-sx)>=0?1:-1;const ql=P(x+fy,y-fx,z),ls=(ql[0]-sx)>=0?1:-1; // ls : côté écran de la main gauche // côté écran vers lequel le corps est tourné
  const X=u=>sx+u*s,Y=v=>by+v*s,pt=(u,v)=>[X(u),Y(v)];
  const seated=o.role==='drum',lean=o.role==='keys'?tn*1.6:o.role==='drum'?tn*.8:0;
  const hipY=seated?0:-25,shY=seated?-17:-42,headY=seated?-23.5:-48.5;
@@ -1382,7 +1382,7 @@ function person(x,y,z,o){
   g.beginPath();g.ellipse(X(hx),Y(hy-(st==='afro'?1.6:.6)),(st==='afro'?6.4:4.6)*s,(st==='afro'?6.2:5.4)*s,0,Math.PI+.45,2*Math.PI-.45);g.stroke();
   g.lineWidth=1.1*s;g.beginPath();g.moveTo(X(-6+lean),Y(shY+1.8));g.quadraticCurveTo(X(lean),Y(shY-1.6),X(6+lean),Y(shY+1.8));g.stroke();g.restore()};
  // --- instruments
- const guitar=(bass)=>{const ns=tn,a=.5,N=[ns*Math.cos(a),-Math.sin(a)],M=[-N[1],N[0]],C=[lean-ns*1.6,hipY-3.5],k=bass?1.12:1;
+ const guitar=(bass)=>{const ns=ls,a=.5,N=[ns*Math.cos(a),-Math.sin(a)],M=[-N[1],N[0]],C=[lean-ns*1.6,hipY-3.5],k=bass?1.12:1;
   const W=(u,v)=>[C[0]+(N[0]*u+M[0]*v)*k,C[1]+(N[1]*u+M[1]*v)*k];const Pc=(u,v)=>pt(...W(u,v));
   const nl=bass?27:21.5,nw=bass?.95:.8;
   // sangle (de l'épaule côté manche jusqu'au bouton de la corne)
@@ -1408,23 +1408,23 @@ function person(x,y,z,o){
  const armsUp=o.arms==='up',pose=o.pose||'';
  legs();
  if(!front){ // de dos : bras vers l'avant (cachés) d'abord, puis buste
-  if(o.role==='gtr'){const ns=tn;limb([[lean+ns*5,hipY-6],[lean+ns*13,hipY-15]],'#5a3a22',1.6);}
+  if(o.role==='gtr'){const ns=ls;limb([[lean+ns*5,hipY-6],[lean+ns*13,hipY-15]],'#5a3a22',1.6);}
   if(!armsUp&&o.role!=='drum'){for(const S of [Ls,Rs])arm(S,[S[0]*.5,shY+14],S[0]<0?1:-1)}
-  backHair();torso();if(o.role==='gtr'){const sh1=tn>0?Ls:Rs;limb([[sh1[0],sh1[1]],[-sh1[0]*.7,hipY-2]],'#1c1a17',1.5)}
+  backHair();torso();if(o.role==='gtr'){const sh1=ls>0?Rs:Ls;limb([[sh1[0],sh1[1]],[-sh1[0]*.7,hipY-2]],'#1c1a17',1.5)}
   head();frontHair();
   if(armsUp){arm(Ls,[-8.5+(o.wave||0)*1.5,shY-17],1);arm(Rs,[8.5-(o.wave||0)*1.5,shY-17],-1)}
-  else if(o.role==='drum'){for(const[k,tgt] of [[0,o._h1],[1,o._h2]]){const S=k?Rs:Ls;const H=tgt||[S[0]*1.6,shY+6];const h=arm(S,H,k?-1:1);const tip=[h[0]+(k?1:-1)*3,h[1]-9+(o._lift?o._lift[k]*-3:0)];line(pt(...h),pt(...tip),'#e8d4a6',1.1*s)}}
+  else if(o.role==='drum'){for(const[k,tgt] of [[0,o._h1],[1,o._h2]]){const S=k?(ls>0?Ls:Rs):(ls>0?Rs:Ls);const H=tgt||[S[0]*1.6,shY+6];const h=arm(S,H,k?-1:1);const tip=[h[0]+(k?1:-1)*3,h[1]-9+(o._lift?o._lift[k]*-3:0)];line(pt(...h),pt(...tip),'#e8d4a6',1.1*s)}}
   else if(o.role==='sing'&&o.raise)arm(Rs,[9,shY-16+(o.wave||0)*2],-1);
   rim();return}
  backHair();
  if(o.role==='drum'){torso();head();frontHair();
-  for(const k of [0,1]){const S=k?Rs:Ls,H=(k?o._h2:o._h1)||[S[0]*1.5,shY+7],h=arm(S,H,k?-1:1),d=(k?o._d2:o._d1)||[h[0],h[1]+8];
+  for(const k of [0,1]){const S=k?(ls>0?Ls:Rs):(ls>0?Rs:Ls),H=(k?o._h2:o._h1)||[S[0]*1.5,shY+7],h=arm(S,H,k?-1:1),d=(k?o._d2:o._d1)||[h[0],h[1]+8];
    let vx=d[0]-h[0],vy=d[1]-h[1]-(o._lift?o._lift[k]*7:0);const L=Math.hypot(vx,vy)||1;const tip=[h[0]+vx/L*11,h[1]+vy/L*11];line(pt(...h),pt(...tip),OLP,2.1*s);line(pt(...h),pt(...tip),'#e8d4a6',1.2*s)}
   rim();return}
  torso();head();frontHair();
  if(o.role==='gtr'){const gi=guitar(o.bass);const fS=gi.ns>0?Rs:Ls,sS=gi.ns>0?Ls:Rs;arm(sS,gi.strum,gi.ns>0?-1:1);arm(fS,gi.fret,gi.ns>0?1:-1)}
  else if(o.role==='keys'){const kl=o._k1||[-5,hipY-4],kr=o._k2||[5,hipY-4];arm(Ls,[kl[0]+Math.sin(T*9+1)*.6,kl[1]],1);arm(Rs,[kr[0]+Math.sin(T*8)*.6,kr[1]],-1)}
- else if(o.role==='sing'){const m=null;const hand=[hx+tn*2.6,hy+6.2];const mS=hand[0]>=lean?Rs:Ls;const h=arm(mS,hand,1);
+ else if(o.role==='sing'){const m=null;const hand=[hx-ls*2.6,hy+6.2];const mS=hand[0]>=lean?Rs:Ls;const h=arm(mS,hand,1);
   {const mx=hx+tn*1.2,my=hy+3,dx=mx-h[0],dy=my-h[1],L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,e=[h[0]+ux*3.4,h[1]+uy*3.4];g.lineCap='round';line(pt(h[0]-ux*1.2,h[1]-uy*1.2),pt(...e),OLP,2.4*s);line(pt(h[0]-ux*1.2,h[1]-uy*1.2),pt(...e),'#2a2d33',1.4*s);dot(e[0]+ux*.8,e[1]+uy*.8,1.35,'#c3cad3')}
   const oS=mS===Rs?Ls:Rs;if(o.raise)arm(oS,[oS[0]*1.6+(o.wave||0)*1.2,shY-16],oS[0]<0?1:-1);else arm(oS,[oS[0]*1.3,hipY-2],oS[0]<0?-1:1)}
  else if(armsUp){arm(Ls,[-8.5+(o.wave||0)*1.5,shY-17],1);arm(Rs,[8.5-(o.wave||0)*1.5,shY-17],-1)}
@@ -1443,8 +1443,8 @@ function buildShowPeople(){
   for(let i=0;i<n;i++)crowd.push({x:x+.15+Math.random()*.7,y:y+.15+Math.random()*.7,z:0,shirt:rnd(SHIRTS),pants:rnd(PANTS),skin:rnd(SKINS),hair:rnd(HAIRS),hs:rnd(HAIRSTYLES),hat:rnd(HATS),print:Math.random()<.4?rnd(['#f2f2f2','#ffcf3f','#111','#ff5a4f']):null,sneak:Math.random()<.5,beard:Math.random()<.15,ph:Math.random()*6.28,hype:Math.random(),pose:rnd(['','','fist','clap']),s:.92+Math.random()*.12})}
  const P1=(it,dx,dy,o)=>{const f=F[it.r];band.push({x:it.x+dx,y:it.y+dy,z:it.z,fx:f[0],fy:f[1],shirt:rnd(['#111','#222','#3a1f1f','#e8e8e8','#7a1b1b']),jacket:Math.random()<.4?'#151518':null,pants:rnd(['#15171c','#262f45','#2a2a2a']),skin:rnd(SKINS),hair:rnd(HAIRS),hs:rnd(['long','rocker','mohawk','short','afro','pony','buzz']),shades:Math.random()<.3,beard:Math.random()<.3,sneak:Math.random()<.4,ph:Math.random()*6,...o})};
  for(const it of items){const f=F[it.r],sd=[-f[1],f[0]];
-  if(it.t==='drums'){const c=[it.x+fw(it)/2,it.y+fd(it)/2],dz=it.z;P1(it,fw(it)/2-f[0]*.5,fd(it)/2-f[1]*.5,{role:'drum',arms:'play',z:it.z+.45,
-   kit:{sn:[c[0]-f[0]*.12+sd[0]*.18,c[1]-f[1]*.12+sd[1]*.18,dz+.62],hh:[c[0]-f[0]*.12+sd[0]*.42,c[1]-f[1]*.12+sd[1]*.42,dz+.9],cr:[c[0]+f[0]*.15-sd[0]*.35,c[1]+f[1]*.15-sd[1]*.35,dz+1.15],tm:[c[0]+f[0]*.05-sd[0]*.12,c[1]+f[1]*.05-sd[1]*.12,dz+.78]}})}
+  if(it.t==='drums'){const c=[it.x+fw(it)/2,it.y+fd(it)/2],dz=it.z,Lf=[f[1],-f[0]],K=(l,v,zz)=>[c[0]+Lf[0]*l+f[0]*v,c[1]+Lf[1]*l+f[1]*v,dz+zz];P1(it,fw(it)/2-f[0]*.5,fd(it)/2-f[1]*.5,{role:'drum',arms:'play',z:it.z+.45,
+   kit:{sn:K(.34,-.24,.62),hh:K(.64,-.12,.97),cr:K(.5,.4,1.24),tm:K(.15,.05,.76)}})}
   if(it.t==='gtramp'||it.t==='bassamp'){if(band.filter(b=>b.role==='gtr').length<3){const gx=it.x+.5+f[0]*1.1,gy=it.y+.5+f[1]*1.1;P1(it,.5+f[0]*1.1,.5+f[1]*1.1,{role:'gtr',arms:'play',bass:it.t==='bassamp',guitar:it.t==='gtramp'?rnd(['#c0392b','#f2f2f2','#1f6fb2','#e3b341','#151515']):rnd(['#3a2a1a','#7a1b1b','#20252d']),z:surfH(Math.floor(gx),Math.floor(gy))})}}
   if(it.t==='mic'&&!band.some(b=>Math.abs(b.x-(it.x+.5-f[0]*.35))<.6&&Math.abs(b.y-(it.y+.5-f[1]*.35))<.6))P1(it,.5-f[0]*.35,.5-f[1]*.35,{role:'sing',arms:'down',mic:[it.x+.5-f[0]*.12,it.y+.5-f[1]*.12,it.z+1.36]});
   if(it.t==='keys'){const c=[it.x+fw(it)/2,it.y+fd(it)/2];P1(it,fw(it)/2-f[0]*.6,fd(it)/2-f[1]*.6,{role:'keys',arms:'play',kb:[[c[0]-sd[0]*.2-f[0]*.05,c[1]-sd[1]*.2-f[1]*.05,it.z+.97],[c[0]+sd[0]*.2-f[0]*.05,c[1]+sd[1]*.2-f[1]*.05,it.z+.97]]})}
