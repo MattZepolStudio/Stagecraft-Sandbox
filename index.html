@@ -175,7 +175,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='2.5.0';
+const VERSION='2.5.1';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -203,7 +203,7 @@ const D={
  linearray:{n:'Line array',c:'audio',w:1,d:1,h:2.2,cost:6000,kw:2.5,kg:400,m:'hang',rot:1,la:1,desc:'Grappe suspendue sous un pont, idéalement avec un moteur. La zone de dispersion s’affiche au placement.'},
  amprack:{n:"Rack d'amplis",c:'audio',w:1,d:1,h:1.3,cost:2200,kw:2.5,m:'surface',rot:1,desc:'Amplis de puissance sur roulettes, LED d’état en façade. À placer en coulisses près de la scène.'},
  sub:{n:'Caisson de basses',c:'audio',w:1,d:1,h:.85,cost:1800,kw:1.5,m:'surface',rot:1,desc:'Au sol, devant la scène.'},
- wedge:{n:'Retour de scène',c:'audio',w:1,d:1,h:.35,cost:600,kw:.4,m:'surface',rot:1,desc:'Retour de scène : oriente-le vers le musicien.'},
+ wedge:{n:'Retour de scène',c:'audio',w:1,d:1,h:.5,cost:600,kw:.4,m:'surface',rot:1,desc:'Retour de scène : oriente-le vers le musicien.'},
  foh:{n:'Régie façade',c:'audio',w:2,d:1,h:1,cost:3500,kw:1,m:'surface',rot:1,desc:'Console son dans le public. Relie-la à la scène avec un multipaire.'},
  mon:{n:'Régie retours',c:'audio',w:2,d:1,h:1,cost:2500,kw:.8,m:'surface',rot:1,desc:'Console retours, en bord de scène.'},
  spot:{n:'Lyre Spot',c:'light',w:1,d:1,h:.8,cost:1400,kw:.45,kg:25,m:'both',rot:1,light:'spot',desc:"S'accroche sous un pont alu (aimantée) ou se pose au sol."},
@@ -674,23 +674,35 @@ function drawDeck(x,y,z,w,dd,h,c1){
  poly([P(x+.02,y+.02,z+h),P(x+w-.02,y+.02,z+h),P(x+w-.02,y+dd-.02,z+h),P(x+.02,y+dd-.02,z+h)],null,'rgba(200,212,226,.55)',1);
  if(w>dd)line(P(x+w/2,y,z+h),P(x+w/2,y+dd,z+h),'rgba(0,0,0,.25)',1);else if(dd>w)line(P(x,y+dd/2,z+h),P(x+w,y+dd/2,z+h),'rgba(0,0,0,.25)',1);
 }
-// Retour de scène : face inclinée (HP) tournée dans la direction r, dos haut et plat de l'autre côté
+// Retour de scène coaxial (bain de pieds) : profil trapézoïdal ~35°, pan coupé arrière, grille perforée, HP en filigrane,
+// poignées encastrées sur les flancs, embases Speakon à l'arrière
 function drawWedge(cx,cy,z,r){
- const f=F[r],U=[-f[1],f[0]],hb=.4,hf=.1,A=.3,W=.4;
+ const f=F[r],U=[-f[1],f[0]],W=.42,A=.32,hf=.12,hb=.5,ch=.12;
  const wp=(u,a,h)=>P(cx+U[0]*u+f[0]*a,cy+U[1]*u+f[1]*a,z+h);
- const vis=n=>vis3(n[0],n[1],n[2]),k=(hb-hf)/(2*A);
+ const prof=[[A,0],[A,hf],[-A+ch,hb],[-A,hb-ch],[-A,0]]; // (a,h) : avant bas → avant haut → sommet → pan coupé → arrière bas
+ const ks=(hb-hf)/(2*A-ch),kc=1; // pentes (face inclinée, pan coupé)
+ const ST='rgba(8,10,14,.6)',sw=.6;
+ const sideL=U[0]*SX+U[1]*SY<0; // flanc -U visible ?
  const faces=[
-  {n:[-f[0],-f[1],0],p:[wp(-W,-A,0),wp(W,-A,0),wp(W,-A,hb),wp(-W,-A,hb)],c:'#1c2026'},
-  {n:[f[0],f[1],0],p:[wp(-W,A,0),wp(W,A,0),wp(W,A,hf),wp(-W,A,hf)],c:'#151619'},
-  {n:[-U[0],-U[1],0],p:[wp(-W,-A,0),wp(-W,A,0),wp(-W,A,hf),wp(-W,-A,hb)],c:'#18191c'},
-  {n:[U[0],U[1],0],p:[wp(W,-A,0),wp(W,A,0),wp(W,A,hf),wp(W,-A,hb)],c:'#121315'}];
- for(const fc of faces)if(vis(fc.n))poly(fc.p,fc.c,'#000',.8);
- const TL=wp(-W,-A,hb),TR=wp(W,-A,hb),BL=wp(-W,A,hf),BR=wp(W,A,hf);
- const G=(su,tv)=>{const t0=[TL[0]+(TR[0]-TL[0])*su,TL[1]+(TR[1]-TL[1])*su],t1=[BL[0]+(BR[0]-BL[0])*su,BL[1]+(BR[1]-BL[1])*su];return[t0[0]+(t1[0]-t0[0])*tv,t0[1]+(t1[1]-t0[1])*tv]};
- poly([TL,TR,BR,BL],'#2a2c31','#000',.8);poly([G(.06,.1),G(.94,.1),G(.94,.9),G(.06,.9)],'#1b1c20');
- const cone=[],dust=[];for(let i=0;i<16;i++){const a=i/16*Math.PI*2;cone.push(G(.38+Math.cos(a)*.22,.5+Math.sin(a)*.3));dust.push(G(.38+Math.cos(a)*.07,.5+Math.sin(a)*.1))}
- poly(cone,'#2a3039','#566072',.8);poly(dust,'#4a5260');poly([G(.72,.3),G(.88,.3),G(.88,.7),G(.72,.7)],'#09090a','#4a4c52',.6);
- poly([G(.06,.1),G(.94,.1),G(.94,.9),G(.06,.9)],dpat('#06070a'));
+  {n:[f[0],f[1],0],p:[wp(-W,A,0),wp(W,A,0),wp(W,A,hf),wp(-W,A,hf)],c:'#22262b'},
+  {n:[f[0]*ks,f[1]*ks,1],p:[wp(-W,A,hf),wp(W,A,hf),wp(W,-A+ch,hb),wp(-W,-A+ch,hb)],c:'#3a3f47',slope:1},
+  {n:[-f[0]*kc,-f[1]*kc,1],p:[wp(-W,-A+ch,hb),wp(W,-A+ch,hb),wp(W,-A,hb-ch),wp(-W,-A,hb-ch)],c:'#30353c'},
+  {n:[-f[0],-f[1],0],p:[wp(-W,-A,0),wp(W,-A,0),wp(W,-A,hb-ch),wp(-W,-A,hb-ch)],c:'#25292f',back:1},
+  {n:[-U[0],-U[1],0],p:prof.map(([a,h])=>wp(-W,a,h)),c:sideL?'#1f2328':'#181b1f',side:-1},
+  {n:[U[0],U[1],0],p:prof.map(([a,h])=>wp(W,a,h)),c:sideL?'#181b1f':'#1f2328',side:1}];
+ for(const fc of faces){if(!vis3(...fc.n))continue;poly(fc.p,fc.c,ST,sw);
+  if(fc.side){const s=fc.side*W,R2=[wp(s,-.11,.17),wp(s,.11,.17),wp(s,.11,.28),wp(s,-.11,.28)];poly(R2,'#0b0d10');line(R2[3],R2[2],'#3a4049',.6)}
+  if(fc.back){const Rb=[wp(-.17,-A,.08),wp(.17,-A,.08),wp(.17,-A,.27),wp(-.17,-A,.27)];poly(Rb,'#12151a',ST,.5);
+   for(const[u,c] of [[-.08,'#3b6ea8'],[.08,'#8a939e']]){const q=wp(u,-A,.175);g.fillStyle=c;g.beginPath();g.arc(q[0],q[1],1.9,0,7);g.fill();g.fillStyle='#0b0d10';g.beginPath();g.arc(q[0],q[1],.8,0,7);g.fill()}}
+  if(fc.slope){const TL=wp(-W,-A+ch,hb),TR=wp(W,-A+ch,hb),BL=wp(-W,A,hf),BR=wp(W,A,hf);
+   const G=(su,tv)=>{const t0=[TL[0]+(TR[0]-TL[0])*su,TL[1]+(TR[1]-TL[1])*su],t1=[BL[0]+(BR[0]-BL[0])*su,BL[1]+(BR[1]-BL[1])*su];return[t0[0]+(t1[0]-t0[0])*tv,t0[1]+(t1[1]-t0[1])*tv]};
+   poly([G(.05,.07),G(.95,.07),G(.95,.93),G(.05,.93)],'#3e444d','#8a939e',.6); // grille + cadre métallique
+   // membrane coaxiale en filigrane
+   g.globalAlpha=.25;const ring=(rad,col,lw)=>{g.strokeStyle=col;g.lineWidth=lw;g.beginPath();for(let i=0;i<=24;i++){const t=i/24*Math.PI*2,q=G(.5+Math.cos(t)*rad,.5+Math.sin(t)*rad*1.25);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])}g.stroke()};
+   ring(.32,'#0a0c10',1.4);ring(.16,'#0a0c10',1);ring(.06,'#0a0c10',1.2);g.globalAlpha=1;
+   // perforations serrées
+   g.fillStyle='rgba(16,18,22,.75)';for(let i=0;i<14;i++)for(let j=0;j<8;j++){const q=G(.09+i*.063+(j%2)*.03,.13+j*.105);g.fillRect(q[0]-.45,q[1]-.3,.9,.6)}
+  }}
 }
 // Pont alu : même section (0,4 m), mêmes tubes et mêmes teintes que la tour, 100 % ajouré
 const TR={back:'#4a5568',mid:'#9fadbd',front:'#dfe7f0',zf:'#c3cfdc'};
