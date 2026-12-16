@@ -174,7 +174,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='2.3.1';
+const VERSION='2.3.2';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -542,11 +542,7 @@ function drawItem(it){
   // main courante inclinée, du haut (côté scène) vers le bas
   for(const sd of [.12,.88]){const sx=r%2===0?x+sd:null,sy=r%2?y+sd:null;const hi=r%2===0?[sx,cy-f[1]*.45]:[cx-f[0]*.45,sy],lo=r%2===0?[sx,cy+f[1]*.45]:[cx+f[0]*.45,sy];
    line(P(hi[0],hi[1],1),P(hi[0],hi[1],1.8),'#8f979f',1.5);line(P(lo[0],lo[1],.33),P(lo[0],lo[1],1.1),'#8f979f',1.5);line(P(hi[0],hi[1],1.8),P(lo[0],lo[1],1.1),'#c3c9d0',2)}break}
- case'tower':{box(x+.1,y+.1,0,.8,.8,.09,'#4a5568',{top:'#7d8a9a'});
-  for(const[a,b] of [[.18,.18],[.82,.18],[.18,.82],[.82,.82]]){const q=P(x+a,y+b,.09);g.fillStyle='#1b2029';g.fillRect(q[0]-1.5,q[1]-1,3,2);g.fillStyle='#c9d3de';g.fillRect(q[0]-1.5,q[1]-1.6,2,1)}
-  box(x+.26,y+.26,.09,.48,.48,.14,'#5b6778',{top:'#8fa1b5'});
-  lattice(x+.3,y+.3,.23,.4,.4,TZ-.23,'z');
-  for(const zz of [2,4])box(x+.28,y+.28,zz-.05,.44,.44,.1,'#6b7a8c',{top:'#b8c6d6'});break}
+ case'tower':drawTower(x,y);break;
  case'truss':{const A=(a,b)=>hasAir(a,b);const zz=TZ;
   if(THUMB){lattice(x-.4,y+.3,zz,1.8,.4,.45,'x');break}
   if(A(x-1,y))lattice(x,y+.3,zz,.3,.4,.45,'x');if(A(x,y-1))lattice(x+.3,y,zz,.4,.3,.45,'y');
@@ -657,6 +653,28 @@ function drawWedge(cx,cy,z,r){
  const cone=[],dust=[];for(let i=0;i<16;i++){const a=i/16*Math.PI*2;cone.push(G(.38+Math.cos(a)*.22,.5+Math.sin(a)*.3));dust.push(G(.38+Math.cos(a)*.07,.5+Math.sin(a)*.1))}
  poly(cone,'#2a3039','#566072',.8);poly(dust,'#4a5260');poly([G(.72,.3),G(.88,.3),G(.88,.7),G(.72,.7)],'#09090a','#4a4c52',.6);
  poly([G(.06,.1),G(.94,.1),G(.94,.9),G(.06,.9)],dpat('#06070a'));
+}
+// Tour alu : truss carré 100 % ajouré — 4 membrures, cadres tous les mètres, croisillons, embase fine boulonnée
+function drawTower(x,y){
+ const s0=.4,X=x+.3,Y=y+.3,z0=.07,z1=TZ;
+ const bp=[x+.14,y+.14,0,.72,.72,.05];box(...bp,'#6b7686',{top:'#a7b2bf'});
+ for(const[a,b2] of [[.2,.2],[.8,.2],[.2,.8],[.8,.8]]){const q=P(x+a,y+b2,.05);g.fillStyle='#2a303a';g.beginPath();g.ellipse(q[0],q[1],2.2,1.2,0,0,7);g.fill();g.fillStyle='#d5dde6';g.fillRect(q[0]-1,q[1]-1.6,1.6,.9)}
+ const C=(i,j,zz)=>P(X+i*s0,Y+j*s0,zz),L=(a,b2,c,w)=>line(a,b2,c,w);
+ const n=Math.round(z1-z0),hz=k=>z0+(z1-z0)*k/n;
+ const zig=(i0,j0,i1,j1,c,w)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();for(let k=0;k<n;k++){const a=k%2?C(i1,j1,hz(k)):C(i0,j0,hz(k)),b2=k%2?C(i0,j0,hz(k+1)):C(i1,j1,hz(k+1));g.moveTo(...a);g.lineTo(...b2)}g.stroke()};
+ const back='#4a5568',mid='#9fadbd',front='#dfe7f0';
+ // 1. faces arrière (y=Y et x=X) : croisillons + membrure arrière, fines et sombres
+ zig(0,0,1,0,back,.9);zig(0,0,0,1,back,.9);L(C(0,0,z0),C(0,0,z1),back,1.4);
+ // 2. cadres horizontaux : arêtes arrière d'abord
+ for(let k=0;k<=n;k++){const zz=hz(k);L(C(0,0,zz),C(1,0,zz),back,1);L(C(0,0,zz),C(0,1,zz),back,1)}
+ // 3. membrures latérales (silhouette)
+ L(C(1,0,z0),C(1,0,z1),mid,1.9);L(C(0,1,z0),C(0,1,z1),mid,1.9);
+ // 4. cadres : arêtes avant claires
+ for(let k=0;k<=n;k++){const zz=hz(k);L(C(1,0,zz),C(1,1,zz),front,1.2);L(C(0,1,zz),C(1,1,zz),front,1.2)}
+ // 5. faces avant : croisillons clairs + membrure avant la plus brillante
+ zig(0,1,1,1,'#c3cfdc',1.1);zig(1,0,1,1,'#aebbc9',1.1);L(C(1,1,z0),C(1,1,z1),front,2.3);
+ // manchons au pied des 4 membrures
+ for(const[i,j] of [[0,0],[1,0],[0,1],[1,1]]){const a=C(i,j,.05),b2=C(i,j,.22);line(a,b2,'#2a303a',3.2);line([a[0]+.6,a[1]],[b2[0]+.6,b2[1]],'#8f9cab',1)}
 }
 function drawLA(it,d,x,y,z,r){
  const f=F[r],U=[-f[1],f[0]],cx=x+.5,cy=y+.5,top=z+d.h;
