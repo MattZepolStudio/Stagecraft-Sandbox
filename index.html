@@ -177,7 +177,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.3.1';
+const VERSION='3.3.2';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -1328,7 +1328,7 @@ function person(x,y,z,o){
  const dot=(u,v,r,col,ol=true)=>{g.beginPath();g.arc(X(u),Y(v),r*s,0,7);g.fillStyle=col;g.fill();if(ol){g.strokeStyle=OLP;g.lineWidth=.9*s;g.stroke()}};
  const path=(cmds,fill,stroke=OLP,lw=1)=>{g.beginPath();for(const c of cmds){const[k,...a]=c;const m=a.map((q,i)=>i%2?Y(q):X(q));if(k==='M')g.moveTo(...m);else if(k==='L')g.lineTo(...m);else if(k==='Q')g.quadraticCurveTo(...m);else if(k==='C')g.bezierCurveTo(...m)}g.closePath();if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw*s;g.stroke()}};
  const ik=(S,H,a,b,bend)=>{let dx=H[0]-S[0],dy=H[1]-S[1],d=Math.hypot(dx,dy);if(d>a+b-.05){const k=(a+b-.05)/d;dx*=k;dy*=k;d=a+b-.05}const ca=Math.max(-1,Math.min(1,(a*a+d*d-b*b)/(2*a*d))),al=Math.acos(ca)*bend,an=Math.atan2(dy,dx)+al;return[[S[0],S[1]],[S[0]+Math.cos(an)*a,S[1]+Math.sin(an)*a],[S[0]+dx,S[1]+dy]]};
- const arm=(S,H,bend,opts={})=>{const c1=ik(S,H,10.5,10,1),c2=ik(S,H,10.5,10,-1),side=Math.sign(S[0]-lean)||1,out=c=>(c[1][0]-S[0])*side+(c[1][1]-S[1])*.35;const[A,E,Hh]=out(c1)>=out(c2)?c1:c2;const sl=[A,[A[0]+(E[0]-A[0])*.6,A[1]+(E[1]-A[1])*.6]];limb([A,E,Hh],skin,2.5);if(o.jacket)limb([A,E,[E[0]+(Hh[0]-E[0])*.7,E[1]+(Hh[1]-E[1])*.7]],o.jacket,2.9);else limb(sl,shirt,3);dot(Hh[0],Hh[1],1.6,opts.glove||skin);return Hh};
+ const arm=(S,H,bend,opts={})=>{const c1=ik(S,H,10.5,10,1),c2=ik(S,H,10.5,10,-1),side=Math.sign(S[0]-lean)||1,out=c=>(c[1][0]-S[0])*side+(c[1][1]-S[1])*.35;const[A,E,Hh]=opts.low?(c1[1][1]>=c2[1][1]?c1:c2):(out(c1)>=out(c2)?c1:c2);const sl=[A,[A[0]+(E[0]-A[0])*.6,A[1]+(E[1]-A[1])*.6]];limb([A,E,Hh],skin,2.5);if(o.jacket)limb([A,E,[E[0]+(Hh[0]-E[0])*.7,E[1]+(Hh[1]-E[1])*.7]],o.jacket,2.9);else limb(sl,shirt,3);dot(Hh[0],Hh[1],1.6,opts.glove||skin);return Hh};
  const Ls=[-5.8+lean,shY+1],Rs=[5.8+lean,shY+1];
  // --- jambes & chaussures
  const legs=()=>{if(seated){for(const k of [-1,1]){const h=[k*2.4,hipY-1],kn=[k*2.8+tn*6.5,hipY-3],ft=[k*3+tn*8,hipY+8.5];limb([h,kn,ft],pants,4.3);path([['M',ft[0]-2+tn*.8,ft[1]-1],['Q',ft[0]+tn*3.4,ft[1]-1.8,ft[0]+tn*3.6,ft[1]+.8],['L',ft[0]-2,ft[1]+1]],'#17181c',OLP,.8)}return}
@@ -1422,9 +1422,9 @@ function person(x,y,z,o){
    let vx=d[0]-h[0],vy=d[1]-h[1]-(o._lift?o._lift[k]*7:0);const L=Math.hypot(vx,vy)||1;const tip=[h[0]+vx/L*11,h[1]+vy/L*11];line(pt(...h),pt(...tip),OLP,2.1*s);line(pt(...h),pt(...tip),'#e8d4a6',1.2*s)}
   rim();return}
  torso();head();frontHair();
- if(o.role==='gtr'){const gi=guitar(o.bass);const fS=gi.ns>0?Rs:Ls,sS=gi.ns>0?Ls:Rs;arm(sS,gi.strum,gi.ns>0?-1:1);arm(fS,gi.fret,gi.ns>0?1:-1)}
+ if(o.role==='gtr'){const gi=guitar(o.bass);const fS=gi.ns>0?Rs:Ls,sS=gi.ns>0?Ls:Rs;arm(sS,gi.strum,gi.ns>0?-1:1);arm(fS,gi.fret,1,{low:1})}
  else if(o.role==='keys'){const kl=o._k1||[-5,hipY-4],kr=o._k2||[5,hipY-4];arm(Ls,[kl[0]+Math.sin(T*9+1)*.6,kl[1]],1);arm(Rs,[kr[0]+Math.sin(T*8)*.6,kr[1]],-1)}
- else if(o.role==='sing'){const m=null;const hand=[hx-ls*2.6,hy+6.2];const mS=hand[0]>=lean?Rs:Ls;const h=arm(mS,hand,1);
+ else if(o.role==='sing'){const m=null;const hand=[hx-ls*2.6,hy+6.2];const mS=hand[0]>=lean?Rs:Ls;const h=arm(mS,hand,1,{low:1});
   {const mx=hx+tn*1.2,my=hy+3,dx=mx-h[0],dy=my-h[1],L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,e=[h[0]+ux*3.4,h[1]+uy*3.4];g.lineCap='round';line(pt(h[0]-ux*1.2,h[1]-uy*1.2),pt(...e),OLP,2.4*s);line(pt(h[0]-ux*1.2,h[1]-uy*1.2),pt(...e),'#2a2d33',1.4*s);dot(e[0]+ux*.8,e[1]+uy*.8,1.35,'#c3cad3')}
   const oS=mS===Rs?Ls:Rs;if(o.raise)arm(oS,[oS[0]*1.6+(o.wave||0)*1.2,shY-16],oS[0]<0?1:-1);else arm(oS,[oS[0]*1.3,hipY-2],oS[0]<0?-1:1)}
  else if(armsUp){arm(Ls,[-8.5+(o.wave||0)*1.5,shY-17],1);arm(Rs,[8.5-(o.wave||0)*1.5,shY-17],-1)}
