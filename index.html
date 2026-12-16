@@ -195,7 +195,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.6.0';
+const VERSION='3.6.1';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -1629,18 +1629,56 @@ function drawBcam(it){const f=F[it.r],cx=it.x+.5,cy=it.y+.5,z=it.z,R=Rig(cx+f[0]
  const drawOp=()=>person(op[0],op[1],z,{...lk,fx:f[0],fy:f[1],_k1:hand(-1),_k2:hand(1),bang:0,rim:showing?rgba(pal()[0],.4):null});
  if(!near)drawOp();R.flush();if(near)drawOp();
  if(showing){const t=P(...R.Lw(...pa(0,.06),H+.24));g.save();g.globalCompositeOperation='lighter';const gr=g.createRadialGradient(t[0],t[1],0,t[0],t[1],9);gr.addColorStop(0,'rgba(255,60,40,.9)');gr.addColorStop(1,'rgba(255,40,20,0)');g.fillStyle=gr;g.beginPath();g.arc(t[0],t[1],9,0,7);g.fill();g.restore()}}
-// --- caméra sur rail (dolly) : le chariot glisse devant la scène
-function drawDolly(it){const f=F[it.r],W=D.dolly.w,cx=it.x+fw(it)/2,cy=it.y+fd(it)/2,z=it.z,R=Rig(cx,cy,z,f),L=W/2-.05;
- for(let a=-L+.1;a<=L-.05;a+=.45)R.box(a-.05,a+.05,-.3,.3,0,.035,'#2b2622',{top:'#3a332d'});
- for(const b of [-.18,.18])R.box(-L,L,b-.025,b+.025,.035,.085,'#9aa4ae',{top:'#d4dae0'});
- for(const s of [-1,1])R.box(s*L-(s>0?.08:0),s*L+(s>0?0:.08),-.24,.24,.035,.16,'#ffcf3f',{top:'#ffe07a'});
- const p=showing?Math.sin(T*.22+it.id)*(L-.45):0;
- R.box(p-.26,p+.26,-.26,.26,.1,.24,'#24272d',{top:'#2f333a',deco:v=>{for(const k of ['am','ap','bm','bp'])if(v[k])R.rq(v[k],.05,.35,.95,.55,'#14161a')}});
- for(const a of [-.2,.2])for(const b of [-.18,.18])R.box(p+a-.05,p+a+.05,b-.03,b+.03,.06,.15,'#0e0f11');
- R.box(p-.035,p+.035,-.035,.035,.24,.95,'#3a3f47');
- R.box(p-.07,p+.07,-.14,.12,.95,1.1,'#1a1c20',{top:'#25282e'});R.box(p-.05,p+.05,.12,.3,.97,1.08,'#111215');R.box(p-.065,p+.065,.3,.36,.96,1.09,'#0b0c0e');
- R.box(p-.02,p+.02,.0,.03,1.1,1.13,showing?'#ff2a1f':'#5a1a16');R.flush();
- if(showing){const t=P(...R.Lw(p,.015,1.13));g.save();g.globalCompositeOperation='lighter';const gr=g.createRadialGradient(t[0],t[1],0,t[0],t[1],8);gr.addColorStop(0,'rgba(255,60,40,.9)');gr.addColorStop(1,'rgba(255,40,20,0)');g.fillStyle=gr;g.beginPath();g.arc(t[0],t[1],8,0,7);g.fill();g.restore()}}
+// --- caméra sur rail (travelling broadcast) : tubes alu, chariot à galets, colonne télescopique
+function drawDolly(it){const f=F[it.r],W=D.dolly.w,cx=it.x+fw(it)/2,cy=it.y+fd(it)/2,z=it.z,R=Rig(cx,cy,z,f),L=W/2-.08,OL='#0b0d10';
+ const SP=(a,b,c)=>P(...R.Lw(a,b,c));
+ // tube horizontal le long du rail (a0→a1) : corps alu brossé + reflet clair
+ const tube=(a0,a1,b,c,r,col,hi)=>R.custom([[a0,b-r,c-r],[a1,b+r,c+r]],()=>{const A=SP(a0,b,c),B=SP(a1,b,c),w=r*2*38;g.lineCap='round';line(A,B,OL,w+1.6);line(A,B,col,w);if(hi){const o=-w*.22;line([A[0],A[1]+o],[B[0],B[1]+o],hi,Math.max(.6,w*.28))}g.lineCap='butt'});
+ // tube transversal (entretoise) le long de b
+ const strut=(a,b0,b1,c,r)=>R.custom([[a-r,b0,c-r],[a+r,b1,c+r]],()=>{const A=SP(a,b0,c),B=SP(a,b1,c),w=r*2*38;g.lineCap='round';line(A,B,OL,w+1.4);line(A,B,'#1d2126',w);g.lineCap='butt'});
+ // cylindre vertical
+ const cylV=(a,b,c0,c1,r,c1col,c2col,topCol)=>R.custom([[a-r,b-r,c0],[a+r,b+r,c1]],()=>{const B=SP(a,b,c0),Tp=SP(a,b,c1),rx=r*KR,ry=r*KRy;const gr=g.createLinearGradient(B[0]-rx,0,B[0]+rx,0);gr.addColorStop(0,c2col);gr.addColorStop(.38,c1col);gr.addColorStop(1,c2col);
+  g.beginPath();g.ellipse(B[0],B[1],rx,ry,0,0,Math.PI);g.lineTo(Tp[0]-rx,Tp[1]);g.ellipse(Tp[0],Tp[1],rx,ry,0,Math.PI,0,true);g.closePath();g.fillStyle=gr;g.fill();g.strokeStyle=OL;g.lineWidth=.8;g.stroke();
+  g.beginPath();g.ellipse(Tp[0],Tp[1],rx,ry,0,0,7);g.fillStyle=topCol;g.fill();g.stroke()});
+ const RB=[-.17,.17],TC=.075,TR=.024;
+ // ombre douce sous les tubes
+ R.custom([[-L-.1,-.3,0],[L+.1,.3,.002]],()=>{for(const b of RB){const q=[SP(-L,b-.07,.003),SP(L,b-.07,.003),SP(L,b+.09,.003),SP(-L,b+.09,.003)];poly(q,'rgba(0,0,0,.16)');const q2=[SP(-L,b-.03,.003),SP(L,b-.03,.003),SP(L,b+.05,.003),SP(-L,b+.05,.003)];poly(q2,'rgba(0,0,0,.18)')}});
+ // patins réglables au sol (sous chaque entretoise / extrémité)
+ const posts=[];for(let a=-L;a<=L+1e-6;a+=W>3?(2*L)/4:(2*L)/2)posts.push(a);
+ for(const a of posts)for(const b of RB){R.custom([[a-.03,b-.03,0],[a+.03,b+.03,TC]],()=>{const ft=SP(a,b,.004),top=SP(a,b,TC-TR);g.fillStyle='#111317';g.beginPath();g.ellipse(ft[0],ft[1],3.4,1.7,0,0,7);g.fill();g.strokeStyle=OL;g.lineWidth=.6;g.stroke();line(ft,top,OL,2.2);line(ft,top,'#3a3f47',1.1)})}
+ for(const a of posts.slice(1,-1))strut(a,RB[0],RB[1],TC,.012);
+ for(const b of RB)tube(-L,L,b,TC,TR,'#b0bec5','#eef3f6');
+ // bouchons d'extrémité noirs
+ for(const a of [-L,L])for(const b of RB)R.custom([[a-.02,b-.03,TC-.03],[a+.02,b+.03,TC+.03]],()=>{const p=SP(a,b,TC);g.fillStyle='#14161a';g.beginPath();g.ellipse(p[0],p[1],2.1,2.1,0,0,7);g.fill();g.strokeStyle=OL;g.lineWidth=.6;g.stroke()});
+ // ---- chariot
+ const p=showing?Math.sin(T*.22+it.id)*(L-.36):0,c0=.115,c1=.155,hw=.27,hd=.25,ch=.06;
+ // 4 blocs de galets qui épousent les tubes
+ for(const a of [p-.19,p+.19])for(const b of RB)R.box(a-.055,a+.055,b-.045,b+.045,TC-.005,c0,'#37474f',{top:'#455a64',deco:v=>{for(const k of ['am','ap','bm','bp']){const q=v[k];if(!q)continue;const pc=R.S(q,.5,.42);g.fillStyle='#0d0f12';g.beginPath();g.ellipse(pc[0],pc[1],1.8,1.8,0,0,7);g.fill();g.fillStyle='#8e98a3';g.beginPath();g.arc(pc[0],pc[1],.6,0,7);g.fill()}}});
+ // plateforme profilée à pans coupés
+ const oct=[[-hw+ch,-hd],[hw-ch,-hd],[hw,-hd+ch],[hw,hd-ch],[hw-ch,hd],[-hw+ch,hd],[-hw,hd-ch],[-hw,-hd+ch]].map(([a,b])=>[p+a,b]);
+ R.custom([[p-hw,-hd,c0],[p+hw,hd,c1]],()=>{const bot=oct.map(([a,b])=>SP(a,b,c0)),top=oct.map(([a,b])=>SP(a,b,c1));
+  for(let i=0;i<8;i++){const j=(i+1)%8,[a1,b1]=oct[i],[a2,b2]=oct[j];const w0=R.Lw(a1,b1,0),w1=R.Lw(a2,b2,0);const ex=w1[0]-w0[0],ey=w1[1]-w0[1];let nx=ey,ny=-ex;const mid=R.Lw((a1+a2)/2,(b1+b2)/2,0),ctr=R.Lw(p,0,0);if(nx*(mid[0]-ctr[0])+ny*(mid[1]-ctr[1])<0){nx=-nx;ny=-ny}
+   if(nx*SX+ny*SY<=0)continue;const sc=(SP(...[ (a1+a2)/2+nx*.01,(b1+b2)/2,c0])[0]);const lt=(P(mid[0]+nx*.1,mid[1]+ny*.1,0)[0]-P(...mid)[0])<0;poly([bot[i],bot[j],top[j],top[i]],lt?'#202a30':'#172025',OL,.8)}
+  poly(top,'#263238',OL,.9);const hl=[SP(p-hw+ch+.03,-hd+.03,c1),SP(p+hw-ch-.03,-hd+.03,c1),SP(p+hw-ch-.03,-hd+.06,c1),SP(p-hw+ch+.03,-hd+.06,c1)];poly(hl,'rgba(255,255,255,.07)');
+  for(const[a,b] of [[-.18,-.16],[.18,-.16],[-.18,.16],[.18,.16]]){const q=SP(p+a,b,c1);g.fillStyle='#11171b';g.beginPath();g.ellipse(q[0],q[1],1.3,.7,0,0,7);g.fill()}});
+ // colonne télescopique + bague de serrage
+ cylV(p,0,c1,.56,.052,'#3a3f47','#0d0f12','#22262c');cylV(p,0,.52,.6,.062,'#d4dae0','#6f7a85','#aab3bd');cylV(p,0,.6,.9,.038,'#3a3f47','#0d0f12','#22262c');
+ // tête fluide + manche de panoramique
+ const H=.9,pan=showing?Math.sin(T*.5+it.id)*.3:0,rot=(a,b)=>[p+a*Math.cos(pan)-b*Math.sin(pan),a*Math.sin(pan)+b*Math.cos(pan)];
+ const Bx=(a0,a1,b0,b1,c0,c1,col,o)=>{const q=[[a0,b0],[a1,b0],[a0,b1],[a1,b1]].map(([a,b])=>rot(a,b));R.hex([[...q[0],c0],[...q[1],c0],[...q[2],c0],[...q[3],c0],[...q[0],c1],[...q[1],c1],[...q[2],c1],[...q[3],c1]],col,o)};
+ Bx(-.07,.07,-.07,.07,H,H+.06,'#2a2e35',{top:'#353a42'});Bx(-.04,.04,-.05,.05,H+.06,H+.1,'#1d2126');
+ {const h0=rot(-.05,-.1),h1=rot(-.16,-.42);R.custom([[h0[0]-.2,-.45,H-.1],[h0[0]+.2,0,H+.1]],()=>{const A=SP(h0[0],h0[1],H+.06),B=SP(h1[0],h1[1],H-.05);g.lineCap='round';line(A,B,OL,2.6);line(A,B,'#6f7a85',1.2);const gp=SP(h1[0],h1[1],H-.05);line(gp,SP(...rot(-.16,-.36),H-.04),OL,3.4);line(gp,SP(...rot(-.16,-.36),H-.04),'#1d2126',2.2);g.lineCap='butt'})}
+ // caméra broadcast (même détail que sur trépied)
+ const Cz=H+.1;
+ Bx(-.08,.08,-.18,.11,Cz,Cz+.19,'#1a1c20',{top:'#25282e',deco:v=>{for(const k of ['am','ap'])if(v[k]){R.rq(v[k],.12,.3,.88,.38,'#0e0f11');R.rq(v[k],.6,.55,.85,.75,'#2a2e35')}}});
+ Bx(-.06,.06,.11,.34,Cz+.035,Cz+.155,'#111215',{top:'#1d1f23',deco:v=>{if(v.top)R.rq(v.top,.15,.35,.85,.45,'#c9a227');if(v.top)R.rq(v.top,.15,.6,.85,.66,'#8e98a3')}});
+ Bx(-.085,.085,.34,.43,Cz+.01,Cz+.18,'#0b0c0e',{top:'#15171a',deco:v=>{const q=v.bp;if(!q)return;const c=R.S(q,.5,.5),gl=g.createRadialGradient(c[0]-1,c[1]-1,0,c[0],c[1],4.2);gl.addColorStop(0,'#9fd6ff');gl.addColorStop(.45,'#1f3f63');gl.addColorStop(1,'#05070a');g.fillStyle=gl;g.beginPath();g.ellipse(c[0],c[1],3.6,3.6,0,0,7);g.fill();g.strokeStyle='#3a3f47';g.lineWidth=.7;g.stroke()}});
+ Bx(-.07,.07,-.27,-.17,Cz+.13,Cz+.28,'#202329',{deco:v=>{const q=v.bm;if(!q)return;const[TL,TR,BL]=faceQuad((u,w)=>R.S(q,.09+u*.82,.12+w*.76));blitQuad(feedFor(2),TL,TR,BL)}});
+ Bx(-.02,.02,.03,.07,Cz+.19,Cz+.225,showing?'#ff2a1f':'#5a1a16',{top:showing?'#ff6a5f':'#6a2420'});
+ // boucle de câble souple vers le chariot
+ {const a=rot(.06,-.18);R.custom([[p-.1,-.3,c1],[p+.15,-.1,Cz+.1]],()=>{const A=SP(a[0],a[1],Cz+.05),M=SP(p+.16,-.3,.45),B=SP(p+.1,-.2,c1);g.strokeStyle=OL;g.lineWidth=2;g.beginPath();g.moveTo(A[0],A[1]);g.bezierCurveTo(A[0]+8,A[1]+4,M[0]+6,M[1]-4,M[0],M[1]);g.quadraticCurveTo(M[0]-5,M[1]+6,B[0],B[1]);g.stroke();g.strokeStyle='#2a2e35';g.lineWidth=1;g.stroke()})}
+ R.flush();
+ if(showing){const t=SP(...rot(0,.05),Cz+.225);g.save();g.globalCompositeOperation='lighter';const gr=g.createRadialGradient(t[0],t[1],0,t[0],t[1],8);gr.addColorStop(0,'rgba(255,60,40,.9)');gr.addColorStop(1,'rgba(255,40,20,0)');g.fillStyle=gr;g.beginPath();g.arc(t[0],t[1],8,0,7);g.fill();g.restore()}}
 // --- régie vidéo : serveur média, mélangeur, mur de 4 moniteurs multi-view
 function drawVidreg(it){const f=F[it.r],cx=it.x+fw(it)/2,cy=it.y+fd(it)/2,z=it.z,R=Rig(cx,cy,z,f),H=.62,AL='#8e98a3';
  const a0=-.97,a1=.44,b0=-.4,b1=.2,lg=.045;
