@@ -174,7 +174,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='2.3.2';
+const VERSION='2.3.3';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -543,12 +543,7 @@ function drawItem(it){
   for(const sd of [.12,.88]){const sx=r%2===0?x+sd:null,sy=r%2?y+sd:null;const hi=r%2===0?[sx,cy-f[1]*.45]:[cx-f[0]*.45,sy],lo=r%2===0?[sx,cy+f[1]*.45]:[cx+f[0]*.45,sy];
    line(P(hi[0],hi[1],1),P(hi[0],hi[1],1.8),'#8f979f',1.5);line(P(lo[0],lo[1],.33),P(lo[0],lo[1],1.1),'#8f979f',1.5);line(P(hi[0],hi[1],1.8),P(lo[0],lo[1],1.1),'#c3c9d0',2)}break}
  case'tower':drawTower(x,y);break;
- case'truss':{const A=(a,b)=>hasAir(a,b);const zz=TZ;
-  if(THUMB){lattice(x-.4,y+.3,zz,1.8,.4,.45,'x');break}
-  if(A(x-1,y))lattice(x,y+.3,zz,.3,.4,.45,'x');if(A(x,y-1))lattice(x+.3,y,zz,.4,.3,.45,'y');
-  lattice(x+.3,y+.3,zz,.4,.4,.45,'x');
-  if(A(x+1,y)){lattice(x+.7,y+.3,zz,.3,.4,.45,'x');box(x+.95,y+.28,zz-.02,.05,.44,.49,'#6b7a8c',{top:'#b8c6d6'})}
-  if(A(x,y+1)){lattice(x+.3,y+.7,zz,.4,.3,.45,'y');box(x+.28,y+.95,zz-.02,.44,.05,.49,'#6b7a8c',{top:'#b8c6d6'})}break}
+ case'truss':drawTrussTile(x,y);break;
  case'hoist':{const top=z+.4+3;g.setLineDash([3,2]);line(P(cx,cy,z+.35),P(cx,cy,top),'#9aa3ad',2);g.setLineDash([]);
   line(P(cx,cy,z-.05),P(cx,cy,z+.05),'#9aa3ad',2);box(x+.32,y+.32,z+.05,.36,.36,.32,'#2b2d31',{top:'#3a3c42'});
   fquad([x+.32,y+.32,z+.05,.36,.36,.32],'L',.2,.5,.8,.75,'#d9a516');break}
@@ -653,6 +648,33 @@ function drawWedge(cx,cy,z,r){
  const cone=[],dust=[];for(let i=0;i<16;i++){const a=i/16*Math.PI*2;cone.push(G(.38+Math.cos(a)*.22,.5+Math.sin(a)*.3));dust.push(G(.38+Math.cos(a)*.07,.5+Math.sin(a)*.1))}
  poly(cone,'#2a3039','#566072',.8);poly(dust,'#4a5260');poly([G(.72,.3),G(.88,.3),G(.88,.7),G(.72,.7)],'#09090a','#4a4c52',.6);
  poly([G(.06,.1),G(.94,.1),G(.94,.9),G(.06,.9)],dpat('#06070a'));
+}
+// Pont alu : même section (0,4 m), mêmes tubes et mêmes teintes que la tour, 100 % ajouré
+const TR={back:'#4a5568',mid:'#9fadbd',front:'#dfe7f0',zf:'#c3cfdc'};
+function sqTruss(x0,y0,z0,lx,ly,lz,axis,diag){
+ const len=axis==='x'?lx:ly,pt=(u,a,b)=>axis==='x'?P(x0+u*lx,y0+a*ly,z0+b*lz):P(x0+a*lx,y0+u*ly,z0+b*lz);
+ const ch=(a,b,c,w)=>line(pt(0,a,b),pt(1,a,b),c,w);
+ const n=Math.max(1,Math.round(len/.5));
+ const zig=(a0,b0,a1,b1,c,w)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();for(let k=0;k<n;k++){const u0=k/n,u1=(k+1)/n;const p0=k%2?pt(u0,a1,b1):pt(u0,a0,b0),p1=k%2?pt(u1,a0,b0):pt(u1,a1,b1);g.moveTo(...p0);g.lineTo(...p1)}g.stroke()};
+ const fr=(u,back)=>{if(back){line(pt(u,0,0),pt(u,0,1),TR.back,1);line(pt(u,0,0),pt(u,1,0),TR.back,1)}else{line(pt(u,0,1),pt(u,1,1),TR.front,1.2);line(pt(u,1,0),pt(u,1,1),TR.front,1.2)}};
+ const us=[];for(let k=0;k<=n;k++)us.push(k/n);
+ if(diag){zig(0,0,0,1,TR.back,.9);zig(0,0,1,0,TR.back,.9)}
+ ch(0,0,TR.back,1.4);for(const u of [0,1])fr(u,true);if(diag)for(const u of us)fr(u,true);
+ ch(0,1,TR.mid,1.9);ch(1,0,TR.mid,1.9);
+ for(const u of (diag?us:[0,1]))fr(u,false);
+ if(diag){zig(0,1,1,1,TR.zf,1.1);zig(1,0,1,1,'#aebbc9',1.1)}
+ ch(1,1,TR.front,2.3);
+}
+// tuile de pont : longueur droite continue, ou nœud (angle / T / croix / sommet de tour) sans croisillons + bras
+function drawTrussTile(x,y){const A=(a,b)=>hasAir(a,b),z0=TZ,S=.4,o=.3;
+ if(THUMB){sqTruss(x-.4,y+o,z0,1.8,S,S,'x',1);return}
+ const L=A(x-1,y),Rt=A(x+1,y),U=A(x,y-1),Dn=A(x,y+1),tower=at('obj',x,y)?.t==='tower';
+ const straightX=L&&Rt&&!U&&!Dn&&!tower,straightY=U&&Dn&&!L&&!Rt&&!tower;
+ if(straightX){sqTruss(x,y+o,z0,1,S,S,'x',1);return}
+ if(straightY){sqTruss(x+o,y,z0,S,1,S,'y',1);return}
+ if(L)sqTruss(x,y+o,z0,o,S,S,'x',1);if(U)sqTruss(x+o,y,z0,S,o,S,'y',1);
+ sqTruss(x+o,y+o,z0,S,S,S,'x',0);
+ if(Rt)sqTruss(x+o+S,y+o,z0,o,S,S,'x',1);if(Dn)sqTruss(x+o,y+o+S,z0,S,o,S,'y',1);
 }
 // Tour alu : truss carré 100 % ajouré — 4 membrures, cadres tous les mètres, croisillons, embase fine boulonnée
 function drawTower(x,y){
