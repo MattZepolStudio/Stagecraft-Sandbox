@@ -175,7 +175,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='2.9.0';
+const VERSION='3.0.0';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -261,6 +261,7 @@ function poly(pts,fill,stroke,lw){if(lw===undefined&&stroke)lw=.8;g.beginPath();
 function line(a,b,col,lw){g.strokeStyle=col;g.lineWidth=lw||1;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}
 function hex2(h){const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255]}
 function sh(h,f){let[r,gg,b]=hex2(h);if(f>0){r+=(255-r)*f;gg+=(255-gg)*f;b+=(255-b)*f}else{r*=1+f;gg*=1+f;b*=1+f}return`rgb(${r|0},${gg|0},${b|0})`}
+function mixHex(a,b,t){const A=hex2(a),B=hex2(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
 function rgba(h,a){const[r,gg,b]=hex2(h);return`rgba(${r},${gg},${b},${a})`}
 // boîte iso : dessus clair, face gauche moyenne, face droite ombrée, léger dégradé vertical, liseré 1 px
 function fgrad(pts,c0,c1){if(typeof c0!=='string'||c0[0]!=='#'&&!c0.startsWith('rgb('))return c0;const gr=g.createLinearGradient(0,pts[3][1],0,pts[0][1]);gr.addColorStop(0,c0);gr.addColorStop(1,c1);return gr}
@@ -607,7 +608,9 @@ function drawItem(it){
   const sf=bkf;if(sf){fquad(sb,sf,.06,.1,.94,.9,showing?(it.t==='lightdesk'?'#3a2a6a':'#14354d'):'#1a2633');
    if(showing){g.fillStyle=it.t==='lightdesk'?'#ff9f0a':'#4cd36b';const p=FP(sb,sf,.2+.6*((T*.5)%1),.4);g.fillRect(p[0]-2,p[1]-2,4,4)}}break}
  case'spot':case'beam':case'wash':case'par':{const hang=it.mode==='hang';if(hang)drawClamps(x,y);
-  if(!drawSprite(it.t+(hang?'H':'G'),r,cx,cy,z)){if(it.t==='par'){const[sx,sy]=P(cx,cy,z+.2);g.fillStyle='#1d1d21';g.beginPath();g.ellipse(sx,sy,8,9,0,0,7);g.fill()}else head(cx,cy,z+(hang?.3:.5),it,it.t,hang)}break}
+  if(THUMB||it.t==='par'){if(!drawSprite(it.t+(hang?'H':'G'),r,cx,cy,z)){const[sx,sy]=P(cx,cy,z+.2);g.fillStyle='#1d1d21';g.beginPath();g.ellipse(sx,sy,8,9,0,0,7);g.fill()}
+   if(it.t==='par'&&!THUMB)parGlow(it,cx,cy,z,hang);break}
+  drawSprite('mbase'+(hang?'H':'G'),r,cx,cy,z);drawMoverHead(it,cx,cy,z,hang);break}
  case'ledbar':{const hang=it.mode==='hang';const zz=hang?z+.02:z;const b=r%2===0?[x+.05,y+.4,zz,.9,.2,.15]:[x+.4,y+.05,zz,.2,.9,.15];
   if(hang)line(P(cx,cy,TZ),P(cx,cy,zz+.15),'#aaa',1.5);box(...b,'#151517');
   for(let i=0;i<8;i++){const p=FP(b,'T',r%2?.5:(i+.5)/8,r%2?(i+.5)/8:.5);g.fillStyle=showing?'#fff':'#40505f';g.fillRect(p[0]-1.5,p[1]-1.5,3,3)}it._lens=FP(b,'T',.5,.5);break}
@@ -1032,7 +1035,7 @@ function obox(A,W,c,ax,bx,nx,hw,hl,hh,cols,vis,OL){const P3=(i,j,k)=>W(c[0]+ax[0
  const F6=[[bx,[[-1,1,-1],[1,1,-1],[1,1,1],[-1,1,1]],cols.front,'front'],[bx.map(v=>-v),[[-1,-1,-1],[1,-1,-1],[1,-1,1],[-1,-1,1]],cols.back,'back'],[nx,[[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]],cols.top,'top'],[nx.map(v=>-v),[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1]],cols.bot,'bot'],[ax,[[1,-1,-1],[1,1,-1],[1,1,1],[1,-1,1]],cols.side,'R'],[ax.map(v=>-v),[[-1,-1,-1],[-1,1,-1],[-1,1,1],[-1,-1,1]],cols.side2||cols.side,'L']];
  const out={};for(const[n,c4,col,name] of F6){if(!vis(n))continue;const pts=c4.map(([i,j,k])=>P3(i,j,k));A.poly(pts,col,OL,.5);out[name]=pts}return out}
 function faceMap(q){return(su,tv)=>{const t0=[q[0][0]+(q[1][0]-q[0][0])*su,q[0][1]+(q[1][1]-q[0][1])*su],t1=[q[3][0]+(q[2][0]-q[3][0])*su,q[3][1]+(q[2][1]-q[3][1])*su];return[t0[0]+(t1[0]-t0[0])*tv,t0[1]+(t1[1]-t0[1])*tv]}}
-function buildMover(A,back,kind,hang){const s=back?-1:1,W=(u,v,z)=>A.T(s*u,s*v,z),vis=n=>s*n[0]+s*n[1]+1.067*n[2]>1e-4,OL='#0b0d10',ANT='#263238';
+function buildMover(A,back,kind,hang,onlyBase){const s=back?-1:1,W=(u,v,z)=>A.T(s*u,s*v,z),vis=n=>s*n[0]+s*n[1]+1.067*n[2]>1e-4,OL='#0b0d10',ANT='#263238';
  const base=hang?.8:0,dir=hang?-1:1; // hang : base en haut (sous le pont), tête en dessous
  const zb=hang?base-.1:.06,zp=hang?base-.44:.42; // centre base, centre pivot
  const sz={spot:[.13,.17,.12],beam:[.11,.15,.1],wash:[.15,.12,.13]}[kind];
@@ -1040,6 +1043,7 @@ function buildMover(A,back,kind,hang){const s=back?-1:1,W=(u,v,z)=>A.T(s*u,s*v,z
  const bt=obox(A,W,[0,0,zb],[1,0,0],[0,1,0],[0,0,1],.18,.14,.06,{front:'#1b1f24',back:'#16191d',top:'#2a3038',bot:'#121417',side:'#191c21'},vis,OL);
  const bf=bt.front||bt.back;if(bf){const G=faceMap(bf);A.poly([G(.38,.3),G(.62,.3),G(.62,.72),G(.38,.72)],'#2fd3c9','#0b3a40',.3,.85);A.poly([G(.08,.35),G(.2,.35),G(.2,.65),G(.08,.65)],'#0d0f12')}
  for(const k of [-1,1]){const sd=k>0?bt.R:bt.L;if(sd){const G=faceMap(sd);A.poly([G(.3,.35),G(.7,.35),G(.7,.65),G(.3,.65)],'#0b0d10')}}
+ if(onlyBase)return;
  // tête : orientée vers +v, inclinée (vers le bas si suspendue, vers le haut au sol)
  const tilt=(hang?-16:24)*Math.PI/180,bx=[0,Math.cos(tilt),Math.sin(tilt)],nx=[0,-Math.sin(tilt),Math.cos(tilt)],ax=[1,0,0];
  const yk=(zz)=>{for(const k of [-1,1]){const x=k*(sz[0]+.045);const a=W(x,0,zb+dir*.05),b=W(x,0,zp);A.line(a,b,OL,3.6);A.line(a,b,ANT,2.6);A.line([a[0]+.6,a[1]],[b[0]+.6,b[1]],'#4f5b62',.6)}};
@@ -1075,13 +1079,61 @@ function buildPar(A,back,hang){const s=back?-1:1,W=(u,v,z)=>A.T(s*u,s*v,z),OL='#
   for(let i=0;i<12;i++){const a=i/12*Math.PI*2,rr=R*.66;const ux=Math.cos(a)*rr,uz=Math.sin(a)*rr,nz=[0,-Math.sin(tilt),Math.cos(tilt)];const q=W(ux+ax[0]*tf,ax[1]*tf+nz[1]*uz,zc+ax[2]*tf+nz[2]*uz);A.ell(q,.9,.9,cols[i%6],'#000',.15)}
   const q0=W(ax[0]*tf,ax[1]*tf,zc+ax[2]*tf);A.ell(q0,1.3,1.3,'#ffffff','#000',.15,'opacity="0.9"')}
  for(const k of [-1,1]){const c=W(k*(R+.035),0,zc);A.ell(c,1.6,1.6,'#90a4ae',OL,.3)}}
-for(const b of [0,1]){const t=b?'B':'F';svgSprite('kit'+t,A=>buildKit(A,b));svgSprite('mic'+t,A=>buildMic(A,b),7);svgSprite('gtr'+t,A=>buildGuitar(A,b,0),7);svgSprite('bass'+t,A=>buildGuitar(A,b,1),7);svgSprite('keys'+t,A=>buildKeys(A,b),5);for(const k of ['spot','beam','wash'])for(const h of [0,1])svgSprite(k+(h?'H':'G')+t,A=>buildMover(A,b,k,h),7);for(const h of [0,1])svgSprite('par'+(h?'H':'G')+t,A=>buildPar(A,b,h),7)}
+for(const b of [0,1]){const t=b?'B':'F';svgSprite('kit'+t,A=>buildKit(A,b));svgSprite('mic'+t,A=>buildMic(A,b),7);svgSprite('gtr'+t,A=>buildGuitar(A,b,0),7);svgSprite('bass'+t,A=>buildGuitar(A,b,1),7);svgSprite('keys'+t,A=>buildKeys(A,b),5);for(const k of ['spot','beam','wash'])for(const h of [0,1])svgSprite(k+(h?'H':'G')+t,A=>buildMover(A,b,k,h),7);for(const h of [0,1])svgSprite('par'+(h?'H':'G')+t,A=>buildPar(A,b,h),7);for(const h of [0,1])svgSprite('mbase'+(h?'H':'G')+t,A=>buildMover(A,b,'spot',h,1),7)}
 // crochets acier serrés sur les deux tubes inférieurs du pont + barre de suspension
 function drawClamps(x,y){const alongY=!THUMB&&(at('air',x,y-1)||at('air',x,y+1))&&!(at('air',x-1,y)||at('air',x+1,y));
  const A1=alongY?[x+.3,y+.5]:[x+.5,y+.3],A2=alongY?[x+.7,y+.5]:[x+.5,y+.7];const z=TZ;
  const p1=P(A1[0],A1[1],z-.03),p2=P(A2[0],A2[1],z-.03),m=P(x+.5,y+.5,z-.05),m2=P(x+.5,y+.5,z-.14);
  line(p1,p2,'#0b0d10',3.2);line(p1,p2,'#90a4ae',2);line(m,m2,'#0b0d10',2.6);line(m,m2,'#90a4ae',1.4);
  for(const q of [A1,A2]){const c=P(q[0],q[1],z);g.strokeStyle='#0b0d10';g.lineWidth=3.4;g.beginPath();g.arc(c[0],c[1],3.2,-.3,Math.PI+.3,true);g.stroke();g.strokeStyle='#90a4ae';g.lineWidth=2;g.stroke();g.fillStyle='#cfd8dc';g.fillRect(c[0]-1,c[1]+2.2,2,2)}}
+// ---------- tête mobile articulée (pan / tilt animés) ----------
+const MSZ={spot:[.13,.17,.12],beam:[.11,.15,.1],wash:[.15,.12,.13]};
+function angLerp(a,b,k){let d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;return a+d*k}
+function moverAim(it,cx,cy,z,hang){const f=F[it.r],zp=z+(hang?.36:.42),i=(it.id||0)*.77,base0=Math.atan2(f[1],f[0]),t0=(hang?-16:24)*Math.PI/180;
+ let pan,tilt;
+ if(showing&&it._tgt){const d=[it._tgt[0]-cx,it._tgt[1]-cy,it._tgt[2]-zp];pan=Math.atan2(d[1],d[0]);tilt=Math.atan2(d[2],Math.hypot(d[0],d[1]))}
+ else{pan=base0+Math.sin(T*.35+i)*.38;tilt=t0+Math.sin(T*.5+i*1.3)*.1} // veille : balayage lent
+ const now=T,dt=Math.min(.1,now-(it._at??now));it._at=now;const k=it._pan==null?1:Math.min(1,dt*(showing?7:3));
+ it._pan=it._pan==null?pan:angLerp(it._pan,pan,k);it._tilt=it._tilt==null?tilt:it._tilt+(tilt-it._tilt)*k;return zp}
+function drawMoverHead(it,cx,cy,z,hang){const kind=it.t,sz=MSZ[kind],zp=moverAim(it,cx,cy,z,hang),ps=it._pan,tl=it._tilt,OL='#0b0d10',ANT='#263238';
+ const d=[Math.cos(tl)*Math.cos(ps),Math.cos(tl)*Math.sin(ps),Math.sin(tl)],a=[-Math.sin(ps),Math.cos(ps),0],n=[a[1]*d[2]-a[2]*d[1],a[2]*d[0]-a[0]*d[2],a[0]*d[1]-a[1]*d[0]];
+ if(n[2]<0){n[0]=-n[0];n[1]=-n[1];n[2]=-n[2]}
+ const W3=(o,i,j,k)=>P(cx+o[0]+a[0]*i+d[0]*j+n[0]*k,cy+o[1]+a[1]*i+d[1]*j+n[1]*k,zp+o[2]+a[2]*i+d[2]*j+n[2]*k);
+ const zb=hang?z+.7:z+.06,dir=hang?-1:1,aw=sz[0]+.045,aV=a[0]*SX+a[1]*SY>0;
+ // étrier (tourne avec le pan) : bras du fond, disque du fond
+ const arm=k=>{const p0=P(cx+a[0]*k*aw,cy+a[1]*k*aw,zb+dir*.05),p1=P(cx+a[0]*k*aw,cy+a[1]*k*aw,zp);line(p0,p1,OL,4);line(p0,p1,ANT,2.8);line([p0[0]+.7,p0[1]],[p1[0]+.7,p1[1]],'#4f5b62',.7)};
+ const disk=k=>{const c=P(cx+a[0]*k*(aw+.01),cy+a[1]*k*(aw+.01),zp);g.fillStyle='#2e3a40';g.strokeStyle=OL;g.lineWidth=.6;g.beginPath();g.ellipse(c[0],c[1],2.7,2.7,0,0,7);g.fill();g.stroke();g.fillStyle='#90a4ae';g.beginPath();g.arc(c[0],c[1],1.1,0,7);g.fill()};
+ const bh=hang?[cx,cy,z+.8]:[cx,cy,z+.12],bt=P(...bh),bp=P(cx,cy,zb);line(bp,P(cx,cy,zb+dir*.05),'#1b1f24',5);
+ const far=aV?-1:1;arm(far);disk(far);
+ // corps de la tête : boîte orientée (faces visibles seulement) + décrochement arrière
+ const vis=v=>v[0]*SX+v[1]*SY+1.067*v[2]>1e-4,neg=v=>v.map(q=>-q);
+ const faceQ=(o,hw,hl,hh,nv)=>{const sel=nv===d?[[-1,1,-1],[1,1,-1],[1,1,1],[-1,1,1]]:nv===a?[[1,-1,-1],[1,1,-1],[1,1,1],[1,-1,1]]:nv===n?[[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]]:null;
+  return sel};
+ const boxDraw=(o,hw,hl,hh,cols)=>{const F6=[[d,[[-1,1,-1],[1,1,-1],[1,1,1],[-1,1,1]],cols.front,'front'],[neg(d),[[-1,-1,-1],[1,-1,-1],[1,-1,1],[-1,-1,1]],cols.back,'back'],[n,[[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]],cols.top,'top'],[neg(n),[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1]],cols.bot,'bot'],[a,[[1,-1,-1],[1,1,-1],[1,1,1],[1,-1,1]],cols.side,'R'],[neg(a),[[-1,-1,-1],[-1,1,-1],[-1,1,1],[-1,-1,1]],cols.side2,'L']];
+  const out={};for(const[nv,c4,col,nm] of F6){if(!vis(nv))continue;const pts=c4.map(([i,j,k])=>W3(o,i*hw,j*hl,k*hh));poly(pts,col,OL,.5);out[nm]=pts}return out};
+ const cols={front:'#252b33',back:'#181c21',top:'#3a434d',bot:'#14171b',side:'#2a3038',side2:'#20252b'};
+ const ro=[-d[0]*(sz[1]+.04),-d[1]*(sz[1]+.04),-d[2]*(sz[1]+.04)],backVis=vis(neg(d));
+ if(!backVis)boxDraw(ro,sz[0]*.7,.04,sz[2]*.7,cols);
+ const hb=boxDraw([0,0,0],sz[0],sz[1],sz[2],cols);
+ if(backVis)boxDraw(ro,sz[0]*.7,.04,sz[2]*.7,cols);
+ for(const nm of ['R','L']){const q=hb[nm];if(!q)continue;const G=faceMap(q);for(let i=0;i<4;i++)line(G(.25+i*.12,.3),G(.25+i*.12,.7),'#0a0c0e',.5)}
+ // optique
+ const lw=[d[0]*(sz[1]+.005),d[1]*(sz[1]+.005),d[2]*(sz[1]+.005)];const lensW=[cx+lw[0],cy+lw[1],zp+lw[2]];it._lens=P(...lensW);it._lensW=lensW;
+ const fr=hb.front;if(fr){const G=faceMap(fr),C=G(.5,.5),uA=G(1,.5),uB=G(.5,1),ex=[uA[0]-C[0],uA[1]-C[1]],ey=[uB[0]-C[0],uB[1]-C[1]];
+  const circ=(r,ox=0,oy=0)=>{const pts=[];for(let i=0;i<24;i++){const t=i/24*Math.PI*2;pts.push([C[0]+ex[0]*(ox+Math.cos(t)*r)+ey[0]*(oy+Math.sin(t)*r),C[1]+ex[1]*(ox+Math.cos(t)*r)+ey[1]*(oy+Math.sin(t)*r)])}return pts};
+  const R0=Math.hypot(...ex);const glow=showing?1:(.25+.15*Math.sin(T*1.6+(it.id||0)));const lc=showing?(it._col||'#ffffff'):kind==='spot'?'#ffb74d':kind==='beam'?'#4fc3f7':'#d05cf0';
+  const radg=(rr,c0,c1,c2)=>{const gr=g.createRadialGradient(C[0],C[1],0,C[0],C[1],R0*rr);gr.addColorStop(0,c0);gr.addColorStop(.5,c1);gr.addColorStop(1,c2);return gr};
+  if(kind==='spot'){poly(circ(.82),'#9aa5b2',OL,.4);poly(circ(.72),radg(.8,'#fff3dc',showing?lc:'#ffb74d','#6a3a08'));poly(circ(.22,-.28,-.3),'rgba(255,255,255,.55)')}
+  else if(kind==='beam'){poly(circ(.9),'#0a0b0d',OL,.4);poly(circ(.6),'#1a2a33');poly(circ(.42),radg(.45,'#f2fdff',showing?lc:'#4fc3f7','#0b3550'));poly(circ(.14,-.16,-.18),'rgba(255,255,255,.75)')}
+  else{poly(circ(.95),'#111316',OL,.4);const pos=[[0,0]];for(let i=0;i<6;i++){const t=i/6*Math.PI*2;pos.push([Math.cos(t)*.46,Math.sin(t)*.46])}for(let i=0;i<12;i++){const t=(i+.5)/12*Math.PI*2;pos.push([Math.cos(t)*.8,Math.sin(t)*.8])}
+   for(const[ox,oy] of pos){const rr=Math.hypot(ox,oy)>.6?.12:.17;poly(circ(rr,ox,oy),showing?lc:'#c04fe0','#000',.2)}}
+  // lueur de l'optique (veille douce / show intense)
+  g.save();g.globalCompositeOperation='lighter';const L2=it._lens,rr=showing?14:9,gg=g.createRadialGradient(L2[0],L2[1],0,L2[0],L2[1],rr);gg.addColorStop(0,rgba(showing?'#ffffff':lc,.55*glow));gg.addColorStop(.4,rgba(lc,.35*glow));gg.addColorStop(1,rgba(lc,0));g.fillStyle=gg;g.fillRect(L2[0]-rr,L2[1]-rr,rr*2,rr*2);g.restore()}
+ arm(-far);disk(-far);
+}
+// PAR : lueur de veille + point de sortie du faisceau
+function parGlow(it,cx,cy,z,hang){const f=F[it.r],tl=(hang?-18:35)*Math.PI/180,zc=z+(hang?.18:.2),lw=[cx+f[0]*Math.cos(tl)*.1,cy+f[1]*Math.cos(tl)*.1,zc+Math.sin(tl)*.1];it._lens=P(...lw);it._lensW=lw;
+ if(showing)return;const L2=it._lens,gl=.2+.12*Math.sin(T*1.4+(it.id||0)),gg=g.createRadialGradient(L2[0],L2[1],0,L2[0],L2[1],8);gg.addColorStop(0,`rgba(255,200,140,${gl})`);gg.addColorStop(1,'rgba(255,200,140,0)');g.save();g.globalCompositeOperation='lighter';g.fillStyle=gg;g.fillRect(L2[0]-8,L2[1]-8,16,16);g.restore()}
 function drawLA(it,d,x,y,z,r){
  const f=F[r],U=[-f[1],f[0]],cx=x+.5,cy=y+.5,top=z+d.h;
  const W=.86,DD=.5,H=.255,ang=[0,1,2.5,4.5,7,10.5,15];
@@ -1188,14 +1240,23 @@ function aimLights(){ // calcule la cible de chaque projecteur
 function drawBeams(lights){
  const p=pal(),k=beat.kick,hz=Math.min(1,.15+hazeLevel);
  g.globalCompositeOperation='lighter';
- lights.forEach((it,i)=>{const L=D[it.t].light;const col=L==='strobe'?'#ffffff':p[i%2];
+ lights.forEach((it,i)=>{const L=D[it.t].light;let col=L==='strobe'?'#ffffff':p[i%2];
+  if(L==='beam')col=mixHex(col,'#c8f4ff',.45);else if(L==='spot')col=mixHex(col,'#ffd9a0',.3);it._col=col;
   if(L==='strobe'){if(!(beat.drop&&beat.step%2===0&&k>.6))return;const S=P(...it._src);const gr=g.createRadialGradient(S[0],S[1],0,S[0],S[1],160);gr.addColorStop(0,'rgba(255,255,255,.9)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(S[0]-160,S[1]-160,320,320);return}
-  const S=it._lens||P(...it._src),Tt=P(...it._tgt);const wid={spot:.55,beam:.14,wash:1.5,par:1.1,bar:1.6}[L];
-  let inten={spot:.5,beam:.75,wash:.32,par:.3,bar:.28}[L]*(.65+.55*k);if(L==='beam'&&beat.drop)inten*=1.3;
-  const dx=Tt[0]-S[0],dy=Tt[1]-S[1],len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len,W=wid*TW*.42,w0=L==='beam'?1.5:3;
-  const gr=g.createLinearGradient(S[0],S[1],Tt[0],Tt[1]);gr.addColorStop(0,rgba(col,inten*hz));gr.addColorStop(1,rgba(col,inten*hz*.2));
-  g.fillStyle=gr;g.beginPath();g.moveTo(S[0]+nx*w0,S[1]+ny*w0);g.lineTo(Tt[0]+nx*W,Tt[1]+ny*W);g.lineTo(Tt[0]-nx*W,Tt[1]-ny*W);g.lineTo(S[0]-nx*w0,S[1]-ny*w0);g.fill();
-  if(it._tgt[2]<3){const R=W*1.15;const pg=g.createRadialGradient(Tt[0],Tt[1],0,Tt[0],Tt[1],R);pg.addColorStop(0,rgba(col,.55*inten/.5));pg.addColorStop(1,rgba(col,0));g.fillStyle=pg;g.beginPath();g.ellipse(Tt[0],Tt[1],R,R*.5,0,0,7);g.fill()}
+  // départ : optique réelle ; arrivée : prolongement de l'axe de la tête jusqu'au sol (ou cible)
+  const sw=it._lensW||it._src;let tw=it._tgt;
+  if(it._lensW&&(L==='spot'||L==='beam'||L==='wash')){const dd=[Math.cos(it._tilt)*Math.cos(it._pan),Math.cos(it._tilt)*Math.sin(it._pan),Math.sin(it._tilt)];
+   if(dd[2]<-.05){const zf=surfH(Math.floor(sw[0]+dd[0]*((sw[2]-1)/-dd[2])),Math.floor(sw[1]+dd[1]*((sw[2]-1)/-dd[2])))||0,tt=(sw[2]-zf)/-dd[2];tw=[sw[0]+dd[0]*tt,sw[1]+dd[1]*tt,zf]}else{const tt=7;tw=[sw[0]+dd[0]*tt,sw[1]+dd[1]*tt,sw[2]+dd[2]*tt]}}
+  const S=P(...sw),Tt=P(...tw),dist=Math.hypot(tw[0]-sw[0],tw[1]-sw[1],tw[2]-sw[2]);
+  const spread={spot:.09,beam:.022,wash:.32,par:.2,bar:.35}[L];const W=Math.max(2,dist*spread*TW*.5);
+  let inten={spot:.5,beam:.85,wash:.26,par:.3,bar:.28}[L]*(.65+.55*k);if(L==='beam'&&beat.drop)inten*=1.3;
+  const dx=Tt[0]-S[0],dy=Tt[1]-S[1],len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len,w0=L==='beam'?1.2:L==='wash'?5:2.5;
+  const cone=(wf,a0,a1)=>{const gr=g.createLinearGradient(S[0],S[1],Tt[0],Tt[1]);gr.addColorStop(0,rgba(col,a0));gr.addColorStop(1,rgba(col,a1));g.fillStyle=gr;g.beginPath();g.moveTo(S[0]+nx*w0*wf,S[1]+ny*w0*wf);g.lineTo(Tt[0]+nx*W*wf,Tt[1]+ny*W*wf);g.lineTo(Tt[0]-nx*W*wf,Tt[1]-ny*W*wf);g.lineTo(S[0]-nx*w0*wf,S[1]-ny*w0*wf);g.fill()};
+  if(L==='beam'){cone(2.2,inten*hz*.25,inten*hz*.05);cone(1,inten*hz,inten*hz*.35);cone(.35,inten*hz*.8,inten*hz*.3)}
+  else if(L==='spot'){cone(1.35,inten*hz*.3,inten*hz*.05);cone(1,inten*hz*.75,inten*hz*.18)}
+  else if(L==='wash'){cone(1.2,inten*hz*.45,inten*hz*.08);cone(.8,inten*hz*.35,inten*hz*.1)}
+  else cone(1,inten*hz,inten*hz*.2);
+  if(tw[2]<3){const R=W*(L==='wash'?1.3:1.1);const pg=g.createRadialGradient(Tt[0],Tt[1],0,Tt[0],Tt[1],R);pg.addColorStop(0,rgba(col,Math.min(.9,.6*inten/.5)));pg.addColorStop(.6,rgba(col,.25*inten));pg.addColorStop(1,rgba(col,0));g.fillStyle=pg;g.beginPath();g.ellipse(Tt[0],Tt[1],R,R*.5,0,0,7);g.fill()}
   const lg=g.createRadialGradient(S[0],S[1],0,S[0],S[1],16);lg.addColorStop(0,rgba('#ffffff',.9));lg.addColorStop(.3,rgba(col,.7));lg.addColorStop(1,rgba(col,0));g.fillStyle=lg;g.fillRect(S[0]-16,S[1]-16,32,32);
  });
  g.globalCompositeOperation='source-over';
