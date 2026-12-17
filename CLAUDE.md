@@ -24,6 +24,8 @@ python3 tools/tests/familles.py    # sous-menus des familles : bureau, portrait,
 python3 tools/tests/sons.py        # volume des effets sous la musique + boutons de déclenchement
 python3 tools/tests/musique.py     # « Ma musique » : tempo, premier temps, moments forts sur 13 morceaux synthétisés
 python3 tools/tests/youtube.py     # lien YouTube avec un lecteur simulé (--reel : vrai lecteur, Internet requis)
+python3 tools/tests/live.py        # synchro live : tempo entendu, salves, applaudissements, voix/guitare, solo, micro simulé, bouton d’onglet PC/téléphone
+python3 tools/tests/ambilight.py   # vidéo WebM fabriquée dans la page : couleurs gauche/centre/droite, gris, noir, coupes
 python3 tools/tests/shot.py --preset club --show --at 10,9,1.5 --zoom 4 --out club.png
 ```
 Les erreurs « fonts.googleapis.com » sont normales hors ligne.
@@ -53,6 +55,7 @@ API de debug dans la page : `window.__sc = {buildExample, cam, P, put(t,x,y,r), 
 | FX / SHOW | `drawDrape`, `drawSecurity`, `updFX`/`emitFX`, **`drawLights`** (`emit`, `lightFlush`), `emitFrontLight`, `frontTrussFade`, `spawnHaze`/`drawHaze`, `aimLights`, **`drawBeams`** |
 | AUDIO | synthé WebAudio (`startAudio`, `playStep`, `updateBeat` → `beat.kick/bar/step/drop`) |
 | MA MUSIQUE | `songLoad` → `songFeatures` (bandes, attaques) → `songPeriod` (tempo) → `songGrid` (temps, premier temps) → `songBars` (passages forts) ; `updSongBeat` remplace l'horloge du synthé |
+| SYNCHRO LIVE / AMBILIGHT | `liveNode` (worklet `sc-bandes`), `lvBlock` (coups, tempo, énergie, applaudissements, `INS` instruments et solo), `liveStep`/`liveApply`, `liveMic`/`liveTab`, `emitOvation` ; `AMB`/`ambStep` (couleurs de la vidéo), `ambOn` |
 | RENDU PRINCIPAL | `drawVenue` (sol/murs par environnement), `drawCables`, `render`, `frame` |
 | UI / ENTRÉES | HUD, panneau d'inventaire, `openPresets`/`loadPreset`, `fit`, gestes tactiles, plein écran |
 
@@ -111,6 +114,12 @@ API de debug dans la page : `window.__sc = {buildExample, cam, P, put(t,x,y,r), 
 23. **Horloge unique** : tout mouvement en rythme lit `beat` (`pos` temps écoulés, `kick`, `bar`, `step`, `drop`, `p16` place dans la phrase, 8 = début du drop, `dk` numéro du drop), jamais `T*BPM` ni `bar%16` : sinon il ne suit pas la musique du joueur. `songLat` retire le retard du haut-parleur. Toute retouche de l'analyse se vérifie avec `tools/tests/musique.py` (tempos connus, fichiers passés par le vrai sélecteur).
 
 24. **YouTube** (`song.yt`) : lecteur officiel, dont on ne connaît que le temps (`ytNow`), jamais le son : pas d'analyse possible. Le tempo vient des appuis (`ytFit`, tous les appuis d'une vidéo ensemble), les moments forts du bouton « Fort » (`song.marks`), le tout dans `localStorage` (`stagecraft-yt`). Règles de YouTube : lecteur **visible**, 200 px de côté au moins, rien par-dessus. `song.buf`, `song.seg` et `song.beats` n'existent pas pour une vidéo : tester `song.yt`. L'instant d'un appui se lit dans `e.timeStamp`, pas à l'exécution du code.
+
+25. **Caractère de la musique** (`mood`, rempli par `updSongBeat` ou `updYtBeat`) : `e` énergie du passage, `b` graves/médiums/aigus, `pal` couleurs, `t` temps des mouvements. Il ne s'applique qu'au lightshow automatique (`moodOn()`) : une ambiance choisie au pupitre garde la main. Les effets ont leur propre sortie `sfxBus`, **sans compresseur** (il remontait les effets quand la musique venait de YouTube), réglée par le curseur `sfxVol`.
+
+26. **Synchro live** (`LV`, `INS`, pad `live` → `liveOn`) : l'analyse tourne dans un AudioWorklet (`sc-bandes`, 13 bandes Mid/Side, un bloc toutes les 256 échantillons → `LVQ` → `lvBlock`), jamais à l'image (à 4 images/s on ratait la moitié des coups). Énergie = rang du niveau dans les 60 dernières secondes. Un effet déclenché par l'analyse doit tester `liveDrives()` (sinon il part pendant la musique du jeu). Solo = **part** de l'instrument dans le son (lissée 0,4 s) au-dessus de sa part habituelle **et chanteur silencieux** ; le preset électro n'a pas de musiciens : tester le solo avec `rock`. Voix = corrélation centre (M²−S²), pas M/(M+S) : une guitare panoramiquée à 80 % passe sinon pour une voix. `getDisplayMedia` absent (téléphone) → bouton d'onglet masqué.
+
+27. **Ambilight** (`AMB`, `ambStep`, `ambOn()`) : vidéo du fichier gardée muette et quasi invisible (`.ambV`, pas `display:none`), recalée sur `songTime()` ; image 32×18 lue 12 fois/s. Les horloges de flash utilisent `T`, qui ralentit quand la machine rame : garder des seuils courts (0,25 s). Ne jamais écrire un commentaire `//` au milieu d'une ligne qui contient encore du code après (le bouton Musique avait disparu).
 
 ## 7. Où ajouter quoi
 

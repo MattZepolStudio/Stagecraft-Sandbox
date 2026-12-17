@@ -9,11 +9,11 @@ sv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, dire
 threading.Thread(target=sv.serve_forever, daemon=True).start()
 # les variables `let` du script ne sont pas visibles de l'extérieur : accès ajouté dans la page de test seulement
 PAGE = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read().replace('window.__sc=', 'window.__ev=c=>eval(c);window.__sc=', 1)
-NIV = """(async()=>{const out={};const mk=async(name,fn)=>{const ra=AC,rm=master,oc=new OfflineAudioContext(1,88200,44100);AC=oc;master=oc.createGain();let o=master;
+NIV = """(async()=>{const out={};const mk=async(name,fn)=>{const ra=AC,rm=master,oc=new OfflineAudioContext(1,88200,44100);AC=oc;master=oc.createGain();const rs=sfxBus;sfxBus=master;let o=master;
  for(let i=0;i<2;i++){const f=oc.createBiquadFilter();f.type='highpass';f.frequency.value=500;o.connect(f);o=f}o.connect(oc.destination);
  noiseBuf=oc.createBuffer(1,44100,44100);const n=noiseBuf.getChannelData(0);for(let i=0;i<44100;i++)n[i]=Math.random()*2-1;crackBuf=null;fn();sfxV={};
  const d=(await oc.startRendering()).getChannelData(0),w=2205,r=[];for(let i=0;i+w<=d.length;i+=w){let e=0;for(let j=0;j<w;j++)e+=d[i+j]**2;r.push(Math.sqrt(e/w))}
- AC=ra;master=rm;noiseBuf=crackBuf=null;out[name]=[Math.max(...r),Math.sqrt(r.reduce((a,v)=>a+v*v,0)/r.length)]};
+ AC=ra;master=rm;sfxBus=rs;noiseBuf=crackBuf=null;out[name]=[Math.max(...r),Math.sqrt(r.reduce((a,v)=>a+v*v,0)/r.length)]};
  await mk('musique',()=>{for(let i=0;i<16;i++)playStep(128+i,i*SD)});for(const k in SFX)await mk(k,()=>sfxStart(k,8));await mk('canon',()=>sfxBang(4));return out})()"""
 bad = []
 def ok(c, msg):
@@ -31,9 +31,14 @@ with sync_playwright() as p:
         if nom == 'bureau':
             R = ev(NIV); M = R['musique']; db = lambda a, m: 20 * math.log10(a / m)
             for k, v in R.items():
-                if k != 'musique': ok(db(v[0], M[0]) < -2 and db(v[1], M[1]) < -6, f'{k} : crête {db(v[0], M[0]):.1f} dB, moyenne {db(v[1], M[1]):.1f} dB / musique')
+                if k != 'musique': ok(db(v[0], M[0]) < -12 and db(v[1], M[1]) < -16, f'{k} : crête {db(v[0], M[0]):.1f} dB, moyenne {db(v[1], M[1]):.1f} dB / musique')
         vus = "[...document.querySelectorAll('.fxp')].filter(b=>b.offsetWidth).map(b=>b.dataset.k).join(' ')"
-        pg.click('#wEx'); ev("loadPreset('club',false)"); pg.wait_for_timeout(300); pg.click('#show'); pg.wait_for_timeout(400)
+        if nom == 'bureau':      # curseur « Volume des effets » : mémorisé, suit le bouton Son
+            pg.click('#wEx'); ev("loadPreset('electro',false)"); pg.click('#show'); pg.wait_for_timeout(300); ev('musOpen()'); pg.fill('#muSfx', '100'); pg.dispatch_event('#muSfx', 'input'); pg.wait_for_timeout(300)
+            a = ev('+sfxBus.gain.value.toFixed(2)'); ev("$('bMute').click()"); pg.wait_for_timeout(300); m = ev('+sfxBus.gain.value.toFixed(2)'); ev("$('bMute').click()"); pg.fill('#muSfx', '50'); pg.dispatch_event('#muSfx', 'input')
+            ok(a == 4 and m < .03 and ev("localStorage.getItem('stagecraft-sfx')") == '50', f'curseur : 100 → gain {a}, muet → {m}'); ev("close('mMusic')"); pg.click('#show'); pg.wait_for_timeout(300)
+        if pg.locator('#wEx').is_visible(): pg.click('#wEx')
+        ev("loadPreset('club',false)"); pg.wait_for_timeout(300); pg.click('#show'); pg.wait_for_timeout(400)
         a = ev(vus); n = ev("Object.keys(FXBTN).filter(k=>items.some(i=>FXBTN[k].includes(i.t))).join(' ')"); ok(a == n, f'club : boutons « {a} »')
         if OUT: pg.screenshot(path=f'{OUT}/club_{nom}.png')
         pg.click('#show'); pg.wait_for_timeout(300); ev("loadPreset('electro',false)"); pg.wait_for_timeout(300); pg.click('#show'); pg.wait_for_timeout(700)
@@ -50,6 +55,7 @@ with sync_playwright() as p:
             pg.mouse.up(); t0 = ev('T')            # le temps du jeu avance moins vite que l'horloge si la machine rame
             while ev('T') < t0 + 1.3: pg.wait_for_timeout(100)
             fin = ev("Object.keys(fxEnd).some(k=>fxMan(k))||Object.keys(sfxV).length>0")
+            if fin: print("   reste", ev("JSON.stringify([fxEnd,Object.keys(sfxV),T,LV.cd,liveOn,LV.ok])"))
             ok(v0 == 0 and v1 > 0 and not fin, f'{k} : {v0} -> {v1} puis arrêt')
             ev('fire=[];conf=[];co2p=[];sparks=[]')
         if tel:

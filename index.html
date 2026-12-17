@@ -137,7 +137,10 @@ body.showing #cats,body.showing #bar,body.showing #dock,body.showing #info{displ
 .modal.open{display:grid}
 .card{width:min(440px,100%);padding:18px;max-height:90vh;overflow:auto}
 .card.wide{width:min(900px,100%)}
-#muTop{display:flex;justify-content:space-between;gap:12px;align-items:baseline}#muName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#muBpm{flex:none;color:#ffcf3f;font-weight:700;white-space:nowrap}#muLine{display:block;width:100%;height:56px;margin:8px 0;background:#0b0e13;border-radius:6px;cursor:pointer}#muInfo,#muMsg{font-size:13px}#muYt{display:flex;gap:8px;margin:0 0 12px}#muYt input{flex:1 1 auto;min-width:0;min-height:40px;padding:6px 10px;border-radius:8px;border:2px solid #4b6683;background:#0b0e13;color:#e8eef5;font:16px Inter,system-ui,sans-serif}#muYt .btn{flex:none;min-height:40px;font-size:14px;padding:7px 12px}
+#muTop{display:flex;justify-content:space-between;gap:12px;align-items:baseline}#muName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#muBpm{flex:none;color:#ffcf3f;font-weight:700;white-space:nowrap}#muLine{display:block;width:100%;height:56px;margin:8px 0;background:#0b0e13;border-radius:6px;cursor:pointer}#muInfo,#muMsg{font-size:13px}@media (orientation:landscape) and (max-height:550px) and (max-width:860px){.pad,.fxp{width:46px;flex-basis:46px;font-size:8.5px}#stars{display:none}#dmx,#fxbar{gap:3px;padding:3px}}
+#clapB{position:fixed;left:50%;top:92px;transform:translateX(-50%);z-index:7;display:none;padding:5px 12px;border-radius:14px;background:rgba(23,33,45,.92);border:1px solid #ffcf3f;font-size:13px;font-weight:600;pointer-events:none}body.showing.clap #clapB{display:block}#muLive{margin:0 0 10px;padding:8px 10px;border:1px solid #2e3743;border-radius:8px;background:rgba(0,0,0,.18)}#muLive summary{font-size:14px;font-weight:700;cursor:pointer;min-height:24px}#muLive:not([open]){padding:6px 10px}#muLiveI{font-size:13px;margin:4px 0 8px}#muVu{display:flex;gap:6px;margin:0 0 8px}#muVu span{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px}#muVu i{display:block;width:100%;height:30px;border-radius:3px;background:linear-gradient(#ff5a4f,#ffcf3f 35%,#4cd36b 70%) bottom/100% var(--v,0%) no-repeat,#0b0e13}#muVu b{font-size:9.5px;letter-spacing:.4px;color:#9fb0c3}#muVu span.solo b{color:#ffcf3f}#muLive .btn{min-height:38px;font-size:14px;padding:6px 8px;flex-basis:90px}
+#muAmbi{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;font-size:13px}#muAmbi label{display:flex;align-items:center;gap:8px;flex:1 1 auto;min-height:32px}#muAmbi input{width:20px;height:20px;accent-color:#ffcf3f}#muSw{display:flex;gap:4px}#muSw i{width:26px;height:18px;border-radius:4px;border:1px solid #4b6683;background:#1c2030;transition:background .15s}.ambV{position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1}
+#muVol{display:flex;align-items:center;gap:12px;font-size:13px;margin:0 0 10px}#muSfx{flex:1;min-width:0;height:28px;accent-color:#ffcf3f}#muYt{display:flex;gap:8px;margin:0 0 12px}#muYt input{flex:1 1 auto;min-width:0;min-height:40px;padding:6px 10px;border-radius:8px;border:2px solid #4b6683;background:#0b0e13;color:#e8eef5;font:16px Inter,system-ui,sans-serif}#muYt .btn{flex:none;min-height:40px;font-size:14px;padding:7px 12px}
 /* lecteur YouTube : toujours visible et jamais recouvert (200 px de côté au moins, règle de YouTube) */
 #ytBox{position:fixed;display:none;z-index:21;right:8px;top:84px;width:320px;height:200px;background:#000;border:2px solid #4b6683;border-radius:8px;overflow:hidden}#ytBox iframe{display:block;width:100%;height:100%;border:0}body.yt.showing #ytBox,body.yt #mMusic.open~#ytBox{display:block}body.yt #mMusic{align-items:end}body.yt #mMusic .card{max-height:calc(100vh - 312px)}
 @media (max-width:700px){#ytBox{width:228px}#showInfo{flex:1 1 0;min-width:0}}@media (orientation:landscape) and (max-height:550px){#ytBox{top:52px;width:270px}body.yt.showing #mMusic h2{display:none}body.yt #muOn .btn{padding:5px 6px;min-height:34px;font-size:13px}body.yt #mMusic{place-items:end start}body.yt #mMusic .card{width:min(430px,calc(100vw - 296px));max-height:96vh}}
@@ -201,7 +204,9 @@ body.showing #showHud{display:flex}
  <button id="sbRot" title="Tourner (R)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M18 2v5h-5"/></svg>Tourner</button>
  <button id="sbNext" title="Sélectionner l'objet placé derrière"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="8" y="3" width="13" height="13" rx="2" stroke-dasharray="3 2.4"/><rect x="3" y="8" width="13" height="13" rx="2" fill="#2f4762"/></svg>Derrière</button>
  <button id="sbDel" title="Supprimer (Suppr)"><svg viewBox="0 0 24 24" fill="none" stroke="#ff8a80" stroke-width="2.2"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v8M14 10v8"/></svg>Supprimer</button></div></div>
+<div id="clapB">👏 Applaudissements détectés !</div>
 <div id="showHud" class="panel"><div id="fxbar"><button class="fxp none" data-k="drop" title="Touche au début d'un moment fort, retouche à la fin. Le jeu s'en souvient pour cette vidéo." style="--c:#ff9b3f"><i></i><svg viewBox="0 0 24 24"><path d="M3 18 9 11l4 3 8-10" stroke="#ff9b3f" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 4h6v6" stroke="#ff9b3f" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Fort</span></button><button class="fxp" data-k="flame" title="Maintiens : colonnes de feu" style="--c:#ff7a2f"><i></i><svg viewBox="0 0 24 24"><path d="M12 2c1 4 6 6.5 6 12a6 6 0 0 1-12 0c0-2.5 1.5-4 2.5-5 .3 1.5 1 2.3 1.8 2.6C10 8 10.5 5 12 2z" fill="#ff7a2f"/><path d="M12 12c.6 1.8 2.6 2.6 2.6 5a2.6 2.6 0 0 1-5.2 0c0-2 2-3 2.6-5z" fill="#ffe08a"/></svg><span>Flammes</span></button><button class="fxp" data-k="conf" title="Touche : tir des canons. Maintiens : souffleurs" style="--c:#ff4b8b"><i></i><svg viewBox="0 0 24 24"><path d="M3 21 8 10l6 6z" fill="#8a94a3"/><path d="M12 4l2 2M17 3l-1 3M20 9l-3 .5M19 15l-2.5-1" stroke="#ffcf3f" stroke-width="2.2" stroke-linecap="round"/><path d="M12 8.5l1.5-1M15.5 11l1.5-1.5" stroke="#ff4b8b" stroke-width="2.2" stroke-linecap="round"/></svg><span>Confettis</span></button><button class="fxp" data-k="co2" title="Maintiens : jets de CO2" style="--c:#9fe3ff"><i></i><svg viewBox="0 0 24 24"><path d="M10 21h4l1-6H9z" fill="#8a94a3"/><path d="M12 14V3M9.5 13 6.5 5M14.5 13l3-8" stroke="#dff5ff" stroke-width="2.2" stroke-linecap="round"/></svg><span>CO2</span></button><button class="fxp" data-k="spark" title="Maintiens : gerbes d'étincelles" style="--c:#ffd45e"><i></i><svg viewBox="0 0 24 24"><path d="M8 17h8v4H8z" fill="#8a94a3"/><path d="M12 15V4M9.5 15 7 8M14.5 15 17 8M7.5 15 3.5 12M16.5 15l4-3" stroke="#ffd45e" stroke-width="1.7" stroke-linecap="round" stroke-dasharray="3 2"/></svg><span>Étincelles</span></button><button class="fxp" data-k="fog" title="Maintiens : machines à fumée" style="--c:#c3ccd8"><i></i><svg viewBox="0 0 24 24"><path d="M6.5 18a4 4 0 0 1 .3-8 5.5 5.5 0 0 1 10.5 1.3A3.4 3.4 0 0 1 17 18z" fill="#c3ccd8"/></svg><span>Fumée</span></button></div><div id="dmx" title="Pupitre lumière : touche une ambiance (touches 1 à 5). Re-touche-la pour revenir au lightshow automatique.">
+ <button class="pad" data-s="live" style="--c:#4cd36b" title="Auto-DMX : la lumière suit le son en direct"><i></i><svg viewBox="0 0 24 24"><path d="M2 12h3l2-6 3 12 3-9 2 6 2-3h5" stroke="#4cd36b" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Live</span></button>
  <button class="pad" data-s="warm" style="--c:#ffb74d"><i></i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="#ffb74d"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="#ffcf6e" stroke-width="1.8" stroke-linecap="round"/></svg><span>Chaud</span></button>
  <button class="pad" data-s="electro" style="--c:#00e5ff"><i></i><svg viewBox="0 0 24 24"><path d="M3 20 10 4" stroke="#00e5ff" stroke-width="2.6" stroke-linecap="round"/><path d="M21 20 14 4" stroke="#ff1744" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="9" r="2" fill="#fff"/></svg><span>Électro</span></button>
  <button class="pad" data-s="follow" style="--c:#ffffff"><i></i><svg viewBox="0 0 24 24"><path d="M12 3 5 20h14z" fill="rgba(255,255,255,.35)"/><circle cx="12" cy="4" r="2.2" fill="#fff"/><ellipse cx="12" cy="20" rx="7" ry="2" fill="#fff"/></svg><span>Poursuite</span></button>
@@ -229,11 +234,13 @@ body.showing #showHud{display:flex}
   <div class="btns"><button class="btn pri" id="mInstall" style="display:none">Installer l'application</button><button class="btn" id="mFs">Plein écran</button><button class="btn" id="mSave">Sauvegarder</button><button class="btn" id="mLoad">Charger</button><button class="btn" id="mEx">Scènes prêtes</button><button class="btn" id="mFree"></button><button class="btn" id="mMus">Ma musique</button><button class="btn red" id="mReset">Réinitialiser</button><button class="btn pri" id="mClose">Fermer</button></div>
 </div></div>
 <div class="modal" id="mMusic"><div class="card panel">
-  <h2>Ma musique</h2><p id="muHelp">Choisis un morceau de ton téléphone : les lumières et les effets suivront son rythme pendant le show. Le fichier reste sur ton appareil. Tu peux aussi coller un lien YouTube.</p>
-  <input type="file" id="muFile" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac,.aac,.opus" hidden>
-  <div id="muOn" style="display:none"><div id="muTop"><b id="muName"></b><span id="muBpm"></span></div><canvas id="muLine"></canvas><p id="muInfo"></p>
+  <h2>Ma musique</h2><p id="muHelp">Choisis un morceau ou une vidéo MP4 de ton téléphone : les lumières et les effets suivront son rythme pendant le show. Le fichier reste sur ton appareil. Tu peux aussi coller un lien YouTube.</p>
+  <input type="file" id="muFile" accept="audio/*,video/mp4,video/webm,.mp3,.m4a,.wav,.ogg,.flac,.aac,.opus,.mp4,.webm" hidden>
+  <div id="muOn" style="display:none"><div id="muTop"><b id="muName"></b><span id="muBpm"></span></div><canvas id="muLine"></canvas><p id="muInfo"></p><div id="muAmbi"><label><input type="checkbox" id="muAmbiC"> Adapter les lumières à la vidéo (Ambilight)</label><span id="muSw" title="Couleurs lues à gauche, au centre et à droite de l’image"><i></i><i></i><i></i></span></div>
    <div class="btns"><button class="btn" id="muPlay">Écouter</button><button class="btn" id="muTap"><span id="muTapT">Taper le rythme</span></button><button class="btn" id="muHalf" title="Si les lumières vont trop vite">Tempo ÷2</button><button class="btn" id="muDbl" title="Si les lumières vont trop lentement">Tempo ×2</button><button class="btn" id="muShift" title="Si les mesures démarrent au mauvais moment">Décaler d'un temps</button><button class="btn" id="muWipe" title="Oublie les moments forts notés sur cette vidéo">Effacer les forts</button><button class="btn red" id="muOff">Musique du jeu</button></div></div>
   <form id="muYt"><input id="muUrl" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Lien YouTube" aria-label="Lien YouTube"><button class="btn" id="muGo">Ajouter</button></form>
+  <details id="muLive" open><summary>Synchro live</summary><p id="muLiveI"></p><div id="muVu"><span><i id="vukick"></i><b>KICK</b></span><span><i id="vubass"></i><b>BASS</b></span><span><i id="vuvox"></i><b>VOX</b></span><span><i id="vugtr"></i><b>GTR</b></span><span><i id="vucymb"></i><b>CYMB</b></span></div><div class="btns"><button class="btn" id="muMic">Micro</button><button class="btn" id="muTab">Capturer un onglet (YouTube)</button><button class="btn red" id="muExtOff">Couper</button></div></details>
+  <label id="muVol">Volume des effets<input type="range" id="muSfx" min="0" max="100" step="5"></label>
   <p id="muMsg"></p><div class="btns"><button class="btn pri" id="muPick">Choisir un fichier</button><button class="btn" id="muClose">Fermer</button></div></div></div>
 <div id="ytBox"><div id="ytP"></div></div>
 <div class="modal" id="mWarn"><div class="card panel">
@@ -251,7 +258,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.26.1';
+const VERSION='3.28.0';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -1685,7 +1692,7 @@ function ledColor(u,v){
 }
 function ledCell(u,v,i,j,cols,rows){ // v : 0 = bas
  if(scene==='black')return(i===cols-2&&j===1&&Math.sin(T*2)>0)?'#ff3b30':(Math.abs(u-.5)<.1&&Math.abs(v-.5)<.16&&(i+j)%2===0)?'#151a22':null;
- const p=pal(),k=beat.kick,t=T,mode=scene==='warm'||scene==='follow'?1:scene==='electro'?0:scene==='strobe'?5:beat.drop?4:Math.floor(beat.bar/4)%4;const c1=hex2(p[0]),c2=hex2(p[1]),dim=scene==='follow'?.3:1;
+ const p=pal(),k=beat.kick,t=T,mode=scene==='warm'||scene==='follow'?1:scene==='electro'?0:scene==='strobe'?5:liveOn&&LV.ok?0:beat.drop?4:Math.floor(beat.bar/4)%4;const c1=hex2(p[0]),c2=hex2(p[1]),dim=scene==='follow'?.3:1;
  const mix=(m,s)=>{s*=dim;return`rgb(${(c1[0]*m+c2[0]*(1-m))*s|0},${(c1[1]*m+c2[1]*(1-m))*s|0},${(c1[2]*m+c2[2]*(1-m))*s|0})`};
  if(mode===5)return strobeOn()?'#f4f7ff':mix(u,.2+.6*k);
  if(mode===0){ // égaliseur graphique
@@ -1698,10 +1705,12 @@ function ledCell(u,v,i,j,cols,rows){ // v : 0 = bas
 const PALS=[['#ff2d55','#ff9f0a'],['#0a84ff','#5ac8fa'],['#bf5af2','#ff2d55'],['#30d158','#ffd60a'],['#ffffff','#64d2ff'],['#ff375f','#5e5ce6'],['#ff9f0a','#ffd60a']];
 let scene='auto';
 const SCENES={warm:['#ffb74d','#ffcf6e'],electro:['#00e5ff','#ff1744'],follow:['#ffffff','#fff3df'],strobe:['#ffffff','#e6eeff'],black:['#1b2028','#1b2028']},SCN=['warm','electro','follow','strobe','black'],SCNAME={warm:'Ambiance chaude',electro:'Show électro',follow:'Poursuite',strobe:'Strobe / Climax',black:'Blackout',auto:'Lightshow automatique'};
-const pal=()=>SCENES[scene]||ENV().pal||PALS[Math.floor(beat.bar/2)%PALS.length];
+const pal=()=>SCENES[scene]||(ambOn()?[AMB.c[0],AMB.c[2]]:null)||ENV().pal||(mood.on&&mood.pal)||PALS[Math.floor(beat.bar/2)%PALS.length];
 const strobeOn=()=>((beat.pos*4)%1)<.3;
 const lightLevel=()=>scene==='black'?0:scene==='strobe'?(strobeOn()?1:.08):1;
-function setScene(sc){if(sc==='imag'){if(!stats.vcams){toast('Aucune caméra reliée à une régie vidéo');return}imagMode=!imagMode;$('padImag').classList.toggle('on',imagMode);toast(imagMode?'Caméras live (IMAG) sur le mur LED':'Visuels graphiques sur le mur LED');return}
+function setScene(sc){if(sc==='live'){liveOn=!liveOn;scene='auto';for(const b of document.querySelectorAll('.pad'))if(b.dataset.s!=='imag')b.classList.remove('on');padLive();toast(liveOn?(LV.ok?'Auto-DMX live : la lumière suit le son':'Auto-DMX live : en attente de son (musique, micro…)'):'Lightshow automatique');return}
+ if(liveOn&&sc!=='imag'){liveOn=false;padLive()}
+ if(sc==='imag'){if(!stats.vcams){toast('Aucune caméra reliée à une régie vidéo');return}imagMode=!imagMode;$('padImag').classList.toggle('on',imagMode);toast(imagMode?'Caméras live (IMAG) sur le mur LED':'Visuels graphiques sur le mur LED');return}
  scene=(sc===scene||!SCENES[sc])?'auto':sc;if(scene==='strobe')climaxN++;for(const b of document.querySelectorAll('.pad'))if(b.dataset.s!=='imag')b.classList.toggle('on',b.dataset.s===scene);toast(SCNAME[scene])}
 function soloTarget(){const d=(items.some(i=>i.t==='followspot')&&starOf())||band.find(m=>m.role==='drum')||band.find(m=>m.role==='sing')||band[0];return d?[d.x,d.y,d.z,d]:[SC[0],SC[1],surfH(Math.floor(SC[0]),Math.floor(SC[1])),null]}
 function sceneAim(it,i,cx,cy,hang,t){const s=scene==='auto'&&envId==='tv'?'studio':scene;
@@ -1908,7 +1917,7 @@ function buildCrew(){crew=[];
 }
 // cibles des mains (batterie, clavier) en coordonnées locales du personnage, recalculées à chaque image
 function bandTargets(m,s){const[sx,sy]=P(m.x,m.y,m.z);const L=w=>{const q=P(...w);return[(q[0]-sx)/s,(q[1]-sy)/s]};
- if(m.role==='drum'&&m.kit){const ph=beat.pos*Math.PI*2,hh=Math.max(0,Math.sin(ph*2+.3)),sn=Math.max(0,Math.sin(ph/2+Math.PI/2+.3));
+ if(m.role==='drum'&&m.kit){const ph=beat.pos*Math.PI*2,ac=INS.on?.25+.75*INS.cymb:1,hh=Math.max(0,Math.sin(ph*2+.3))*ac,sn=Math.max(0,Math.sin(ph/2+Math.PI/2+.3))*ac; // live : les baguettes suivent les cymbales et la caisse claire
   const right=beat.drop&&beat.step%4===0?m.kit.cr:m.kit.hh,left=beat.step>=12&&!beat.drop?m.kit.tm:m.kit.sn;
   const d1=L(left),d2=L(right);m._d1=d1;m._d2=d2;m._lift=[sn,hh];m._h1=[d1[0]*.85,d1[1]-5-sn*4];m._h2=[d2[0]*.85,d2[1]-5-hh*4]}
  if(m.kb){m._k1=L(m.kb[0]);m._k2=L(m.kb[1])}}
@@ -1943,7 +1952,8 @@ function mkCv(){const c=document.createElement('canvas');c.width=FW;c.height=FH;
 let barsCv=null;function bars(txt){if(!barsCv){barsCv={}}if(barsCv[txt])return barsCv[txt];const c=mkCv(),x=c.getContext('2d');const cols=['#c0c0c0','#c0c000','#00c0c0','#00c000','#c000c0','#c00000','#0000c0'];
  cols.forEach((k,i)=>{x.fillStyle=k;x.fillRect(i*FW/7,0,FW/7+1,FH*.68)});for(let i=0;i<7;i++){x.fillStyle=i%2?'#111':cols[6-i];x.fillRect(i*FW/7,FH*.68,FW/7+1,FH*.08)}const gr=x.createLinearGradient(0,0,FW,0);gr.addColorStop(0,'#000');gr.addColorStop(1,'#fff');x.fillStyle=gr;x.fillRect(0,FH*.76,FW,FH*.24);
  if(txt){x.fillStyle='rgba(0,0,0,.75)';x.fillRect(FW*.2,FH*.36,FW*.6,FH*.26);x.fillStyle='#fff';x.font='700 15px Inter,system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,FW/2,FH*.49)}return barsCv[txt]=c}
-function cutNow(){const n=band.length;if(!n)return{k:0,m:null,shot:'mid'};const k=Math.floor((T-showT0)/3.6);const pri=band.map((m,i)=>i).sort((a,b)=>(band[a].role==='sing'?-1:0)-(band[b].role==='sing'?-1:0));const seq=[];for(let i=0;i<n;i++){seq.push(pri[i]);if(i%2===1)seq.push(pri[0])}
+function cutNow(){const n=band.length;if(!n)return{k:0,m:null,shot:'mid'};{const sm=soloM();if(sm)return{k:band.indexOf(sm),m:sm,shot:'close'}} // solo : l'écran passe sur le soliste
+ const k=Math.floor((T-showT0)/3.6);const pri=band.map((m,i)=>i).sort((a,b)=>(band[a].role==='sing'?-1:0)-(band[b].role==='sing'?-1:0));const seq=[];for(let i=0;i<n;i++){seq.push(pri[i]);if(i%2===1)seq.push(pri[0])}
  return{k,m:band[seq[k%seq.length]],shot:k%3===1?'mid':'close'}}
 function drawFeed(c,m,shot,label,pgm){const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);const p=pal();
  const bg=x.createLinearGradient(0,0,0,FH);bg.addColorStop(0,'#141a26');bg.addColorStop(1,'#07090d');x.fillStyle=bg;x.fillRect(0,0,FW,FH);
@@ -2681,7 +2691,7 @@ function lightFlush(k,x,blend,drawPerson,fadeT){const old=g,{q,m,n}=LB;g=x;MASK=
   x.globalCompositeOperation='destination-out';if(o._p)drawPerson(o.kind,o._p);else{x.globalAlpha=fadeT.has(o)?.35:1;if(o._arm||LIVE.has(o.t))drawOne(o);else{const c=maskOf(o),p=P(o.x,o.y,o.z);x.drawImage(c.c,p[0]+c.x,p[1]+c.y,c.w,c.h)}x.globalAlpha=1}
   x.globalCompositeOperation=blend}}finally{g=old;MASK=false;x.globalCompositeOperation='source-over'}}
 function layerCtx(c,LW,LH,M){if(c.width!==LW||c.height!==LH){c.width=LW;c.height=LH}const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.clearRect(0,0,LW,LH);x.setTransform(M);return x}
-function drawLights(LW,LH,lights,drawPerson,fadeT){lightBegin();emitFrontLight();drawBeams(lights);emitLasers();emitLedGlow();emitFX();emitFire();emitConf();const M=g.getTransform(),FWd=LW,FHt=LH,M2=DOMMatrix.fromMatrix(M);LW=Math.round(LW*lightQ);LH=Math.round(LH*lightQ);const kx=LW/FWd,ky=LH/FHt;M2.a*=kx;M2.e*=kx;M2.d*=ky;M2.f*=ky;
+function drawLights(LW,LH,lights,drawPerson,fadeT){lightBegin();emitFrontLight();drawBeams(lights);emitLasers();emitLedGlow();emitFX();emitOvation();emitFire();emitConf();const M=g.getTransform(),FWd=LW,FHt=LH,M2=DOMMatrix.fromMatrix(M);LW=Math.round(LW*lightQ);LH=Math.round(LH*lightQ);const kx=LW/FWd,ky=LH/FHt;M2.a*=kx;M2.e*=kx;M2.d*=ky;M2.f*=ky;
  if(!shadeCv)shadeCv=document.createElement('canvas');if(!lightCv)lightCv=document.createElement('canvas');
  let x=layerCtx(shadeCv,LW,LH,M2);lightFlush(1,x,'source-over',drawPerson,fadeT);
  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-out';x.fillStyle=`rgba(4,5,14,${scene==='black'?.88:scene==='follow'?.72:.55-beat.kick*.05})`;x.fillRect(0,0,LW,LH);x.globalCompositeOperation='source-over';
@@ -2739,12 +2749,12 @@ function drawHaze(){if(!haze.length)return;const img=puffSprite(),cv2=g.canvas;i
 function stageCenter(){const ds=items.filter(i=>i.t==='deck');if(!ds.length)return[GW/2,8];let sx=0,sy=0;for(const d of ds){sx+=d.x+fw(d)/2;sy+=d.y+fd(d)/2}return[sx/ds.length,sy/ds.length]}
 let SC=[10,7];
 function aimLights(){ // calcule la cible de chaque projecteur
- const lights=items.filter(i=>D[i.t].light);const used=new Map(),t=T,pat=Math.floor(beat.bar/4)%4,pat6=Math.floor(beat.bar/2)%6,sp=beat.drop?1.8:1;
+ const md=moodOn(),lights=items.filter(i=>D[i.t].light);let used=new Map(),t=md?mood.t:T,pat=Math.floor(beat.bar/4)%4,pat6=md&&mood.e<.4?[0,1,3][Math.floor(beat.bar/4)%3]:Math.floor(beat.bar/2)%6,sp=md?1:beat.drop?1.8:1;if(ambOn()&&AMB.calm){pat6=0;sp*=.6} // vidéo calme : wash et balayages lents // calme : gestes simples, qui durent deux fois plus longtemps
  lights.forEach((it,i)=>{const L=D[it.t].light,hang=it.mode==='hang',cx=it.x+.5,cy=it.y+.5,f=F[it.r];let tx,ty,tz;
   if(GLOWC[L]){it._src=GLOWC[L](it);it._lens=P(...it._src);return}
   if(L==='follow'||L==='sweep'||L==='profile'){const c=L==='follow'?followAim(it).o:[cx,cy,hang?it.z+.2:it.z+.3];it._src=c;it._lens=P(...c);it._tgt=L==='profile'?profileTarget(it,used):[cx+f[0]*3,cy+f[1]*3,0];it._aim=P(...it._tgt);return}
   if(L==='par'||L==='bar'||L==='strobe'){if(hang){tx=cx+f[0]*1.2;ty=cy+Math.max(1.5,f[1]*1.5);tz=surfH(Math.floor(tx),Math.floor(ty))}else if(L==='bar'){tx=cx+f[0]*.8;ty=cy+f[1]*.8;tz=it.z+4.5}else{tx=cx+f[0]*2;ty=cy+f[1]*2+1;tz=it.z+5}}
-  else if(hang){const ph=t*sp;
+  else if(hang){const ph=t*sp+(liveOn&&LV.ok&&L==='beam'?LV.n*1.9:0)+(ambOn()?AMB.cut*2.3:0); // live : les beams changent de cible à chaque coup
    if(pat6===0){tx=cx+Math.sin(ph*.9)*3;ty=cy+3.5+Math.cos(ph*.45)*1.2} // balayage synchronisé
    else if(pat6===1){const w=ph*1.3-cx*.5;tx=cx+Math.sin(w)*2.6;ty=cy+3.2+Math.cos(w)*1.3} // vague gauche → droite
    else if(pat6===2){const m=.55+.45*Math.sin(ph*.8);tx=SC[0]+(SC[0]-cx)*m;ty=cy+4+Math.sin(ph*.8+1.5)*.8} // croisements
@@ -2753,7 +2763,8 @@ function aimLights(){ // calcule la cible de chaque projecteur
    else{tx=cx+Math.sin(ph+i)*2.5;ty=AUD_Y+3+Math.cos(ph*1.3+i)*2.5} // ballyhoo
    tx=Math.max(0,Math.min(GW,tx));ty=Math.max(0,Math.min(GH,ty));tz=surfH(Math.floor(tx),Math.floor(ty))}
   else{tx=cx+Math.sin(t*1.1*sp+i)*3.5;ty=cy+2+Math.cos(t*.8*sp+i*.7)*1.5;tz=TZ+3}
-  if((scene!=='auto'||envId==='tv')&&(L==='spot'||L==='beam'||L==='wash')){const o=sceneAim(it,i,cx,cy,hang,t);if(o){tx=Math.max(0,Math.min(GW,o[0]));ty=Math.max(0,Math.min(GH,o[1]));tz=o[2]??surfH(Math.floor(tx),Math.floor(ty))}}
+  {const sm=soloM();if(sm&&(L==='spot'||L==='profile'||L==='wash')&&i%2===0){tx=sm.x+Math.sin(t*1.7+i)*.12;ty=sm.y+Math.cos(t*1.3+i)*.1;tz=sm.z+(sm.role==='drum'?.9:1.3)}} // solo : une lyre sur deux sur le soliste
+  if(!soloM()&&(scene!=='auto'||envId==='tv')&&(L==='spot'||L==='beam'||L==='wash')){const o=sceneAim(it,i,cx,cy,hang,t);if(o){tx=Math.max(0,Math.min(GW,o[0]));ty=Math.max(0,Math.min(GH,o[1]));tz=o[2]??surfH(Math.floor(tx),Math.floor(ty))}}
   const lz=hang?it.z+.25:it.z+(L==='bar'?.2:.6);it._src=L==='bar'?barGeo(it).c:L==='strobe'?strGeo(it).c:[cx,cy,lz];it._tgt=[tx,ty,tz];it._aim=P(tx,ty,tz);it._lens=P(cx,cy,lz);
  });
  return lights;
@@ -2771,7 +2782,7 @@ function rayHit(sw,tw,own,own2,thru){const dv=[tw[0]-sw[0],tw[1]-sw[1],tw[2]-sw[
  if(!bO)return{p:tw,t:Ld,ax:2,box:null,vis:true};const nrm=[0,0,0];nrm[bAx]=-Math.sign(u[bAx]);
  return{p:[sw[0]+u[0]*best,sw[1]+u[1]*best,sw[2]+u[2]*best],t:best,ax:bAx,box:bO,vis:nrm[0]*SX+nrm[1]*SY+1.067*nrm[2]>0}}
 function drawBeams(lights){
- const p=pal(),k=beat.kick,hz=Math.min(1,.15+hazeLevel);
+ const p=pal(),k=beat.kick,hz=Math.min(1,.15+hazeLevel),amb=ambOn(),ax=amb?lights.map(l=>l._lens?l._lens[0]:0):[0],am=(Math.min(...ax)+Math.max(...ax))/2,aw=Math.max(1,(Math.max(...ax)-Math.min(...ax))/2);
  rayBoxes();
  const fsOn=scene==='follow'&&lights.some(l=>D[l.t].light==='follow'&&l._on); // une vraie poursuite éclaire l'artiste : les autres projecteurs s'effacent
  lights.forEach((it,i)=>{const{light:L,pw=1,sp=1,warm=0}=D[it.t];const sh=beat.drop?(beat.step>>2):(Math.floor(beat.bar/2)%6===1?Math.floor((T*1.5-(it.x||0)*.3))&1:0);let col=L==='strobe'?'#ffffff':p[(i+sh)%2];
@@ -2779,8 +2790,9 @@ function drawBeams(lights){
   if(scene==='black')return;
   if(scene==='electro')col=i%2?'#ff1744':'#00e5ff';
   if(L==='follow'){col=it._col='#fff6e6';if(!it._on)return}else if(L==='profile')col=it._col=it._mus||scene==='warm'?'#ffe6bd':mixHex(col,'#fff0d0',.55);else if(L==='sweep')it._col=col;
+  if(amb&&L!=='follow'&&L!=='profile'&&L!=='strobe'){const sx=((it._lens?it._lens[0]:am)-am)/aw;col=L==='wash'?AMB.c[1]:sx<-.34?AMB.c[0]:sx>.34?AMB.c[2]:AMB.c[1];if(L==='beam')col=mixHex(col,'#ffffff',.18);it._col=col}
   if(GLOW[L]){GLOW[L](it,col,lights);return}
-  if(L==='strobe'){const bl=it.t==='blinder',lv=bl?(scene==='strobe'?(strobeOn()?1:.25):beat.drop?.35+.65*k:beat.bar%4===3?k*.8:0):(scene==='strobe'?strobeOn():beat.drop&&beat.step%2===0&&k>.6)?1:0;if(lv<.03)return;
+  if(L==='strobe'){const bl=it.t==='blinder',af=amb&&T-AMB.ft<.22,lv=af?(bl?.85:1):bl?(ovation()&&scene!=='black'?.5+.25*Math.sin(T*2.5):scene==='strobe'?(strobeOn()?1:.25):beat.drop?.35+.65*k:beat.bar%4===3?k*.8:0):(scene==='strobe'?strobeOn():beat.drop&&beat.step%2===0&&k>.6)?1:0;if(lv<.03)return;
    const S=P(...it._src),s0=it._src,G=strGeo(it),Rr=150*(bl?.8:1)*pw,wc=bl?'#ffcf8f':'#ffffff';
    emit(0,[...s0,...s0],[S[0]-Rr,S[1]-Rr*.73,S[0]+Rr,S[1]+Rr*.73],()=>{g.save();g.translate(S[0],S[1]);g.scale(1,.73);const gr=g.createRadialGradient(0,0,0,0,0,Rr);gr.addColorStop(0,rgba(wc,.5*lv));gr.addColorStop(.35,rgba(wc,.16*lv));gr.addColorStop(.7,rgba(wc,.04*lv));gr.addColorStop(1,rgba(wc,0));g.fillStyle=gr;g.fillRect(-Rr,-Rr,Rr*2,Rr*2);g.restore();
     if(G.ff){if(bl)for(const[u,v] of LAMP4){fcirc(G.b,G.ff,u,v,.17,.177,rgba('#ffc170',.8*lv));fcirc(G.b,G.ff,u,v,.1,.104,rgba('#fff3d8',lv))}else fquad(G.b,G.ff,.04,.08,.96,.92,rgba('#f2f6ff',.75))}},it,!G.ff);return}
@@ -2794,10 +2806,10 @@ function drawBeams(lights){
   const hit=rayHit(sw,tw,it,it._host,fol?OVERLOW:L==='profile'&&it._mus?STAGEY:null);tw=hit.p;const hitVis=hit.vis,hAx=hit.ax,hBox=hit.box;
   const S=P(...sw),Tt=P(...tw),dist=Math.hypot(tw[0]-sw[0],tw[1]-sw[1],tw[2]-sw[2])||1,host=it._host||it,bar=L==='bar'?barGeo(it):null,away=bar?!bar.vis:((tw[0]-sw[0])*SX+(tw[1]-sw[1])*SY+(tw[2]-sw[2])*1.067)/dist<-.35; // away : l'appareil nous tourne le dos, il cache sa propre optique
   const spread={spot:.09,beam:.022,wash:.32,par:.2,bar:.35,sweep:.02,profile:it._mus?.085:.13,follow:30/(dist*32)}[L]*sp;const W=Math.max(2,dist*spread*TW*.5);
-  let inten={spot:.5,beam:.85,wash:.26,par:.3,bar:.28,sweep:.5,profile:.42,follow:.62}[L]*(L==='follow'||L==='profile'?1:.65+.55*k)*pw;if(L==='beam'&&beat.drop)inten*=1.3;
+  let inten={spot:.5,beam:.85,wash:.26,par:.3,bar:.28,sweep:.5,profile:.42,follow:.62}[L]*(L==='follow'?1:moodOn()?moodLv(L,i):L==='profile'?1:.65+.55*k)*pw*(amb&&L!=='follow'?AMB.k*(AMB.calm&&(L==='beam'||L==='spot')?.5:1):1);if(inten<.012)return;if(L==='beam'&&beat.drop)inten*=1.3;
   if(scene==='follow'){if(L==='follow')inten*=1.35;else if(L==='par'||L==='bar'||L==='sweep'||L==='profile')inten*=.25;else inten*=(L==='wash'?.55:.5)*(fsOn?.45:1)}else if(scene==='auto'&&envId==='tv'){inten*=L==='follow'||L==='profile'?.7:L==='wash'?.38:L==='spot'?.42:.6}else if(scene==='strobe')inten*=1.35;else if(scene==='warm')inten*=.85;
   // PAR au sol (face / contre-jour) : grand halo radial très diffus au lieu d'un cône à bord net
-  if(L==='par'&&it.mode!=='hang'){const lv=(.75+.25*k)*(scene==='follow'?.35:1),c=[S[0],S[1]-34],Rr=130;emit(0,[...sw,...sw],[c[0]-85,c[1]-72,c[0]+85,c[1]+72],()=>{const gr=g.createRadialGradient(c[0],c[1],0,c[0],c[1],Rr);gr.addColorStop(0,rgba(col,.22*lv));gr.addColorStop(.4,rgba(col,.1*lv));gr.addColorStop(.75,rgba(col,.03*lv));gr.addColorStop(1,rgba(col,0));g.fillStyle=gr;g.beginPath();g.ellipse(c[0],c[1],Rr,Rr*.85,0,0,7);g.fill();
+  if(L==='par'&&it.mode!=='hang'){const lv=(moodOn()?.3+.4*mood.e+.35*mood.b[0]:.75+.25*k)*(scene==='follow'?.35:1),c=[S[0],S[1]-34],Rr=130;emit(0,[...sw,...sw],[c[0]-85,c[1]-72,c[0]+85,c[1]+72],()=>{const gr=g.createRadialGradient(c[0],c[1],0,c[0],c[1],Rr);gr.addColorStop(0,rgba(col,.22*lv));gr.addColorStop(.4,rgba(col,.1*lv));gr.addColorStop(.75,rgba(col,.03*lv));gr.addColorStop(1,rgba(col,0));g.fillStyle=gr;g.beginPath();g.ellipse(c[0],c[1],Rr,Rr*.85,0,0,7);g.fill();
    const lg=g.createRadialGradient(S[0],S[1],0,S[0],S[1],10);lg.addColorStop(0,rgba('#ffffff',.55*lv));lg.addColorStop(1,rgba(col,0));g.fillStyle=lg;g.beginPath();g.arc(S[0],S[1],10,0,7);g.fill()},host,away);return}
   const dx=Tt[0]-S[0],dy=Tt[1]-S[1],len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len,w0=(L==='sweep'?.9:L==='beam'?1.2:L==='wash'?5:2.5)*(L==='beam'?sp:(FIX[it.t]||{}).k||1);
   const lay=[],cone=(wf,a0,a1)=>lay.push([wf,a0,a1]);
@@ -2837,7 +2849,7 @@ function drawBeams(lights){
 }
 
 // ================= EFFETS LUMIÈRE : poursuite, boule à facettes, tubes, matrice, rideau de faisceaux, lumière noire =================
-const starOf=()=>band.find(m=>m.role==='sing')||band.find(m=>m.role==='dj')||band[0]||null; // l'artiste suivi par les poursuites
+const starOf=()=>soloM()||band.find(m=>m.role==='sing')||band.find(m=>m.role==='dj')||band[0]||null; // l'artiste suivi par les poursuites
 const fr1=v=>v-Math.floor(v),rnd1=n=>fr1(Math.sin(n*127.1+11.7)*43758.55),UP3=[0,0,1];
 // pastille floue gardée en mémoire (un dégradé par lampe serait trop lent sur mobile)
 const dotCv={};function dotSprite(col){if(dotCv[col])return dotCv[col];const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,rgba(col,1));gr.addColorStop(.35,rgba(col,.45));gr.addColorStop(1,rgba(col,0));x.fillStyle=gr;x.fillRect(0,0,64,64);return dotCv[col]=c}
@@ -2929,7 +2941,7 @@ const TUBEL={ledtube:1.95,ledtubemini:.95};
 function tubeLv(it,u){const t=T,x=it.x+it.y*.5,k=beat.kick;if(scene==='black')return 0;if(scene==='strobe')return strobeOn()?1:.1;if(scene==='warm')return .35+.45*(.5+.5*Math.sin(u*4-t*1.2+x*.6));if(scene==='follow')return .22+.12*Math.sin(u*4-t+x);
  const md=beat.drop?[0,3,1,0][Math.floor(beat.bar/2)%4]:Math.floor(beat.bar/2)%3;
  if(md===0){const q=fr1(t*(beat.drop?1.5:.7)-x*.13)*1.5-.25,e=q-u;return .1+.9*(e>=0?Math.max(0,1-e*2.4):Math.max(0,1+e*14))} // une goutte de lumière monte
- if(md===1){const top=.2+.8*Math.max(0,k*(.75+.25*Math.sin(x*1.9+Math.floor(beat.step/4))));return u<top?1:.08} // niveau du son
+ if(md===1){const top=.2+.8*Math.max(0,(moodOn()?mood.b[0]:k)*(.75+.25*Math.sin(x*1.9+Math.floor(beat.step/4))));return u<top?1:.08} // niveau du son
  if(md===3)return (Math.floor(x)+(beat.step>>2))%2?1:.12; // un tube sur deux
  return .15+.85*Math.pow(.5+.5*Math.sin(u*7+t*2.6-x*.8),2)} // vagues qui descendent
 function drawTube(it){const cx=it.x+.5,cy=it.y+.5,z=it.z,L=TUBEL[it.t],X3=[1,0,0],Y3=[0,1,0],ax=(zz,st,col,lw)=>solidTurn([cx,cy,zz],X3,UP3,Y3,st,col,lw);
@@ -2997,16 +3009,16 @@ function goboPool(c,rho,col,a,pat){const z=c[2],o=P(...c),U=P(c[0]+1,c[1],z),V=P
  g.fill();g.restore()}
 
 // ================= AUDIO (boucle synthétisée) =================
-let AC=null,master=null,an=null,seqT=null,nextT=0,stepN=0,kicks=[],muted=false,noiseBuf=null,anData=null;
+let AC=null,master=null,sfxBus=null,an=null,seqT=null,nextT=0,stepN=0,kicks=[],muted=false,noiseBuf=null,anData=null;
 function startAudio(){
  try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();
   master=AC.createGain();master.gain.value=muted?0:.35+.4*stats.cov;an=AC.createAnalyser();an.fftSize=64;anData=new Uint8Array(an.frequencyBinCount);
-  const comp=AC.createDynamicsCompressor();master.connect(comp);comp.connect(an);an.connect(AC.destination);
+  sfxBus=AC.createGain();sfxBus.gain.value=muted?0:sfxGain();sfxBus.connect(AC.destination);const comp=AC.createDynamicsCompressor();master.connect(comp);master.connect(liveNode());comp.connect(an);an.connect(AC.destination);
   if(!noiseBuf){noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
-  nextT=AC.currentTime+.08;stepN=0;kicks=[];songLat=Math.min(.5,AC.outputLatency||0);if(song&&song.yt)ytPlay();else if(song)songPlay();else seqT=setInterval(sched,25);
+  nextT=AC.currentTime+.08;stepN=0;kicks=[];songLat=Math.min(.5,AC.outputLatency||0);if(song&&song.yt)ytPlay();else if(song)songPlay();else if(liveExt);else seqT=setInterval(sched,25);
  }catch(e){AC=null}
 }
-function stopAudio(){clearInterval(seqT);seqT=null;sfxOff();if(master&&AC){const m=master;m.gain.setTargetAtTime(0,AC.currentTime,.08);setTimeout(()=>{try{m.disconnect()}catch(e){}},400)}master=null;songStop();ytPause()}
+function stopAudio(){clearInterval(seqT);seqT=null;sfxOff();if(master&&AC)for(const m of [master,sfxBus]){m.gain.setTargetAtTime(0,AC.currentTime,.08);setTimeout(()=>{try{m.disconnect()}catch(e){}},400)}master=null;songStop();ytPause()}
 const BPM=124,SD=60/BPM/4;
 function sched(){if(!AC||!master)return;while(nextT<AC.currentTime+.12){playStep(stepN,nextT);nextT+=SD;stepN++}}
 const mtof=n=>440*Math.pow(2,(n-69)/12);
@@ -3021,15 +3033,17 @@ function playStep(s,t){
  if(drop&&(b%4===3)){const o=AC.createOscillator(),gg=AC.createGain();o.type='square';o.frequency.value=mtof(root+24+[0,7,12,3][(b>>2)%4]);env(gg,t,.003,.06,.15);o.connect(gg);gg.connect(master);o.start(t);o.stop(t+.2)}
 }
 // ---- sons des effets : une voix continue par type de machine, plus la détonation des canons.
-// Tout passe par `master` (bouton Son, arrêt du show, compresseur) ; `beat.kick` n'en dépend pas.
+// Sortie à part (`sfxBus`), sans le compresseur : il remonte les sons faibles, donc tous les effets quand la musique vient d'ailleurs (YouTube).
 // SFX : [source, filtre, fréquence, Q, niveau, montée (s), extinction (s)] par couche
 const SFX={flame:[['n','lowpass',420,.7,.85,.03,.16],['n','bandpass',1100,.5,.2,.02,.1],['c','highpass',900,.5,.35,.03,.12]],
  co2:[['n','highpass',3200,.6,.3,.006,.11],['n','bandpass',1500,.7,.26,.006,.07]],
  sparkular:[['c','highpass',2600,.6,.55,.08,.12],['n','highpass',5200,.5,.07,.12,.15]],
  confettixl:[['n','bandpass',750,.6,.24,.12,.16],['c','bandpass',3800,.8,.12,.15,.2]],
  fog:[['n','bandpass',2100,.5,.12,.1,.22]]};
-// volumes réglés à l'écoute « téléphone » (au-dessus de 500 Hz) : toujours sous la musique (tools/tests/sons.py)
-const SFXG={flame:.11,co2:.065,sparkular:.12,confettixl:.15,fog:.17,bang:.3};
+// volumes réglés à l'écoute « téléphone » (au-dessus de 500 Hz), loin sous la musique (tools/tests/sons.py) ; le curseur du joueur vaut 50 par défaut
+let sfxVol=50;try{const v=localStorage.getItem('stagecraft-sfx');if(v!=null&&v>=0&&v<=100)sfxVol=+v}catch(e){}
+const sfxGain=()=>(sfxVol/50)**2;
+const SFXG={flame:.033,co2:.02,sparkular:.036,confettixl:.05,fog:.055,bang:.09};
 let sfxV={},crackBuf=null;
 function sfxOff(){for(const k in sfxV)sfxStop(k)}
 function sfxStop(k){const v=sfxV[k];delete sfxV[k];if(!v||!AC)return;const t=AC.currentTime;for(const l of v){l.g.gain.cancelScheduledValues(t);l.g.gain.setTargetAtTime(0,t,l.rel);l.s.stop(t+l.rel*7)}}
@@ -3037,19 +3051,20 @@ function sfxStart(k,n){const t=AC.currentTime,vol=SFXG[k]*Math.min(1.5,.85+.15*n
  if(!crackBuf){const N=AC.sampleRate*2;crackBuf=AC.createBuffer(1,N,AC.sampleRate);const d=crackBuf.getChannelData(0);for(let i=0;i<260;i++){const a=Math.random()*N|0,p=.25+.75*Math.random()**3,L=AC.sampleRate*(.001+Math.random()*.005);for(let j=0;j<L*5&&a+j<N;j++)d[a+j]+=(Math.random()*2-1)*p*Math.exp(-j/L)}}
  sfxV[k]=SFX[k].map(([src,ty,fr,q,lv,att,rel])=>{const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=src==='c'?crackBuf:noiseBuf;s.loop=true;s.playbackRate.value=.94+Math.random()*.12;
   f.type=ty;f.Q.value=q;f.frequency.setValueAtTime(fr*(k==='flame'?2.2:1.15),t);f.frequency.setTargetAtTime(fr,t,.12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(lv*vol,t+att);
-  s.connect(f);f.connect(g);g.connect(master);s.start(t,Math.random()*.9);return{s,g,rel}})}
+  s.connect(f);f.connect(g);g.connect(sfxBus);s.start(t,Math.random()*.9);return{s,g,rel}})}
 function updSfx(){if(!AC||!master)return;const n={};if(showing)for(const it of items)if(SFX[it.t])n[it.t]=(n[it.t]||0)+1;
  for(const k in SFX){const on=n[k]&&!document.hidden&&(k==='fog'?fogJet():fxActive(k==='sparkular'?'spark':k==='confettixl'?'blower':k));if(on&&!sfxV[k])sfxStart(k,n[k]);else if(!on&&sfxV[k])sfxStop(k)}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)sfxOff()});
 // détonation : coup sourd, claquement d'air, puis froissement du papier ; trois départs au plus, légèrement décalés
 function sfxBang(n){if(!AC||!master||!n)return;const m=Math.min(3,n),now=AC.currentTime+.005;
- const ns=(t,ty,f0,f1,pk,a,dec)=>{const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noiseBuf;s.loop=true;f.type=ty;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dec*.8);env(g,t,a,pk,dec);s.connect(f);f.connect(g);g.connect(master);s.start(t,Math.random()*.9);s.stop(t+dec+.05)};
- for(let i=0;i<m;i++){const t=now+i*(.02+Math.random()*.025),pk=.7*SFXG.bang/Math.sqrt(m),o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(190,t);o.frequency.exponentialRampToValueAtTime(38,t+.16);env(g,t,.002,1.1*pk,.4);o.connect(g);g.connect(master);o.start(t);o.stop(t+.45);
+ const ns=(t,ty,f0,f1,pk,a,dec)=>{const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noiseBuf;s.loop=true;f.type=ty;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dec*.8);env(g,t,a,pk,dec);s.connect(f);f.connect(g);g.connect(sfxBus);s.start(t,Math.random()*.9);s.stop(t+dec+.05)};
+ for(let i=0;i<m;i++){const t=now+i*(.02+Math.random()*.025),pk=.7*SFXG.bang/Math.sqrt(m),o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(190,t);o.frequency.exponentialRampToValueAtTime(38,t+.16);env(g,t,.002,1.1*pk,.4);o.connect(g);g.connect(sfxBus);o.start(t);o.stop(t+.45);
   ns(t,'lowpass',7000,500,1.1*pk,.001,.32)}
  ns(now+.05,'highpass',3000,5500,.13*SFXG.bang,.2,1.5)}
-function updateBeat(){
+function updateBeat(){liveStep();beatCore();liveApply()}
+function beatCore(){
  if(AC&&master)songLat+=(Math.min(.5,AC.outputLatency||0)-songLat)*.05; // retard du haut-parleur ou du casque Bluetooth
- if(song){updSongBeat();return}
+ if(song){updSongBeat();return}mood.on=false;
  let st;if(AC&&master){const now=AC.currentTime-songLat;let last=-1;for(const k of kicks)if(k<=now)last=k;beat.kick=last<0?0:Math.exp(-(now-last)*7);st=(now-(nextT-stepN*SD))/SD}
  else{const el=T-showT0;st=el/SD;beat.kick=Math.exp(-((el/SD)%4)*SD*7)}
  st=Math.max(0,st);beat.pos=st/4;st=Math.floor(st);beat.step=st%16;beat.bar=Math.floor(st/16);beat.drop=beat.bar%16>=8;beat.p16=beat.bar%16;beat.dk=beat.bar>>4;
@@ -3063,11 +3078,12 @@ async function songFeatures(buf){
  const sr=12000,oc=new OfflineAudioContext(3,Math.ceil(buf.duration*sr),sr),s=oc.createBufferSource(),m=oc.createGain(),mg=oc.createChannelMerger(3);
  s.buffer=buf;m.channelCount=1;m.channelCountMode='explicit';s.connect(m);
  [[['lowpass',140],['lowpass',140]],[['highpass',300],['lowpass',2200]],[['highpass',3500]]].forEach((fs,i)=>{let o=m;for(const[t,f] of fs){const q=oc.createBiquadFilter();q.type=t;q.frequency.value=f;o.connect(q);o=q}o.connect(mg,0,i)});
- mg.connect(oc.destination);s.start();const r=await oc.startRendering(),hop=sr/SFR,n=Math.floor(r.length/hop),E=[],Fx=[],H=[]; // H : attaques en énergie brute (grosse caisse, caisse claire), qui révèlent le motif de batterie
+ mg.connect(oc.destination);s.start();const r=await oc.startRendering(),hop=sr/SFR,n=Math.floor(r.length/hop),E=[],Fx=[],FL=[],H=[]; // FL : attaques de chaque bande, qui retombent en un quart de seconde (graves, médiums, aigus)
+ // H : attaques en énergie brute (grosse caisse, caisse claire), qui révèlent le motif de batterie
 
  for(let b=0;b<3;b++){const d=r.getChannelData(b),e=new Float32Array(n),f=new Float32Array(n);let mx=1e-6;
   for(let i=0;i<n;i++){let v=0;for(let j=i*hop,k=j+hop;j<k;j++)v+=d[j]*d[j];e[i]=Math.sqrt(v/hop);if(e[i]>mx)mx=e[i]}
-  const lg=i=>i<0?0:Math.log(1+60*e[i]/mx);let sd=0;for(let i=0;i<n;i++){f[i]=Math.max(0,lg(i)-Math.max(lg(i-1),lg(i-2)));sd+=f[i]*f[i]}sd=Math.sqrt(sd/n)||1;for(let i=0;i<n;i++)f[i]/=sd;E.push(e);Fx.push(f);
+  const lg=i=>i<0?0:Math.log(1+60*e[i]/mx);let sd=0;for(let i=0;i<n;i++){f[i]=Math.max(0,lg(i)-Math.max(lg(i-1),lg(i-2)));sd+=f[i]*f[i]}sd=Math.sqrt(sd/n)||1;for(let i=0;i<n;i++)f[i]/=sd;E.push(e);Fx.push(f);const q9=pctl(f,.985)||1,fl=new Float32Array(n);let hold=0;for(let i=0;i<n;i++){hold=Math.max(Math.min(1,f[i]/q9),hold*.9);fl[i]=hold}FL.push(fl);
   if(b<2){const h=new Float32Array(n);let q=0;for(let i=2;i<n;i++){h[i]=Math.max(0,e[i]-Math.max(e[i-1],e[i-2]));q+=h[i]*h[i]}q=Math.sqrt(q/n)||1;for(let i=0;i<n;i++)h[i]/=q;H.push(h)}await 0}
  // fonction d'attaque : somme des trois bandes, moyenne locale retirée
  const raw=new Float32Array(n),on=new Float32Array(n),W=50;for(let i=0;i<n;i++)raw[i]=.5*Fx[0][i]+.3*Fx[1][i]+.3*Fx[2][i];
@@ -3077,7 +3093,7 @@ async function songFeatures(buf){
  // grosses caisses : pics de l'attaque grave
  const K=[],lo=pctl(E[0],.95)*.3,pk=[];for(let i=3;i<n-5;i++){const v=Fx[0][i];let top=v>.5;for(let j=-5;j<=5&&top;j++)if(Fx[0][i+j]>v||(Fx[0][i+j]===v&&j<0))top=false;if(top&&Math.max(E[0][i+1],E[0][i+2],E[0][i+3])>lo)pk.push([i/SFR,v])}
  const th=pctl(pk.map(p=>p[1]),.8)*.4;for(const p of pk)if(p[1]>th)K.push(p[0]);
- return{n,E,on,low:Fx[0],K,H}}
+ return{n,E,on,low:Fx[0],K,H,FL}}
 function songPeriod(an,near){ // période d'un temps, en images ; `near` = période demandée par le joueur
  const n=an.n,cor=l=>{let s=0;const m=n-l;for(const o of [an.on,...an.H])for(let i=0;i<m;i++)s+=o[i]*o[i+l];return s/Math.max(1,m)},cache={},C=l=>cache[l]??=(l<n*.8?cor(l):0);
  let best=0,per=near||50;const a=near?near*.95:30,b=near?near*1.05:110,top=q=>{q=Math.round(q);return Math.max(C(q-1),C(q),C(q+1))};
@@ -3110,7 +3126,24 @@ function songBars(s){
  const lo=pctl(en,.1),hi=pctl(en,.85);let st=[],cur=false;s.flat=(hi-lo)<.2*hi; // morceau toujours au même niveau : alternance toutes les 8 mesures
  if(s.flat)st=en.map((_,b)=>(b>>3)%2===1);else for(let b=0;b<nb;b++){const a=en[b],z=(a+(en[b+1]??a))/2,x=(z-lo)/(hi-lo);cur=cur?(x>.45||(a-lo)/(hi-lo)>.6):(x>.62&&(a-lo)/(hi-lo)>.5);st.push(cur)}
  let seg;for(;;){seg=[];for(let b=0;b<nb;b++){const l=seg[seg.length-1];if(l&&l.on===st[b])l.n++;else seg.push({b,n:1,on:st[b]})}if(seg.length<2)break;const w=seg.reduce((a,x)=>x.n<a.n?x:a);if(w.n>=4)break;for(let b=w.b;b<w.b+w.n;b++)st[b]=!w.on}
- s.en=en;s.seg=seg}
+ s.en=en;s.seg=seg;songMood(s)}
+// ---- caractère de la musique : `mood` pilote les lumières du lightshow automatique (sans musique du joueur, rien ne change)
+// e : énergie du passage (0 calme, 1 fort) ; b : graves, médiums, aigus ; pal : couleurs du passage ; t : temps des mouvements, plus lent dans le calme
+const mood={on:false,e:1,b:[0,0,0],pal:null,t:0,l:0};
+const CALM=[1,5,4,2],HOT=[0,2,6,3];
+function songMood(s){
+ const v=s.fe.map(f=>.5*f[0]/s.mx[0]+.3*f[1]/s.mx[1]+.2*f[2]/s.mx[2]),w=v.map((_,k)=>{let a=0,c=0;for(let j=-1;j<3;j++)if(v[k+j]!=null){a+=v[k+j];c++}return a/c}),lo=pctl(w,.08),hi=pctl(w,.88)||1;
+ s.lv=w.map(x=>s.flat?Math.max(0,Math.min(1,.55+(x-lo)/(hi-lo||1)*.3)):Math.max(0,Math.min(1,(x-lo)/(hi-lo||1))));
+ // couleurs : deux passages qui se ressemblent (les refrains entre eux, les couplets entre eux) gardent les mêmes
+ const kinds=[[],[]];for(const g of s.seg){const a=[0,0,0];let c=0;for(let k=g.b*4+s.j0;k<(g.b+g.n)*4+s.j0;k++)if(s.fe[k]){for(let z=0;z<3;z++)a[z]+=s.fe[k][z]/s.mx[z];c++}const q=a.map(x=>x/Math.max(1,c)),K=kinds[+g.on];let i=K.findIndex(o=>Math.hypot(...o.map((x,z)=>x-q[z]))<.22);if(i<0){i=K.length;K.push(q)}g.kind=i}}
+const moodPal=(on,kind,bars)=>{const L=on?HOT:CALM;return PALS[L[(kind+(Math.floor(bars/8)%2)*2)%4]]};
+function updMood(e,b,pl){const dt=Math.min(.1,Math.max(0,T-mood.l));mood.l=T;mood.on=true;mood.e=e;mood.b=b;mood.pal=pl;mood.t+=dt*(.35+1.45*e)}
+const moodOn=()=>mood.on&&scene==='auto'&&(envId!=='tv'||liveDrives());
+// force d'un projecteur : les graves portent les wash et les PAR, les médiums les spots, les aigus les faisceaux fins ; les appareils s'allument un à un quand l'énergie monte
+function moodLv(L,i){if(liveOn&&LV.ok){const k=beat.kick,e=mood.e,B=mood.b; // Auto-DMX live : kick → beams et PAR, médiums → wash, aigus → scintillement des spots
+  if(L==='wash')return .2+.95*B[1];if(L==='par'||L==='bar')return .3+.85*k;if(L==='beam'||L==='sweep')return(e>.3||k>.4?1:0)*(.12+1.05*k);
+  if(L==='spot'||L==='profile')return(.3+.45*e)*(B[2]>.55&&lvHash(Math.floor(T*14)*7+i*13)<B[2]-.35?1.9:1);return .35+.5*e}
+ const e=mood.e,z=L==='beam'||L==='sweep'?2:L==='spot'||L==='profile'?1:0,gate=z===0?1:Math.max(0,Math.min(1,(e*1.5-(i*7%5)*.2)*3+(z===1?.5:0)));return gate*(.3+.4*e+mood.b[z]*(.25+.4*e))}
 function songAt(s,t){ // position dans le morceau → temps, mesure, passage
  const q=s.beats;let a=0,b=q.length-1;while(b-a>1){const m=a+b>>1;if(q[m]<=t)a=m;else b=m}
  const pos=a+Math.max(0,Math.min(.999,(t-q[a])/(q[a+1]-q[a])))-s.j0,bar=Math.floor(pos/4);let g=s.seg[0],i=0;for(let k=0;k<s.seg.length;k++)if(s.seg[k].b<=bar){g=s.seg[k];i=k}
@@ -3122,6 +3155,7 @@ function songStop(){if(songSrc&&songSrc!==YTSRC){try{songSrc.stop(AC.currentTime
 function updSongBeat(){if(song.yt){updYtBeat();return}const el=songTime(),t=el%song.dur,lp=Math.floor(el/song.dur),q=songAt(song,t),K=song.an.K;
  let a=0,b=K.length;while(a<b){const m=a+b>>1;if(K[m]<=t)a=m+1;else b=m}
  const fr=(q.pos%1)*60/song.bpm;beat.kick=Math.max(a?Math.exp(-(t-K[a-1])*7):0,.3*Math.exp(-fr*7)); // sans grosse caisse, une pulsation légère reste sur le temps
+ {const p=q.pos+song.j0,k=Math.floor(p),a=song.lv[k]??0,z=song.lv[k+1]??a,g=song.seg[q.sec],i=Math.min(song.an.n-1,Math.round(t*SFR));updMood(a+(z-a)*(p-k),song.an.FL.map(f=>f[i]),moodPal(g.on,g.kind,q.bar-g.b))}
  beat.pos=q.pos;beat.bar=q.bar;beat.step=Math.floor(q.pos*4)%16;beat.drop=q.drop;beat.p16=q.p16;beat.dk=lp+'.'+q.sec+'.'+(q.bar-song.seg[q.sec].b>>5)}
 async function songLoad(file){
  if(songBusy||!file)return;const say=m=>{$('muMsg').textContent=m};
@@ -3132,7 +3166,9 @@ async function songLoad(file){
   say('Analyse du rythme…');await new Promise(r=>setTimeout(r,60));const an=await songFeatures(buf);if(pctl(an.E[0],.95)+pctl(an.E[1],.95)+pctl(an.E[2],.95)<1e-3)throw{m:'Ce fichier est silencieux.'};
   let e=0,c=0;for(let z=0;z<buf.numberOfChannels;z++){const d=buf.getChannelData(z);for(let i=0;i<d.length;i+=37){e+=d[i]*d[i];c++}}
   const s={name:file.name.replace(/\.[^.]+$/,''),buf,dur:buf.duration,an,gain:Math.min(2.5,.2/(Math.sqrt(e/c)||1))};songGrid(s,songPeriod(an));
-  const live=!!master;ytClose();song=s;say('');if(live)songRestart();fxBar();toast('Musique prête : '+Math.round(s.bpm)+' BPM')}
+  if(/^video\//.test(file.type)||/\.(mp4|webm|m4v|mov)$/i.test(file.name)){say('Lecture de l’image…');const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.className='ambV';v.src=URL.createObjectURL(file);document.body.appendChild(v);
+   await new Promise(r=>{v.onloadeddata=r;v.onerror=r;setTimeout(r,5000)});if(v.videoWidth)s.vid=v;else vidFree(v)}
+  const live=!!master;ytClose();vidFree(song&&song.vid);song=s;say('');if(live)songRestart();fxBar();toast('Musique prête : '+Math.round(s.bpm)+' BPM')}
  catch(err){console.warn('musique',err);say(err&&err.m||'Ce fichier ne peut pas être lu. Essaie un MP3, un M4A ou un WAV.')}
  songBusy=false;musUI()}
 function songRestart(){stopAudio();confShot=new Set();showT0=T;startAudio()}
@@ -3145,7 +3181,7 @@ function songTap(e){if(!song)return;const now=performance.now(),n=e&&e.timeStamp
 const tapBpm=()=>{const d=taps.slice(1).map((x,i)=>x.n-taps[i].n).sort((a,b)=>a-b);return 60000/d[d.length>>1]};
 const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 function musUI(){const s=song;$('muOn').style.display=s?'':'none';$('muHelp').style.display=s?'none':'';$('muPick').disabled=songBusy;$('muPick').textContent=songBusy?'Patiente…':s?'Autre musique':'Choisir un fichier';
- $('bMusic').classList.toggle('act',!!s);$('muWipe').style.display=s&&s.yt&&s.marks.length?'':'none';if(!s)return;$('muName').textContent=s.name;$('muBpm').textContent=s.yt&&!s.set?'Tempo à régler':Math.round(s.bpm)+' BPM';$('muPlay').style.display=showing?'none':'';$('muPlay').textContent=songSrc?'Arrêter':'Écouter';
+ $('bMusic').classList.toggle('act',!!s||!!liveExt);liveUI();$('muWipe').style.display=s&&s.yt&&s.marks.length?'':'none';$('muAmbi').style.display=s&&s.vid?'':'none';$('muAmbiC').checked=AMB.pref;if(!s)return;$('muName').textContent=s.name;$('muBpm').textContent=s.yt&&!s.set?'Tempo à régler':Math.round(s.bpm)+' BPM';$('muPlay').style.display=showing?'none':'';$('muPlay').textContent=songSrc?'Arrêter':'Écouter';
  const k=s.yt?0:s.seg.filter(x=>x.on).length;$('muInfo').textContent=s.yt?(!s.set?(showing||songSrc?'Touche « Taper le rythme » sur chaque temps, au moins 8 fois, en commençant sur le premier temps d’une mesure.':'Lance l’écoute ou le show, puis tape le rythme sur la musique.'):s.marks.length?s.marks.length+(s.marks.length>1?' moments forts notés (en orange) : ils se rejoueront tout seuls.':' moment fort noté (en orange) : il se rejouera tout seul.'):'Pendant le show, touche « Fort » au début et à la fin des moments forts : le jeu s’en souvient.'):s.flat?'Ce morceau garde toujours le même niveau : les moments forts reviennent toutes les 8 mesures.':k+(k>1?' moments forts trouvés':' moment fort trouvé')+' (en orange). Touche la frise pour y aller.';drawSong()}
 function drawSong(){const c=$('muLine'),s=song;if(!s||!c.offsetWidth)return;const d=Math.min(2,devicePixelRatio||1),w=c.offsetWidth,h=c.offsetHeight;if(c.width!==Math.round(w*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);
  if(s.yt){x.fillStyle='#3f6f9a';x.fillRect(0,h-12,w,12);x.fillStyle='#ff9b3f';const D0=s.dur||1,L=s.live==null?s.marks:[...s.marks,[s.live,ytNow()]];for(const[a,b] of L)x.fillRect(a/D0*w,6,Math.max(2,(b-a)/D0*w),h-6);x.fillStyle='#fff';x.fillRect(Math.min(1,ytNow()/D0)*w-1,0,2,h);return}
@@ -3155,11 +3191,11 @@ function musClose(){close('mMusic');if(!showing&&master)stopAudio()}
 $('muFile').onchange=e=>{const f=e.target.files[0];e.target.value='';songLoad(f)};$('muPick').onclick=()=>$('muFile').click();$('muClose').onclick=musClose;
 $('muHalf').onclick=()=>songTempo(.5);$('muDbl').onclick=()=>songTempo(2);$('muShift').onclick=()=>{if(song&&song.yt){song.off+=60/song.bpm;ytSave();toast('Mesure décalée d’un temps')}else if(song){song.ph=(song.ph+1)%4;songBars(song);musUI()}};$('muTap').onpointerdown=e=>{if(!e.button)songTap(e)};$('muTap').onclick=e=>{if(!e.detail&&!e.pointerType)songTap(e)};
 $('muPlay').onclick=()=>{if(songSrc)stopAudio();else{showT0=T;startAudio()}musUI()};
-$('muOff').onclick=()=>{const live=!!master&&showing;stopAudio();ytClose();song=null;if(live)songRestart();fxBar();musUI();toast('Musique du jeu')};
+$('muOff').onclick=()=>{const live=!!master&&showing;stopAudio();ytClose();vidFree(song&&song.vid);song=null;if(live)songRestart();fxBar();musUI();toast('Musique du jeu')};
 $('muLine').onclick=e=>{if(!song)return;const r=$('muLine').getBoundingClientRect(),t=Math.max(0,Math.min(.995,(e.clientX-r.left)/r.width))*song.dur;if(song.yt){ytSeek(t);return}if(AC&&master)songPlay(t);else if(showing)showT0=T-t;else{startAudio();if(AC&&master)songPlay(t)}confShot=new Set();musUI()};
 // ---- vidéo YouTube : lecteur officiel, dont on ne connaît que le temps de lecture (pas le son, donc aucune analyse).
 // Le joueur tape le rythme (`ytFit`) et note les moments forts avec le bouton « Fort » ; tout est mémorisé par vidéo.
-const YTSRC={};let ytP=null,ytReady=false,ytState=-1,ytWant=false,ytLoop=0,ytV=0,ytN=0,ytE=0,ytWarn=0;
+const YTSRC={};let ytEn=.5,ytP=null,ytReady=false,ytState=-1,ytWant=false,ytLoop=0,ytV=0,ytN=0,ytE=0,ytWarn=0;
 const ytOn=()=>!!(song&&song.yt&&ytState===1);
 const ytId=u=>{const m=String(u).trim().match(/(?:youtu\.be\/|[?&]v=|\/(?:shorts|live|embed|v)\/)([\w-]{11})(?![\w-])/)||String(u).trim().match(/^([\w-]{11})$/);return m&&m[1]};
 const ytMem=()=>{try{return JSON.parse(localStorage.getItem('stagecraft-yt'))||{}}catch(e){return{}}};
@@ -3202,6 +3238,8 @@ function updYtBeat(){const s=song,t=ytNow(),per=60/s.bpm,o=((s.off%(per*4))+per*
  if(s.live!=null&&t<s.live-.5)s.live=null;const m=run&&ytMark(t),nx=s.marks.find(q=>q[0]>t);
  beat.pos=pos;beat.bar=bar;beat.step=Math.floor(pos*4)%16;beat.drop=!!m;beat.kick=run?Math.exp(-(pos%1)*per*7)*(m?1:s.set?.75:.35):0;
  if(m){const n=Math.max(0,bar-at(m[0]));beat.p16=n<8?8+n:n%32<2?8+n%32:12+n%4;beat.dk=ytLoop+'.'+m[0].toFixed(1)+'.'+(n>>5)}else{const l=nx?at(nx[0])-bar:99;beat.p16=l<=8&&l>0?8-l:bar%8}
+ // vidéo : pas d'analyse possible, l'énergie vient des moments forts notés, et monte avant d'y arriver
+ {const l=nx?at(nx[0])-bar:99,e=m?1:!s.set?.6:l>0&&l<=4?.5+.12*(4-l+(pos/4%1)):.45,f=pos%1,h=x=>Math.exp(-x*per*6);ytEn+=(e-ytEn)*.06;updMood(ytEn,run?[h(f),Math.floor(pos)%2?h(f):0,h((f*2)%1)*.7]:[0,0,0],moodPal(!!m,m?0:Math.floor(bar/16)%2,m?bar-at(m[0]):bar))}
  document.querySelector('.fxp[data-k=drop]').classList.toggle('on',!!m)}
 let ytCam0=null;
 function ytCam(on){ // place la scène à côté de la vidéo pendant le show, puis remet la vue d'avant
@@ -3209,14 +3247,130 @@ function ytCam(on){ // place la scène à côté de la vidéo pendant le show, p
  if(ytCam0||!showing||!song||!song.yt)return;const a=$('ytBox').getBoundingClientRect(),h=$('showHud').getBoundingClientRect();if(!a.width||!h.width)return;
  const tall=VH>VW,X=tall?VW/2:a.left/2,Y=((tall?a.bottom:60)+h.top)/2,c=stageCenter(),p=P(c[0],c[1],1.5);ytCam0=[cam.x,cam.y];cam.x=X-p[0]*cam.z;cam.y=Y-p[1]*cam.z}
 $('muYt').onsubmit=e=>{e.preventDefault();$('muUrl').blur();ytLoad($('muUrl').value)};$('muWipe').onclick=()=>{if(song&&song.yt){song.marks=[];song.live=null;ytSave();musUI();toast('Moments forts effacés')}};
-const musOpen=()=>{cancelMove();close('mMenu');open('mMusic');musUI()};$('mMus').onclick=musOpen;$('bMusic').onclick=musOpen;
+// ================= SYNCHRO LIVE : analyse du son en direct (musique jouée, micro, son de l'onglet) =================
+// Un analyseur (fftSize 2048) écoute tout ce qui passe ; quatre zones : sub/kick, médiums, aigus, et applaudissements.
+// `liveOn` (bouton Live du pupitre) : la lumière suit l'analyse. `liveExt` : micro ou onglet, qui remplace alors la musique du jeu.
+let liveAn=null,liveF=null,liveIn=null,lvW=null,lvWait=null,liveExt=null,liveOn=false;const LVQ=[];
+const LV={ok:false,t:0,q:0,sf:0,sa:0,pf:0,lb:-9,str:0,io:[],per:.5,pos:0,n:0,e:.5,lo:0,hi:0,b:[0,0,0],bh:[-99,-99,-99],hot:0,drop:false,d0:0,dk:0,cd:-9,fx:0,ct:0,ov:0,H:new Float32Array(13).fill(-99),cf:0,ca:0,ch:-9,st:0,spec:new Float32Array(24)};
+// activité de chaque instrument (0 à 1), lue par les musiciens ; `on` faux = animation habituelle
+const INS={on:false,kick:0,bass:0,vox:0,gtr:0,cymb:0,idle:false,it:0,solo:null,sa:{},sm:{},sh:0};
+const lvHash=n=>{const x=Math.sin(n*12.9898)*43758.5453;return x-Math.floor(x)};
+// moteur audio : centre (mid) et côtés (side) du son stéréo, puis 13 bandes dont l'énergie est mesurée en continu
+// dans le fil audio (AudioWorklet), toutes les 5 ms, même si l'image rame. Bandes : 0 kick, 1 basse, 2 médiums, 3 voix (centre),
+// 4 voix (côtés), 5 guitare (côtés), 6 guitare (centre), 7 cymbales, 8 aigus, 9 applaudissements, 10 sous 150 Hz, 11 côtés, 12 centre
+const LVB=[['m',[['lowpass',120],['lowpass',120]]],['m',[['highpass',60],['lowpass',200]]],['m',[['highpass',140],['lowpass',2000]]],['m',[['highpass',300],['lowpass',3200]]],['s',[['highpass',300],['lowpass',3200]]],['s',[['highpass',500],['lowpass',4500]]],['m',[['highpass',500],['lowpass',4500]]],['m',[['highpass',5000],['lowpass',12000]]],['m',[['highpass',2000],['lowpass',12000]]],['m',[['highpass',1000],['lowpass',6000]]],['m',[['lowpass',150]]],['s',[]],['m',[]]];
+const LVWK="class B extends AudioWorkletProcessor{constructor(){super();this.a=new Float64Array(16);this.n=0}process(I){const x=I[0];if(x&&x.length){const L=x[0].length;for(let c=0;c<x.length;c++){const d=x[c];let s=0;for(let i=0;i<L;i++)s+=d[i]*d[i];this.a[c]+=s}this.n+=L;if(this.n>=256){const e=[];for(let c=0;c<x.length;c++){e.push(this.a[c]/this.n);this.a[c]=0}this.port.postMessage([currentTime,e]);this.n=0}}return true}}registerProcessor('sc-bandes',B)";
+function liveNode(){if(!AC)return null;if(liveIn)return liveIn;
+ liveIn=AC.createGain();liveIn.channelCount=2;liveIn.channelCountMode='explicit';liveAn=AC.createAnalyser();liveAn.fftSize=2048;liveAn.smoothingTimeConstant=0;liveF=new Float32Array(liveAn.frequencyBinCount);liveIn.connect(liveAn);
+ if(AC.audioWorklet&&!lvWait){lvWait=AC.audioWorklet.addModule(URL.createObjectURL(new Blob([LVWK],{type:'text/javascript'}))).then(()=>{
+  const sp=AC.createChannelSplitter(2),M=AC.createGain(),Sd=AC.createGain(),mg=AC.createChannelMerger(13),z=AC.createGain();liveIn.connect(sp);
+  for(const[c,k,o] of [[0,.5,M],[1,.5,M],[0,.5,Sd],[1,-.5,Sd]]){const q=AC.createGain();q.gain.value=k;sp.connect(q,c);q.connect(o)}
+  LVB.forEach(([w,fs],i)=>{let o=w==='m'?M:Sd;for(const[t,f] of fs){const q=AC.createBiquadFilter();q.type=t;q.frequency.value=f;o.connect(q);o=q}o.connect(mg,0,i)});
+  lvW=new AudioWorkletNode(AC,'sc-bandes',{numberOfInputs:1,numberOfOutputs:1,channelCount:13,channelCountMode:'explicit',channelInterpretation:'discrete'});
+  lvW.port.onmessage=m=>{if(showing&&LVQ.length<4000)LVQ.push(m.data)};mg.connect(lvW);z.gain.value=0;lvW.connect(z);z.connect(AC.destination)}).catch(e=>console.warn('synchro live',e))}
+ return liveIn}
+// un bloc de 5 ms : coups de grosse caisse, tempo, énergie, instruments
+function lvBlock(t,e,bd){const sub=e[0],tot=e[0]+e[2]+e[8]+1e-14,L=10*Math.log10(tot);
+ if(L<-95){LV.q+=bd;return}if(LV.q>1.2||!LV.lo){LV.lo=L-6;LV.hi=L+4;LV.hist=[];LV.la=L;LV.sa=LV.sf=sub}LV.q=0;LV.live=T;
+ const f=LV.sf+=(sub-LV.sf)*Math.min(1,bd/.012),r=f/(LV.sa+1e-14),rise=f>LV.pf;LV.pf=f;LV.sa+=(sub-LV.sa)*Math.min(1,bd/.8);
+ if(r>1.5&&rise&&t-LV.lb>.27&&sub>tot*.015){const ioi=t-LV.lb;LV.lb=t;LV.str=Math.min(1,(r-1)/1.6);LV.n++;
+  if(ioi<2){LV.io.push(ioi);if(LV.io.length>16)LV.io.shift();const s=[...LV.io].sort((x,y)=>x-y);let p=s[s.length>>1];while(p<.34)p*=2;while(p>.8)p/=2;LV.per+=(p-LV.per)*.3}
+  const er=LV.pos-Math.round(LV.pos);if(Math.abs(er)<.4)LV.pos-=er*.4;
+  // très gros coup sur un passage fort : courte salve d'étincelles ou de CO2 (4 s d'attente entre deux)
+  if(r>3&&LV.e>.55&&t-LV.cd>4&&liveDrives()){const k=[['spark','sparkular'],['co2','co2']].filter(([,q])=>items.some(i=>i.t===q));if(k.length){const q=k[LV.fx++%k.length][0];fxEnd[q]=Math.max(fxEnd[q]||0,T+1.2);LV.cd=t}}}
+ LV.pos+=bd/LV.per;
+ // énergie du passage (pauses et breaks : moins de lumière, gestes plus lents)
+ LV.la=(LV.la??L)+(L-(LV.la??L))*Math.min(1,bd/.5);if(t-(LV.ht||0)>.25){LV.ht=t;const h=LV.hist||(LV.hist=[]);h.push(LV.la);if(h.length>240)h.shift();if(h.length>=8){const q=[...h].sort((x,y)=>x-y);LV.lo=q[Math.floor(q.length*.1)];LV.hi=q[Math.floor(q.length*.9)]}}
+ LV.e+=((LV.hist&&LV.hist.length>=8?Math.max(0,Math.min(1,(LV.la-LV.lo)/Math.max(6,LV.hi-LV.lo))):.6)-LV.e)*Math.min(1,bd/1.1); // niveau des 60 dernières secondes : un passage se juge par rapport au reste du morceau
+ const lev=c=>{const d=10*Math.log10(e[c]+1e-14);LV.H[c]=Math.max(d,LV.H[c]-bd*3);return Math.max(0,Math.min(1,1-(LV.H[c]-d)/18))},sm=(k,v,a,r2)=>INS[k]+=(v-INS[k])*Math.min(1,bd/(v>INS[k]?a:r2));
+ [0,2,8].forEach((c,z)=>{const x=lev(c);LV.b[z]=x>LV.b[z]?x:Math.max(0,LV.b[z]-bd*4)});
+ if(LV.e>.72)LV.hot+=bd;else LV.hot=0;if(!LV.drop&&LV.hot>2){LV.drop=true;LV.d0=Math.floor(LV.pos/4);LV.dk++}if(LV.drop&&LV.e<.45)LV.drop=false;
+ // instruments : voix = médiums au centre ; guitare/clavier = médiums sur les côtés (ou au centre si le son est mono) ; cymbales = attaques aiguës
+ LV.st+=(e[11]/(e[11]+e[12]+1e-14)-LV.st)*Math.min(1,bd/2);const stereo=LV.st>.02,ctr=(e[3]-e[4])/(e[3]+e[4]+1e-14);
+ INS.kick=LV.str*Math.exp(-(t-LV.lb)*9);sm('bass',lev(1),.03,.25);sm('vox',lev(3)*(stereo?Math.max(0,Math.min(1,(ctr-.2)/.6)):1),.04,.3);sm('gtr',stereo?lev(5):lev(6)*.8,.03,.25);
+ const cf=LV.cf+=(e[7]-LV.cf)*Math.min(1,bd/.01),cr=cf/(LV.ca+1e-14);LV.ca+=(e[7]-LV.ca)*Math.min(1,bd/.6);if(cr>1.6&&t-LV.ch>.07){LV.ch=t;INS.cymb=Math.max(INS.cymb,Math.min(1,(cr-1)/1.5))}INS.cymb=Math.max(.25*lev(7),INS.cymb-bd*5);
+ // applaudissements : beaucoup d'énergie 1–6 kHz, presque rien sous 150 Hz, son « plat » de bruit (mesuré à l'image), pendant 0,8 s
+ {const c=e[9]>tot*.4&&e[10]<e[9]*.04&&LV.fl>.15&&L>LV.lo-20;LV.ct=Math.max(0,Math.min(1.5,LV.ct+(c?bd:-bd*2)));if(LV.ct>=.8)LV.ov=T+1.5}
+ INS.it=INS.vox<.18?INS.it+bd:0;INS.idle=INS.it>1;
+ // solo : la part de l'instrument dans le son (lissée 0,4 s) dépasse de 2 dB sa part habituelle (20 s) pendant 1,5 s,
+ // et le chanteur se tait (sinon une guitare qui entre au refrain passerait pour un solo). Le chanteur, lui, est déjà la vedette.
+ for(const[k,v,x] of [['gtr',INS.gtr,stereo?e[5]:e[6]],['bass',INS.bass,e[1]],['vox',INS.vox,e[3]*(stereo?Math.max(0,ctr):1)],['drum',Math.max(INS.cymb,INS.kick),e[0]+e[7]]]){INS.qs=INS.qs||{};const r=INS.qs[k]=(INS.qs[k]??x/tot)+(x/tot-(INS.qs[k]??x/tot))*Math.min(1,bd/.4),q=10*Math.log10(r+1e-9),m=INS.sm[k]=(INS.sm[k]??q)+(q-(INS.sm[k]??q))*Math.min(1,bd/20),c=v>.35&&q>m+2&&(k==='gtr'?INS.vox<.25:k==='bass'?INS.vox<.25&&INS.gtr<.3:k==='drum'?INS.vox<.25&&INS.gtr<.3&&INS.bass<.4:false);INS.sa[k]=Math.max(0,Math.min(2.5,(INS.sa[k]||0)+(c?bd:-bd*1.5)));
+  if(!INS.solo&&INS.sa[k]>=1.5&&soloWho(k)){INS.solo=k;INS.sh=t}}
+ if(INS.solo&&INS.sa[INS.solo]<.5&&t-INS.sh>3)INS.solo=null}
+function soloWho(k){return k==='vox'?band.find(m=>m.role==='sing'):k==='drum'?band.find(m=>m.role==='drum'):k==='bass'?band.find(m=>m.bass):band.find(m=>m.role==='gtr'&&!m.bass)||band.find(m=>m.role==='keys')}
+const insAct=m=>!INS.on?1:m.role==='sing'?.3+.7*INS.vox:m.role==='drum'?.3+.7*Math.max(INS.cymb,INS.kick):m.bass?.15+.85*INS.bass:m.role==='gtr'||m.role==='keys'?.15+.85*INS.gtr:1;
+const soloM=()=>INS.on&&INS.solo?soloWho(INS.solo):null;
+function liveStep(){const dt=Math.min(.1,Math.max(0,T-LV.t));LV.t=T;if(!liveAn||!showing||!AC){LV.ok=false;INS.on=false;LVQ.length=0;return}
+ liveAn.getFloatFrequencyData(liveF);const hz=AC.sampleRate/liveAn.fftSize,band=(f0,f1)=>{let s=0;for(let i=Math.max(1,Math.round(f0/hz)),j=Math.round(f1/hz);i<=j;i++)s+=10**(liveF[i]/10);return s};
+ if(lvW){const bd=256/AC.sampleRate;for(const[t,e] of LVQ.splice(0))lvBlock(t,e,bd)}
+ else{const m=[[20,120],[60,200],[140,2000],[300,3200],null,null,[500,4500],[5000,12000],[2000,12000],[1000,6000],[20,150],null,[20,12000]].map(r=>r?band(...r)*1e-3:0);lvBlock(AC.currentTime,m,dt)} // sans AudioWorklet : une mesure par image
+ LV.ok=LV.live>T-1.2;INS.on=LV.ok&&liveDrives();if(!LV.ok)return;
+ let ge=0,ar=0,c=0;for(let i=Math.round(1000/hz),j=Math.round(6000/hz);i<=j;i++){const p=10**(liveF[i]/10)+1e-16;ge+=Math.log(p);ar+=p;c++}LV.fl=(LV.fl||0)+(Math.exp(ge/c)/(ar/c)-(LV.fl||0))*Math.min(1,dt/.3);
+ // spectre pour le mur LED et le vu-mètre
+ const top=10*Math.log10(Math.max(...Array.from({length:24},(_,i)=>band(40*Math.pow(300,i/24),40*Math.pow(300,(i+1)/24))))+1e-14);
+ for(let i=0;i<24;i++){const f0=40*Math.pow(300,i/24),f1=40*Math.pow(300,(i+1)/24),d=10*Math.log10(band(f0,f1)+1e-14);LV.spec[i]=Math.max(0,Math.min(1,(d-(top-42))/42))}}
+const liveDrives=()=>LV.ok&&(liveOn||!!liveExt);
+function liveApply(){if(!liveDrives())return;
+ const clock=liveExt&&!(song&&(song.buf||song.yt&&song.set)); // micro ou onglet sans grille connue : le tempo vient des coups entendus
+ if(clock){beat.pos=LV.pos;beat.step=Math.floor(LV.pos*4)%16;beat.bar=Math.floor(LV.pos/4);beat.drop=LV.drop;const n=beat.bar-LV.d0;beat.p16=LV.drop?(n<8?8+n:n%32<2?8+n%32:12+n%4):beat.bar%8;beat.dk='l'+LV.dk+'.'+(n>>5)}
+ beat.kick=LV.str*Math.exp(-(AC.currentTime-songLat-LV.lb)*7);
+ updMood(LV.e,[beat.kick,LV.b[1],LV.b[2]],moodPal(LV.drop,LV.drop?LV.dk%2:Math.floor(beat.bar/16)%2,LV.drop?beat.bar-LV.d0:beat.bar))}
+const ovation=()=>showing&&LV.ov>T;
+function emitOvation(){if(!ovation()||!crowd.length)return;const rb=RB(),cx=(rb.x0+rb.x1)/2,cy=Math.min(rb.y1-2,AUD_Y+4),R=Math.max(3,(rb.x1-rb.x0)*.35),A=P(cx,cy,0),k=Math.min(1,(LV.ov-T)/1.5+.4);
+ emit(0,[cx-R,cy-2,0,cx+R,cy+2,0],[A[0]-R*TW,A[1]-R*TH*1.4,A[0]+R*TW,A[1]+R*TH*1.4],()=>poolOn([cx,cy,.01],2,R,[[0,rgba('#ffc46b',.32*k)],[.6,rgba('#ffb04a',.12*k)],[1,rgba('#ffb04a',0)]]),null,false);
+ const slot=Math.floor(T*6);for(let i=0;i<28;i++){const c=crowd[Math.floor(lvHash(slot*31+i*7)*crowd.length)];if(!c||lvHash(slot*17+i)>.75)continue;const q=[c.x+.12,c.y,c.z+1.95],S=P(...q);emit(0,[...q,...q],[S[0]-7,S[1]-7,S[0]+7,S[1]+7],()=>{blot(S,6,'#fff6e0',.75);blot(S,2.2,'#ffffff',1)},null,false)}}
+async function liveMic(){const say=m=>{$('muMsg').textContent=m};if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){say('Ce navigateur ne donne pas accès au micro.');return}
+ try{const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});liveUse(s,'mic')}
+ catch(e){say(e&&e.name==='NotAllowedError'?'Accès au micro refusé. Autorise-le dans les réglages du site (cadenas à côté de l’adresse).':'Micro indisponible.')}}
+async function liveTab(){const say=m=>{$('muMsg').textContent=m};
+ try{const s=await navigator.mediaDevices.getDisplayMedia({video:true,audio:{suppressLocalAudioPlayback:false},preferCurrentTab:true,selfBrowserSurface:'include',systemAudio:'include'});
+  if(!s.getAudioTracks().length){s.getTracks().forEach(t=>t.stop());say('Aucun son partagé : choisis cet onglet et coche « Partager aussi l’audio ».');return}
+  s.getVideoTracks().forEach(t=>t.stop());liveUse(s,'tab')} // seule la piste audio est gardée
+ catch(e){say(e&&e.name==='NotAllowedError'?'Partage annulé.':'Le partage du son de l’onglet est impossible ici.')}}
+function liveUse(s,kind){liveStop(true);AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();const n=AC.createMediaStreamSource(s);n.connect(liveNode());
+ liveExt={kind,s,n};s.getAudioTracks()[0].addEventListener('ended',()=>{if(liveExt&&liveExt.s===s){liveStop();toast('Synchro live arrêtée')}});liveOn=true;padLive();$('muMsg').textContent='';
+ if(master&&showing&&!(song&&(song.buf||song.yt)))songRestart();musUI();toast(kind==='mic'?'Micro branché : la scène suit ce qu’il entend':'Son de l’onglet branché : la scène le suit')}
+function liveStop(quiet){const x=liveExt;liveExt=null;if(!x)return;try{x.n.disconnect()}catch(e){}x.s.getTracks().forEach(t=>t.stop());if(!quiet){if(master&&showing&&!(song&&(song.buf||song.yt)))songRestart();musUI()}}
+function padLive(){const b=document.querySelector('.pad[data-s=live]');if(b)b.classList.toggle('on',liveOn)}
+function liveUI(){const e=liveExt;$('muExtOff').style.display=e?'':'none';$('muMic').classList.toggle('pri',!!e&&e.kind==='mic');$('muTab').classList.toggle('pri',!!e&&e.kind==='tab');
+ $('muLiveI').textContent=e?(e.kind==='mic'?'Micro branché':'Son de l’onglet branché')+(LV.ok&&LV.io.length>3?' · environ '+Math.round(60/LV.per)+' BPM':LV.ok?' · à l’écoute…':' · rien entendu pour l’instant'):
+  'La scène peut aussi suivre ce qu’entend le micro'+(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia?', ou le son de cet onglet (YouTube compris).':'. Capturer un onglet : disponible sur PC ; sur téléphone, utilise un fichier MP3 ou MP4.')}
+$('muMic').onclick=liveMic;$('muTab').onclick=liveTab;$('muExtOff').onclick=()=>{liveStop();toast('Synchro live arrêtée')};
+if(!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia))$('muTab').style.display='none';
+// glisser-déposer un fichier audio n'importe où sur la page
+// ================= AMBILIGHT : la lumière reprend les couleurs de la vidéo =================
+// image réduite à 32×18 lue 12 fois par seconde : couleur vive dominante à gauche, au centre, à droite ; luminosité ; changement d'image (coupe)
+const AMB={pref:localStorage.getItem('stagecraft-ambi')!=='0',ok:false,c:['#dce8ff','#ffc46b','#dce8ff'],rgb:[null,null,null],viv:[0,0,0],lum:.5,mot:0,cut:0,ft:-9,k:1,at:0,prev:null,calm:false},ambC=document.createElement('canvas');ambC.width=32;ambC.height=18;const ambX=ambC.getContext('2d',{willReadFrequently:true});
+const ambOn=()=>AMB.ok&&AMB.pref&&showing&&scene==='auto';
+function vidFree(v){if(!v)return;try{v.pause();URL.revokeObjectURL(v.src)}catch(e){}v.remove()}
+const hexOf=c=>'#'+c.map(q=>Math.round(Math.max(0,Math.min(255,q))).toString(16).padStart(2,'0')).join('');
+function ambStep(){const v=song&&song.vid;
+ if(!v||!showing||!master||!songSrc||!AMB.pref){AMB.ok=false;AMB.prev=null;if(v&&!v.paused)v.pause();return}
+ const tg=songTime()%song.dur;if(v.paused&&!v.ended)v.play().catch(()=>{});if(!v.seeking&&Math.abs(v.currentTime-tg)>.3)v.currentTime=tg; // l'image suit le son du morceau
+ if(T-AMB.at<1/12||v.readyState<2)return;const dt=Math.min(.5,T-AMB.at);AMB.at=T;
+ try{ambX.drawImage(v,0,0,32,18)}catch(e){return}const d=ambX.getImageData(0,0,32,18).data,cur=new Float32Array(576),acc=[[0,0,0,0],[0,0,0,0],[0,0,0,0]];let lum=0,dif=0;
+ for(let y=0;y<18;y++)for(let x=0;x<32;x++){const n=y*32+x,j=n*4,r=d[j],gg=d[j+1],b=d[j+2],mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),l=(.2126*r+.7152*gg+.0722*b)/255;cur[n]=l;lum+=l;if(AMB.prev)dif+=Math.abs(l-AMB.prev[n]);
+  const sa=mx?(mx-mn)/mx:0,vv=mx/255;if(vv<.14||sa<.3)continue; // noir et gris ternes ignorés
+  const w=sa*sa*vv,z=x<11?0:x<21?1:2,A=acc[z];A[0]+=r*w;A[1]+=gg*w;A[2]+=b*w;A[3]+=w}
+ lum/=576;dif=AMB.prev?dif/576:0;const jump=!!AMB.prev&&(dif>.12&&dif>AMB.mot*3||lum-AMB.lum>.18);AMB.prev=cur;
+ if(jump&&T-AMB.ft>.25){AMB.cut++;AMB.ft=T} // coupe franche ou éclair : flash et nouveaux angles
+ AMB.mot+=(dif-AMB.mot)*Math.min(1,dt/1.5);AMB.lum=lum;AMB.calm=AMB.mot<.015;AMB.k+=((lum<.12?.12:1)-AMB.k)*Math.min(1,dt/.3); // image sombre : la scène s'éteint presque
+ const a=jump?1:Math.min(1,dt/.3);
+ for(let z=0;z<3;z++){const A=acc[z];if(A[3]>(z===1?10:11)*18*.012){const m=Math.max(A[0],A[1],A[2])||1,t=[A[0]/m*255,A[1]/m*255,A[2]/m*255],o=AMB.rgb[z];AMB.rgb[z]=o&&AMB.viv[z]>0?o.map((q,i)=>q+(t[i]-q)*a):t;AMB.viv[z]=.5}else AMB.viv[z]-=dt;
+  AMB.c[z]=AMB.viv[z]>0?hexOf(AMB.rgb[z]):z===1?'#ffc46b':'#dce8ff'} // image sans couleur vive : blanc froid sur les côtés, ambre au centre
+ AMB.ok=true}
+$('muAmbiC').onchange=e=>{AMB.pref=e.target.checked;localStorage.setItem('stagecraft-ambi',AMB.pref?'1':'0');toast(AMB.pref?'Ambilight : la lumière suit les couleurs de la vidéo':'Ambilight coupé')};
+addEventListener('dragover',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files'))e.preventDefault()});
+addEventListener('drop',e=>{const f=e.dataTransfer&&e.dataTransfer.files[0];if(!f)return;e.preventDefault();if(!/^(audio|video)\/|\.(mp3|m4a|wav|ogg|flac|aac|opus|mp4|webm)$/i.test(f.type+' '+f.name)){toast('Dépose un fichier audio (MP3, M4A, WAV…)');return}musOpen();songLoad(f)});
+// écran bas (téléphone en paysage) : la synchro live reste repliée
+const musOpen=()=>{cancelMove();close('mMenu');$('muLive').open=innerHeight>500||!!liveExt||liveOn;open('mMusic');musUI()};$('mMus').onclick=musOpen;$('bMusic').onclick=musOpen;
 
 
 // ================= RENDU PRINCIPAL =================
 const spec=$('spec'),sg=spec.getContext('2d');
 const SPEC=new Float32Array(24);let dbLive=0,dbPeak=0,dbTxtT=0;
-function updSpec(dt){const live=showing&&an&&master&&!(song&&song.yt);if(live)an.getByteFrequencyData(anData);
- for(let i=0;i<24;i++){let v;if(live)v=anData[Math.min(anData.length-1,Math.floor(i*1.2))]/255;
+function updSpec(dt){const lv=showing&&LV.ok,live=!lv&&showing&&an&&master&&!(song&&song.yt);if(live)an.getByteFrequencyData(anData);
+ for(let i=0;i<24;i++){let v;if(lv)v=LV.spec[i];else if(live)v=anData[Math.min(anData.length-1,Math.floor(i*1.2))]/255;
   else if(showing){const lo=1-i/24;v=Math.min(1,beat.kick*(.25+.75*lo)+.18+.22*Math.abs(Math.sin(T*(2.3+i*.37)+i))*(.5+.5*Math.sin(T*.7+i*.4)))}
   else v=.04+.03*Math.sin(T*1.5+i*.6);
   SPEC[i]=v>SPEC[i]?v:SPEC[i]+(v-SPEC[i])*Math.min(1,dt*9)}}
@@ -3328,11 +3482,12 @@ function render(){
  let lights=[];if(showing)lights=aimLights();
  if(!order)computeOrder();const ph=beat.pos*Math.PI*2,pp=pal();
  const drawPerson=(kind,m)=>{
-  if(kind==='crowd'){const c=m,bounce=Math.max(0,Math.sin(ph/2+c.ph))*beat.kick;const up=(c.hype+stats.score/100)>.9&&Math.sin(T*.5+c.ph)>-.3;
+  if(kind==='crowd'){const c=m,bounce=Math.max(0,Math.sin(ph/2+c.ph))*beat.kick;const ov=ovation(),up=ov||(c.hype+stats.score/100)>.9&&Math.sin(T*.5+c.ph)>-.3;
    const hold=c.role==='rail'&&!up;if(hold)bandTargets(c,c.s); // mains sur la lisse : pas de saut
-   person(c.x,c.y,c.z,{...c,jump:hold?0:bounce*(.12+c.hype*.12),knee:hold?bounce*.8:0,arms:up?'up':'down',pose:up?'':c.pose,kick:beat.kick,wave:Math.sin(ph+c.ph)})}
+   person(c.x,c.y,c.z,{...c,jump:hold?0:bounce*(.12+c.hype*.12),knee:hold?bounce*.8:0,arms:up?'up':'down',pose:up?'':c.pose,kick:beat.kick,wave:ov?Math.sin(T*13+c.ph*3):Math.sin(ph+c.ph)})}
   else if(kind==='crew'){const nod=m.phones?Math.max(0,Math.sin(beat.pos*Math.PI+m.ph))*.35:0;bandTargets(m,1);person(m.x,m.y,m.z,{...m,bang:nod,kick:beat.kick})}
-  else{const bang=m.role==='sing'?0:Math.max(0,Math.sin(beat.pos*Math.PI+m.ph))*(m.role==='drum'?.6:1);bandTargets(m,1);person(m.x,m.y,m.z,{...m,bang,knee:beat.kick,wave:Math.sin(beat.pos*Math.PI*4),jump:m.role==='sing'?beat.kick*.05:0,sing:m.role==='sing'?.3+.7*Math.abs(Math.sin(T*5.3)):0,raise:(m.role==='sing'||m.role==='dj')&&(beat.drop||beat.bar%4===3),arms:m.arms})}};
+  else{const a=insAct(m),bang=m.role==='sing'?0:Math.max(0,Math.sin(beat.pos*Math.PI+m.ph))*(m.role==='drum'?.6:1)*a,sg=m.role==='sing',idle=sg&&INS.on&&INS.idle;bandTargets(m,1);
+   person(m.x,m.y,m.z,{...m,bang,knee:m.role==='drum'&&INS.on?INS.kick:beat.kick*a,wave:Math.sin(beat.pos*Math.PI*4)*(INS.on&&!sg?.2+.8*a:1),jump:sg&&!idle?beat.kick*.05:0,sing:sg&&!idle?(INS.on?INS.vox:.3+.7*Math.abs(Math.sin(T*5.3))):0,raise:!idle&&(sg||m.role==='dj')&&(INS.on&&sg?INS.vox>.7:beat.drop||beat.bar%4===3),arms:m.arms})}};
  const fadeT=frontTrussFade();
  const ltAfter=new Map();{const last=new Map();for(const o of order)if(o.mode==='hang'&&!isMoving(o)){const l=ltOf(o);if(l)last.set(l,o)}for(const[l,o] of last)ltAfter.set(o,l)}
  if(showing)for(const b of items)if(plateApart(b)){dropShadow(b);drawBarrier(b,true)}
@@ -3399,7 +3554,7 @@ function editOverlays(){
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);tuneLight((now-last)/1000);last=now;T+=dt;
  if(showing){updateBeat();hazeLevel=Math.min(1,hazeLevel+dt*.15*stats.haze);}
- updSpec(dt);updDb(dt);spawnHaze(dt);updFX(dt);edgePan(dt);updHover();render();drawSpec();updPlaceBar();updSelBar();if(song&&$('mMusic').classList.contains('open'))drawSong();requestAnimationFrame(frame)}
+ ambStep();updSpec(dt);updDb(dt);spawnHaze(dt);updFX(dt);edgePan(dt);updHover();render();drawSpec();updPlaceBar();updSelBar();if($('mMusic').classList.contains('open')){if(song)drawSong();for(const k of ['kick','bass','vox','gtr','cymb']){const v=INS.on||LV.ok?INS[k]:0,e=$('vu'+k);e.style.setProperty('--v',Math.round(v*100)+'%');e.parentNode.classList.toggle('solo',INS.solo===(k==='kick'||k==='cymb'?'drum':k))}if(Math.floor(T*2)!==Math.floor((T-dt)*2))liveUI();if(song&&song.vid){const w=$('muSw').children;for(let z=0;z<3;z++)w[z].style.background=AMB.ok&&AMB.pref?AMB.c[z]:'#1c2030'}}document.body.classList.toggle('clap',ovation());requestAnimationFrame(frame)}
 
 // ================= UI =================
 function thumb(t){const ca=camA;camA=0;setView();try{return thumb0(t)}finally{camA=ca;setView()}}
@@ -3470,7 +3625,8 @@ $('wEx').onclick=()=>openPresets('welcome');const startEmpty=f=>{freeMode=f;setE
 $('wNew').onclick=()=>startEmpty(false);$('wFree').onclick=()=>startEmpty(true);
 $('mFree').onclick=()=>{freeMode=!freeMode;changed();toast(freeMode?'Bac à sable : argent illimité':stats.budget<0?'Budget limité : tu dépasses de '+fmt(-stats.budget)+' €':'Budget limité : il te reste '+fmt(stats.budget)+' €')};
 $('wCont').onclick=()=>{close('mWelcome')};
-$('bMute').onclick=()=>{muted=!muted;$('muteWave').style.opacity=muted?.2:1;ytMute();if(master&&AC)master.gain.setTargetAtTime(muted?0:.35+.4*stats.cov,AC.currentTime,.05)};
+$('bMute').onclick=()=>{muted=!muted;$('muteWave').style.opacity=muted?.2:1;ytMute();if(master&&AC){master.gain.setTargetAtTime(muted?0:.35+.4*stats.cov,AC.currentTime,.05);sfxBus.gain.setTargetAtTime(muted?0:sfxGain(),AC.currentTime,.05)}};
+$('muSfx').value=sfxVol;$('muSfx').oninput=()=>{sfxVol=+$('muSfx').value;try{localStorage.setItem('stagecraft-sfx',sfxVol)}catch(e){}if(master&&AC&&!muted)sfxBus.gain.setTargetAtTime(sfxGain(),AC.currentTime,.03)};
 function verdict(){const s=stats.score;const n=Math.max(1,Math.min(5,Math.round(s/20)));$('stars').textContent='★'.repeat(n)+'☆'.repeat(5-n);
  const tips=[];if(stats.cov<.6)tips.push('le fond de salle entend mal');if(stats.lights<10)tips.push('il manque de lumière');if(!stats.haze)tips.push('pas de brume pour les faisceaux');if(stats.band<3)tips.push('le groupe est incomplet');if(stats.safe<80)tips.push('la sécurité inquiète');if(!stats.vis)tips.push('le fond de la fosse voit mal les musiciens');
  $('verdict').textContent=n>=5?'Le public est en feu !':n>=4?'Très beau show'+(tips.length?' — mais '+tips[0]+'.':'.'):n>=3?'Correct, mais '+(tips[0]||'on peut mieux faire')+'.':'Le public reste froid : '+(tips.slice(0,2).join(', ')||'ajoute du matériel')+'.'}
@@ -3478,7 +3634,7 @@ $('show').onclick=()=>{
  cancelMove();
  showing=!showing;document.body.classList.toggle('showing',showing);$('show').textContent=showing?'STOP':'SHOWTIME';
  if(showing){scene='auto';imagMode=envId==='tv'&&stats.vcams>0;$('padImag').style.display=stats.vcams?'':'none';for(const b of document.querySelectorAll('.pad'))b.classList.remove('on');$('padImag').classList.toggle('on',imagMode);sel=null;tool=null;ghost=null;cableStart=null;renderItems();showInfo();SC=stageCenter();buildShowPeople();order=null;hazeLevel=0;clearFX();fxBar();verdict();ytCam(1);showT0=T;startAudio();if(!items.length)toast('La scène est vide… ajoute du matériel !')}
- else{stopAudio();ytCam(0);order=null;crowd=[];band=[];crew=[];clearFX();scene='auto';renderItems()}
+ else{stopAudio();ytCam(0);LV.ov=0;LV.ok=false;order=null;crowd=[];band=[];crew=[];clearFX();scene='auto';renderItems()}
 };
 
 // ================= ENTRÉES =================

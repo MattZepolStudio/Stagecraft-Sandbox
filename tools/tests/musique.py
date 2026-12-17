@@ -64,7 +64,7 @@ with sync_playwright() as p:
     pg.click('#muPlay'); pg.wait_for_timeout(1500); ok(ev('!!songSrc&&!!master&&songTime()>.8'), 'écoute au montage'); pg.click('#muPlay'); pg.wait_for_timeout(200); ok(ev('!songSrc&&!master'), 'écoute arrêtée')
     n0 = ev('song.bpm'); pg.click('#muHalf'); n1 = ev('song.bpm'); pg.click('#muDbl'); n2 = ev('song.bpm'); ok(abs(n1 - n0 / 2) < 1 and abs(n2 - n0) < 1, f'tempo ÷2 / ×2 : {n0:.1f} {n1:.1f} {n2:.1f}')
     pg.click('#muClose'); pg.click('#show'); pg.wait_for_timeout(1500)
-    q = ev('({p:beat.pos,t:songTime()})'); ok(abs(q['p'] - q['t'] * 124 / 60) < .6, f"show : temps {q['p']:.2f} à {q['t']:.2f} s")
+    q = ev('updateBeat(),({p:beat.pos,t:songTime()})'); d = (q['p'] - q['t'] * 124 / 60) % 1; ok(min(d, 1 - d) < .08, f"show : temps {q['p']:.2f} à {q['t']:.2f} s")
     ev("window.__L=[];{const a=sfxBang;sfxBang=n=>{__L.push(['canon',+(songTime()).toFixed(2),n]);a(n)};const z=sfxStart;sfxStart=(k,n)=>{__L.push([k,+(songTime()).toFixed(2)]);z(k,n)}}")
     ev('songPlay(14.2)'); pg.wait_for_timeout(5500); L = ev('__L'); vrai = 32 * 60 / 124
     print('   effets :', L); c = [x for x in L if x[0] == 'canon']; ok(len(c) == 1 and abs(c[0][1] - vrai) < .35, f'canons au début du drop ({vrai:.2f} s)'); ok(any(x[0] == 'flame' for x in L), 'flammes pendant le drop'); ok(ev('beat.drop'), 'drop actif')
@@ -79,10 +79,17 @@ with sync_playwright() as p:
     for nom, w, h in (('paysage', 915, 412), ('petit', 740, 360)):      # la fenêtre et le pupitre tiennent en paysage
         pg.set_viewport_size({'width': w, 'height': h}); ev("loadPreset('electro',false)"); ev('musOpen()')
         if not ev('!!song'): pg.set_input_files('#muFile', {'name': 'Mon super morceau.wav', 'mimeType': 'audio/wav', 'buffer': wavs['electro 124']}); pg.wait_for_timeout(300); pg.wait_for_function('()=>__ev("!!song&&!songBusy")', timeout=60000)
-        pg.click('#muClose'); pg.click('#show'); pg.wait_for_timeout(800); H = "Math.max(...[...document.querySelectorAll('#showHud button,#mMusic.open button')].filter(b=>b.offsetWidth).map(b=>{const r=b.getBoundingClientRect();return Math.max(r.right-innerWidth,r.bottom-innerHeight,-r.left,-r.top)}))"
+        pg.click('#muClose'); pg.click('#show'); pg.wait_for_timeout(800); H = "Math.max(...[...document.querySelectorAll('#showHud button,#mMusic.open button')].filter(b=>b.offsetWidth&&b.checkVisibility()).map(b=>{const r=b.getBoundingClientRect();return Math.max(r.right-innerWidth,r.bottom-innerHeight,-r.left,-r.top)}))"
         if OUT: pg.screenshot(path=f'{OUT}/m_{nom}1.png')
         a = ev(H); pg.click('#bMusic'); pg.wait_for_timeout(400); c = ev(H); ok(a <= 0 and c <= 0, f'{nom} : tout tient dans l’écran')
         if OUT: pg.screenshot(path=f'{OUT}/m_{nom}2.png')
         pg.click('#muClose'); pg.click('#show'); pg.wait_for_timeout(500)
+    # lumières : calme = peu d'énergie et couleurs froides, fort = pleine énergie et couleurs chaudes
+    pg.set_viewport_size({'width': 412, 'height': 860}); ev('musOpen()'); pg.set_input_files('#muFile', {'name': 'a.wav', 'mimeType': 'audio/wav', 'buffer': wavs['electro 124']}); pg.wait_for_function('()=>__ev("!!song&&!songBusy")', timeout=60000); pg.click('#muClose'); pg.click('#show'); pg.wait_for_timeout(600)
+    V = []
+    for bar in (3, 11, 19, 27):
+        ev(f'songPlay({bar * 4 * 60 / 124})'); pg.wait_for_timeout(700); V.append(ev('[+mood.e.toFixed(2),mood.pal.join(),moodOn()]'))
+    ok(V[0][0] < .3 and V[2][0] < .3 and V[1][0] > .8 and V[3][0] > .8 and V[0][1] == V[2][1] and V[1][1] == V[3][1] and V[0][1] != V[1][1] and all(v[2] for v in V), f'lumières : calme, fort, calme, fort = {V}')
+    ev("setScene('warm')"); ok(not ev('moodOn()'), 'une ambiance choisie au pupitre garde la main'); ev("setScene('warm')"); pg.click('#show'); pg.wait_for_timeout(300)
     ok(not er, f'erreurs : {er}'); b.close()
 print('MUSIQUE OK' if not bad else 'ECHEC : ' + ' / '.join(bad)); sys.exit(bool(bad))
