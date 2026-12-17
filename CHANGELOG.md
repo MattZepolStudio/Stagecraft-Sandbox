@@ -2,6 +2,7 @@
 
 Une ligne par version publiée (la plus récente en haut). Format des commits : `vX.Y.Z : résumé`.
 
+- **v3.10.5** : correction générale de l'isométrie — personnages triés avec les objets (jambes entières, tours et ponts bien devant), instruments jamais en miroir, façades et voyants dans le bon plan sous les 4 angles, ombres à la forme réelle, halos posés au sol, lueur du mur LED qui ne traverse plus, escalier et groupe électrogène redessinés
 - **v3.10.4** : documentation pour Claude Code (CLAUDE.md, 4 skills, tests Playwright portables, CHANGELOG), nettoyage du code mort
 - **v3.10.3** : brume diffuse (bouffées plus rares et plus larges qui s'étalent) + calque de brume à opacité plafonnée : plus de zones blanches opaques
 - **v3.10.2** : projecteurs abaissés sous le tube inférieur du pont bas + poutre dessinée en deux passes (arrière → projecteurs → tube avant et traverses)

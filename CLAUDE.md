@@ -85,6 +85,8 @@ API de debug dans la page : `window.__sc = {buildExample, cam, P, put(t,x,y,r), 
 14. **Performance mobile** : pas de `createRadialGradient` par particule (sprite mis en cache, `puffSprite`). Flux vidéo rendus une fois par image (`renderFeeds`).
 15. **Toujours vérifier avec des captures** avant d'annoncer « corrigé » : edit + show, 4 angles, mobile portrait/paysage. Les retours de l'utilisateur sont visuels.
 16. Le cache du service worker garde l'ancienne version tant que `CACHE` n'a pas changé. Le numéro de version affiché sert à vérifier.
+17. **Personnages dans le tri** : pendant le show, `order` mélange objets et personnages (entrées `{_p,kind}`). Tout code qui parcourt `order` doit ignorer les entrées `_p`, et `order=null` au début et à la fin du show.
+18. **Cohérence des angles** : la vue (caméra k, objet r) doit être identique à (caméra 0, objet r+k). Sur une face, `u` va toujours de gauche à droite à l'écran (`FP`). Pour un cercle sur une face : `fcirc` ou `Rig.ci`, jamais une ellipse à plat.
 
 ## 7. Où ajouter quoi
 
