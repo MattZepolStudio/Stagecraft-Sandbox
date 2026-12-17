@@ -2,6 +2,7 @@
 
 Une ligne par version publiée (la plus récente en haut). Format des commits : `vX.Y.Z : résumé`.
 
+- **v3.13.0** : projecteurs (Spot, Beam, Wash, PAR) refaits en vrai volume, avec étrier et colliers serrés sur les tubes des ponts ; barres LED et stroboscopes accrochés de la même façon ; la lumière ne traverse plus les écrans IMAG, les line arrays ni les objets minces (taille réelle prise en compte), bout des cônes larges adouci
 - **v3.12.0** : lumière du show avec profondeur — faisceaux, halos, taches au sol, zones éclairées, lueur du mur LED, étincelles et CO2 passent derrière les objets placés devant eux (silhouette exacte) ; finesse adaptée à la puissance du téléphone
 - **v3.11.2** : la lumière des projecteurs ne traverse plus les moteurs de levage
 - **v3.11.1** : moteur de levage redessiné (chaîne au centre du carter, crochet et élingues fixés aux tubes du pont), plus de pointillés jaunes sous les line arrays

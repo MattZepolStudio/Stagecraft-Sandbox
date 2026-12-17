@@ -41,11 +41,11 @@ API de debug dans la page : `window.__sc = {buildExample, cam, P, put(t,x,y,r), 
 | SAUVEGARDE | `snap` (items, câbles, env), `restore`, `changed`, `undo` |
 | PRESETS | `presetRock/Club/Electro/TV`, `PRESETS`, **`presetBuild(id,dry)`**, `presetEstimate` |
 | RENDU DES OBJETS | **`drawItem`** (gros `switch`), `drawDesk`, `drawDeck`, `drawWedge`, `drawTower`, `drawGuitarStack`… |
-| SPRITES SVG | `svgSprite`, `drawSprite` (avant/arrière + miroir, variante `…M`), `buildKit`, `buildMic`, `buildMover`, `buildPar` |
-| LUMIÈRES | `drawClamps`, `moverAim`, `drawMoverHead`, `parGlow`, `ledCell`, `setScene`, `sceneAim` |
+| SPRITES SVG | `svgSprite`, `drawSprite` (avant/arrière + miroir, variante `…M`), `buildKit`, `buildMic` |
+| LUMIÈRES | `solidBox`/`solidTurn` (solides orientés), `FIX` + `drawFixture` (Spot, Beam, Wash, PAR), `mountOf`/`drawMount`/`drawCollar` (accroche), `moverAim`, `drawLens`, `ledCell`, `setScene`, `sceneAim` |
 | PERSONNAGES | **`person(x,y,z,o)`**, `buildShowPeople`, `buildCrew`, `bandTargets` |
 | VIDÉO & BROADCAST | **`Rig`** (moteur de pièces 3D), `faceQuad`/`blitQuad`, flux caméra (`drawFeed`, `feedFor`), `drawBcam`, `drawDolly`, `drawShoulder`, `drawDJ`, `drawVidreg` |
-| Petites salles | `drawSpkStand`, `ltFrame`/`drawLowTruss`/`ltTrussLines`/`drawLTClamp` (pont bas porteur) |
+| Petites salles | `drawSpkStand`, `ltFrame`/`drawLowTruss`/`ltTrussLines` (pont bas porteur) |
 | FX / SHOW | `drawDrape`, `drawSecurity`, `updFX`/`emitFX`, **`drawLights`** (`emit`, `lightFlush`), `emitFrontLight`, `frontTrussFade`, `spawnHaze`/`drawHaze`, `aimLights`, **`drawBeams`** |
 | AUDIO | synthé WebAudio (`startAudio`, `playStep`, `updateBeat` → `beat.kick/bar/step/drop`) |
 | RENDU PRINCIPAL | `drawVenue` (sol/murs par environnement), `drawCables`, `render`, `frame` |

@@ -51,8 +51,8 @@ blitQuad(canvas,TL,TR,BL,grid);                // pour une image (écrans, flux 
 
 ## 5. Lumières, accroche, faisceaux
 
-- Objet accroché : `z = support − d.h`, crochets à `z + d.h` (`drawClamps(x,y,z+d.h,ltOf(it))`). Jamais sous un pont posé sur une tour.
-- Sur le **pont bas** : lyres réduites de 25 % autour du point d'accroche, orientation forcée sur celle du pont, poutre en deux passes (`ltTrussLines`).
+- Objet accroché : `z = support − d.h`, accroche dessinée par `drawMount(it)` (tiges + traverse, `MDROP` m sous les tubes) et `drawCollar` (colliers, dessinés avec la poutre). Jamais sous un pont posé sur une tour.
+- Sur le **pont bas** : lyres réduites de 20 %, accroche orientée sur le pont, poutre en deux passes (`ltTrussLines`).
 - Source lumineuse : `it._lens` (écran) / `it._lensW` (monde) servent d'origine au faisceau et à la lueur. Si tu changes l'échelle du dessin, transforme-les aussi.
 - `drawBeams` arrête le faisceau sur le premier objet touché (AABB `ext`). Si l'objet doit laisser passer la lumière, exclus son calque.
 
