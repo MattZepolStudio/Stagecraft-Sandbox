@@ -13,6 +13,7 @@ monObjet:{n:'Nom affiché',c:'audio',w:1,d:1,h:1.2,cost:900,kw:.4,kg:20,m:'surfa
 - `c` : catégorie (`struct, audio, light, power, video, deco`) ; `w×d` : emprise en cases (avant rotation) ; `h` : hauteur (m), utilisée pour l'AABB, la sélection et le tri.
 - `m` : `deck | riser | ground | surface | truss | hoist | hang | both` (voir `canPlace`).
 - Options : `light:'spot|beam|wash|par|bar|strobe'` (devient une source dans `aimLights`/`drawBeams`), `la:1` (source sonore pour la couverture, voir `laLevel`), `cap` (kW fournis), `sup` (kg supportés), `paint:1` (pose en glissant).
+- **Modèle d'une famille** : `fam:'sub'` (clé de `FAMS`) range l'objet dans le sous-menu de la carte. Renseigner aussi `kg` et `spl` (affichés), `fly:1` pour une grappe suspendue, `bass` pour un caisson. Dessins paramétrés existants : `SUBK` (caissons), `LAK` (grappes).
 - Ajouter le `case 'monObjet':` dans **`drawItem`**. Les miniatures utilisent le même code (`THUMB` vrai) : si la face utile n'est pas vue avec `r=0`, ajoute l'objet à la liste `r:2` dans `thumb0`.
 
 ## 2. Dessiner : deux outils

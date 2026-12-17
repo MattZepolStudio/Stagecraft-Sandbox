@@ -2,6 +2,9 @@
 
 Une ligne par version publiée (la plus récente en haut). Format des commits : `vX.Y.Z : résumé`.
 
+- **v3.19.0** : inventaire par familles : les cartes Line array, Enceinte sur pied, Caisson de basses et Retour de scène ouvrent un sous-menu avec tous leurs modèles (image, prix, kW, kg, dB) ; nouveaux modèles : caisson simple 18", caisson infra à pavillon, mini line array 4 boîtes, line array arena 12 boîtes, retour double 15" ; le caisson standard a maintenant deux haut-parleurs et la grappe standard 8 boîtes ; plus le caisson est gros, plus il renforce les basses
+- **v3.18.0** : trois nouvelles enceintes (catégorie Son) : colonne + caisson, mini line array sur pied et line array au sol, avec leurs basses intégrées ; la zone de couverture s’affiche au placement pour toutes les enceintes de façade ; les faisceaux passent autour des mâts ; enceinte sur pied redessinée (trépied noir élancé, façade en grille pleine, coque moulée avec poignées et connectique)
+- **v3.17.1** : barres LED : chaque LED s'allume dans la couleur du show et la lumière sort en nappe sur toute la longueur de la barre (au lieu d'un point au-dessus) ; éclair du stroboscope accroché replacé sur sa vitre
 - **v3.17.0** : mode bac à sable illimité (argent sans limite) : bouton à l'accueil, et bascule « Budget » dans le menu, valable aussi pour les scènes prêtes
 - **v3.16.0** : girafes caméra de 4 m et 6 m (catégorie Vidéo) : chariot à roues, contrepoids, cadreur et caméra au bout du bras, qui balaie et monte au-dessus du public pendant le show ; le balayage s'arrête avant les obstacles ; une girafe dans la scène Plateau TV
 - **v3.15.1** : le premier rang ne monte que sur les barrières qui protègent la scène (plus sur celles qui entourent une régie ou une zone fermée) ; plus de public à l'intérieur de l'enclos d'une régie

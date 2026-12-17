@@ -15,7 +15,7 @@ Le jeu se lance alors en plein écran, sans barre d'adresse, et fonctionne hors 
 Dans le navigateur, le bouton ⛶ (ou la touche F) passe aussi en plein écran.
 
 ## Contenu du jeu
-- **Montage** : praticables, escaliers, ponts alu et tours, moteurs, pont bas sur pieds, line arrays, subs, retours, enceintes sur pied, lyres Spot/Beam/Wash, PAR, barres LED, strobes, machines à brume, étincelles, CO2, pendrillons, backline, régies façade/retours/lumière/vidéo, caméras, câbles (courant, multipaire, SDI), barrières, agents de sécurité.
+- **Montage** : praticables, escaliers, ponts alu et tours, moteurs, pont bas sur pieds, line arrays, subs, retours, enceintes sur pied, colonnes, mini line arrays et line arrays au sol, lyres Spot/Beam/Wash, PAR, barres LED, strobes, machines à brume, étincelles, CO2, pendrillons, backline, régies façade/retours/lumière/vidéo, caméras, câbles (courant, multipaire, SDI), barrières, agents de sécurité.
 - **Règles réalistes** : budget, puissance électrique (kW), charge des ponts (kg), couverture sonore, sécurité (passe-câbles, moteurs, barrières), score.
 - **Showtime** : lumières animées et pupitre DMX, mur LED et IMAG, musiciens et techniciens animés, public, brume, audio synthétisé, 4 angles de caméra.
 - **Scènes prêtes** : Rock (arena), Club (café-concert), Électro/DJ (scène en T), Captation TV (studio) — chacune avec sa salle, son budget et sa puissance.

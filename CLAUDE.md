@@ -20,6 +20,7 @@ python3 tools/tests/smoke.py       # 0 erreur attendue (bureau / portrait / pays
 python3 tools/tests/angles.py      # 4 angles de caméra + show, 0 erreur
 python3 tools/tests/presets.py     # 4 presets : aucune pièce refusée, aucune alerte, budget > 0
 python3 tools/tests/deplacer.py    # sélection + déplacement : souris, doigt, 4 angles, toutes les scènes
+python3 tools/tests/familles.py    # sous-menus des familles : bureau, portrait, paysage
 python3 tools/tests/shot.py --preset club --show --at 10,9,1.5 --zoom 4 --out club.png
 ```
 Les erreurs « fonts.googleapis.com » sont normales hors ligne.
@@ -59,6 +60,7 @@ API de debug dans la page : `window.__sc = {buildExample, cam, P, put(t,x,y,r), 
 - **Modes de pose** (`D.m`) : `deck`, `riser`, `ground` (sol uniquement), `surface` (sol ou dessus de praticable, via `surfH`), `truss`, `hoist`, `hang` (sous un pont), `both` (accroché si possible, sinon posé).
 - Accroche : sous un **pont alu** (`air`, hauteur `TZ`) ou sous un **pont bas sur pieds** (`lowtruss`, hauteur `lt.z+LT_HB-LT_DROP`). **Interdit au-dessus d'une tour.** Hauteur d'un objet accroché : `z = support − d.h` → ses crochets sont à `z + d.h`.
 - **Environnement** (`ENVS`, `envId`, `envBudget`, `envKw`) : sol, murs, `room` (limites de salle pour la pose, le public, la couverture), palette, public (`crowd:'sides'`). Sauvegardé dans `snap()`.
+- **Familles** (`FAMS`, champ `fam` dans `D`) : plusieurs modèles d'un même matériel = une seule carte avec sous-menu (`openPop`). Teste les propriétés (`D[t].fly` grappe suspendue, `bass` renfort de basses en dB, `fam`) et jamais `t==='linearray'` ou `t==='sub'`, sinon les autres modèles sont oubliés.
 - **Bac à sable illimité** : `freeMode` (dans `snap().env.free`). `budgetLeft()` vaut alors `Infinity` : ne jamais l'afficher ni le passer à `fmt()` sans tester `freeMode`.
 
 ## 5. Conventions
@@ -99,6 +101,7 @@ API de debug dans la page : `window.__sc = {buildExample, cam, P, put(t,x,y,r), 
 ## 7. Où ajouter quoi
 
 - **Nouvel équipement** → skill `stagecraft-iso-art`.
+- **Nouveau modèle d'une famille** → une ligne dans `D` avec le même `fam` (+ `kg`, `spl`), son dessin et son emprise `SHW`. Nouvelle famille : une ligne de plus dans `FAMS`. Le sous-menu se fait tout seul.
 - **Personnage / rôle / pose** → skill `stagecraft-characters`.
 - **Scène prête / environnement de salle** → skill `stagecraft-presets`.
 - **Publier** → skill `stagecraft-release`.
