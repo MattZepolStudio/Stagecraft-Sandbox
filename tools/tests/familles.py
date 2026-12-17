@@ -16,7 +16,7 @@ async def main():
         for nom, w, h, mob in VUES:
             errs = []; c = await b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2 if mob else 1, has_touch=mob, is_mobile=mob); pg = await c.new_page(); watch(pg, errs)
             await open_game(pg, 'club'); fams = []
-            for cat, nb in (('light', 6), ('audio', 4)): # audio en dernier : la suite s'en sert
+            for cat, nb in (('light', 8), ('audio', 4)): # audio en dernier : la suite s'en sert
               await pg.click(f'.cat[data-c={cat}]'); fams = await pg.evaluate("[...document.querySelectorAll('.it[data-fam]')].map(b=>b.dataset.fam)"); test(len(fams) == nb, f'familles {fams}')
               for f in fams:
                   card = pg.locator(f'.it[data-fam={f}]'); await card.scroll_into_view_if_needed(); await pg.wait_for_timeout(350)

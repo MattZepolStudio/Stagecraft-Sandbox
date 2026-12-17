@@ -99,6 +99,8 @@ API de debug dans la page : `window.__sc = {buildExample, cam, P, put(t,x,y,r), 
 
 21. **Girafes** (`jib`, `jibxl`) : le bras survole les voisins, donc `computeOrder` ajoute des entrées `{_arm:objet,k}` (un tronçon chacune, boîte = volume balayé pendant tout le show). Tout code qui parcourt `order` doit traiter `_arm` (comme `_p`) : dessiner avec `drawOne`, jamais `drawItem`. Le rectangle à l'écran est `drawnBox`, pas `sbb(ext(it))`. Ne jamais ranger de référence (occ, objets) dans un élément de `items` : `snap()` les sérialise tels quels (utiliser un `WeakMap`, comme `jibMem`).
 
+22. **Effets spéciaux** : lasers (`emitLasers`, champ `laser`, jamais `light`), flammes (`emitFire`) et confettis (`emitConf`). Les confettis sont opaques : ils vont dans le calque 2, posé après la lumière, sinon ils brillent. Les particules vivent hors de `items` (`clearFX` au début et à la fin du show). Le lancer de rayon est commun : `rayHit`. Sons : table `SFX` (voix continues, `updSfx`) et `sfxBang` (canons), toujours branchés sur `master` pour suivre le bouton Son et l'arrêt du show.
+
 ## 7. Où ajouter quoi
 
 - **Nouvel équipement** → skill `stagecraft-iso-art`.
