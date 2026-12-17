@@ -251,7 +251,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.26.0';
+const VERSION='3.26.1';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -2773,6 +2773,7 @@ function rayHit(sw,tw,own,own2,thru){const dv=[tw[0]-sw[0],tw[1]-sw[1],tw[2]-sw[
 function drawBeams(lights){
  const p=pal(),k=beat.kick,hz=Math.min(1,.15+hazeLevel);
  rayBoxes();
+ const fsOn=scene==='follow'&&lights.some(l=>D[l.t].light==='follow'&&l._on); // une vraie poursuite éclaire l'artiste : les autres projecteurs s'effacent
  lights.forEach((it,i)=>{const{light:L,pw=1,sp=1,warm=0}=D[it.t];const sh=beat.drop?(beat.step>>2):(Math.floor(beat.bar/2)%6===1?Math.floor((T*1.5-(it.x||0)*.3))&1:0);let col=L==='strobe'?'#ffffff':p[(i+sh)%2];
   if(L==='beam')col=mixHex(col,'#c8f4ff',.45);else if(L==='spot')col=mixHex(col,'#ffd9a0',.3);else if(warm&&L==='par')col=mixHex(col,'#ffb766',warm);it._col=col;
   if(scene==='black')return;
@@ -2794,14 +2795,15 @@ function drawBeams(lights){
   const S=P(...sw),Tt=P(...tw),dist=Math.hypot(tw[0]-sw[0],tw[1]-sw[1],tw[2]-sw[2])||1,host=it._host||it,bar=L==='bar'?barGeo(it):null,away=bar?!bar.vis:((tw[0]-sw[0])*SX+(tw[1]-sw[1])*SY+(tw[2]-sw[2])*1.067)/dist<-.35; // away : l'appareil nous tourne le dos, il cache sa propre optique
   const spread={spot:.09,beam:.022,wash:.32,par:.2,bar:.35,sweep:.02,profile:it._mus?.085:.13,follow:30/(dist*32)}[L]*sp;const W=Math.max(2,dist*spread*TW*.5);
   let inten={spot:.5,beam:.85,wash:.26,par:.3,bar:.28,sweep:.5,profile:.42,follow:.62}[L]*(L==='follow'||L==='profile'?1:.65+.55*k)*pw;if(L==='beam'&&beat.drop)inten*=1.3;
-  if(scene==='follow'){if(L==='follow')inten*=1.35;else if(L==='par'||L==='bar'||L==='sweep'||L==='profile')inten*=.25;else inten*=L==='wash'?.55:.5}else if(scene==='auto'&&envId==='tv'){inten*=L==='follow'||L==='profile'?.7:L==='wash'?.38:L==='spot'?.42:.6}else if(scene==='strobe')inten*=1.35;else if(scene==='warm')inten*=.85;
+  if(scene==='follow'){if(L==='follow')inten*=1.35;else if(L==='par'||L==='bar'||L==='sweep'||L==='profile')inten*=.25;else inten*=(L==='wash'?.55:.5)*(fsOn?.45:1)}else if(scene==='auto'&&envId==='tv'){inten*=L==='follow'||L==='profile'?.7:L==='wash'?.38:L==='spot'?.42:.6}else if(scene==='strobe')inten*=1.35;else if(scene==='warm')inten*=.85;
   // PAR au sol (face / contre-jour) : grand halo radial très diffus au lieu d'un cône à bord net
   if(L==='par'&&it.mode!=='hang'){const lv=(.75+.25*k)*(scene==='follow'?.35:1),c=[S[0],S[1]-34],Rr=130;emit(0,[...sw,...sw],[c[0]-85,c[1]-72,c[0]+85,c[1]+72],()=>{const gr=g.createRadialGradient(c[0],c[1],0,c[0],c[1],Rr);gr.addColorStop(0,rgba(col,.22*lv));gr.addColorStop(.4,rgba(col,.1*lv));gr.addColorStop(.75,rgba(col,.03*lv));gr.addColorStop(1,rgba(col,0));g.fillStyle=gr;g.beginPath();g.ellipse(c[0],c[1],Rr,Rr*.85,0,0,7);g.fill();
    const lg=g.createRadialGradient(S[0],S[1],0,S[0],S[1],10);lg.addColorStop(0,rgba('#ffffff',.55*lv));lg.addColorStop(1,rgba(col,0));g.fillStyle=lg;g.beginPath();g.arc(S[0],S[1],10,0,7);g.fill()},host,away);return}
   const dx=Tt[0]-S[0],dy=Tt[1]-S[1],len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len,w0=(L==='sweep'?.9:L==='beam'?1.2:L==='wash'?5:2.5)*(L==='beam'?sp:(FIX[it.t]||{}).k||1);
   const lay=[],cone=(wf,a0,a1)=>lay.push([wf,a0,a1]);
   if(L==='sweep'){cone(2.1,inten*hz*.15,inten*hz*.04);cone(1,inten*hz,inten*hz*.3);cone(.4,inten*hz*.8,inten*hz*.25)}
-  else if(L==='profile'||L==='follow'){cone(1,inten*hz*.6,inten*hz*.3);cone(.93,inten*hz*.25,inten*hz*.12)}
+  else if(L==='follow'){cone(1.12,inten*hz*.16,.5);cone(1,inten*hz*.38,.5);cone(.82,inten*hz*.2,.5);cone(.5,inten*hz*.14,.5)} // bords doux, voir le dégradé plus bas
+  else if(L==='profile'){cone(1,inten*hz*.6,inten*hz*.3);cone(.93,inten*hz*.25,inten*hz*.12)}
   else if(L==='beam'){cone(2.2,inten*hz*.25,inten*hz*.05);cone(1,inten*hz,inten*hz*.35);cone(.35,inten*hz*.8,inten*hz*.3)}
   else if(L==='spot'){cone(1.35,inten*hz*.3,inten*hz*.05);cone(1,inten*hz*.75,inten*hz*.18)}
   else if(L==='wash'){cone(1.2,inten*hz*.45,inten*hz*.08);cone(.8,inten*hz*.35,inten*hz*.1)}
@@ -2811,7 +2813,7 @@ function drawBeams(lights){
   // barre LED : nappe qui part de toute la rangée de LED, parallèle à la barre
   const ba=bar&&(()=>{const o=P(0,0,0),e=P(bar.a[0],bar.a[1],0),v=[e[0]-o[0],e[1]-o[1]],q=(dx*v[0]+dy*v[1])/(v[0]*v[0]+v[1]*v[1]);return{v,g:[dx-v[0]*q,dy-v[1]*q]}})();
   const seg=bar?(u0,u1)=>()=>{for(const[m,w] of [[1.22,.35],[1,.65]]){const gr=g.createLinearGradient(S[0],S[1],S[0]+ba.g[0],S[1]+ba.g[1]),a0=inten*hz*w;gr.addColorStop(0,rgba(col,a0*1.5));gr.addColorStop(.12,rgba(col,a0));gr.addColorStop(.7,rgba(col,a0*.3));gr.addColorStop(1,rgba(col,0));g.fillStyle=gr;g.beginPath();[[u0,1],[u1,1],[u1,-1],[u0,-1]].forEach(([u,d],n)=>{const h=(hl+(bh(u)-hl)*m)*d,X=S[0]+dx*u+ba.v[0]*h,Y=S[1]+dy*u+ba.v[1]*h;n?g.lineTo(X,Y):g.moveTo(X,Y)});g.fill()}}
-   :(u0,u1)=>()=>{for(const[wf,a0,a1] of lay){const gr=g.createLinearGradient(S[0],S[1],Tt[0],Tt[1]);gr.addColorStop(0,rgba(col,a0));if(L==='beam'||L==='sweep'||L==='follow')gr.addColorStop(1,rgba(col,a1));else{gr.addColorStop(.8,rgba(col,a1+(a0-a1)*.2));gr.addColorStop(1,rgba(col,0))}g.fillStyle=gr;g.beginPath();for(const[ox,oy] of fan)[[u0,1],[u1,1],[u1,-1],[u0,-1]].forEach(([u,d],n)=>{const r=(w0+(W-w0)*u)*wf*d,e=1+u*.35,X=S[0]+dx*u+nx*r+ox*e,Y=S[1]+dy*u+ny*r+oy*e;n?g.lineTo(X,Y):g.moveTo(X,Y)});g.fill()}};
+   :(u0,u1)=>()=>{for(const[wf,a0,a1] of lay){const gr=g.createLinearGradient(S[0],S[1],Tt[0],Tt[1]);gr.addColorStop(0,rgba(col,a0));if(L==='follow'){gr.addColorStop(.45,rgba(col,a0*.8));gr.addColorStop(.82,rgba(col,a0*.58));gr.addColorStop(1,rgba(col,0))} /* s'éteint sur l'artiste, sans le voiler */ else if(L==='beam'||L==='sweep')gr.addColorStop(1,rgba(col,a1));else{gr.addColorStop(.8,rgba(col,a1+(a0-a1)*.2));gr.addColorStop(1,rgba(col,0))}g.fillStyle=gr;g.beginPath();for(const[ox,oy] of fan)[[u0,1],[u1,1],[u1,-1],[u0,-1]].forEach(([u,d],n)=>{const r=(w0+(W-w0)*u)*wf*d,e=1+u*.35,X=S[0]+dx*u+nx*r+ox*e,Y=S[1]+dy*u+ny*r+oy*e;n?g.lineTo(X,Y):g.moveTo(X,Y)});g.fill()}};
   let run=0,cur=null,cb=null;const push=u=>{if(cur)(LB.q[0][cur.slot]||(LB.q[0][cur.slot]=[])).push(clipped(cur.clip,cb,seg(run,u)))};
   for(let n=0;n<N;n++){const u0=n/N,u1=(n+1)/N,A=at3(u0),B=at3(u1),r=hw(u1),bb=[S[0]+Math.min(dx*u0,dx*u1)-r,S[1]+Math.min(dy*u0,dy*u1)-r,S[0]+Math.max(dx*u0,dx*u1)+r,S[1]+Math.max(dy*u0,dy*u1)+r];
    const sl=lightSlot([Math.min(A[0],B[0]),Math.min(A[1],B[1]),Math.min(A[2],B[2]),Math.max(A[0],B[0]),Math.max(A[1],B[1]),Math.max(A[2],B[2])],bb,host,away,[...sw,...sw]);lightPut(0,sl.slot,bb);
@@ -2820,8 +2822,9 @@ function drawBeams(lights){
   if(L==='sweep'){const hp=u=>fan.map(([ox,oy])=>[S[0]+dx*u+ox*(1+u*.35),S[1]+dy*u+oy*(1+u*.35)]);
    if(hitVis&&hAx===2){const e=[tw[0]-.4,tw[1]-.4,tw[2],tw[0]+.4,tw[1]+.4,tw[2]];emit(0,e,[Tt[0]-40,Tt[1]-24,Tt[0]+40,Tt[1]+24],()=>{for(const q of hp(1)){g.fillStyle=rgba(col,Math.min(.9,inten*1.1));g.beginPath();g.ellipse(q[0],q[1],W*1.2,W*.6,0,0,7);g.fill();blot(q,W*3,col,inten*.35)}},host)}
    emit(0,[...sw,...sw],[S[0]-36,S[1]-30,S[0]+36,S[1]+30],()=>{for(const q of hp(0)){blot(q,7,col,.8);blot(q,3,'#ffffff',.9)}},host,away);return}
-  if(L==='profile'||L==='follow'){const q0=it._tgt,c=fol?[fol.x,fol.y,fol.z+.004]:it._mus?[q0[0],q0[1],surfH(Math.floor(q0[0]),Math.floor(q0[1]))+.004]:[tw[0],tw[1],tw[2]+.004];
-   if(fol||it._mus||hAx===2&&it.mode==='hang'){const r=fol?.72:it._mus?.7:W/45,q=P(...c),e=[c[0]-r*.6,c[1]-r*.6,c[2],c[0]+r*.6,c[1]+r*.6,c[2]];emit(0,e,[q[0]-r*48,q[1]-r*25,q[0]+r*48,q[1]+r*25],()=>goboPool(c,r,col,Math.min(fol?.4:.6,inten*(fol?.5:it._mus?.6:1.2)),fol||it._mus?null:it.id%3),host)}
+  if(L==='profile'||L==='follow'){const q0=it._tgt,c=it._mus?[q0[0],q0[1],surfH(Math.floor(q0[0]),Math.floor(q0[1]))+.004]:[tw[0],tw[1],tw[2]+.004];
+   if(fol)followPool(fol,tw[0]-sw[0],tw[1]-sw[1],col,Math.min(.34,inten*.4),host);
+   else if(it._mus||hAx===2&&it.mode==='hang'){const r=it._mus?.7:W/45,q=P(...c),e=[c[0]-r*.6,c[1]-r*.6,c[2],c[0]+r*.6,c[1]+r*.6,c[2]];emit(0,e,[q[0]-r*48,q[1]-r*25,q[0]+r*48,q[1]+r*25],()=>goboPool(c,r,col,Math.min(.6,inten*(it._mus?.6:1.2)),it._mus?null:it.id%3),host)}
    else if(hitVis&&hAx!==2)emit(0,[...tw,...tw],[Tt[0]-W,Tt[1]-W,Tt[0]+W,Tt[1]+W],()=>poolOn(tw,hAx,W/45,[[0,rgba(col,.5*inten)],[.92,rgba(col,.45*inten)],[1,rgba(col,0)]],hBox),host);
    const gR=L==='follow'?24:14;emit(0,[...sw,...sw],[S[0]-gR,S[1]-gR,S[0]+gR,S[1]+gR],()=>{blot(S,gR,col,.8);blot(S,gR*.4,'#ffffff',1)},host,away);return}
   if(hitVis){const R=W*(L==='wash'?1.3:1.1),rho=R/45,pf=scene==='follow'?.35:(scene==='auto'&&envId==='tv')?.3:1,e=[...tw,...tw];for(let a=0;a<3;a++)if(a!==hAx){e[a]-=rho*.6;e[a+3]+=rho*.6}
@@ -2981,6 +2984,10 @@ function profileTarget(it,used){const f=F[it.r],cx=it.x+.5,cy=it.y+.5;let bm=nul
 const OVERLOW=o=>!(o.t==='imag'||o.t==='ledwall'||D[o.t].fly); // la poursuite passe au-dessus des barrières, des enceintes et des gens
 const STAGEY=o=>o.t==='mic'||o.t==='drums'||o.t==='keys'||D[o.t].fam==='wedge'; // ce que tient ou entoure l'artiste n'arrête pas la lumière qui le vise
 // tache à bord net, pleine ou en forme de motif (gobo)
+// tache de la poursuite : ovale allongé dans le sens de la lumière, un peu derrière l'artiste, bords doux
+function followPool(m,vx,vy,col,a,host){const l=Math.hypot(vx,vy)||1,ux=vx/l,uy=vy/l,z=m.z+.004,A=1.02,B=.66,c=[m.x+ux*.3,m.y+uy*.3],o=P(c[0],c[1],z),U=P(c[0]+ux*A,c[1]+uy*A,z),V=P(c[0]-uy*B,c[1]+ux*B,z),hx=Math.hypot(U[0]-o[0],V[0]-o[0]),hy=Math.hypot(U[1]-o[1],V[1]-o[1]);
+ emit(0,[c[0]-.6,c[1]-.6,z,c[0]+.6,c[1]+.6,z],[o[0]-hx,o[1]-hy,o[0]+hx,o[1]+hy],()=>{g.save();g.beginPath();for(let i=Math.floor(c[0]-A);i<=c[0]+A;i++)for(let j=Math.floor(c[1]-A);j<=c[1]+A;j++)if(Math.abs(surfH(i,j)-m.z)<.03)[P(i,j,z),P(i+1,j,z),P(i+1,j+1,z),P(i,j+1,z)].forEach((p,n)=>n?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.clip();
+  g.transform(U[0]-o[0],U[1]-o[1],V[0]-o[0],V[1]-o[1],o[0],o[1]);const gr=g.createRadialGradient(0,0,0,0,0,1);gr.addColorStop(0,rgba(col,a));gr.addColorStop(.6,rgba(col,a*.8));gr.addColorStop(.84,rgba(col,a*.4));gr.addColorStop(1,rgba(col,0));g.fillStyle=gr;g.beginPath();g.arc(0,0,1,0,7);g.fill();g.restore()},host)}
 function goboPool(c,rho,col,a,pat){const z=c[2],o=P(...c),U=P(c[0]+1,c[1],z),V=P(c[0],c[1]+1,z);g.save();g.beginPath();for(let i=Math.floor(c[0]-rho);i<=c[0]+rho;i++)for(let j=Math.floor(c[1]-rho);j<=c[1]+rho;j++)if(Math.abs(surfH(i,j)-z)<.03)[P(i,j,z),P(i+1,j,z),P(i+1,j+1,z),P(i,j+1,z)].forEach((p,n)=>n?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.clip();
  g.transform(U[0]-o[0],U[1]-o[1],V[0]-o[0],V[1]-o[1],o[0],o[1]);const disc=(x,y,r)=>{g.moveTo(x+r,y);g.arc(x,y,r,0,7)};
  g.fillStyle=rgba(col,a*(pat==null?.28:.16));g.beginPath();g.arc(0,0,rho*1.05,0,7);g.fill();g.fillStyle=rgba(col,a);g.beginPath();
