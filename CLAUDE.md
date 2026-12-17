@@ -1,0 +1,94 @@
+# CLAUDE.md — Stagecraft Sandbox
+
+Guide de travail pour Claude (Claude Code / VS Code). **À lire avant toute modification.**
+Les skills détaillés sont dans `.claude/skills/` : `stagecraft-release`, `stagecraft-iso-art`, `stagecraft-characters`, `stagecraft-presets`.
+
+## 1. Le projet en bref
+
+- Jeu bac à sable **isométrique 2.5D** : on monte une scène de concert (praticables, ponts alu, son, lumière, vidéo, backline…), puis on lance le **SHOWTIME** (lumières animées, public, musiciens, audio synthétisé).
+- **Un seul fichier de jeu : `index.html`** (≈ 2 400 lignes : HTML + CSS + JS, Canvas 2D). Aucune dépendance, aucun build. Polices Google (Pixelify Sans, Inter) chargées en ligne.
+- PWA : `manifest.webmanifest`, `sw.js` (cache versionné, réseau d'abord), icônes `icon-*.png`.
+- En ligne : https://mattzepolstudio.github.io/Stagecraft-Sandbox/ (GitHub Pages, branche `main`).
+- Le propriétaire joue surtout sur **Google Pixel 10 Pro** (Chrome / PWA plein écran), en **portrait et en paysage**, et envoie des captures d'écran. Il ne code pas lui-même : **réponses en français**, claires et concises.
+
+## 2. Lancer et tester
+
+```bash
+python3 -m http.server 8000        # puis http://localhost:8000
+pip install playwright && playwright install chromium
+python3 tools/tests/smoke.py       # 0 erreur attendue (bureau / portrait / paysage + show)
+python3 tools/tests/angles.py      # 4 angles de caméra + show, 0 erreur
+python3 tools/tests/presets.py     # 4 presets : aucune pièce refusée, aucune alerte, budget > 0
+python3 tools/tests/shot.py --preset club --show --at 10,9,1.5 --zoom 4 --out club.png
+```
+Les erreurs « fonts.googleapis.com » sont normales hors ligne.
+
+API de debug dans la page : `window.__sc = {buildExample, cam, P, put(t,x,y,r), items, stats, env, presets, showing, setT}`.
+⚠️ Les variables `let` du script (`showing`, `envId`…) **ne sont pas visibles** depuis `page.evaluate` : passe par `__sc` (ajoute un getter si besoin). Les `function` globales (`loadPreset`, `presetEstimate`, `openPresets`) le sont.
+⚠️ Le bouton d'accueil `#wEx` ouvre la **galerie de presets** : dans un test, enchaîne `click('#wEx')` puis `evaluate("loadPreset('rock',false)")`.
+
+## 3. Carte de `index.html` (chercher les titres `// =====`)
+
+| Section | Contenu clé |
+|---|---|
+| VERSION / CONSTANTES | `VERSION`, `TW=64,TH=32,ZH=30` (px), `TZ=6` (hauteur des ponts, m), `GW=20,GH=24`, `AUD_Y=12` (début public), `BACK_Y=3`, `START`, `BASE_KW`, **`ENVS` + `setEnv()`** (environnement de salle) |
+| CATALOGUE | `CATS` (catégories), `D` (≈ 55 objets : `n,c,w,d,h,cost,kw,kg,cap,sup,m,rot,paint,light,la,desc`) |
+| OUTILS MATH / DESSIN | caméra 4 angles (`camA`, `rotW`, `setView` → `SX,SY`), `P(x,y,z)`, `poly`, `line`, `sh`, `rgba`, `box`, `FP`/`fquad`/`fcirc` (faces `L R N W T`) |
+| OCCUPATION & RÈGLES | `layerOf`, `rebuild`, **`canPlace`** (modes de pose), `addItem`, `recomputeZ` |
+| SÉLECTION | `computeGhost`, `pickItem`, `ext` (AABB monde), `sbb`, **`computeOrder`** (tri topologique), `sortKey` |
+| STATS | `laLevel`/`soundAt` (couverture), **`computeStats`** (kW, kg, alertes, sécurité, score) |
+| SAUVEGARDE | `snap` (items, câbles, env), `restore`, `changed`, `undo` |
+| PRESETS | `presetRock/Club/Electro/TV`, `PRESETS`, **`presetBuild(id,dry)`**, `presetEstimate` |
+| RENDU DES OBJETS | **`drawItem`** (gros `switch`), `drawDesk`, `drawDeck`, `drawWedge`, `drawTower`, `drawGuitarStack`… |
+| SPRITES SVG | `svgSprite`, `drawSprite` (avant/arrière + miroir, variante `…M`), `buildKit`, `buildMic`, `buildMover`, `buildPar` |
+| LUMIÈRES | `drawClamps`, `moverAim`, `drawMoverHead`, `parGlow`, `ledCell`, `setScene`, `sceneAim` |
+| PERSONNAGES | **`person(x,y,z,o)`**, `buildShowPeople`, `buildCrew`, `bandTargets` |
+| VIDÉO & BROADCAST | **`Rig`** (moteur de pièces 3D), `faceQuad`/`blitQuad`, flux caméra (`drawFeed`, `feedFor`), `drawBcam`, `drawDolly`, `drawShoulder`, `drawDJ`, `drawVidreg` |
+| Petites salles | `drawSpkStand`, `ltFrame`/`drawLowTruss`/`ltTrussLines`/`drawLTClamp` (pont bas porteur) |
+| FX / SHOW | `drawDrape`, `drawSecurity`, `updFX`/`drawFX`, `darkWithFrontLight`, `frontTrussFade`, `spawnHaze`/`drawHaze`, `aimLights`, **`drawBeams`** |
+| AUDIO | synthé WebAudio (`startAudio`, `playStep`, `updateBeat` → `beat.kick/bar/step/drop`) |
+| RENDU PRINCIPAL | `drawVenue` (sol/murs par environnement), `drawCables`, `render`, `frame` |
+| UI / ENTRÉES | HUD, panneau d'inventaire, `openPresets`/`loadPreset`, `fit`, gestes tactiles, plein écran |
+
+## 4. Modèle de données
+
+- `items[]` : `{id,t,x,y,r,z,mode}`. `x,y` = case de la grille (coin), `r` = 0..3 (`F[r]` = vecteur « avant »), `z` = hauteur de pose (m), `mode` = `'hang'` ou `'surf'`.
+- `cables[]` : `{a,b,type:'power'|'snake'|'sdi',cost}`.
+- **Calques** (`layerOf`) : `deck, riser, cov (passe-câbles), obj, air (ponts), hoist, hang, drape`. Une case peut contenir un objet par calque.
+- **Modes de pose** (`D.m`) : `deck`, `riser`, `ground` (sol uniquement), `surface` (sol ou dessus de praticable, via `surfH`), `truss`, `hoist`, `hang` (sous un pont), `both` (accroché si possible, sinon posé).
+- Accroche : sous un **pont alu** (`air`, hauteur `TZ`) ou sous un **pont bas sur pieds** (`lowtruss`, hauteur `lt.z+LT_HB-LT_DROP`). **Interdit au-dessus d'une tour.** Hauteur d'un objet accroché : `z = support − d.h` → ses crochets sont à `z + d.h`.
+- **Environnement** (`ENVS`, `envId`, `envBudget`, `envKw`) : sol, murs, `room` (limites de salle pour la pose, le public, la couverture), palette, public (`crowd:'sides'`). Sauvegardé dans `snap()`.
+
+## 5. Conventions
+
+- **Tout en français** : interface, descriptions, toasts, commits, réponses.
+- **Chaque publication** : `const VERSION='x.y.z'` dans `index.html` **et** `const CACHE='stagecraft-vx.y.z'` dans `sw.js` (sinon le téléphone garde l'ancienne version). x.y.0 = fonctionnalité, x.y.z = correctif. Commit : `vX.Y.Z : résumé en français`. Voir le skill `stagecraft-release`.
+- Style graphique **vectoriel isométrique fin** : contour sombre ~1 px (`#0b0d10` / `#12161f`), ombres portées douces au sol, acier `#90a4ae`, anthracite `#263238`, alu `#cfd6de`, UI bleu-gris sombre + jaune doré `#ffcf3f`. **Pas de pixel art** (essayé en v2.0, refusé).
+- Nombres en `fr-FR` (`fmt()`), unités : `47 944 €`, `37,1 kW`, `1 840 kg`.
+- Mobile d'abord : vérifier portrait (412×860) **et** paysage (915×412).
+
+## 6. Leçons apprises — erreurs à ne pas refaire
+
+1. **Gauche / droite d'un personnage** : la main gauche d'un musicien qui regarde vers `(fx,fy)` est du côté monde `(fy,-fx)`. Projette-la avec `P()` pour connaître son côté à l'écran. **Ne jamais utiliser le côté écran « vers lequel il est tourné »** (bug « tous les musiciens sont gauchers »).
+2. **Sprites en miroir = chiralité inversée** : `drawSprite` retourne l'image pour certains angles. Un objet asymétrique (batterie) a besoin d'une variante `…M` construite avec la géométrie inversée.
+3. **Bras en IK** : coude toujours vers l'extérieur (`arm()` choisit automatiquement), `{low:1}` quand la main est haute (micro, manche). **Chaque épaule écran vise la cible située de son côté écran** (trier les cibles par x), sinon les bras se croisent en X. Pour un personnage qui pivote, calcule les bras en **3D avec `Rig`** (cadreur épaule).
+4. **Texte sur une face iso** : jamais de `fillText` à plat à l'écran. Projette-le sur la face avec `faceQuad(get)` + `g.transform(...)` (correction miroir incluse). Voir le logo de la cabine DJ et le libellé CO2.
+5. **Tri de profondeur** : `computeOrder` compare des AABB. Quand des volumes s'imbriquent (projecteur sous un pont bas, objet dans une tour), ajoute une **règle explicite** dans `computeOrder` ou dessine en **deux passes** (`ltTrussLines('back')` → projecteurs → `'front'`). Dans un objet composé, utilise `Rig` avec des pièces dont les AABB ne se chevauchent pas (sépare-les en z de quelques mm).
+6. **Rien ne doit traverser** : vérifie mâts, pieds, crochets et diagonales en gros plan (zoom 8 à 12) **sous les 4 angles**.
+7. **Ne jamais redessiner un calque par-dessus tout** (ex. mur LED après le noir du show) : ça écrase ce qui est devant (le batteur avait disparu). Perce plutôt le noir (`destination-out` dans `darkWithFrontLight`).
+8. **Transparences cumulées** : des dizaines de particules semi-transparentes saturent en blanc. Dessine-les dans un **calque hors écran** posé avec une **opacité plafonnée** (`drawHaze` : 42 % max).
+9. **Faisceaux** : lancer de rayon sur les AABB (`drawBeams`). Les sources cachées ne brillent pas (`hidden`). Une source « virtuelle » doit pointer vers son objet hôte (`_host`).
+10. **Perception iso** : un objet haut paraît « derrière » sa base. Si l'utilisateur dit « la sélection est décalée », vérifie la géométrie, puis **montre l'emprise réelle** (pieds, colonnes) plutôt qu'un grand rectangle.
+11. **Presets** : chaque `put()` doit réussir (`presetBuild` non-dry logue `preset …` en console), `stats.warn` doit être vide, budget restant > 0, kW ≤ 70 % de la capacité. Utilise `tools/tests/presets.py`.
+12. **Accrocher** : jamais sur un pont posé sur une tour (règle dans `canPlace`). Line arrays : toujours avec un **moteur** (`hoist`) sur la case. Écrans lourds : ajouter des moteurs si la charge dépasse 50 %.
+13. **Patchs par script Python** : remplacer une ancre exacte en vérifiant `s.count(ancre)==1`. Attention à l'indentation de l'ancre et aux guillemets (chaînes `r"""…"""`). Un `assert` qui échoue n'écrit rien : relancer après correction.
+14. **Performance mobile** : pas de `createRadialGradient` par particule (sprite mis en cache, `puffSprite`). Flux vidéo rendus une fois par image (`renderFeeds`).
+15. **Toujours vérifier avec des captures** avant d'annoncer « corrigé » : edit + show, 4 angles, mobile portrait/paysage. Les retours de l'utilisateur sont visuels.
+16. Le cache du service worker garde l'ancienne version tant que `CACHE` n'a pas changé. Le numéro de version affiché sert à vérifier.
+
+## 7. Où ajouter quoi
+
+- **Nouvel équipement** → skill `stagecraft-iso-art`.
+- **Personnage / rôle / pose** → skill `stagecraft-characters`.
+- **Scène prête / environnement de salle** → skill `stagecraft-presets`.
+- **Publier** → skill `stagecraft-release`.

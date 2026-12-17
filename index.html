@@ -212,7 +212,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.10.3';
+const VERSION='3.10.4';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -571,7 +571,7 @@ function cableTap(it){
  pushUndo();cables.push({a:a.id,b:b.id,type:tool,cost});cableStart=null;changed();toast(`${D[tool].n} tiré : ${len.toFixed(0)} m, ${cost} €`);
 }
 
-// ================= SCÈNE D'EXEMPLE =================
+// ================= SCÈNES PRÊTES (PRESETS) =================
 function presetRock(put,C){
  for(let y=4;y<=9;y++)for(let x=4;x<=14;x+=2)put('deck',x,y);
  put('riser',9,5);
@@ -1515,7 +1515,6 @@ function sceneAim(it,i,cx,cy,hang,t){const s=scene==='auto'&&envId==='tv'?'studi
  if(s==='strobe')return[SC[0]+(cx-SC[0])*1.6+Math.sin(t*4+i),AUD_Y+2+Math.cos(t*3+i)*2,null];
  return null}
 
-// ================= PERSONNAGES =================
 // ================= PERSONNAGES (musiciens & public) : style vectoriel illustré =================
 const OLP='#12161f';
 const HAIRSTYLES=['short','long','mohawk','afro','beanie','pony','buzz','rocker'];
@@ -1897,10 +1896,9 @@ function drawSpkStand(it){const f=F[it.r],R=Rig(it.x+.5,it.y+.5,it.z,f),OL='#0b0
   const w=R.S(q,.5,.36),t=R.S(q,.5,.8);g.fillStyle='#22262c';g.beginPath();g.ellipse(w[0],w[1],4.6,4.6,0,0,7);g.fill();g.strokeStyle='#4a5260';g.lineWidth=.7;g.stroke();const ex=showing?beat.kick*.6:0;g.fillStyle='#3a3f47';g.beginPath();g.ellipse(w[0],w[1],1.6+ex,1.6+ex,0,0,7);g.fill();
   g.fillStyle='#2a2e35';g.beginPath();g.ellipse(t[0],t[1],2,1.4,0,0,7);g.fill();g.strokeStyle='#59626e';g.stroke();const l=R.S(q,.85,.93);g.fillStyle=showing?'#4cd36b':'#1d3b22';g.fillRect(l[0]-.7,l[1]-.7,1.4,1.4)}});
  R.flush()}
-// ---- pont bas sur pieds avec 4 PAR LED
+// ---- pont bas sur pieds : structure porteuse (les projecteurs s'y accrochent comme sous un pont alu)
 const LT_A=[-1.5,-.5,.5,1.5],LT_S=1.9,LT_R=.36,LT_HB=2.48,LT_DROP=.1;
 function ltFrame(it){const f=F[it.r],sd=[-f[1],f[0]],cx=it.x+fw(it)/2,cy=it.y+fd(it)/2;return{f,sd,cx,cy,W:(a,b,c)=>[cx+sd[0]*a+f[0]*b,cy+sd[1]*a+f[1]*b,it.z+c]}}
-function ltCans(it){const{W}=ltFrame(it);return LT_A.map((a,k)=>{const src=W(a,.1,LT_HB-.42+.15),tg=W(a*1.15,3.2+Math.sin(T*.5+k*1.7)*.4,0);tg[2]=surfH(Math.floor(tg[0]),Math.floor(tg[1]));return{...it,t:'par',mode:'hang',id:it.id*100+k,_host:it,_src:src,_tgt:tg}})}
 function drawLowTruss(it){const{f}=ltFrame(it),R=Rig(it.x+fw(it)/2,it.y+fd(it)/2,it.z,f),OL='#0b0d10',SP=(a,b,c)=>P(...R.Lw(a,b,c)),HB=LT_HB,HT=HB+.24,L=1.98,ST='#263238';
  for(const s2 of [-1,1]){const a=s2*LT_S,inw=-s2; // pieds : vers l'intérieur, vers l'avant et vers l'arrière (axes de la grille)
   const feet=[[inw,0],[0,1],[0,-1]],Lf=LT_R;
@@ -2395,7 +2393,7 @@ let saved=null;try{saved=localStorage.getItem('stagecraft-auto')}catch(e){}
 if(saved&&JSON.parse(saved).items?.length){restore(saved);$('wCont').style.display='';}else changed(false);
 fit();open('mWelcome');
 document.fonts&&document.fonts.ready.then(()=>{for(const k in thumbs)delete thumbs[k];renderItems()});
-window.__sc={buildExample,cam,P,put:(t,x,y,r)=>{const c=canPlace(t,x,y,r);if(c.ok){addItem(c,1);changed()}return c.ok},get items(){return items},get stats(){return stats},get env(){return{id:envId,budget:envBudget,kw:envKw}},setT:v=>T=v};
+window.__sc={buildExample,cam,P,put:(t,x,y,r)=>{const c=canPlace(t,x,y,r);if(c.ok){addItem(c,1);changed()}return c.ok},get items(){return items},get stats(){return stats},get env(){return{id:envId,budget:envBudget,kw:envKw}},get presets(){return PRESETS.map(p=>p.id)},get showing(){return showing},setT:v=>T=v};
 requestAnimationFrame(frame);
 }
 </script>

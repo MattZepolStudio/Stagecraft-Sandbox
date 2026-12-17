@@ -1,0 +1,62 @@
+# Journal des versions
+
+Une ligne par version publiée (la plus récente en haut). Format des commits : `vX.Y.Z : résumé`.
+
+- **v3.10.4** : documentation pour Claude Code (CLAUDE.md, 4 skills, tests Playwright portables, CHANGELOG), nettoyage du code mort
+- **v3.10.3** : brume diffuse (bouffées plus rares et plus larges qui s'étalent) + calque de brume à opacité plafonnée : plus de zones blanches opaques
+- **v3.10.2** : projecteurs abaissés sous le tube inférieur du pont bas + poutre dessinée en deux passes (arrière → projecteurs → tube avant et traverses)
+- **v3.10.1** : pont bas — embases acier à pieds plats alignés sur la grille, patins, colonne télescopique droite, platine en U sous les tubes ; lyres réduites de 25 %, projecteurs orientés dans l'axe du pont, colliers sur les tubes inférieurs
+- **v3.10.0** : pont bas sur pieds = vraie structure porteuse (projecteurs accrochables librement, charge 100 kg dans la jauge), pieds de levage pro (trépied haubané, patins, treuil, fourche en U sous le pont), PAR du Club en objets indépendants
+- **v3.9.1** : pont bas sur pieds — sélection sur l'emprise des deux trépieds, vrais PAR LED avec crochets, pieds entièrement sur le praticable, poids hors charge des ponts
+- **v3.9.0** : presets refondus avec environnements propres (sol, murs, salle, palette, budget, kW, public) : Club parquet/brique, Rock arena, Électro scène en T + catwalk, Studio TV ; praticable bas, enceinte sur pied, pont bas à 4 PAR
+- **v3.8.5** : plus de bras croisés (DJ, claviériste, techniciens) : chaque bras vise la cible de son côté
+- **v3.8.4** : DJ collé à sa cabine, derrière la table de mixage, mains sur les platines
+- **v3.8.3** : libellé CO2 discret plaqué sur la face (isométrique) + tuyau qui ne passe plus devant le boîtier
+- **v3.8.2** : logo STAGECRAFT de la cabine DJ plaqué sur la face avant (perspective isométrique)
+- **v3.8.1** : line arrays et écrans IMAG décrochés des tours (presets Électro, Club, Rock) + interdiction d'accrocher un équipement au-dessus d'une tour
+- **v3.8.0** : galerie de scènes prêtes (Rock, Club, Électro/DJ, Captation TV) avec budget/kW estimés, Charger & éditer / Lancer SHOWTIME ; cabine DJ + DJ animé
+- **v3.7.3** : caméra épaule dessinée derrière la tête vue de face (seuls l'objectif et les mains passent devant)
+- **v3.7.2** : bras du cadreur épaule calculés en 3D (plus de bascule ni de croisement quand il pivote)
+- **v3.7.1** : caméra épaule en liaison HF sans fil (émetteur + antennes, ondes en Showtime), plus besoin de câble SDI
+- **v3.7.0** : cadreur caméra épaule (caméra ENG 3D, micro-casque, casquette, câble SDI, cadrage animé)
+- **v3.6.1** : caméra sur rail redessinée (tubes alu, chariot à galets, colonne télescopique, caméra broadcast détaillée)
+- **v3.6.0** : pôle Vidéo & Broadcast (écrans IMAG, caméra broadcast + cadreur, caméra sur rail, régie vidéo multi-view, câble SDI), mode Caméras live sur le mur LED, bonus de visibilité
+- **v3.5.0** : pupitre DMX en Showtime (Chaud, Électro, Poursuite, Climax, Blackout), étincelles froides, jets de CO2, pendrillons, agents de sécurité, halos de face diffus
+- **v3.4.0** : équipe technique en Showtime (ingé façade, pupitreur lumière, ingé retours, roadie)
+- **v3.3.4** : bouton de rotation de caméra dans la barre du Showtime
+- **v3.3.3** : perche des pieds de micro orientée vers le musicien, chanteur placé face au micro (capsule à la bouche)
+- **v3.3.2** : coudes plus naturels (main du manche des guitaristes, bras du micro des chanteurs)
+- **v3.3.1** : musiciens droitiers (guitare/basse, batterie montée en droitier, micro main droite), batterie correcte sous tous les angles
+- **v3.3.0** : musiciens et public redessinés (contours, coiffures, poses articulées, instruments en main), lumière de face, pont avant translucide devant les musiciens
+- **v3.2.0** : régies façade / retours / console DMX refaites en vraie 3D (table alu, flight-case, châssis incliné, faders, écrans animés, rack HF, lampe col-de-cygne)
+- **v3.1.0** : mur LED animé (mire / égaliseur / ondes / drop), volutes de fumée avec jets au rythme, subs qui pompent, VU-mètre dB animé, nouvelles chorégraphies des lyres
+- **v3.0.2** : les faisceaux s'arrêtent sur le premier objet touché (plus de lumière à travers les amplis)
+- **v3.0.1** : les sources lumineuses cachées derrière un objet ne brillent plus à travers
+- **v3.0.0** : lyres articulées (pan/tilt animés), veille en montage, faisceaux volumétriques depuis l'optique
+- **v2.9.0** : projecteurs en sprites SVG (lyres Spot/Beam/Wash, PAR LED), crochets sur le pont, ombres douces
+- **v2.8.0** : backline illustré (clavier double X en sprite SVG, pédales, micro trépied + câble, stands en A, ombres sous les supports)
+- **v2.7.0** : sprites SVG haute précision (batterie, micro, guitare, basse) chargés via new Image()
+- **v2.6.0** : backline 3D (batterie en volumes, cymbales bronze, pieds chromés, micro, guitare/basse sur stand, clavier en X) + ombres douces
+- **v2.5.1** : retour de scène coaxial réaliste (profil 35°, pan coupé, grille perforée, poignées, Speakon)
+- **v2.5.0** : caméra isométrique orientable sur 4 angles (projection, faces, tri, murs, foule), bouton + Q/E
+- **v2.4.4** : tête centrée sur le dessus du baffle pan coupé, façade sans liseré blanc
+- **v2.4.3** : logo blanc incliné sur la tête d'ampli
+- **v2.4.2** : plus de liseré blanc sur la tête d'ampli
+- **v2.4.1** : amplis épurés (sans coins ni liserés dorés, logo unique incliné, bandes acier)
+- **v2.4.0** : stack guitare affiné (tête compacte, bandeau doré fin, liseré 1px, petits logos inclinés)
+- **v2.3.9** : demi-stack guitare (baffle 4x12 incliné, tête toile noire + bandeau doré)
+- **v2.3.8** : stack guitare style tête à lampes britannique (tolex, passepoil, toile tressée, panneau doré)
+- **v2.3.7** : rotation réelle des amplis, caissons, racks, armoire, machines, strobe, régies, mur LED et batterie
+- **v2.3.6** : tours/barrières/groupe s'aimantent au sol autour de la scène, tour sous un pont existant
+- **v2.3.5** : équipements posables sur la scène, aperçu qui ne saute plus derrière la scène
+- **v2.3.4** : fix suppression/annulation qui effaçait des praticables portant des objets
+- **v2.3.3** : ponts alu harmonisés avec la tour (section 0,4 m, ajourés, nœuds propres)
+- **v2.3.2** : tour alu en truss carré ajouré (membrures, cadres, croisillons, embase boulonnée)
+- **v2.3.1** : aperçu en volume bleu pointillé, flash de pose, bulle Poser au-dessus
+- **v2.3.0** : placement au doigt avec aperçu (glisser au-dessus du doigt, bouton Poser ici, enchaînement), praticables plus visibles, zoom portrait
+- **v2.2.0** : bouton main (ranger l'outil), rotation/suppression en direct du dernier objet posé
+- **v2.1.0** : retour au rendu vectoriel lisse HD, matériaux propres, goulotte continue sous les barrières
+- **v2.0.0** : rendu pixel art (sprite factory, contours, tramage, textures, ombres portées, halos, vignettage) + rack d'amplis
+- **v1.6.0** : retours biseautés orientés vers les musiciens, goulotte de passe-câbles continue, câbles routés dessous
+- **v1.5.0** : numéro de version affiché + rechargement auto quand une mise à jour arrive
+- Versions antérieures à 1.5 : prototype (grille, catalogue, budget, sauvegarde).
