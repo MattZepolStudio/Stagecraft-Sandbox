@@ -212,7 +212,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.10.1';
+const VERSION='3.10.2';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -368,7 +368,7 @@ function canPlace(t,x,y,r,ignore,support){ // support=true : on vérifie seuleme
  else if(m==='surface'){if(!free('obj'))return{ok:0,why:'Emplacement occupé'};const hs=tiles.map(([a,b])=>surfH(a,b));if(hs.some(v=>v!==hs[0]))return{ok:0,why:'Surface non plane'};z=hs[0]}
  else if(m==='truss'){if(!free('air'))return{ok:0,why:'Déjà un pont ici'};z=TZ}
  else if(m==='hoist'){if(!all('air'))return{ok:0,why:"Un moteur s'accroche sur un pont alu"};if(!free('hoist'))return{ok:0,why:'Déjà un moteur ici'};z=TZ+.45}
- else if(m==='hang'){const HL=t==='drape'?'drape':'hang';if(!all('air')&&!onLT)return{ok:0,why:"S'accroche sous un pont alu"};if(t!=='drape'&&!support&&!onLT&&tiles.some(([a,b])=>{const o=at('obj',a,b);return o&&o.t==='tower'}))return{ok:0,why:'Une tour alu est dessous : accroche à côté'};if(!free(HL))return{ok:0,why:'Déjà accroché ici'};z=onLT?lt0.z+LT_HB-d.h:TZ-d.h}
+ else if(m==='hang'){const HL=t==='drape'?'drape':'hang';if(!all('air')&&!onLT)return{ok:0,why:"S'accroche sous un pont alu"};if(t!=='drape'&&!support&&!onLT&&tiles.some(([a,b])=>{const o=at('obj',a,b);return o&&o.t==='tower'}))return{ok:0,why:'Une tour alu est dessous : accroche à côté'};if(!free(HL))return{ok:0,why:'Déjà accroché ici'};z=onLT?lt0.z+LT_HB-LT_DROP-d.h:TZ-d.h}
  if(onLT&&mode==='hang'&&d.rot)r=lt0.r;
  return{ok:1,x,y,r,z,mode,t};
 }
@@ -1898,7 +1898,7 @@ function drawSpkStand(it){const f=F[it.r],R=Rig(it.x+.5,it.y+.5,it.z,f),OL='#0b0
   g.fillStyle='#2a2e35';g.beginPath();g.ellipse(t[0],t[1],2,1.4,0,0,7);g.fill();g.strokeStyle='#59626e';g.stroke();const l=R.S(q,.85,.93);g.fillStyle=showing?'#4cd36b':'#1d3b22';g.fillRect(l[0]-.7,l[1]-.7,1.4,1.4)}});
  R.flush()}
 // ---- pont bas sur pieds avec 4 PAR LED
-const LT_A=[-1.5,-.5,.5,1.5],LT_S=1.9,LT_R=.36,LT_HB=2.48;
+const LT_A=[-1.5,-.5,.5,1.5],LT_S=1.9,LT_R=.36,LT_HB=2.48,LT_DROP=.1;
 function ltFrame(it){const f=F[it.r],sd=[-f[1],f[0]],cx=it.x+fw(it)/2,cy=it.y+fd(it)/2;return{f,sd,cx,cy,W:(a,b,c)=>[cx+sd[0]*a+f[0]*b,cy+sd[1]*a+f[1]*b,it.z+c]}}
 function ltCans(it){const{W}=ltFrame(it);return LT_A.map((a,k)=>{const src=W(a,.1,LT_HB-.42+.15),tg=W(a*1.15,3.2+Math.sin(T*.5+k*1.7)*.4,0);tg[2]=surfH(Math.floor(tg[0]),Math.floor(tg[1]));return{...it,t:'par',mode:'hang',id:it.id*100+k,_host:it,_src:src,_tgt:tg}})}
 function drawLowTruss(it){const{f}=ltFrame(it),R=Rig(it.x+fw(it)/2,it.y+fd(it)/2,it.z,f),OL='#0b0d10',SP=(a,b,c)=>P(...R.Lw(a,b,c)),HB=LT_HB,HT=HB+.24,L=1.98,ST='#263238';
@@ -1921,15 +1921,23 @@ function drawLowTruss(it){const{f}=ltFrame(it),R=Rig(it.x+fw(it)/2,it.y+fd(it)/2
   R.box(a-.08,a+.08,-.15,.15,HB-.07,HB-.045,'#16191d',{top:'#262b31'});
   for(const sb of [-1,1])R.box(a-.08,a+.08,sb*.15-(sb>0?.025:0),sb*.15+(sb<0?.025:0),HB-.045,HB-.013,'#16191d',{top:'#262b31'})}
  // poutre alu triangulée (nœuds décalés : les crochets tombent entre deux diagonales)
- R.custom([[-L,-.13,HB-.012],[L,.13,HT+.02]],()=>{const ch=[[-.11,HB],[.11,HB],[0,HT]];g.lineCap='round';
-  for(const[b,c] of ch){line(SP(-L,b,c),SP(L,b,c),OL,2.6);line(SP(-L,b,c),SP(L,b,c),'#cfd6de',1.5)}
-  for(let k=0;;k++){const a=-1.875+k*.25,a2=a+.25;if(a2>L)break;const b=k%2?.11:-.11;for(const[p1,p2] of [[[a,b,HB],[a2,0,HT]],[[a,-.11,HB],[a,.11,HB]],[[a2,0,HT],[a2,-b,HB]]])line(SP(...p1),SP(...p2),'#9aa4ae',.8)}
-  for(const a of [-L,L])line(SP(a,-.11,HB),SP(a,0,HT),'#cfd6de',1.2),line(SP(a,.11,HB),SP(a,0,HT),'#cfd6de',1.2);g.lineCap='butt'});
- R.flush()}
+ R.custom([[-L,-.13,HB-.012],[L,.13,HT+.02]],()=>ltTrussLines(it,'back'));
+ R.flush();if(THUMB||!items.some(h=>h.mode==='hang'&&ltOf(h)===it))ltTrussLines(it,'front')}
+// lignes de la poutre : 'back' = tube supérieur + côté éloigné ; 'front' = tube inférieur proche, ses diagonales et les traverses
+function ltTrussLines(lt,part){const{f,W}=ltFrame(lt),SP=(a,b,c)=>P(...W(a,b,c)),HB=LT_HB,HT=HB+.24,L=1.98,OL='#0b0d10',bn=(f[0]*SX+f[1]*SY)>0?.11:-.11,fr=part==='front';g.lineCap='round';
+ const chord=(b,c)=>{line(SP(-L,b,c),SP(L,b,c),OL,2.6);line(SP(-L,b,c),SP(L,b,c),'#cfd6de',1.5)};
+ if(!fr){chord(0,HT);chord(-bn,HB)}else chord(bn,HB);
+ for(let k=0;;k++){const a=-1.875+k*.25,a2=a+.25;if(a2>L)break;const b=k%2?.11:-.11;
+  if((b===bn)===fr)line(SP(a,b,HB),SP(a2,0,HT),'#9aa4ae',.8);
+  if((-b===bn)===fr)line(SP(a2,0,HT),SP(a2,-b,HB),'#9aa4ae',.8);
+  if(fr)line(SP(a,-.11,HB),SP(a,.11,HB),'#9aa4ae',.8)}
+ for(const a of [-L,L])for(const b of [-.11,.11])if((b===bn)===fr)line(SP(a,b,HB),SP(a,0,HT),'#cfd6de',1.2);
+ g.lineCap='butt'}
+
 // crochets d'un projecteur sur le pont bas : deux colliers sur les tubes inférieurs + traverse
 function drawLTClamp(lt,x,y){const{f,sd,cx,cy,W}=ltFrame(lt),a=(x+.5-cx)*sd[0]+(y+.5-cy)*sd[1],HB=LT_HB,OL='#0b0d10';
- for(const b of [-.11,.11]){const c=P(...W(a,b,HB)),s1=P(...W(a,b,HB-.075));g.strokeStyle=OL;g.lineWidth=2.4;g.beginPath();g.ellipse(c[0],c[1],2.2,2.6,0,0,7);g.stroke();g.strokeStyle='#90a4ae';g.lineWidth=1.2;g.stroke();line(c,s1,OL,2.4);line(c,s1,'#90a4ae',1.2)}
- const l=P(...W(a,-.11,HB-.075)),r=P(...W(a,.11,HB-.075));line(l,r,OL,3);line(l,r,'#5d6a73',1.8)}
+ for(const b of [-.11,.11]){const c=P(...W(a,b,HB)),s1=P(...W(a,b,HB-LT_DROP));g.strokeStyle=OL;g.lineWidth=2.4;g.beginPath();g.ellipse(c[0],c[1],2.2,2.6,0,0,7);g.stroke();g.strokeStyle='#90a4ae';g.lineWidth=1.2;g.stroke();line(c,s1,OL,2.4);line(c,s1,'#90a4ae',1.2)}
+ const l=P(...W(a,-.11,HB-LT_DROP)),r=P(...W(a,.11,HB-LT_DROP));line(l,r,OL,3);line(l,r,'#5d6a73',1.8)}
 // ---- pendrillon : tissu noir mat plissé, rendu translucide s'il masque la scène
 function drapeFade(it){const c=stageCenter(),k=SX*(it.x+.5-c[0])+SY*(it.y+.5-c[1]);return k>2.5}
 function drawDrape(it){const f=F[it.r],ev=it.r%2===0,z=it.z,h=TZ-z,sw=showing?Math.sin(T*1.3+it.x*.7+it.y*.5)*.012:0;
@@ -2207,7 +2215,8 @@ function render(){
  dr.sort((a,b)=>a.k-b.k);
  const suf=new Array(order.length+1);suf[order.length]=1e9;for(let i=order.length-1;i>=0;i--)suf[i]=Math.min(suf[i+1],sortKey(order[i]));
  const fadeT=frontTrussFade();
- let pi=0;for(let i=0;i<order.length;i++){while(pi<dr.length&&dr[pi].k<suf[i])dr[pi++].f();const oi=order[i];dropShadow(oi);if(fadeT.has(oi)){g.globalAlpha=.35;drawItem(oi);g.globalAlpha=1}else drawItem(oi)}while(pi<dr.length)dr[pi++].f();
+ const ltAfter=new Map();{const last=new Map();for(const o of order)if(o.mode==='hang'){const l=ltOf(o);if(l)last.set(l,o)}for(const[l,o] of last)ltAfter.set(o,l)}
+ let pi=0;for(let i=0;i<order.length;i++){while(pi<dr.length&&dr[pi].k<suf[i])dr[pi++].f();const oi=order[i];dropShadow(oi);if(fadeT.has(oi)){g.globalAlpha=.35;drawItem(oi);g.globalAlpha=1}else drawItem(oi);{const l=ltAfter.get(oi);if(l)ltTrussLines(l,'front')}}while(pi<dr.length)dr[pi++].f();
  drawHaze();
  if(showing){darkWithFrontLight(LW,LH);
   drawBeams(lights);drawFX();
