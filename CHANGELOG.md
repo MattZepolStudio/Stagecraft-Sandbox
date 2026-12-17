@@ -2,6 +2,7 @@
 
 Une ligne par version publiée (la plus récente en haut). Format des commits : `vX.Y.Z : résumé`.
 
+- **v3.16.0** : girafes caméra de 4 m et 6 m (catégorie Vidéo) : chariot à roues, contrepoids, cadreur et caméra au bout du bras, qui balaie et monte au-dessus du public pendant le show ; le balayage s'arrête avant les obstacles ; une girafe dans la scène Plateau TV
 - **v3.15.1** : le premier rang ne monte que sur les barrières qui protègent la scène (plus sur celles qui entourent une régie ou une zone fermée) ; plus de public à l'intérieur de l'enclos d'une régie
 - **v3.15.0** : crash barrières d'angle automatiques (une barrière posée dans un coin, entre deux lignes, devient une pièce d'angle sortante ou rentrante), une zone fermée par des barrières reste vide de public ; le premier rang du public monte sur le plancher des crash barrières, contre la grille, mains sur la lisse ou bras en l'air
 - **v3.14.0** : crash barrières refaites en volume d'après un vrai modèle (plancher en tôle larmée côté public, grille, lisse ronde, marchepied et jambes de force côté scène, module surélevé au-dessus des passe-câbles)

@@ -60,6 +60,8 @@ blitQuad(canvas,TL,TR,BL,grid);                // pour une image (écrans, flux 
 
 `ext(it)` donne l'AABB monde (à surcharger pour les objets fins décalés, comme les pendrillons). Si deux objets s'imbriquent, ajoute une règle dans `computeOrder` (voir pont bas et ses projecteurs), ou dessine une partie après coup dans la boucle de `render`.
 
+**Objet qui survole ses voisins** (girafes caméra) : `ext` ne couvre que la base ; la partie haute est découpée en tronçons `{_arm:objet,k,e}` ajoutés dans `computeOrder`, avec une boîte qui couvre tout le mouvement. Dessiner une entrée de `order` avec `drawOne`, et utiliser `drawnBox(it)` pour le rectangle écran complet (sélection, contour, miniature).
+
 ## 7. Crash barrières
 
 - **Sens** : `F[it.r]` pointe vers le **public**. Plancher côté public (+b), marchepied et jambes de force côté scène (-b). Au-dessus d'un passe-câbles, la barrière est surélevée (`up`).

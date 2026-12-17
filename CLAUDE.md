@@ -44,7 +44,7 @@ API de debug dans la page : `window.__sc = {buildExample, cam, P, put(t,x,y,r), 
 | SPRITES SVG | `svgSprite`, `drawSprite` (avant/arrière + miroir, variante `…M`), `buildKit`, `buildMic` |
 | LUMIÈRES | `solidBox`/`solidTurn` (solides orientés), `FIX` + `drawFixture` (Spot, Beam, Wash, PAR), `mountOf`/`drawMount`/`drawCollar` (accroche), `moverAim`, `drawLens`, `ledCell`, `setScene`, `sceneAim` |
 | PERSONNAGES | **`person(x,y,z,o)`**, `buildShowPeople`, `buildCrew`, `bandTargets` |
-| VIDÉO & BROADCAST | **`Rig`** (moteur de pièces 3D), `faceQuad`/`blitQuad`, flux caméra (`drawFeed`, `feedFor`), `drawBcam`, `drawDolly`, `drawShoulder`, `drawDJ`, `drawVidreg` |
+| VIDÉO & BROADCAST | **`Rig`** (moteur de pièces 3D), `faceQuad`/`blitQuad`, flux caméra (`drawFeed`, `feedFor`), `drawBcam`, `drawDolly`, `drawShoulder`, **`drawJib`** (girafes : `jibPose`, `jibLim`, `drawJibBase`, `drawJibSeg`, `drawJibHead`), `drawDJ`, `drawVidreg` |
 | Petites salles, barrières | `drawBarrier` / `barCorner` + `drawBarCorner` (crash barrière, angle automatique selon les voisines), `drawSpkStand`, `ltFrame`/`drawLowTruss`/`ltTrussLines` (pont bas porteur) |
 | FX / SHOW | `drawDrape`, `drawSecurity`, `updFX`/`emitFX`, **`drawLights`** (`emit`, `lightFlush`), `emitFrontLight`, `frontTrussFade`, `spawnHaze`/`drawHaze`, `aimLights`, **`drawBeams`** |
 | AUDIO | synthé WebAudio (`startAudio`, `playStep`, `updateBeat` → `beat.kick/bar/step/drop`) |
@@ -92,6 +92,8 @@ API de debug dans la page : `window.__sc = {buildExample, cam, P, put(t,x,y,r), 
 19. **Sélection / déplacement** : `pickItem` teste les **pixels réels** (`hitDist`), jamais le rectangle englobant. Pendant un déplacement (`moving`), les objets en main sont retirés de `occ` (`rebuild`) et dessinés par `drawMoving` ; toute action qui change `items` doit d'abord appeler `cancelMove()`. Ce qui est porté suit (`carried`), ce qui perdrait son appui bloque la pose (`fitMove`) : rien ne doit disparaître en silence.
 
 20. **Couche de lumière** (`drawLights`) : ne jamais peindre une lueur du show directement sur `g`. Passe par `emit(0, volume3D, rectÉcran, dessin, appareil)` : elle est rangée avant le premier objet placé devant, qui l'efface avec sa silhouette (`maskOf`, ou redessin pour `LIVE`). Calque 1 = zones où le noir est levé. Les lueurs internes d'un objet doivent tester `!MASK`.
+
+21. **Girafes** (`jib`, `jibxl`) : le bras survole les voisins, donc `computeOrder` ajoute des entrées `{_arm:objet,k}` (un tronçon chacune, boîte = volume balayé pendant tout le show). Tout code qui parcourt `order` doit traiter `_arm` (comme `_p`) : dessiner avec `drawOne`, jamais `drawItem`. Le rectangle à l'écran est `drawnBox`, pas `sbb(ext(it))`. Ne jamais ranger de référence (occ, objets) dans un élément de `items` : `snap()` les sérialise tels quels (utiliser un `WeakMap`, comme `jibMem`).
 
 ## 7. Où ajouter quoi
 
