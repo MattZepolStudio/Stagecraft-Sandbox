@@ -45,7 +45,7 @@ API de debug dans la page : `window.__sc = {buildExample, cam, P, put(t,x,y,r), 
 | LUMIÈRES | `solidBox`/`solidTurn` (solides orientés), `FIX` + `drawFixture` (Spot, Beam, Wash, PAR), `mountOf`/`drawMount`/`drawCollar` (accroche), `moverAim`, `drawLens`, `ledCell`, `setScene`, `sceneAim` |
 | PERSONNAGES | **`person(x,y,z,o)`**, `buildShowPeople`, `buildCrew`, `bandTargets` |
 | VIDÉO & BROADCAST | **`Rig`** (moteur de pièces 3D), `faceQuad`/`blitQuad`, flux caméra (`drawFeed`, `feedFor`), `drawBcam`, `drawDolly`, `drawShoulder`, `drawDJ`, `drawVidreg` |
-| Petites salles, barrières | `drawBarrier` (crash barrière), `drawSpkStand`, `ltFrame`/`drawLowTruss`/`ltTrussLines` (pont bas porteur) |
+| Petites salles, barrières | `drawBarrier` / `barCorner` + `drawBarCorner` (crash barrière, angle automatique selon les voisines), `drawSpkStand`, `ltFrame`/`drawLowTruss`/`ltTrussLines` (pont bas porteur) |
 | FX / SHOW | `drawDrape`, `drawSecurity`, `updFX`/`emitFX`, **`drawLights`** (`emit`, `lightFlush`), `emitFrontLight`, `frontTrussFade`, `spawnHaze`/`drawHaze`, `aimLights`, **`drawBeams`** |
 | AUDIO | synthé WebAudio (`startAudio`, `playStep`, `updateBeat` → `beat.kick/bar/step/drop`) |
 | RENDU PRINCIPAL | `drawVenue` (sol/murs par environnement), `drawCables`, `render`, `frame` |
