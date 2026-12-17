@@ -8,7 +8,7 @@ description: Créer ou corriger les personnages de Stagecraft Sandbox (musiciens
 Silhouette vectorielle dessinée en coordonnées **locales écran** : `u` horizontal, `v` vertical (négatif vers le haut), unité ≈ 1 px à l'échelle 1 (`o.s` met à l'échelle). Repères : pieds `v=0`, hanches `-25`, épaules `-42`, tête `-48.5` (assis : `0 / -17 / -23.5`).
 
 ## Options utiles de `o`
-`fx,fy` (direction du regard, monde), `role` (`sing, gtr, drum, keys, dj, tech, roadie`), `pose` (`fist, clap, clasp`), `arms:'up'`, `skin, hair, hs` (coiffure : `short long mohawk afro beanie pony buzz rocker capback`), `shirt, pants, jacket, vest, print`, `crew` (CREW + badge), `phones`, `boom`, `shades`, `beard`, `rim` (reflet coloré), `bang`, `wave`, `knee`, `jump`, `_k1/_k2` (cibles des mains, locales), `noArms`.
+`fx,fy` (direction du regard, monde), `role` (`sing, gtr, drum, keys, dj, tech, roadie`), `pose` (`fist, clap, clasp`), `arms:'up'`, `skin, hair, hs` (coiffure : `short long mohawk afro beanie pony buzz rocker capback`), `shirt, pants, jacket, vest, print`, `crew` (CREW + badge), `phones`, `boom`, `shades`, `beard`, `bang`, `wave`, `knee`, `jump`, `_k1/_k2` (cibles des mains, locales), `noArms`.
 
 ## Règles qui ont causé des bugs
 
@@ -16,7 +16,8 @@ Silhouette vectorielle dessinée en coordonnées **locales écran** : `u` horizo
 2. **Batterie droitière** : charley et caisse claire à **gauche** du batteur, ride et tom basse à droite. La main droite croise vers la charley. Les cibles sont calculées dans `buildShowPeople` (`kit:{sn,hh,cr,tm}`), puis converties en local par `bandTargets`.
 3. **Pas de bras en X** : quand deux cibles de mains existent (`_k1/_k2`), trier par x écran : `if(kl[0]>kr[0])[kl,kr]=[kr,kl]` → l'épaule écran gauche prend la cible de gauche.
 4. **Coudes** : `arm(S,H,bend,{low:1})` laisse pendre le coude sous la main (micro, manche, console). Sans `low`, le coude part vers l'extérieur.
-5. **Personnage qui pivote en continu** (cadreur épaule) : calculer les bras **en 3D** avec `Rig` (épaule → coude → main dans le repère de la caméra), passer `noArms:1` à `person`, et dessiner l'accessoire en deux passes (corps de caméra derrière la tête vue de face, objectif et mains devant).
+5. **Personnage qui pivote en continu ou porte un objet 3D** (cadreur épaule) : ne pas utiliser `person` (silhouette plate). `drawShoulder` dessine **tout le corps en volume** dans le repère de la caméra (a = sa droite, b = devant, c = hauteur) : silhouettes par `hull2`, pièces à boîtes locales disjointes, tri par `drawParts(parts,va,vb)`. Un fil ou un arceau autour de la tête se dessine en deux fois (partie cachée avant la tête, partie visible après).
+   Pas de liseré lumineux (`rim`) sur les personnages : refusé par l'utilisateur en v3.10.6.
 6. **Placement relatif à un objet** : chanteur derrière son micro (`-f*0.52`), DJ collé à sa cabine (`-f*0.44`), technicien côté opérateur des régies (`b=-0.62`). Un recul trop grand paraît « à côté » en isométrique.
 7. **Musiciens dans le show** : `buildShowPeople` (groupe), `buildCrew` (techniciens), `drawSecurity` / `drawBcam` / `drawShoulder` (personnages intégrés à un objet). Le public évite les cases `obj` et `deck`, reste dans `RB()` (limites de salle), et seulement sur les côtés si `ENV().crowd==='sides'`.
 8. **Ordre de dessin** : les personnages sont insérés dans la boucle de `render` par clé (`(SX*x+SY*y)*10+1.3`). Ne jamais redessiner un calque par-dessus après coup (ex. mur LED), sinon ils disparaissent.
