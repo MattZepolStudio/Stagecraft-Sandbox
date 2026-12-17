@@ -212,7 +212,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.10.0';
+const VERSION='3.10.1';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -369,6 +369,7 @@ function canPlace(t,x,y,r,ignore,support){ // support=true : on vérifie seuleme
  else if(m==='truss'){if(!free('air'))return{ok:0,why:'Déjà un pont ici'};z=TZ}
  else if(m==='hoist'){if(!all('air'))return{ok:0,why:"Un moteur s'accroche sur un pont alu"};if(!free('hoist'))return{ok:0,why:'Déjà un moteur ici'};z=TZ+.45}
  else if(m==='hang'){const HL=t==='drape'?'drape':'hang';if(!all('air')&&!onLT)return{ok:0,why:"S'accroche sous un pont alu"};if(t!=='drape'&&!support&&!onLT&&tiles.some(([a,b])=>{const o=at('obj',a,b);return o&&o.t==='tower'}))return{ok:0,why:'Une tour alu est dessous : accroche à côté'};if(!free(HL))return{ok:0,why:'Déjà accroché ici'};z=onLT?lt0.z+LT_HB-d.h:TZ-d.h}
+ if(onLT&&mode==='hang'&&d.rot)r=lt0.r;
  return{ok:1,x,y,r,z,mode,t};
 }
 const budgetLeft=()=>envBudget-items.reduce((s,i)=>s+D[i.t].cost,0)-cables.reduce((s,c)=>s+c.cost,0);
@@ -792,7 +793,10 @@ function drawItem(it){
  case'spot':case'beam':case'wash':case'par':{const hang=it.mode==='hang';if(hang)drawClamps(x,y,z+D[it.t].h,ltOf(it));
   if(THUMB||it.t==='par'){if(!drawSprite(it.t+(hang?'H':'G'),r,cx,cy,z)){const[sx,sy]=P(cx,cy,z+.2);g.fillStyle='#1d1d21';g.beginPath();g.ellipse(sx,sy,8,9,0,0,7);g.fill()}
    if(it.t==='par'&&!THUMB)parGlow(it,cx,cy,z,hang);break}
-  drawSprite('mbase'+(hang?'H':'G'),r,cx,cy,z);drawMoverHead(it,cx,cy,z,hang);break}
+  {const lt=hang?ltOf(it):null,sc=lt?.75:1,an=P(cx,cy,z+D[it.t].h);if(lt){g.save();g.translate(an[0],an[1]);g.scale(sc,sc);g.translate(-an[0],-an[1])}
+   drawSprite('mbase'+(hang?'H':'G'),r,cx,cy,z);drawMoverHead(it,cx,cy,z,hang);
+   if(lt){g.restore();if(it._lens)it._lens=[an[0]+(it._lens[0]-an[0])*sc,an[1]+(it._lens[1]-an[1])*sc];if(it._lensW){const aw=[cx,cy,z+D[it.t].h];it._lensW=it._lensW.map((v,k)=>aw[k]+(v-aw[k])*sc)}}}
+  break}
  case'ledbar':{const hang=it.mode==='hang';const zz=hang?z+.02:z;const b=r%2===0?[x+.05,y+.4,zz,.9,.2,.15]:[x+.4,y+.05,zz,.2,.9,.15];
   if(hang)line(P(cx,cy,z+D.ledbar.h),P(cx,cy,zz+.15),'#aaa',1.5);box(...b,'#151517');
   for(let i=0;i<8;i++){const p=FP(b,'T',r%2?.5:(i+.5)/8,r%2?(i+.5)/8:.5);g.fillStyle=showing?'#fff':'#40505f';g.fillRect(p[0]-1.5,p[1]-1.5,3,3)}it._lens=FP(b,'T',.5,.5);break}
@@ -1388,7 +1392,7 @@ function buildPar(A,back,hang){const s=back?-1:1,W=(u,v,z)=>A.T(s*u,s*v,z),OL='#
 for(const b of [0,1]){const t=b?'B':'F';svgSprite('kit'+t,A=>buildKit(A,b));svgSprite('kit'+t+'M',A=>buildKit(A,b,1));svgSprite('mic'+t,A=>buildMic(A,b),7);svgSprite('gtr'+t,A=>buildGuitar(A,b,0),7);svgSprite('bass'+t,A=>buildGuitar(A,b,1),7);svgSprite('keys'+t,A=>buildKeys(A,b),5);for(const k of ['spot','beam','wash'])for(const h of [0,1])svgSprite(k+(h?'H':'G')+t,A=>buildMover(A,b,k,h),7);for(const h of [0,1])svgSprite('par'+(h?'H':'G')+t,A=>buildPar(A,b,h),7);for(const h of [0,1])svgSprite('mbase'+(h?'H':'G')+t,A=>buildMover(A,b,'spot',h,1),7)}
 // crochets acier serrés sur les deux tubes inférieurs du pont + barre de suspension
 const ltOf=it=>{const o=at('obj',it.x,it.y);return o&&o.t==='lowtruss'&&it.mode==='hang'?o:null};
-function drawClamps(x,y,zt=TZ,lt=null){const alongY=lt?lt.r%2===1:!THUMB&&(at('air',x,y-1)||at('air',x,y+1))&&!(at('air',x-1,y)||at('air',x+1,y));
+function drawClamps(x,y,zt=TZ,lt=null){if(lt){drawLTClamp(lt,x,y);return}const alongY=lt?lt.r%2===1:!THUMB&&(at('air',x,y-1)||at('air',x,y+1))&&!(at('air',x-1,y)||at('air',x+1,y));
  const A1=lt?(alongY?[x+.5,y+.3]:[x+.3,y+.5]):alongY?[x+.3,y+.5]:[x+.5,y+.3],A2=lt?(alongY?[x+.5,y+.7]:[x+.7,y+.5]):alongY?[x+.7,y+.5]:[x+.5,y+.7];const z=zt;
  const p1=P(A1[0],A1[1],z-.03),p2=P(A2[0],A2[1],z-.03),m=P(x+.5,y+.5,z-.05),m2=P(x+.5,y+.5,z-.14);
  line(p1,p2,'#0b0d10',3.2);line(p1,p2,'#90a4ae',2);line(m,m2,'#0b0d10',2.6);line(m,m2,'#90a4ae',1.4);
@@ -1894,35 +1898,38 @@ function drawSpkStand(it){const f=F[it.r],R=Rig(it.x+.5,it.y+.5,it.z,f),OL='#0b0
   g.fillStyle='#2a2e35';g.beginPath();g.ellipse(t[0],t[1],2,1.4,0,0,7);g.fill();g.strokeStyle='#59626e';g.stroke();const l=R.S(q,.85,.93);g.fillStyle=showing?'#4cd36b':'#1d3b22';g.fillRect(l[0]-.7,l[1]-.7,1.4,1.4)}});
  R.flush()}
 // ---- pont bas sur pieds avec 4 PAR LED
-const LT_A=[-1.5,-.5,.5,1.5],LT_S=1.78,LT_R=.21,LT_HB=2.48;
+const LT_A=[-1.5,-.5,.5,1.5],LT_S=1.9,LT_R=.36,LT_HB=2.48;
 function ltFrame(it){const f=F[it.r],sd=[-f[1],f[0]],cx=it.x+fw(it)/2,cy=it.y+fd(it)/2;return{f,sd,cx,cy,W:(a,b,c)=>[cx+sd[0]*a+f[0]*b,cy+sd[1]*a+f[1]*b,it.z+c]}}
 function ltCans(it){const{W}=ltFrame(it);return LT_A.map((a,k)=>{const src=W(a,.1,LT_HB-.42+.15),tg=W(a*1.15,3.2+Math.sin(T*.5+k*1.7)*.4,0);tg[2]=surfH(Math.floor(tg[0]),Math.floor(tg[1]));return{...it,t:'par',mode:'hang',id:it.id*100+k,_host:it,_src:src,_tgt:tg}})}
-function drawLowTruss(it){const{f}=ltFrame(it),R=Rig(it.x+fw(it)/2,it.y+fd(it)/2,it.z,f),OL='#0b0d10',SP=(a,b,c)=>P(...R.Lw(a,b,c)),HB=LT_HB,HT=HB+.24,L=1.98;
- for(const s2 of [-1,1]){const a=s2*LT_S;
-  // embase trépied large, haubans vers la bague coulissante, embouts caoutchouc + ombres
-  R.custom([[a-LT_R-.04,-LT_R-.04,0],[a+LT_R+.04,LT_R+.04,.6]],()=>{const col=SP(a,0,.58),sl=SP(a,0,.34);
-   const ang=[0,2.094,4.189].map(q=>q+(s2>0?.52:-.52));
-   for(const an of ang){const fx=Math.cos(an)*LT_R,fy=Math.sin(an)*LT_R,shp=SP(a+fx,fy,.002);g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(shp[0]+1,shp[1]+1,3.4,1.6,0,0,7);g.fill()}
-   for(const an of ang){const fx=Math.cos(an)*LT_R,fy=Math.sin(an)*LT_R,ft=SP(a+fx,fy,.035),md=SP(a+fx*.6,fy*.6,.24);g.lineCap='round';
-    line(col,ft,OL,2.8);line(col,ft,'#2f353d',1.6);line(sl,md,OL,1.9);line(sl,md,'#6f7a85',.8);
-    g.fillStyle='#0b0c0e';g.beginPath();g.ellipse(ft[0],ft[1]+.8,2.3,1.2,0,0,7);g.fill()}
-   g.lineCap='butt';g.fillStyle='#1d2126';g.strokeStyle=OL;g.lineWidth=.7;g.beginPath();g.ellipse(sl[0],sl[1],2.8,1.5,0,0,7);g.fill();g.stroke();
-   g.beginPath();g.ellipse(col[0],col[1],3,1.6,0,0,7);g.fillStyle='#14171b';g.fill();g.stroke()});
-  // mât télescopique : tube extérieur noir, bague de serrage, tube intérieur alu, treuil à manivelle
-  R.custom([[a-.05,-.05,.58],[a+.14,.05,HB-.13]],()=>{const b0=SP(a,0,.58),m1=SP(a,0,1.5),t=SP(a,0,HB-.13);
-   line(b0,m1,OL,4.6);line(b0,m1,'#2b3138',3.2);line([b0[0]-.8,b0[1]],[m1[0]-.8,m1[1]],'rgba(255,255,255,.12)',.8);
-   line(m1,t,OL,3.2);line(m1,t,'#aab3bd',2);line([m1[0]-.5,m1[1]],[t[0]-.5,t[1]],'rgba(255,255,255,.35)',.6);
-   const rg=SP(a,0,1.5);g.fillStyle='#14171b';g.strokeStyle=OL;g.lineWidth=.7;g.beginPath();g.rect(rg[0]-3.2,rg[1]-1.8,6.4,3.6);g.fill();g.stroke();
-   const w=SP(a+.05,0,1.02);g.fillStyle='#1d2126';g.beginPath();g.rect(w[0]-2.8,w[1]-3.2,5.6,6.4);g.fill();g.stroke();g.fillStyle='#59626e';g.beginPath();g.arc(w[0],w[1],1.3,0,7);g.fill();
-   const h1=SP(a+.13,0,1.0),h2=SP(a+.13,0,.9);line(w,h1,OL,1.6);line(w,h1,'#6f7a85',.8);line(h1,h2,OL,1.8);g.fillStyle='#0b0c0e';g.beginPath();g.arc(h2[0],h2[1],1.3,0,7);g.fill()});
-  // fourche / adaptateur en U qui soutient le pont par en dessous
-  R.custom([[a-.16,-.16,HB-.13],[a+.16,.16,HB-.02]],()=>{const c0=SP(a,0,HB-.13),l=SP(a,-.14,HB-.07),r2=SP(a,.14,HB-.07),lt=SP(a,-.14,HB+.03),rt=SP(a,.14,HB+.03),m=SP(a,0,HB-.07);
-   line(c0,m,OL,3.2);line(c0,m,'#263238',2);g.lineJoin='round';g.strokeStyle=OL;g.lineWidth=3.2;g.beginPath();g.moveTo(...lt);g.lineTo(...l);g.lineTo(...r2);g.lineTo(...rt);g.stroke();g.strokeStyle='#263238';g.lineWidth=2;g.stroke()})}
- // pont alu triangulé posé sur les fourches
- R.custom([[-L,-.13,HB-.01],[L,.13,HT+.02]],()=>{const ch=[[-.11,HB],[.11,HB],[0,HT]];g.lineCap='round';
+function drawLowTruss(it){const{f}=ltFrame(it),R=Rig(it.x+fw(it)/2,it.y+fd(it)/2,it.z,f),OL='#0b0d10',SP=(a,b,c)=>P(...R.Lw(a,b,c)),HB=LT_HB,HT=HB+.24,L=1.98,ST='#263238';
+ for(const s2 of [-1,1]){const a=s2*LT_S,inw=-s2; // pieds : vers l'intérieur, vers l'avant et vers l'arrière (axes de la grille)
+  const feet=[[inw,0],[0,1],[0,-1]],Lf=LT_R;
+  // ombres douces sous les pieds
+  R.custom([[a-.45,-.45,0],[a+.45,.45,.001]],()=>{for(const[da,db] of feet){const q=[[a+da*.04-db*.05,db*.04+da*.05],[a+da*(Lf+.06)-db*.05,db*(Lf+.06)+da*.05],[a+da*(Lf+.06)+db*.05,db*(Lf+.06)-da*.05],[a+da*.04+db*.05,db*.04-da*.05]].map(([u,v])=>SP(u+.015,v+.02,.002));poly(q,'rgba(0,0,0,.3)')}});
+  // pieds en tube rectangulaire acier, patins carrés noirs
+  for(const[da,db] of feet){const a0=a+da*.04,a1=a+da*Lf,b0=db*.04,b1=db*Lf,wa=db?.028:0,wb=da?.028:0;
+   const x0=Math.min(a0,a1)-wa,x1=Math.max(a0,a1)+wa,y0=Math.min(b0,b1)-wb,y1=Math.max(b0,b1)+wb;
+   R.box(x0,x1,y0,y1,.022,.07,ST,{top:'#3a4a52',stroke:'rgba(8,10,14,.95)',lw:.8});
+   const pa=a+da*(Lf+.005),pb=db*(Lf+.005);R.box(pa-.055,pa+.055,pb-.055,pb+.055,0,.022,'#0d0e10',{top:'#1a1b1e',stroke:'rgba(0,0,0,.95)',lw:.7})}
+  // entretoises droites pied → colonne
+  for(const[da,db] of feet)R.custom([[a+da*.22-.02,db*.22-.02,.07],[a+.03,.03,.6]],()=>{const p1=SP(a+da*.22,db*.22,.07),p2=SP(a+da*.04,db*.04,.58);line(p1,p2,OL,2.2);line(p1,p2,'#59626e',1)});
+  // colonne télescopique : base noire épaisse + mât alu brossé
+  R.box(a-.04,a+.04,-.04,.04,.07,1.32,'#16191d',{top:'#22262c',stroke:'rgba(8,10,14,.95)',lw:.8});
+  R.box(a-.05,a+.05,-.05,.05,1.26,1.36,'#0d0f12',{top:'#1d2126'});
+  R.box(a-.026,a+.026,-.026,.026,1.36,HB-.07,'#aab3bd',{top:'#d4dae0',stroke:'rgba(8,10,14,.9)',lw:.7});
+  // platine en U horizontale : supporte les tubes inférieurs par en dessous
+  R.box(a-.08,a+.08,-.15,.15,HB-.07,HB-.045,'#16191d',{top:'#262b31'});
+  for(const sb of [-1,1])R.box(a-.08,a+.08,sb*.15-(sb>0?.025:0),sb*.15+(sb<0?.025:0),HB-.045,HB-.013,'#16191d',{top:'#262b31'})}
+ // poutre alu triangulée (nœuds décalés : les crochets tombent entre deux diagonales)
+ R.custom([[-L,-.13,HB-.012],[L,.13,HT+.02]],()=>{const ch=[[-.11,HB],[.11,HB],[0,HT]];g.lineCap='round';
   for(const[b,c] of ch){line(SP(-L,b,c),SP(L,b,c),OL,2.6);line(SP(-L,b,c),SP(L,b,c),'#cfd6de',1.5)}
-  for(let a=-L,k=0;a<L-.01;a+=.25,k++){const a2=a+.25,b=k%2?.11:-.11;for(const[p1,p2] of [[[a,b,HB],[a2,0,HT]],[[a,-.11,HB],[a,.11,HB]],[[a2,0,HT],[a2,-b,HB]]])line(SP(...p1),SP(...p2),'#9aa4ae',.8)}g.lineCap='butt'});
+  for(let k=0;;k++){const a=-1.875+k*.25,a2=a+.25;if(a2>L)break;const b=k%2?.11:-.11;for(const[p1,p2] of [[[a,b,HB],[a2,0,HT]],[[a,-.11,HB],[a,.11,HB]],[[a2,0,HT],[a2,-b,HB]]])line(SP(...p1),SP(...p2),'#9aa4ae',.8)}
+  for(const a of [-L,L])line(SP(a,-.11,HB),SP(a,0,HT),'#cfd6de',1.2),line(SP(a,.11,HB),SP(a,0,HT),'#cfd6de',1.2);g.lineCap='butt'});
  R.flush()}
+// crochets d'un projecteur sur le pont bas : deux colliers sur les tubes inférieurs + traverse
+function drawLTClamp(lt,x,y){const{f,sd,cx,cy,W}=ltFrame(lt),a=(x+.5-cx)*sd[0]+(y+.5-cy)*sd[1],HB=LT_HB,OL='#0b0d10';
+ for(const b of [-.11,.11]){const c=P(...W(a,b,HB)),s1=P(...W(a,b,HB-.075));g.strokeStyle=OL;g.lineWidth=2.4;g.beginPath();g.ellipse(c[0],c[1],2.2,2.6,0,0,7);g.stroke();g.strokeStyle='#90a4ae';g.lineWidth=1.2;g.stroke();line(c,s1,OL,2.4);line(c,s1,'#90a4ae',1.2)}
+ const l=P(...W(a,-.11,HB-.075)),r=P(...W(a,.11,HB-.075));line(l,r,OL,3);line(l,r,'#5d6a73',1.8)}
 // ---- pendrillon : tissu noir mat plissé, rendu translucide s'il masque la scène
 function drapeFade(it){const c=stageCenter(),k=SX*(it.x+.5-c[0])+SY*(it.y+.5-c[1]);return k>2.5}
 function drawDrape(it){const f=F[it.r],ev=it.r%2===0,z=it.z,h=TZ-z,sw=showing?Math.sin(T*1.3+it.x*.7+it.y*.5)*.012:0;
