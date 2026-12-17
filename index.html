@@ -231,7 +231,7 @@ body.showing #showHud{display:flex}
 <div class="modal" id="mMenu"><div class="card panel">
   <h2>Menu</h2>
   <p class="small">Version <b class="ver"></b> · La partie est aussi sauvegardée automatiquement dans ce navigateur.</p>
-  <div class="btns"><button class="btn pri" id="mInstall" style="display:none">Installer l'application</button><button class="btn" id="mFs">Plein écran</button><button class="btn" id="mSave">Sauvegarder</button><button class="btn" id="mLoad">Charger</button><button class="btn" id="mEx">Scènes prêtes</button><button class="btn" id="mFree"></button><button class="btn" id="mMus">Ma musique</button><button class="btn red" id="mReset">Réinitialiser</button><button class="btn pri" id="mClose">Fermer</button></div>
+  <div class="btns"><button class="btn pri" id="mInstall" style="display:none">Installer l'application</button><button class="btn" id="mFs">Plein écran</button><button class="btn" id="mSave">Sauvegarder</button><button class="btn" id="mLoad">Charger</button><button class="btn" id="mEx">Scènes prêtes</button><button class="btn" id="mFree"></button><button class="btn" id="mMus">Ma musique</button><button class="btn" id="mQual" title="Netteté de l'image : baisse-la si le jeu est saccadé"></button><button class="btn red" id="mReset">Réinitialiser</button><button class="btn pri" id="mClose">Fermer</button></div>
 </div></div>
 <div class="modal" id="mMusic"><div class="card panel">
   <h2>Ma musique</h2><p id="muHelp">Choisis un morceau ou une vidéo MP4 de ton téléphone : les lumières et les effets suivront son rythme pendant le show. Le fichier reste sur ton appareil. Tu peux aussi coller un lien YouTube.</p>
@@ -258,7 +258,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.28.0';
+const VERSION='3.29.0';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -3552,7 +3552,7 @@ function editOverlays(){
  }
 }
 let last=performance.now();
-function frame(now){const dt=Math.min(.05,(now-last)/1000);tuneLight((now-last)/1000);last=now;T+=dt;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);tuneLight((now-last)/1000);qTune((now-last)/1000);last=now;T+=dt;
  if(showing){updateBeat();hazeLevel=Math.min(1,hazeLevel+dt*.15*stats.haze);}
  ambStep();updSpec(dt);updDb(dt);spawnHaze(dt);updFX(dt);edgePan(dt);updHover();render();drawSpec();updPlaceBar();updSelBar();if($('mMusic').classList.contains('open')){if(song)drawSong();for(const k of ['kick','bass','vox','gtr','cymb']){const v=INS.on||LV.ok?INS[k]:0,e=$('vu'+k);e.style.setProperty('--v',Math.round(v*100)+'%');e.parentNode.classList.toggle('solo',INS.solo===(k==='kick'||k==='cymb'?'drum':k))}if(Math.floor(T*2)!==Math.floor((T-dt)*2))liveUI();if(song&&song.vid){const w=$('muSw').children;for(let z=0;z<3;z++)w[z].style.background=AMB.ok&&AMB.pref?AMB.c[z]:'#1c2030'}}document.body.classList.toggle('clap',ovation());requestAnimationFrame(frame)}
 
@@ -3623,6 +3623,7 @@ function loadPreset(id,show){let u=null;if(presetFrom==='menu'){pushUndo();u=und
 $('pBack').onclick=()=>{close('mPresets');open(presetFrom==='menu'?'mMenu':'mWelcome')};
 $('wEx').onclick=()=>openPresets('welcome');const startEmpty=f=>{freeMode=f;setEnv('arena');items=[];cables=[];changed();fit();close('mWelcome');toast(f?'Bac à sable : argent illimité. Commence par des praticables (Structure & Scène)':'Commence par des praticables (Structure & Scène)')};
 $('wNew').onclick=()=>startEmpty(false);$('wFree').onclick=()=>startEmpty(true);
+$('mQual').onclick=()=>{qMode=qMode==='auto'?'high':qMode==='high'?'eco':'auto';try{localStorage.setItem('stagecraft-q',qMode)}catch(e){}qAcc=qN=0;resize();updQual();toast(qMode==='auto'?'Qualité automatique : la netteté s’adapte à ton appareil':qMode==='high'?'Qualité haute : image la plus nette':'Économie : image moins nette, jeu plus fluide')};
 $('mFree').onclick=()=>{freeMode=!freeMode;changed();toast(freeMode?'Bac à sable : argent illimité':stats.budget<0?'Budget limité : tu dépasses de '+fmt(-stats.budget)+' €':'Budget limité : il te reste '+fmt(stats.budget)+' €')};
 $('wCont').onclick=()=>{close('mWelcome')};
 $('bMute').onclick=()=>{muted=!muted;$('muteWave').style.opacity=muted?.2:1;ytMute();if(master&&AC){master.gain.setTargetAtTime(muted?0:.35+.4*stats.cov,AC.currentTime,.05);sfxBus.gain.setTargetAtTime(muted?0:sfxGain(),AC.currentTime,.05)}};
@@ -3638,7 +3639,16 @@ $('show').onclick=()=>{
 };
 
 // ================= ENTRÉES =================
-function resize(){DPR=Math.min(2.5,window.devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR)}
+// netteté de l'image : sur téléphone, le nombre de pixels coûte cher. Auto : baisse d'un cran si le jeu est saccadé, remonte s'il est fluide
+const QSTEP=[2.5,2,1.6,1.3,1],QNAME={auto:'Auto',high:'Haute',eco:'Économie'};let qMode='auto',qi=matchMedia('(pointer: coarse)').matches?1:0,qAcc=0,qN=0,qBad=0,qLock=0;
+try{const m=localStorage.getItem('stagecraft-q');if(QNAME[m])qMode=m}catch(e){}
+const qAuto=()=>qMode==='auto'&&matchMedia('(pointer: coarse)').matches; // sur ordinateur, Auto ne change rien
+function qCap(){return qMode==='high'?2.5:qMode==='eco'?1.3:qAuto()?QSTEP[qi]:2.5}
+function qTune(dt){if(!qAuto()||document.hidden||dt>.5)return;qAcc+=dt;qN++;qLock=Math.max(0,qLock-dt);if(qAcc<2)return;const fps=qN/qAcc;qAcc=0;qN=0;
+ if(fps<24&&qi<QSTEP.length-1){qi++;qBad=0;qLock=Math.max(qLock,8);resize()} // trop lent : moins de pixels
+ else if(fps>48&&qi>0&&!qLock){if(++qBad>=3){qi--;qBad=0;qLock=20;resize()}}else qBad=0} // fluide pendant 6 s : un cran plus net
+function updQual(){$('mQual').textContent='Qualité : '+QNAME[qMode]}
+function resize(){DPR=Math.min(qCap(),window.devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR)}
 const isLand=()=>matchMedia('(orientation:landscape) and (max-height:550px)').matches;
 const layoutMode=()=>isLand()?'L':VW<760?'M':'D';let lastMode='';
 function fit(){lastMode=layoutMode();const rbz=RB(),rk=Math.min(1.45,Math.max(1,Math.min(GW/(rbz.x1-rbz.x0),GH/(rbz.y1-rbz.y0))*1.05)),x0=-GH*TW/2/rk,x1=GW*TW/2/rk,y0=-(TZ+3.5)*ZH/rk,y1=(GW+GH)*TH/2/rk;
@@ -3719,12 +3729,12 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){
 }}catch(e){}
 
 // ================= DÉMARRAGE =================
-resize();rebuild();renderCats();renderItems();
+resize();updQual();rebuild();renderCats();renderItems();
 let saved=null;try{saved=localStorage.getItem('stagecraft-auto')}catch(e){}
 if(saved&&JSON.parse(saved).items?.length){restore(saved);$('wCont').style.display='';}else changed(false);
 fit();open('mWelcome');
 document.fonts&&document.fonts.ready.then(()=>{for(const k in thumbs)delete thumbs[k];renderItems()});
-window.__sc={buildExample,cam,P,put:(t,x,y,r)=>{const c=canPlace(t,x,y,r);if(c.ok){addItem(c,1);changed()}return c.ok},get items(){return items},get stats(){return stats},get env(){return{id:envId,budget:envBudget,kw:envKw,free:freeMode}},get presets(){return PRESETS.map(p=>p.id)},get showing(){return showing},get sel(){return sel},set sel(v){sel=v;showInfo()},get moving(){return moving},nudge(dx,dy){const i=moving.it;hover=hoverOf({...i,x:i.x+dx,y:i.y+dy});computeGhost()},get ghost(){return ghost},get cables(){return cables},setT:v=>T=v};
+window.__sc={get dpr(){return DPR},get quality(){return qMode},buildExample,cam,P,put:(t,x,y,r)=>{const c=canPlace(t,x,y,r);if(c.ok){addItem(c,1);changed()}return c.ok},get items(){return items},get stats(){return stats},get env(){return{id:envId,budget:envBudget,kw:envKw,free:freeMode}},get presets(){return PRESETS.map(p=>p.id)},get showing(){return showing},get sel(){return sel},set sel(v){sel=v;showInfo()},get moving(){return moving},nudge(dx,dy){const i=moving.it;hover=hoverOf({...i,x:i.x+dx,y:i.y+dy});computeGhost()},get ghost(){return ghost},get cables(){return cables},setT:v=>T=v};
 requestAnimationFrame(frame);
 }
 </script>

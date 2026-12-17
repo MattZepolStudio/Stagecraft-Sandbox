@@ -1,7 +1,7 @@
 # CLAUDE.md — Stagecraft Sandbox
 
 Guide de travail pour Claude (Claude Code / VS Code). **À lire avant toute modification.**
-Les skills détaillés sont dans `.claude/skills/` : `stagecraft-release`, `stagecraft-iso-art`, `stagecraft-characters`, `stagecraft-presets`.
+Les skills détaillés sont dans `.claude/skills/` : `stagecraft-release`, `stagecraft-iso-art`, `stagecraft-characters`, `stagecraft-presets`, `stagecraft-perf` (fluidité).
 
 ## 1. Le projet en bref
 
@@ -9,7 +9,7 @@ Les skills détaillés sont dans `.claude/skills/` : `stagecraft-release`, `stag
 - **Un seul fichier de jeu : `index.html`** (≈ 2 400 lignes : HTML + CSS + JS, Canvas 2D). Aucune dépendance, aucun build. Polices Google (Pixelify Sans, Inter) chargées en ligne.
 - PWA : `manifest.webmanifest`, `sw.js` (cache versionné, réseau d'abord), icônes `icon-*.png`.
 - En ligne : https://mattzepolstudio.github.io/Stagecraft-Sandbox/ (GitHub Pages, branche `main`).
-- Le propriétaire joue surtout sur **Google Pixel 10 Pro** (Chrome / PWA plein écran), en **portrait et en paysage**, et envoie des captures d'écran. Il ne code pas lui-même : **réponses en français**, claires et concises.
+- **Ordinateur d'abord** (décision du propriétaire, v3.29.0) : on développe et on vérifie sur navigateur d'ordinateur (1280×800 et 1920×1080). Le téléphone (Google Pixel 10 Pro, portrait et paysage) doit rester jouable : `smoke.py` et un relevé de fluidité, sans planche de captures. Le propriétaire et envoie des captures d'écran. Il ne code pas lui-même : **réponses en français**, claires et concises.
 
 ## 2. Lancer et tester
 
@@ -80,7 +80,8 @@ API de debug dans la page : `window.__sc = {buildExample, cam, P, put(t,x,y,r), 
 - **Chaque publication** : `const VERSION='x.y.z'` dans `index.html` **et** `const CACHE='stagecraft-vx.y.z'` dans `sw.js` (sinon le téléphone garde l'ancienne version). x.y.0 = fonctionnalité, x.y.z = correctif. Commit : `vX.Y.Z : résumé en français`. Voir le skill `stagecraft-release`.
 - Style graphique **vectoriel isométrique fin** : contour sombre ~1 px (`#0b0d10` / `#12161f`), ombres portées douces au sol, acier `#90a4ae`, anthracite `#263238`, alu `#cfd6de`, UI bleu-gris sombre + jaune doré `#ffcf3f`. **Pas de pixel art** (essayé en v2.0, refusé).
 - Nombres en `fr-FR` (`fmt()`), unités : `47 944 €`, `37,1 kW`, `1 840 kg`.
-- Mobile d'abord : vérifier portrait (412×860) **et** paysage (915×412).
+- Ordinateur d'abord : captures en 1280×800 et 1920×1080. Téléphone : `smoke.py` (portrait 412×860, paysage 915×412) et fluidité, rien de cassé au toucher.
+- **Netteté** : `DPR` vient de `qCap()` (menu « Qualité » : `qMode` auto/high/eco, mémorisé dans `stagecraft-q`). En Auto sur écran tactile, `qTune` baisse ou remonte d'un cran dans `QSTEP` selon la fluidité. Tout cache dessiné à l'écran doit avoir `DPR` ou `cam.z*DPR` dans sa clé.
 
 ## 6. Leçons apprises — erreurs à ne pas refaire
 
@@ -127,4 +128,5 @@ API de debug dans la page : `window.__sc = {buildExample, cam, P, put(t,x,y,r), 
 - **Nouveau modèle d'une famille** → une ligne dans `D` avec le même `fam` (+ `kg`, `spl`), son dessin et son emprise `SHW`. Nouvelle famille : une ligne de plus dans `FAMS`. Le sous-menu se fait tout seul.
 - **Personnage / rôle / pose** → skill `stagecraft-characters`.
 - **Scène prête / environnement de salle** → skill `stagecraft-presets`.
+- **Le jeu rame / objet ou effet lourd** → skill `stagecraft-perf`.
 - **Publier** → skill `stagecraft-release`.
