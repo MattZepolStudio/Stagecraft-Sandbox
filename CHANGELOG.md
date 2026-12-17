@@ -2,6 +2,7 @@
 
 Une ligne par version publiée (la plus récente en haut). Format des commits : `vX.Y.Z : résumé`.
 
+- **v3.10.7** : cadreurs sur trépied redessinés en volume (mains sur les manches de panoramique, regard dans le viseur, pieds et trépied fixes pendant que la caméra pivote), nouvelle caméra et trépied à trois jambes, teintes accordées sur la caméra sur rail
 - **v3.10.6** : cadreur caméra épaule redessiné en volume (caméra posée sur l'épaule, œil au viseur, mains sur la poignée de zoom et sous l'objectif, pieds plantés), casque qui fait le tour de la tête, « CREW » plus discret, plus de liseré lumineux sur les personnages ni d'ondes au-dessus de la caméra
 - **v3.10.5** : correction générale de l'isométrie — personnages triés avec les objets (jambes entières, tours et ponts bien devant), instruments jamais en miroir, façades et voyants dans le bon plan sous les 4 angles, ombres à la forme réelle, halos posés au sol, lueur du mur LED qui ne traverse plus, escalier et groupe électrogène redessinés
 - **v3.10.4** : documentation pour Claude Code (CLAUDE.md, 4 skills, tests Playwright portables, CHANGELOG), nettoyage du code mort
