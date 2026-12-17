@@ -2,6 +2,7 @@
 
 Une ligne par version publiée (la plus récente en haut). Format des commits : `vX.Y.Z : résumé`.
 
+- **v3.12.0** : lumière du show avec profondeur — faisceaux, halos, taches au sol, zones éclairées, lueur du mur LED, étincelles et CO2 passent derrière les objets placés devant eux (silhouette exacte) ; finesse adaptée à la puissance du téléphone
 - **v3.11.2** : la lumière des projecteurs ne traverse plus les moteurs de levage
 - **v3.11.1** : moteur de levage redessiné (chaîne au centre du carter, crochet et élingues fixés aux tubes du pont), plus de pointillés jaunes sous les line arrays
 - **v3.11.0** : nouvelle sélection (objet réellement touché, contour lumineux de sa silhouette, barre Déplacer / Tourner / Derrière / Supprimer) et déplacement des objets déjà posés en les faisant glisser, avec ce qu'ils portent et leurs câbles ; un praticable ne peut plus écraser un passe-câble

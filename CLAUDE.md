@@ -46,7 +46,7 @@ API de debug dans la page : `window.__sc = {buildExample, cam, P, put(t,x,y,r), 
 | PERSONNAGES | **`person(x,y,z,o)`**, `buildShowPeople`, `buildCrew`, `bandTargets` |
 | VIDÉO & BROADCAST | **`Rig`** (moteur de pièces 3D), `faceQuad`/`blitQuad`, flux caméra (`drawFeed`, `feedFor`), `drawBcam`, `drawDolly`, `drawShoulder`, `drawDJ`, `drawVidreg` |
 | Petites salles | `drawSpkStand`, `ltFrame`/`drawLowTruss`/`ltTrussLines`/`drawLTClamp` (pont bas porteur) |
-| FX / SHOW | `drawDrape`, `drawSecurity`, `updFX`/`drawFX`, `darkWithFrontLight`, `frontTrussFade`, `spawnHaze`/`drawHaze`, `aimLights`, **`drawBeams`** |
+| FX / SHOW | `drawDrape`, `drawSecurity`, `updFX`/`emitFX`, **`drawLights`** (`emit`, `lightFlush`), `emitFrontLight`, `frontTrussFade`, `spawnHaze`/`drawHaze`, `aimLights`, **`drawBeams`** |
 | AUDIO | synthé WebAudio (`startAudio`, `playStep`, `updateBeat` → `beat.kick/bar/step/drop`) |
 | RENDU PRINCIPAL | `drawVenue` (sol/murs par environnement), `drawCables`, `render`, `frame` |
 | UI / ENTRÉES | HUD, panneau d'inventaire, `openPresets`/`loadPreset`, `fit`, gestes tactiles, plein écran |
@@ -76,9 +76,9 @@ API de debug dans la page : `window.__sc = {buildExample, cam, P, put(t,x,y,r), 
 4. **Texte sur une face iso** : jamais de `fillText` à plat à l'écran. Projette-le sur la face avec `faceQuad(get)` + `g.transform(...)` (correction miroir incluse). Voir le logo de la cabine DJ et le libellé CO2.
 5. **Tri de profondeur** : `computeOrder` compare des AABB. Quand des volumes s'imbriquent (projecteur sous un pont bas, objet dans une tour), ajoute une **règle explicite** dans `computeOrder` ou dessine en **deux passes** (`ltTrussLines('back')` → projecteurs → `'front'`). Dans un objet composé, utilise `Rig` avec des pièces dont les AABB ne se chevauchent pas (sépare-les en z de quelques mm).
 6. **Rien ne doit traverser** : vérifie mâts, pieds, crochets et diagonales en gros plan (zoom 8 à 12) **sous les 4 angles**.
-7. **Ne jamais redessiner un calque par-dessus tout** (ex. mur LED après le noir du show) : ça écrase ce qui est devant (le batteur avait disparu). Perce plutôt le noir (`destination-out` dans `darkWithFrontLight`).
+7. **Ne jamais redessiner un calque par-dessus tout** (voir aussi 20) (ex. mur LED après le noir du show) : ça écrase ce qui est devant (le batteur avait disparu). Lève plutôt le noir avec le calque 1 (`emitFrontLight`).
 8. **Transparences cumulées** : des dizaines de particules semi-transparentes saturent en blanc. Dessine-les dans un **calque hors écran** posé avec une **opacité plafonnée** (`drawHaze` : 42 % max).
-9. **Faisceaux** : lancer de rayon sur les AABB (`drawBeams`). Les sources cachées ne brillent pas (`hidden`). Une source « virtuelle » doit pointer vers son objet hôte (`_host`).
+9. **Faisceaux** : lancer de rayon sur les AABB (`drawBeams`). Ils sont découpés en tronçons, chacun devant ou derrière les objets (`lightSlot`). Une source « virtuelle » doit pointer vers son objet hôte (`_host`).
 10. **Perception iso** : un objet haut paraît « derrière » sa base. Si l'utilisateur dit « la sélection est décalée », vérifie la géométrie, puis **montre l'emprise réelle** (pieds, colonnes) plutôt qu'un grand rectangle.
 11. **Presets** : chaque `put()` doit réussir (`presetBuild` non-dry logue `preset …` en console), `stats.warn` doit être vide, budget restant > 0, kW ≤ 70 % de la capacité. Utilise `tools/tests/presets.py`.
 12. **Accrocher** : jamais sur un pont posé sur une tour (règle dans `canPlace`). Line arrays : toujours avec un **moteur** (`hoist`) sur la case. Écrans lourds : ajouter des moteurs si la charge dépasse 50 %.
@@ -90,6 +90,8 @@ API de debug dans la page : `window.__sc = {buildExample, cam, P, put(t,x,y,r), 
 18. **Cohérence des angles** : la vue (caméra k, objet r) doit être identique à (caméra 0, objet r+k). Sur une face, `u` va toujours de gauche à droite à l'écran (`FP`). Pour un cercle sur une face : `fcirc` ou `Rig.ci`, jamais une ellipse à plat.
 
 19. **Sélection / déplacement** : `pickItem` teste les **pixels réels** (`hitDist`), jamais le rectangle englobant. Pendant un déplacement (`moving`), les objets en main sont retirés de `occ` (`rebuild`) et dessinés par `drawMoving` ; toute action qui change `items` doit d'abord appeler `cancelMove()`. Ce qui est porté suit (`carried`), ce qui perdrait son appui bloque la pose (`fitMove`) : rien ne doit disparaître en silence.
+
+20. **Couche de lumière** (`drawLights`) : ne jamais peindre une lueur du show directement sur `g`. Passe par `emit(0, volume3D, rectÉcran, dessin, appareil)` : elle est rangée avant le premier objet placé devant, qui l'efface avec sa silhouette (`maskOf`, ou redessin pour `LIVE`). Calque 1 = zones où le noir est levé. Les lueurs internes d'un objet doivent tester `!MASK`.
 
 ## 7. Où ajouter quoi
 
