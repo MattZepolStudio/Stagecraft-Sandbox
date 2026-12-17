@@ -23,5 +23,18 @@ Silhouette vectorielle dessinée en coordonnées **locales écran** : `u` horizo
 8. **Ordre de dessin** : les personnages sont insérés dans la boucle de `render` par clé (`(SX*x+SY*y)*10+1.3`). Ne jamais redessiner un calque par-dessus après coup (ex. mur LED), sinon ils disparaissent.
 9. **Gros plans vidéo** : `drawFeed` réutilise `person` avec `s` ≈ 2,2 à 3,5 et un regard forcé vers la caméra. Les cibles de mains liées au décor (`_h1`, `_k1`, `mic`) sont remises à `undefined` pour ce rendu.
 
+## Public et barrières (`buildShowPeople`)
+
+Règles demandées par l'utilisateur, à conserver :
+1. **Zones accessibles** (`open`) : le public arrive par le fond de la salle et se propage de case en case. **Tout objet** du calque `obj` l'arrête, pas seulement les barrières : sinon il entre dans un enclos par la case où une caméra remplace une barrière. Une zone fermée reste vide.
+2. **Enclos de régie** : personne entre les barrières et les pupitres (`foh, mon, lightdesk, vidreg`), même si un côté est ouvert. Ces cases sont retirées de `open`. Le public reste autour, à l'extérieur.
+3. **Premier rang sur le plancher** : seulement si `guards()` le permet, c'est-à-dire si la barrière **protège la scène**. Il faut que la personne regarde vers la scène, que la case derrière la barrière soit reliée à la scène (`back`), et qu'aucun pupitre du côté public ne soit à moins de 5 cases derrière. Donc jamais sur les barrières d'une régie ou d'une zone fermée.
+4. **Angles** : sortant (`s=1`) = une personne de chaque côté et une à la pointe ; rentrant (`s=-1`) = personne. Personne non plus sur une barrière posée sur un passe-câbles.
+5. `role:'rail'` = mains posées sur la barre (cibles `kb`, hauteur 1,21 m). Pieds à `z=.045` (épaisseur du plancher).
+
+Un nouveau type de pupitre doit être ajouté à la liste `desks`, sinon son enclos se remplit de public.
+
 ## Vérifier
+Public et barrières : en Showtime, sous les 4 angles, tester la scène avec des angles de barrières, une régie entièrement fermée, une régie ouverte à l'arrière, et une régie où une caméra remplace une barrière.
+
 Gros plan (`shot.py --zoom 6..9`) sous les 4 angles, en Showtime **et** en Montage. Contrôle : latéralité, aucun bras qui traverse le buste, mains sur leur cible, accessoire du bon côté.

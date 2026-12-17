@@ -60,6 +60,14 @@ blitQuad(canvas,TL,TR,BL,grid);                // pour une image (écrans, flux 
 
 `ext(it)` donne l'AABB monde (à surcharger pour les objets fins décalés, comme les pendrillons). Si deux objets s'imbriquent, ajoute une règle dans `computeOrder` (voir pont bas et ses projecteurs), ou dessine une partie après coup dans la boucle de `render`.
 
-## 7. Vérifier
+## 7. Crash barrières
+
+- **Sens** : `F[it.r]` pointe vers le **public**. Plancher côté public (+b), marchepied et jambes de force côté scène (-b). Au-dessus d'un passe-câbles, la barrière est surélevée (`up`).
+- **Angles** : il n'y a pas d'objet « coin ». `barCorner(it)` en déduit un quand la barrière a **exactement deux voisines, perpendiculaires**, chacune alignée sur sa propre ligne et orientées de façon cohérente ; sinon elle reste droite. `s=1` : angle sortant (plancher en L à l'extérieur), `s=-1` : angle rentrant. Le dessin est dans `drawBarCorner`.
+- **Toute modification se fait dans les deux** : `drawBarrier` (droite) et `drawBarCorner` (angle), sinon les raccords se voient. La grille est commune (`barMesh`).
+- **Plancher à part** : pendant le show, les planchers concernés par `plateApart` sont dessinés avant tout le reste (`drawBarrier(b,true)`), pour que les gens soient debout dessus.
+- **Masques de lumière** : en qualité basse (`lightQ` ≤ 0,5), les masques du public **et** des barrières sont ignorés ensemble. N'en garder qu'un fait apparaître une silhouette sombre sur les gens.
+
+## 8. Vérifier
 
 `python3 tools/tests/shot.py --preset rock --at X,Y,Z --zoom 8 --angle 0..3 [--show]`. Regarde : contours, rien qui traverse, texte lisible et dans le plan, ombre au sol, miniature dans l'inventaire.

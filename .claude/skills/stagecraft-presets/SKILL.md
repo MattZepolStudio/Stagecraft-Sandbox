@@ -41,6 +41,8 @@ Pièges déjà rencontrés :
 - Câbles qui traversent le public sans passe-câbles → alerte : poser une ligne de `ramp`.
 - Régie façade sans multipaire (`snake`) → alerte.
 - Public sur un catwalk : le public évite déjà les cases `deck`.
+- Crash barrières : `r` oriente la barrière vers le **public** (plancher de ce côté). Deux lignes perpendiculaires qui se rejoignent forment l'angle toutes seules.
+- Le public entre par le fond de la salle : une ligne d'objets ou de barrières sans passage laisse vide toute la zone située derrière. Vérifie en Showtime que la fosse se remplit.
 
 ## Vérifier visuellement
 `python3 tools/tests/shot.py --preset X --show --at x,y,z --zoom 2` puis une vue par angle ; la photo des 4 scènes s'obtient avec `--all-presets`.
