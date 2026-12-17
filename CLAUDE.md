@@ -23,6 +23,7 @@ python3 tools/tests/deplacer.py    # sélection + déplacement : souris, doigt, 
 python3 tools/tests/familles.py    # sous-menus des familles : bureau, portrait, paysage
 python3 tools/tests/sons.py        # volume des effets sous la musique + boutons de déclenchement
 python3 tools/tests/musique.py     # « Ma musique » : tempo, premier temps, moments forts sur 13 morceaux synthétisés
+python3 tools/tests/youtube.py     # lien YouTube avec un lecteur simulé (--reel : vrai lecteur, Internet requis)
 python3 tools/tests/shot.py --preset club --show --at 10,9,1.5 --zoom 4 --out club.png
 ```
 Les erreurs « fonts.googleapis.com » sont normales hors ligne.
@@ -108,6 +109,8 @@ API de debug dans la page : `window.__sc = {buildExample, cam, P, put(t,x,y,r), 
 22. **Effets spéciaux** : lasers (`emitLasers`, champ `laser`, jamais `light`), flammes (`emitFire`) et confettis (`emitConf`). Les confettis sont opaques : ils vont dans le calque 2, posé après la lumière, sinon ils brillent. Les particules vivent hors de `items` (`clearFX` au début et à la fin du show). Le lancer de rayon est commun : `rayHit`. Sons : table `SFX` (voix continues, `updSfx`) et `sfxBang` (canons), toujours branchés sur `master` pour suivre le bouton Son et l'arrêt du show. Volumes : `SFXG`, à mesurer **au-dessus de 500 Hz** (un téléphone ne restitue pas les graves, un bruit « égal » à la musique y paraît 15 dB trop fort) et toujours sous la musique. Boutons `.fxp` : `fxPress`/`fxUp`, table `FXBTN` ; un nouvel effet s'y ajoute et passe par `fxActive`.
 
 23. **Horloge unique** : tout mouvement en rythme lit `beat` (`pos` temps écoulés, `kick`, `bar`, `step`, `drop`, `p16` place dans la phrase, 8 = début du drop, `dk` numéro du drop), jamais `T*BPM` ni `bar%16` : sinon il ne suit pas la musique du joueur. `songLat` retire le retard du haut-parleur. Toute retouche de l'analyse se vérifie avec `tools/tests/musique.py` (tempos connus, fichiers passés par le vrai sélecteur).
+
+24. **YouTube** (`song.yt`) : lecteur officiel, dont on ne connaît que le temps (`ytNow`), jamais le son : pas d'analyse possible. Le tempo vient des appuis (`ytFit`, tous les appuis d'une vidéo ensemble), les moments forts du bouton « Fort » (`song.marks`), le tout dans `localStorage` (`stagecraft-yt`). Règles de YouTube : lecteur **visible**, 200 px de côté au moins, rien par-dessus. `song.buf`, `song.seg` et `song.beats` n'existent pas pour une vidéo : tester `song.yt`. L'instant d'un appui se lit dans `e.timeStamp`, pas à l'exécution du code.
 
 ## 7. Où ajouter quoi
 

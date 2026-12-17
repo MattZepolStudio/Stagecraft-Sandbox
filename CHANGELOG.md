@@ -2,6 +2,7 @@
 
 Une ligne par version publiée (la plus récente en haut). Format des commits : `vX.Y.Z : résumé`.
 
+- **v3.26.0** : liens YouTube dans « Ma musique » : la vidéo joue dans une fenêtre pendant le show, on tape le rythme pour caler les lumières, et le bouton « Fort » note les moments forts, qui se rejouent ensuite tout seuls ; tempo et moments forts mémorisés par vidéo ; pupitre du show plus compact en portrait
 - **v3.25.0** : plateforme surélevée de 1,20 m avec garde-corps et échelle (poursuite, caméra ou autre matériel au-dessus du public), poursuite avec un pied renforcé ; le pendrillon se place derrière les projecteurs du même pont et ne bloque plus leurs faisceaux
 - **v3.24.0** : « Ma musique » : choisis un morceau de ton téléphone, le jeu trouve son tempo, ses mesures et ses moments forts, et toutes les lumières, les effets et les musiciens le suivent ; frise du morceau, correction du tempo à l'oreille ; compensation du retard des casques Bluetooth
 - **v3.23.0** : boutons du show pour déclencher les effets à la main (flammes, confettis, CO2, étincelles, fumée), affichés seulement si la machine est dans la scène ; sons des effets nettement moins forts que la musique

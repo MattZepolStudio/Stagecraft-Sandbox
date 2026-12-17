@@ -137,7 +137,11 @@ body.showing #cats,body.showing #bar,body.showing #dock,body.showing #info{displ
 .modal.open{display:grid}
 .card{width:min(440px,100%);padding:18px;max-height:90vh;overflow:auto}
 .card.wide{width:min(900px,100%)}
-#muTop{display:flex;justify-content:space-between;gap:12px;align-items:baseline}#muName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#muBpm{flex:none;color:#ffcf3f;font-weight:700;white-space:nowrap}#muLine{display:block;width:100%;height:56px;margin:8px 0;background:#0b0e13;border-radius:6px;cursor:pointer}#muInfo,#muMsg{font-size:13px}#muMsg:empty{display:none}#muMsg{color:#ffb37a;margin-top:12px}#muOn .btns{margin-bottom:12px}#muOn .btn{min-height:40px;font-size:14px;padding:7px 8px;flex-basis:130px}body.showing #mMusic{background:none;align-items:end;padding:8px}body.showing #mMusic .card{padding:12px;max-height:58vh}@media (orientation:landscape) and (max-height:550px){#mMusic{padding:6px}#mMusic .card{max-height:96vh;width:min(560px,100%);padding:10px 14px}#mMusic h2{font-size:19px}#muLine{height:38px;margin:5px 0}#muInfo{margin-bottom:6px}#muOn .btn{flex-basis:100px;min-height:38px}#muOn .btns{margin-bottom:8px}body.showing #mMusic{place-items:end start}body.showing #mMusic .card{width:min(430px,100%);max-height:96vh}}#bMusic.act{border-color:#ffcf3f}
+#muTop{display:flex;justify-content:space-between;gap:12px;align-items:baseline}#muName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#muBpm{flex:none;color:#ffcf3f;font-weight:700;white-space:nowrap}#muLine{display:block;width:100%;height:56px;margin:8px 0;background:#0b0e13;border-radius:6px;cursor:pointer}#muInfo,#muMsg{font-size:13px}#muYt{display:flex;gap:8px;margin:0 0 12px}#muYt input{flex:1 1 auto;min-width:0;min-height:40px;padding:6px 10px;border-radius:8px;border:2px solid #4b6683;background:#0b0e13;color:#e8eef5;font:16px Inter,system-ui,sans-serif}#muYt .btn{flex:none;min-height:40px;font-size:14px;padding:7px 12px}
+/* lecteur YouTube : toujours visible et jamais recouvert (200 px de côté au moins, règle de YouTube) */
+#ytBox{position:fixed;display:none;z-index:21;right:8px;top:84px;width:320px;height:200px;background:#000;border:2px solid #4b6683;border-radius:8px;overflow:hidden}#ytBox iframe{display:block;width:100%;height:100%;border:0}body.yt.showing #ytBox,body.yt #mMusic.open~#ytBox{display:block}body.yt #mMusic{align-items:end}body.yt #mMusic .card{max-height:calc(100vh - 312px)}
+@media (max-width:700px){#ytBox{width:228px}#showInfo{flex:1 1 0;min-width:0}}@media (orientation:landscape) and (max-height:550px){#ytBox{top:52px;width:270px}body.yt.showing #mMusic h2{display:none}body.yt #muOn .btn{padding:5px 6px;min-height:34px;font-size:13px}body.yt #mMusic{place-items:end start}body.yt #mMusic .card{width:min(430px,calc(100vw - 296px));max-height:96vh}}
+#muMsg:empty{display:none}#muMsg{color:#ffb37a;margin-top:12px}#muOn .btns{margin-bottom:12px}#muOn .btn{min-height:40px;font-size:14px;padding:7px 8px;flex-basis:130px}body.showing #mMusic{background:none;align-items:end;padding:8px}body.showing #mMusic .card{padding:12px;max-height:58vh}@media (orientation:landscape) and (max-height:550px){#mMusic{padding:6px}#mMusic .card{max-height:96vh;width:min(560px,100%);padding:10px 14px}#mMusic h2{font-size:19px}#muLine{height:38px;margin:5px 0}#muInfo{margin-bottom:6px}#muOn .btn{flex-basis:100px;min-height:38px}#muOn .btns{margin-bottom:8px}body.showing #mMusic{place-items:end start}body.showing #mMusic .card{width:min(430px,100%);max-height:96vh}}#bMusic.act{border-color:#ffcf3f}
 #presetGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
 .pcard{position:relative;border:1px solid #3a5068;border-radius:12px;background:linear-gradient(#22344a,#182636);padding:12px 12px 10px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
 .pcard::before{content:"";position:absolute;left:0;top:0;right:0;height:4px;background:var(--c)}
@@ -197,7 +201,7 @@ body.showing #showHud{display:flex}
  <button id="sbRot" title="Tourner (R)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M18 2v5h-5"/></svg>Tourner</button>
  <button id="sbNext" title="Sélectionner l'objet placé derrière"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="8" y="3" width="13" height="13" rx="2" stroke-dasharray="3 2.4"/><rect x="3" y="8" width="13" height="13" rx="2" fill="#2f4762"/></svg>Derrière</button>
  <button id="sbDel" title="Supprimer (Suppr)"><svg viewBox="0 0 24 24" fill="none" stroke="#ff8a80" stroke-width="2.2"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v8M14 10v8"/></svg>Supprimer</button></div></div>
-<div id="showHud" class="panel"><div id="fxbar"><button class="fxp" data-k="flame" title="Maintiens : colonnes de feu" style="--c:#ff7a2f"><i></i><svg viewBox="0 0 24 24"><path d="M12 2c1 4 6 6.5 6 12a6 6 0 0 1-12 0c0-2.5 1.5-4 2.5-5 .3 1.5 1 2.3 1.8 2.6C10 8 10.5 5 12 2z" fill="#ff7a2f"/><path d="M12 12c.6 1.8 2.6 2.6 2.6 5a2.6 2.6 0 0 1-5.2 0c0-2 2-3 2.6-5z" fill="#ffe08a"/></svg><span>Flammes</span></button><button class="fxp" data-k="conf" title="Touche : tir des canons. Maintiens : souffleurs" style="--c:#ff4b8b"><i></i><svg viewBox="0 0 24 24"><path d="M3 21 8 10l6 6z" fill="#8a94a3"/><path d="M12 4l2 2M17 3l-1 3M20 9l-3 .5M19 15l-2.5-1" stroke="#ffcf3f" stroke-width="2.2" stroke-linecap="round"/><path d="M12 8.5l1.5-1M15.5 11l1.5-1.5" stroke="#ff4b8b" stroke-width="2.2" stroke-linecap="round"/></svg><span>Confettis</span></button><button class="fxp" data-k="co2" title="Maintiens : jets de CO2" style="--c:#9fe3ff"><i></i><svg viewBox="0 0 24 24"><path d="M10 21h4l1-6H9z" fill="#8a94a3"/><path d="M12 14V3M9.5 13 6.5 5M14.5 13l3-8" stroke="#dff5ff" stroke-width="2.2" stroke-linecap="round"/></svg><span>CO2</span></button><button class="fxp" data-k="spark" title="Maintiens : gerbes d'étincelles" style="--c:#ffd45e"><i></i><svg viewBox="0 0 24 24"><path d="M8 17h8v4H8z" fill="#8a94a3"/><path d="M12 15V4M9.5 15 7 8M14.5 15 17 8M7.5 15 3.5 12M16.5 15l4-3" stroke="#ffd45e" stroke-width="1.7" stroke-linecap="round" stroke-dasharray="3 2"/></svg><span>Étincelles</span></button><button class="fxp" data-k="fog" title="Maintiens : machines à fumée" style="--c:#c3ccd8"><i></i><svg viewBox="0 0 24 24"><path d="M6.5 18a4 4 0 0 1 .3-8 5.5 5.5 0 0 1 10.5 1.3A3.4 3.4 0 0 1 17 18z" fill="#c3ccd8"/></svg><span>Fumée</span></button></div><div id="dmx" title="Pupitre lumière : touche une ambiance (touches 1 à 5). Re-touche-la pour revenir au lightshow automatique.">
+<div id="showHud" class="panel"><div id="fxbar"><button class="fxp none" data-k="drop" title="Touche au début d'un moment fort, retouche à la fin. Le jeu s'en souvient pour cette vidéo." style="--c:#ff9b3f"><i></i><svg viewBox="0 0 24 24"><path d="M3 18 9 11l4 3 8-10" stroke="#ff9b3f" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 4h6v6" stroke="#ff9b3f" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Fort</span></button><button class="fxp" data-k="flame" title="Maintiens : colonnes de feu" style="--c:#ff7a2f"><i></i><svg viewBox="0 0 24 24"><path d="M12 2c1 4 6 6.5 6 12a6 6 0 0 1-12 0c0-2.5 1.5-4 2.5-5 .3 1.5 1 2.3 1.8 2.6C10 8 10.5 5 12 2z" fill="#ff7a2f"/><path d="M12 12c.6 1.8 2.6 2.6 2.6 5a2.6 2.6 0 0 1-5.2 0c0-2 2-3 2.6-5z" fill="#ffe08a"/></svg><span>Flammes</span></button><button class="fxp" data-k="conf" title="Touche : tir des canons. Maintiens : souffleurs" style="--c:#ff4b8b"><i></i><svg viewBox="0 0 24 24"><path d="M3 21 8 10l6 6z" fill="#8a94a3"/><path d="M12 4l2 2M17 3l-1 3M20 9l-3 .5M19 15l-2.5-1" stroke="#ffcf3f" stroke-width="2.2" stroke-linecap="round"/><path d="M12 8.5l1.5-1M15.5 11l1.5-1.5" stroke="#ff4b8b" stroke-width="2.2" stroke-linecap="round"/></svg><span>Confettis</span></button><button class="fxp" data-k="co2" title="Maintiens : jets de CO2" style="--c:#9fe3ff"><i></i><svg viewBox="0 0 24 24"><path d="M10 21h4l1-6H9z" fill="#8a94a3"/><path d="M12 14V3M9.5 13 6.5 5M14.5 13l3-8" stroke="#dff5ff" stroke-width="2.2" stroke-linecap="round"/></svg><span>CO2</span></button><button class="fxp" data-k="spark" title="Maintiens : gerbes d'étincelles" style="--c:#ffd45e"><i></i><svg viewBox="0 0 24 24"><path d="M8 17h8v4H8z" fill="#8a94a3"/><path d="M12 15V4M9.5 15 7 8M14.5 15 17 8M7.5 15 3.5 12M16.5 15l4-3" stroke="#ffd45e" stroke-width="1.7" stroke-linecap="round" stroke-dasharray="3 2"/></svg><span>Étincelles</span></button><button class="fxp" data-k="fog" title="Maintiens : machines à fumée" style="--c:#c3ccd8"><i></i><svg viewBox="0 0 24 24"><path d="M6.5 18a4 4 0 0 1 .3-8 5.5 5.5 0 0 1 10.5 1.3A3.4 3.4 0 0 1 17 18z" fill="#c3ccd8"/></svg><span>Fumée</span></button></div><div id="dmx" title="Pupitre lumière : touche une ambiance (touches 1 à 5). Re-touche-la pour revenir au lightshow automatique.">
  <button class="pad" data-s="warm" style="--c:#ffb74d"><i></i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="#ffb74d"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="#ffcf6e" stroke-width="1.8" stroke-linecap="round"/></svg><span>Chaud</span></button>
  <button class="pad" data-s="electro" style="--c:#00e5ff"><i></i><svg viewBox="0 0 24 24"><path d="M3 20 10 4" stroke="#00e5ff" stroke-width="2.6" stroke-linecap="round"/><path d="M21 20 14 4" stroke="#ff1744" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="9" r="2" fill="#fff"/></svg><span>Électro</span></button>
  <button class="pad" data-s="follow" style="--c:#ffffff"><i></i><svg viewBox="0 0 24 24"><path d="M12 3 5 20h14z" fill="rgba(255,255,255,.35)"/><circle cx="12" cy="4" r="2.2" fill="#fff"/><ellipse cx="12" cy="20" rx="7" ry="2" fill="#fff"/></svg><span>Poursuite</span></button>
@@ -225,11 +229,13 @@ body.showing #showHud{display:flex}
   <div class="btns"><button class="btn pri" id="mInstall" style="display:none">Installer l'application</button><button class="btn" id="mFs">Plein écran</button><button class="btn" id="mSave">Sauvegarder</button><button class="btn" id="mLoad">Charger</button><button class="btn" id="mEx">Scènes prêtes</button><button class="btn" id="mFree"></button><button class="btn" id="mMus">Ma musique</button><button class="btn red" id="mReset">Réinitialiser</button><button class="btn pri" id="mClose">Fermer</button></div>
 </div></div>
 <div class="modal" id="mMusic"><div class="card panel">
-  <h2>Ma musique</h2><p id="muHelp">Choisis un morceau de ton téléphone : les lumières et les effets suivront son rythme pendant le show. Le fichier reste sur ton appareil.</p>
+  <h2>Ma musique</h2><p id="muHelp">Choisis un morceau de ton téléphone : les lumières et les effets suivront son rythme pendant le show. Le fichier reste sur ton appareil. Tu peux aussi coller un lien YouTube.</p>
   <input type="file" id="muFile" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac,.aac,.opus" hidden>
   <div id="muOn" style="display:none"><div id="muTop"><b id="muName"></b><span id="muBpm"></span></div><canvas id="muLine"></canvas><p id="muInfo"></p>
-   <div class="btns"><button class="btn" id="muPlay">Écouter</button><button class="btn" id="muTap"><span id="muTapT">Taper le rythme</span></button><button class="btn" id="muHalf" title="Si les lumières vont trop vite">Tempo ÷2</button><button class="btn" id="muDbl" title="Si les lumières vont trop lentement">Tempo ×2</button><button class="btn" id="muShift" title="Si les mesures démarrent au mauvais moment">Décaler d'un temps</button><button class="btn red" id="muOff">Musique du jeu</button></div></div>
+   <div class="btns"><button class="btn" id="muPlay">Écouter</button><button class="btn" id="muTap"><span id="muTapT">Taper le rythme</span></button><button class="btn" id="muHalf" title="Si les lumières vont trop vite">Tempo ÷2</button><button class="btn" id="muDbl" title="Si les lumières vont trop lentement">Tempo ×2</button><button class="btn" id="muShift" title="Si les mesures démarrent au mauvais moment">Décaler d'un temps</button><button class="btn" id="muWipe" title="Oublie les moments forts notés sur cette vidéo">Effacer les forts</button><button class="btn red" id="muOff">Musique du jeu</button></div></div>
+  <form id="muYt"><input id="muUrl" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Lien YouTube" aria-label="Lien YouTube"><button class="btn" id="muGo">Ajouter</button></form>
   <p id="muMsg"></p><div class="btns"><button class="btn pri" id="muPick">Choisir un fichier</button><button class="btn" id="muClose">Fermer</button></div></div></div>
+<div id="ytBox"><div id="ytP"></div></div>
 <div class="modal" id="mWarn"><div class="card panel">
   <h2>Sécurité</h2>
   <ul id="warnList"></ul>
@@ -245,7 +251,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.25.0';
+const VERSION='3.26.0';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -2479,8 +2485,8 @@ const fxMan=k=>showing&&T<(fxEnd[k]||0);
 function fxPress(k){if(!showing)return;if(k==='conf'){if(T-(fxT0.conf??-9)<.3)return;confTap=true;fxEnd.blower=Infinity}else fxEnd[k]=Infinity;fxT0[k]=T}
 function fxUp(k){const q=k==='conf'?'blower':k;if(fxEnd[q]===Infinity)fxEnd[q]=Math.max(T,(fxT0[k]||0)+(k==='conf'?1.2:k==='fog'?.9:.5))}
 function fxRelease(){fxEnd={};fxT0={};confTap=false;for(const b of document.querySelectorAll('.fxp'))b.classList.remove('on')}
-function fxBar(){let any=0;for(const b of document.querySelectorAll('.fxp')){const ok=items.some(i=>FXBTN[b.dataset.k].includes(i.t));b.classList.toggle('none',!ok);any|=ok}$('fxbar').classList.toggle('none',!any)}
-for(const b of document.querySelectorAll('.fxp')){const k=b.dataset.k,up=()=>{b.classList.remove('on');fxUp(k)};
+function fxBar(){let any=0;for(const b of document.querySelectorAll('.fxp')){const k=b.dataset.k,ok=k==='drop'?!!(song&&song.yt):items.some(i=>FXBTN[k].includes(i.t));b.classList.toggle('none',!ok);any|=ok}$('fxbar').classList.toggle('none',!any)}
+for(const b of document.querySelectorAll('.fxp')){const k=b.dataset.k;if(k==='drop'){b.onclick=()=>ytDrop();continue}const up=()=>{b.classList.remove('on');fxUp(k)};
  b.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('on');fxPress(k)});
  for(const n of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,up);
  b.addEventListener('contextmenu',e=>e.preventDefault());b.addEventListener('click',e=>{if(!e.detail&&!e.pointerType){fxPress(k);fxUp(k)}})}
@@ -2990,10 +2996,10 @@ function startAudio(){
   master=AC.createGain();master.gain.value=muted?0:.35+.4*stats.cov;an=AC.createAnalyser();an.fftSize=64;anData=new Uint8Array(an.frequencyBinCount);
   const comp=AC.createDynamicsCompressor();master.connect(comp);comp.connect(an);an.connect(AC.destination);
   if(!noiseBuf){noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
-  nextT=AC.currentTime+.08;stepN=0;kicks=[];songLat=Math.min(.5,AC.outputLatency||0);if(song)songPlay();else seqT=setInterval(sched,25);
+  nextT=AC.currentTime+.08;stepN=0;kicks=[];songLat=Math.min(.5,AC.outputLatency||0);if(song&&song.yt)ytPlay();else if(song)songPlay();else seqT=setInterval(sched,25);
  }catch(e){AC=null}
 }
-function stopAudio(){clearInterval(seqT);seqT=null;sfxOff();if(master&&AC){const m=master;m.gain.setTargetAtTime(0,AC.currentTime,.08);setTimeout(()=>{try{m.disconnect()}catch(e){}},400)}master=null;songStop()}
+function stopAudio(){clearInterval(seqT);seqT=null;sfxOff();if(master&&AC){const m=master;m.gain.setTargetAtTime(0,AC.currentTime,.08);setTimeout(()=>{try{m.disconnect()}catch(e){}},400)}master=null;songStop();ytPause()}
 const BPM=124,SD=60/BPM/4;
 function sched(){if(!AC||!master)return;while(nextT<AC.currentTime+.12){playStep(stepN,nextT);nextT+=SD;stepN++}}
 const mtof=n=>440*Math.pow(2,(n-69)/12);
@@ -3103,10 +3109,10 @@ function songAt(s,t){ // position dans le morceau → temps, mesure, passage
  const pos=a+Math.max(0,Math.min(.999,(t-q[a])/(q[a+1]-q[a])))-s.j0,bar=Math.floor(pos/4);let g=s.seg[0],i=0;for(let k=0;k<s.seg.length;k++)if(s.seg[k].b<=bar){g=s.seg[k];i=k}
  const n=bar-g.b,left=g.b+g.n-bar,nx=s.seg[i+1];
  return{pos,bar,drop:g.on,sec:i,p16:g.on?(n<8?8+n:n%32<2?8+n%32:12+n%4):nx&&left<=8?8-left:n%8}}
-const songTime=()=>{if(!song)return 0;const el=AC&&master&&songSrc?AC.currentTime-songLat-songT0:T-showT0;return Math.max(0,el)};
+const songTime=()=>{if(!song)return 0;if(song.yt)return ytNow();const el=AC&&master&&songSrc?AC.currentTime-songLat-songT0:T-showT0;return Math.max(0,el)};
 function songPlay(off=0){songStop();const s=AC.createBufferSource(),gg=AC.createGain();s.buffer=song.buf;s.loop=true;gg.gain.value=song.gain;s.connect(gg);gg.connect(master);songT0=AC.currentTime+.08-off;s.start(AC.currentTime+.08,off);songSrc=s}
-function songStop(){if(songSrc){try{songSrc.stop(AC.currentTime+(master?.02:.45))}catch(e){}songSrc=null}}
-function updSongBeat(){const el=songTime(),t=el%song.dur,lp=Math.floor(el/song.dur),q=songAt(song,t),K=song.an.K;
+function songStop(){if(songSrc&&songSrc!==YTSRC){try{songSrc.stop(AC.currentTime+(master?.02:.45))}catch(e){}}songSrc=null}
+function updSongBeat(){if(song.yt){updYtBeat();return}const el=songTime(),t=el%song.dur,lp=Math.floor(el/song.dur),q=songAt(song,t),K=song.an.K;
  let a=0,b=K.length;while(a<b){const m=a+b>>1;if(K[m]<=t)a=m+1;else b=m}
  const fr=(q.pos%1)*60/song.bpm;beat.kick=Math.max(a?Math.exp(-(t-K[a-1])*7):0,.3*Math.exp(-fr*7)); // sans grosse caisse, une pulsation légère reste sur le temps
  beat.pos=q.pos;beat.bar=q.bar;beat.step=Math.floor(q.pos*4)%16;beat.drop=q.drop;beat.p16=q.p16;beat.dk=lp+'.'+q.sec+'.'+(q.bar-song.seg[q.sec].b>>5)}
@@ -3119,36 +3125,90 @@ async function songLoad(file){
   say('Analyse du rythme…');await new Promise(r=>setTimeout(r,60));const an=await songFeatures(buf);if(pctl(an.E[0],.95)+pctl(an.E[1],.95)+pctl(an.E[2],.95)<1e-3)throw{m:'Ce fichier est silencieux.'};
   let e=0,c=0;for(let z=0;z<buf.numberOfChannels;z++){const d=buf.getChannelData(z);for(let i=0;i<d.length;i+=37){e+=d[i]*d[i];c++}}
   const s={name:file.name.replace(/\.[^.]+$/,''),buf,dur:buf.duration,an,gain:Math.min(2.5,.2/(Math.sqrt(e/c)||1))};songGrid(s,songPeriod(an));
-  const live=!!master;song=s;say('');if(live)songRestart();toast('Musique prête : '+Math.round(s.bpm)+' BPM')}
+  const live=!!master;ytClose();song=s;say('');if(live)songRestart();fxBar();toast('Musique prête : '+Math.round(s.bpm)+' BPM')}
  catch(err){console.warn('musique',err);say(err&&err.m||'Ce fichier ne peut pas être lu. Essaie un MP3, un M4A ou un WAV.')}
  songBusy=false;musUI()}
 function songRestart(){stopAudio();confShot=new Set();showT0=T;startAudio()}
 // réglages à l'oreille
 let taps=[],tapT=0;
-function songTempo(k){if(!song||song.bpm*k<45||song.bpm*k>240)return;songGrid(song,songPeriod(song.an,song.per/k));musUI()}
-function songTap(){if(!song)return;const n=performance.now();if(taps.length&&n-taps[taps.length-1].n>2000)taps=[];taps.push({n,t:songSrc?songTime()%song.dur:null});clearTimeout(tapT);$('muTap').classList.add('pri');
- $('muTapT').textContent=taps.length<4?'Encore '+(4-taps.length):Math.round(tapBpm())+' BPM';tapT=setTimeout(()=>{$('muTap').classList.remove('pri');$('muTapT').textContent='Taper le rythme';if(taps.length>=4){const b=tapBpm();if(b>45&&b<240){songGrid(song,songPeriod(song.an,6000/b),taps.map(x=>x.t).filter(x=>x!=null));toast('Tempo : '+Math.round(song.bpm)+' BPM')}}taps=[];musUI()},1300)}
+function songTempo(k){if(song&&song.yt){if(song.bpm*k>=45&&song.bpm*k<=240){song.bpm*=k;song.tp=[];ytSave();musUI()}return}if(!song||song.bpm*k<45||song.bpm*k>240)return;songGrid(song,songPeriod(song.an,song.per/k));musUI()}
+function songTap(e){if(!song)return;const now=performance.now(),n=e&&e.timeStamp>now-1500&&e.timeStamp<=now?e.timeStamp:now,dl=(now-n)/1000; // instant réel de l'appui, même si l'image a pris du retard
+ if(taps.length&&n-taps[taps.length-1].n>2000)taps=[];taps.push({n,t:song.yt?(ytOn()?ytNow()-dl:null):songSrc?Math.max(0,songTime()-dl)%song.dur:null});clearTimeout(tapT);$('muTap').classList.add('pri');
+ $('muTapT').textContent=taps.length<4?'Encore '+(4-taps.length):Math.round(tapBpm())+' BPM';tapT=setTimeout(()=>{$('muTap').classList.remove('pri');$('muTapT').textContent='Taper le rythme';if(taps.length>=4&&song){const b=tapBpm();if(b>45&&b<240&&song.yt)ytFit(taps);else if(b>45&&b<240){songGrid(song,songPeriod(song.an,6000/b),taps.map(x=>x.t).filter(x=>x!=null));toast('Tempo : '+Math.round(song.bpm)+' BPM')}}taps=[];musUI()},1300)}
 const tapBpm=()=>{const d=taps.slice(1).map((x,i)=>x.n-taps[i].n).sort((a,b)=>a-b);return 60000/d[d.length>>1]};
 const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 function musUI(){const s=song;$('muOn').style.display=s?'':'none';$('muHelp').style.display=s?'none':'';$('muPick').disabled=songBusy;$('muPick').textContent=songBusy?'Patiente…':s?'Autre musique':'Choisir un fichier';
- $('bMusic').classList.toggle('act',!!s);if(!s)return;$('muName').textContent=s.name;$('muBpm').textContent=Math.round(s.bpm)+' BPM';$('muPlay').style.display=showing?'none':'';$('muPlay').textContent=songSrc?'Arrêter':'Écouter';
- const k=s.seg.filter(x=>x.on).length;$('muInfo').textContent=s.flat?'Ce morceau garde toujours le même niveau : les moments forts reviennent toutes les 8 mesures.':k+(k>1?' moments forts trouvés':' moment fort trouvé')+' (en orange). Touche la frise pour y aller.';drawSong()}
+ $('bMusic').classList.toggle('act',!!s);$('muWipe').style.display=s&&s.yt&&s.marks.length?'':'none';if(!s)return;$('muName').textContent=s.name;$('muBpm').textContent=s.yt&&!s.set?'Tempo à régler':Math.round(s.bpm)+' BPM';$('muPlay').style.display=showing?'none':'';$('muPlay').textContent=songSrc?'Arrêter':'Écouter';
+ const k=s.yt?0:s.seg.filter(x=>x.on).length;$('muInfo').textContent=s.yt?(!s.set?(showing||songSrc?'Touche « Taper le rythme » sur chaque temps, au moins 8 fois, en commençant sur le premier temps d’une mesure.':'Lance l’écoute ou le show, puis tape le rythme sur la musique.'):s.marks.length?s.marks.length+(s.marks.length>1?' moments forts notés (en orange) : ils se rejoueront tout seuls.':' moment fort noté (en orange) : il se rejouera tout seul.'):'Pendant le show, touche « Fort » au début et à la fin des moments forts : le jeu s’en souvient.'):s.flat?'Ce morceau garde toujours le même niveau : les moments forts reviennent toutes les 8 mesures.':k+(k>1?' moments forts trouvés':' moment fort trouvé')+' (en orange). Touche la frise pour y aller.';drawSong()}
 function drawSong(){const c=$('muLine'),s=song;if(!s||!c.offsetWidth)return;const d=Math.min(2,devicePixelRatio||1),w=c.offsetWidth,h=c.offsetHeight;if(c.width!==Math.round(w*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);
+ if(s.yt){x.fillStyle='#3f6f9a';x.fillRect(0,h-12,w,12);x.fillStyle='#ff9b3f';const D0=s.dur||1,L=s.live==null?s.marks:[...s.marks,[s.live,ytNow()]];for(const[a,b] of L)x.fillRect(a/D0*w,6,Math.max(2,(b-a)/D0*w),h-6);x.fillStyle='#fff';x.fillRect(Math.min(1,ytNow()/D0)*w-1,0,2,h);return}
  const X=t=>Math.max(0,Math.min(1,t/s.dur))*w,at=k=>s.beats[Math.max(0,Math.min(s.beats.length-1,k+s.j0))];for(const g of s.seg)for(let b=g.b;b<g.b+g.n;b++){const a=X(at(b*4)),z=X(at(b*4+4)),v=Math.max(3,Math.min(1,s.en[b])*(h-6));x.fillStyle=g.on?'#ff9b3f':'#3f6f9a';x.fillRect(a,h-v,Math.max(1,z-a-.8),v)}
  if(songSrc||showing){const p=X(songTime()%s.dur);x.fillStyle='#fff';x.fillRect(p-1,0,2,h)}}
 function musClose(){close('mMusic');if(!showing&&master)stopAudio()}
 $('muFile').onchange=e=>{const f=e.target.files[0];e.target.value='';songLoad(f)};$('muPick').onclick=()=>$('muFile').click();$('muClose').onclick=musClose;
-$('muHalf').onclick=()=>songTempo(.5);$('muDbl').onclick=()=>songTempo(2);$('muShift').onclick=()=>{if(song){song.ph=(song.ph+1)%4;songBars(song);musUI()}};$('muTap').onclick=songTap;
+$('muHalf').onclick=()=>songTempo(.5);$('muDbl').onclick=()=>songTempo(2);$('muShift').onclick=()=>{if(song&&song.yt){song.off+=60/song.bpm;ytSave();toast('Mesure décalée d’un temps')}else if(song){song.ph=(song.ph+1)%4;songBars(song);musUI()}};$('muTap').onpointerdown=e=>{if(!e.button)songTap(e)};$('muTap').onclick=e=>{if(!e.detail&&!e.pointerType)songTap(e)};
 $('muPlay').onclick=()=>{if(songSrc)stopAudio();else{showT0=T;startAudio()}musUI()};
-$('muOff').onclick=()=>{const live=!!master&&showing;stopAudio();song=null;if(live)songRestart();musUI();toast('Musique du jeu')};
-$('muLine').onclick=e=>{if(!song)return;const r=$('muLine').getBoundingClientRect(),t=Math.max(0,Math.min(.995,(e.clientX-r.left)/r.width))*song.dur;if(AC&&master)songPlay(t);else if(showing)showT0=T-t;else{startAudio();if(AC&&master)songPlay(t)}confShot=new Set();musUI()};
+$('muOff').onclick=()=>{const live=!!master&&showing;stopAudio();ytClose();song=null;if(live)songRestart();fxBar();musUI();toast('Musique du jeu')};
+$('muLine').onclick=e=>{if(!song)return;const r=$('muLine').getBoundingClientRect(),t=Math.max(0,Math.min(.995,(e.clientX-r.left)/r.width))*song.dur;if(song.yt){ytSeek(t);return}if(AC&&master)songPlay(t);else if(showing)showT0=T-t;else{startAudio();if(AC&&master)songPlay(t)}confShot=new Set();musUI()};
+// ---- vidéo YouTube : lecteur officiel, dont on ne connaît que le temps de lecture (pas le son, donc aucune analyse).
+// Le joueur tape le rythme (`ytFit`) et note les moments forts avec le bouton « Fort » ; tout est mémorisé par vidéo.
+const YTSRC={};let ytP=null,ytReady=false,ytState=-1,ytWant=false,ytLoop=0,ytV=0,ytN=0,ytE=0,ytWarn=0;
+const ytOn=()=>!!(song&&song.yt&&ytState===1);
+const ytId=u=>{const m=String(u).trim().match(/(?:youtu\.be\/|[?&]v=|\/(?:shorts|live|embed|v)\/)([\w-]{11})(?![\w-])/)||String(u).trim().match(/^([\w-]{11})$/);return m&&m[1]};
+const ytMem=()=>{try{return JSON.parse(localStorage.getItem('stagecraft-yt'))||{}}catch(e){return{}}};
+function ytSave(){const s=song;if(!s||!s.yt)return;const m=ytMem();delete m[s.yt];m[s.yt]={n:s.name,b:s.set?s.bpm:0,o:s.off,t:s.tp.map(v=>+v.toFixed(3)),m:s.marks,d:s.dur};for(const k of Object.keys(m).slice(0,-40))delete m[k];try{localStorage.setItem('stagecraft-yt',JSON.stringify(m))}catch(e){}}
+function ytApi(){return new Promise((ok,no)=>{if(window.YT&&YT.Player)return ok();const t=setTimeout(()=>no({m:'YouTube ne répond pas. Vérifie ta connexion.'}),12000);window.onYouTubeIframeAPIReady=()=>{clearTimeout(t);ok()};
+ if(document.getElementById('ytApi'))document.getElementById('ytApi').remove();const s=document.createElement('script');s.id='ytApi';s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{clearTimeout(t);no({m:'YouTube est inaccessible. Vérifie ta connexion.'})};document.head.appendChild(s)})}
+async function ytLoad(url){const say=m=>{$('muMsg').textContent=m},id=ytId(url);if(songBusy)return;if(!id){say('Ce lien n’est pas celui d’une vidéo YouTube.');return}
+ songBusy=true;musUI();say('Connexion à YouTube…');
+ try{await ytApi();const live=!!master;stopAudio();ytClose();const k=ytMem()[id]||{};
+  song={yt:id,name:k.n||'Vidéo YouTube',bpm:k.b||120,set:!!k.b,off:k.o||0,tp:Array.isArray(k.t)?k.t:[],marks:Array.isArray(k.m)?k.m:[],live:null,cut:-1,dur:k.d||0};document.body.classList.add('yt');ytV=0;ytN=performance.now();
+  ytP=new YT.Player('ytP',{width:'100%',height:'100%',host:'https://www.youtube-nocookie.com',videoId:id,playerVars:{playsinline:1,rel:0,fs:0},events:{
+   onReady(e){if(e.target!==ytP)return;ytReady=true;ytInfo();ytMute();if(ytWant)ytPlay()},
+   onStateChange(e){if(e.target!==ytP)return;ytState=e.data;ytInfo();if(e.data===1)$('muMsg').textContent='';if(e.data===0){ytEnd();ytLoop++;if(ytWant){ytP.seekTo(0,true);ytP.playVideo()}}},
+   onError(e){if(e.target!==ytP)return;const m=e.data===100?'Cette vidéo est introuvable ou privée.':e.data===2?'Ce lien YouTube n’est pas valable.':'Cette vidéo est introuvable ou refuse d’être lue hors de YouTube. Essaie une autre version du morceau (paroles, audio, live…).';const L=!!master;ytClose();song=null;if(L)songRestart();fxBar();musUI();$('muMsg').textContent=m;if(!$('mMusic').classList.contains('open'))toast(m)}}});
+  say('');$('muUrl').value='';if(live)songRestart();fxBar();ytCam(1)}
+ catch(err){console.warn('youtube',err);say(err&&err.m||'La vidéo n’a pas pu être chargée.')}
+ songBusy=false;musUI()}
+function ytInfo(){if(!song||!song.yt||!ytReady)return;const d=ytP.getDuration(),v=ytP.getVideoData&&ytP.getVideoData();if(d>0)song.dur=d;if(v&&v.title&&v.title!==song.name){song.name=v.title;ytSave()}musUI()}
+function ytPlay(){songSrc=YTSRC;ytWant=true;ytWarn=performance.now()+4500;if(ytReady)ytP.playVideo()}
+function ytPause(){ytWant=false;ytEnd();if(ytReady&&song&&song.yt)try{ytP.pauseVideo()}catch(e){}}
+function ytClose(){ytEnd();ytWant=false;if(songSrc===YTSRC)songSrc=null;const p=ytP;ytP=null;ytReady=false;ytState=-1;ytLoop=0;if(p)try{p.destroy()}catch(e){}ytCam(0);$('ytBox').innerHTML='<div id="ytP"></div>';document.body.classList.remove('yt')}
+function ytMute(){if(ytReady)try{ytP[muted?'mute':'unMute']()}catch(e){}}
+function ytSeek(t){ytEnd();ytV=t;ytN=performance.now();confShot=new Set();if(ytReady){ytP.seekTo(t,true);if(!ytWant&&!showing){startAudio();musUI()}}}
+function ytNow(){ // temps de la vidéo, lissé entre deux lectures ; figé en pause, en chargement et pendant une publicité
+ const n=performance.now();if(!ytReady)return ytV;const v=ytP.getCurrentTime()||0,est=ytV+(ytState===1?(n-ytN)/1000:0),e=v-est;ytV=Math.abs(e)>.25||ytState!==1?v:Math.max(ytV,est+e*.08);ytN=n;return ytV}
+// tempo : période et décalage qui expliquent le mieux TOUS les appuis faits sur cette vidéo. Chaque nouvelle série,
+// plus loin dans le morceau, resserre le tempo ; à égalité, un tempo rond (128) est préféré, car c'est le plus courant.
+function ytFit(tp){const s=song,x=tp.filter(a=>a.t!=null).map(a=>a.t),say=()=>{s.set=true;ytSave();toast('Tempo : '+Math.round(s.bpm)+' BPM')};
+ const P0=60/tapBpm();if(x.length<4){s.bpm=60/P0;s.tp=[];say();return}
+ const all=s.tp.length&&Math.abs(60/s.bpm/P0-1)<.04?[...s.tp,...x].slice(-160):x,span=Math.max(...all)-Math.min(...all),dP=Math.min(.002,.02/Math.max(1,span/P0))*P0;
+ const ev=P=>{let c=0,d=0;for(const t of all){const a=t/P*Math.PI*2;c+=Math.cos(a);d+=Math.sin(a)}const a0=Math.atan2(d,c);let r=0;for(const t of all){let a=t/P*Math.PI*2-a0;a-=Math.round(a/6.2832)*6.2832;const e=a/6.2832*P;r+=e*e}return[-r/(2*.018**2),a0/6.2832*P]};
+ let best=-1e9,P=P0,o=0;const go=(p,bonus)=>{const[l,a]=ev(p);if(l+bonus>best){best=l+bonus;P=p;o=a}};
+ for(let p=P0*.955;p<P0*1.045;p+=dP)go(p,0);for(let b=Math.ceil(60/P0*.957);b<60/P0*1.045;b++)go(60/b,2.5);
+ s.bpm=60/P;s.off=o+Math.round((x[0]-o)/P)*P;s.tp=all;say()}
+const ytMark=t=>song.live!=null&&t>=song.live?[song.live,1e9]:song.marks.find(m=>t>=m[0]&&t<m[1]);
+function ytDrop(){const s=song;if(!s||!s.yt||!ytOn())return;const t=ytNow();if(s.live!=null){ytEnd();return}const m=s.marks.find(m=>t>=m[0]&&t<m[1]);if(m){m[1]=t;if(m[1]-m[0]<1)s.marks=s.marks.filter(x=>x!==m);ytSave();musUI()}else s.live=t}
+function ytEnd(){const s=song;if(!s||!s.yt||s.live==null)return;const a=s.live,b=ytV;s.live=null;if(b-a>=1){s.marks=[...s.marks.filter(m=>m[1]<a||m[0]>b),...[s.marks.filter(m=>m[1]>=a&&m[0]<=b).reduce((z,m)=>[Math.min(z[0],m[0]),Math.max(z[1],m[1])],[a,b])]].sort((x,y)=>x[0]-y[0]);ytSave();musUI()}}
+function updYtBeat(){const s=song,t=ytNow(),per=60/s.bpm,o=((s.off%(per*4))+per*4)%(per*4)-per*4,pos=(t-o)/per,bar=Math.floor(pos/4),at=x=>Math.floor(((x-o)/per+.5)/4),run=ytState===1;
+ if(ytWant&&!run&&ytWarn&&performance.now()>ytWarn){ytWarn=0;if(ytState!==3)toast('Touche la vidéo pour la lancer')}else if(run)ytWarn=0;
+ if(s.live!=null&&t<s.live-.5)s.live=null;const m=run&&ytMark(t),nx=s.marks.find(q=>q[0]>t);
+ beat.pos=pos;beat.bar=bar;beat.step=Math.floor(pos*4)%16;beat.drop=!!m;beat.kick=run?Math.exp(-(pos%1)*per*7)*(m?1:s.set?.75:.35):0;
+ if(m){const n=Math.max(0,bar-at(m[0]));beat.p16=n<8?8+n:n%32<2?8+n%32:12+n%4;beat.dk=ytLoop+'.'+m[0].toFixed(1)+'.'+(n>>5)}else{const l=nx?at(nx[0])-bar:99;beat.p16=l<=8&&l>0?8-l:bar%8}
+ document.querySelector('.fxp[data-k=drop]').classList.toggle('on',!!m)}
+let ytCam0=null;
+function ytCam(on){ // place la scène à côté de la vidéo pendant le show, puis remet la vue d'avant
+ if(!on){if(ytCam0){cam.x=ytCam0[0];cam.y=ytCam0[1];ytCam0=null}return}
+ if(ytCam0||!showing||!song||!song.yt)return;const a=$('ytBox').getBoundingClientRect(),h=$('showHud').getBoundingClientRect();if(!a.width||!h.width)return;
+ const tall=VH>VW,X=tall?VW/2:a.left/2,Y=((tall?a.bottom:60)+h.top)/2,c=stageCenter(),p=P(c[0],c[1],1.5);ytCam0=[cam.x,cam.y];cam.x=X-p[0]*cam.z;cam.y=Y-p[1]*cam.z}
+$('muYt').onsubmit=e=>{e.preventDefault();$('muUrl').blur();ytLoad($('muUrl').value)};$('muWipe').onclick=()=>{if(song&&song.yt){song.marks=[];song.live=null;ytSave();musUI();toast('Moments forts effacés')}};
 const musOpen=()=>{cancelMove();close('mMenu');open('mMusic');musUI()};$('mMus').onclick=musOpen;$('bMusic').onclick=musOpen;
 
 
 // ================= RENDU PRINCIPAL =================
 const spec=$('spec'),sg=spec.getContext('2d');
 const SPEC=new Float32Array(24);let dbLive=0,dbPeak=0,dbTxtT=0;
-function updSpec(dt){const live=showing&&an&&master;if(live)an.getByteFrequencyData(anData);
+function updSpec(dt){const live=showing&&an&&master&&!(song&&song.yt);if(live)an.getByteFrequencyData(anData);
  for(let i=0;i<24;i++){let v;if(live)v=anData[Math.min(anData.length-1,Math.floor(i*1.2))]/255;
   else if(showing){const lo=1-i/24;v=Math.min(1,beat.kick*(.25+.75*lo)+.18+.22*Math.abs(Math.sin(T*(2.3+i*.37)+i))*(.5+.5*Math.sin(T*.7+i*.4)))}
   else v=.04+.03*Math.sin(T*1.5+i*.6);
@@ -3403,15 +3463,15 @@ $('wEx').onclick=()=>openPresets('welcome');const startEmpty=f=>{freeMode=f;setE
 $('wNew').onclick=()=>startEmpty(false);$('wFree').onclick=()=>startEmpty(true);
 $('mFree').onclick=()=>{freeMode=!freeMode;changed();toast(freeMode?'Bac à sable : argent illimité':stats.budget<0?'Budget limité : tu dépasses de '+fmt(-stats.budget)+' €':'Budget limité : il te reste '+fmt(stats.budget)+' €')};
 $('wCont').onclick=()=>{close('mWelcome')};
-$('bMute').onclick=()=>{muted=!muted;$('muteWave').style.opacity=muted?.2:1;if(master&&AC)master.gain.setTargetAtTime(muted?0:.35+.4*stats.cov,AC.currentTime,.05)};
+$('bMute').onclick=()=>{muted=!muted;$('muteWave').style.opacity=muted?.2:1;ytMute();if(master&&AC)master.gain.setTargetAtTime(muted?0:.35+.4*stats.cov,AC.currentTime,.05)};
 function verdict(){const s=stats.score;const n=Math.max(1,Math.min(5,Math.round(s/20)));$('stars').textContent='★'.repeat(n)+'☆'.repeat(5-n);
  const tips=[];if(stats.cov<.6)tips.push('le fond de salle entend mal');if(stats.lights<10)tips.push('il manque de lumière');if(!stats.haze)tips.push('pas de brume pour les faisceaux');if(stats.band<3)tips.push('le groupe est incomplet');if(stats.safe<80)tips.push('la sécurité inquiète');if(!stats.vis)tips.push('le fond de la fosse voit mal les musiciens');
  $('verdict').textContent=n>=5?'Le public est en feu !':n>=4?'Très beau show'+(tips.length?' — mais '+tips[0]+'.':'.'):n>=3?'Correct, mais '+(tips[0]||'on peut mieux faire')+'.':'Le public reste froid : '+(tips.slice(0,2).join(', ')||'ajoute du matériel')+'.'}
 $('show').onclick=()=>{
  cancelMove();
  showing=!showing;document.body.classList.toggle('showing',showing);$('show').textContent=showing?'STOP':'SHOWTIME';
- if(showing){scene='auto';imagMode=envId==='tv'&&stats.vcams>0;$('padImag').style.display=stats.vcams?'':'none';for(const b of document.querySelectorAll('.pad'))b.classList.remove('on');$('padImag').classList.toggle('on',imagMode);sel=null;tool=null;ghost=null;cableStart=null;renderItems();showInfo();SC=stageCenter();buildShowPeople();order=null;hazeLevel=0;clearFX();fxBar();showT0=T;verdict();startAudio();if(!items.length)toast('La scène est vide… ajoute du matériel !')}
- else{stopAudio();order=null;crowd=[];band=[];crew=[];clearFX();scene='auto';renderItems()}
+ if(showing){scene='auto';imagMode=envId==='tv'&&stats.vcams>0;$('padImag').style.display=stats.vcams?'':'none';for(const b of document.querySelectorAll('.pad'))b.classList.remove('on');$('padImag').classList.toggle('on',imagMode);sel=null;tool=null;ghost=null;cableStart=null;renderItems();showInfo();SC=stageCenter();buildShowPeople();order=null;hazeLevel=0;clearFX();fxBar();verdict();ytCam(1);showT0=T;startAudio();if(!items.length)toast('La scène est vide… ajoute du matériel !')}
+ else{stopAudio();ytCam(0);order=null;crowd=[];band=[];crew=[];clearFX();scene='auto';renderItems()}
 };
 
 // ================= ENTRÉES =================
