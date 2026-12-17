@@ -224,7 +224,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.15.0';
+const VERSION='3.15.1';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -1732,14 +1732,23 @@ function buildShowPeople(){
  const rbc=RB(),sides=ENV().crowd==='sides';
  // le public arrive par le fond de la salle : il ne passe pas les barrières (une zone fermée reste vide)
  const y0c=Math.max(AUD_Y+1,rbc.y0),open=new Set(),todo=[];for(let x=rbc.x0;x<rbc.x1;x++)todo.push([x,rbc.y1-1]);
- while(todo.length){const[x,y]=todo.pop(),k=x+','+y;if(x<rbc.x0||x>=rbc.x1||y<y0c||y>=rbc.y1||open.has(k)||at('obj',x,y)?.t==='barrier')continue;open.add(k);for(const[i,j] of F)todo.push([x+i,y+j])}
+ while(todo.length){const[x,y]=todo.pop(),k=x+','+y;if(x<rbc.x0||x>=rbc.x1||y<y0c||y>=rbc.y1||open.has(k)||at('obj',x,y))continue;open.add(k);for(const[i,j] of F)todo.push([x+i,y+j])}
+ const desks=items.filter(o=>['foh','mon','lightdesk','vidreg'].includes(o.t)&&o.y+fd(o)>y0c).map(o=>[o.x+fw(o)/2,o.y+fd(o)/2]);
+ // enclos de régie : même ouvert d'un côté, personne entre ses barrières et les pupitres
+ for(const b of items)if(b.t==='barrier'){const f=F[b.r];let m=0;for(const[a,c] of desks){const u=(b.x+.5-a)*f[0]+(b.y+.5-c)*f[1],v=Math.abs((a-b.x-.5)*f[1]-(c-b.y-.5)*f[0]);if(u>0&&u<5&&v<5)m=Math.max(m,Math.ceil(u)+1)}
+  for(let k=1;k<=m;k++){const x=b.x-f[0]*k,y=b.y-f[1]*k;if(at('obj',x,y)?.t==='barrier')break;open.delete(x+','+y)}}
  for(let y=y0c;y<rbc.y1;y++)for(let x=rbc.x0;x<rbc.x1;x++){if(at('obj',x,y)||at('deck',x,y)||!open.has(x+','+y))continue;if(sides&&x>=5&&x<=14)continue;let n=Math.floor(sides?dens*.55:dens)+(Math.random()<dens%1?1:0);if(y<AUD_Y+3&&Math.random()<.6)n++;
   for(let i=0;i<n;i++)crowd.push(fan(x+.15+Math.random()*.7,y+.15+Math.random()*.7))}
  // premier rang : debout sur le plancher des crash barrières, contre la grille, tourné vers la scène
+ // seulement si la barrière protège la scène : pas autour d'une régie ni d'une zone fermée, et jamais dos à la scène
+ const stg=stageCenter(),back=new Set(),q=[];for(let x=rbc.x0;x<rbc.x1;x++)for(let y=rbc.y0;y<y0c;y++)if(at('deck',x,y)||y===rbc.y0)q.push([x,y]);
+ while(q.length){const[x,y]=q.pop(),k=x+','+y;if(x<rbc.x0||x>=rbc.x1||y<rbc.y0||y>=rbc.y1||back.has(k)||at('obj',x,y)?.t==='barrier')continue;back.add(k);for(const[i,j] of F)q.push([x+i,y+j])}
+ const guards=(it,fx,fy)=>{const cx=it.x+.5,cy=it.y+.5;if((stg[0]-cx)*fx+(stg[1]-cy)*fy>=0||!back.has((it.x-Math.sign(fx))+','+(it.y-Math.sign(fy))))return false;
+  return!desks.some(([a,b])=>{const u=(cx-a)*fx+(cy-b)*fy,v=Math.abs((a-cx)*fy-(b-cy)*fx);return u>0&&u<5&&v<5})};
  for(const it of items){if(it.t!=='barrier'||at('cov',it.x,it.y))continue;const free=(nx,ny)=>!((ny>=y0c&&at('obj',nx,ny)?.t!=='barrier'&&!open.has(nx+','+ny))||nx<rbc.x0||ny<rbc.y0||nx>=rbc.x1||ny>=rbc.y1||at('obj',nx,ny)||at('deck',nx,ny)),C=barCorner(it);
-  if(C){if(C.s<0)continue;const{d1,d2}=C; // angle sortant : un de chaque côté et un à la pointe
+  if(C){if(C.s<0)continue;const{d1,d2}=C;if(!guards(it,-d1[0]-d2[0],-d1[1]-d2[1]))continue; // angle sortant : un de chaque côté et un à la pointe
    for(const[p,q,fx,fy] of [[.27,-.19,d2[0],d2[1]],[-.19,.27,d1[0],d1[1]],[-.2,-.2,(d1[0]+d2[0])*.7,(d1[1]+d2[1])*.7]]){if(Math.random()>dens+.1||!free(it.x-Math.round(fx),it.y-Math.round(fy)))continue;const c=fan(it.x+.5+d1[0]*p+d2[0]*q,it.y+.5+d1[1]*p+d2[1]*q);c.z=.045;c.fx=fx;c.fy=fy;crowd.push(c)}continue}
-  const f=F[it.r],nx=it.x+f[0],ny=it.y+f[1];if(!free(nx,ny))continue;
+  const f=F[it.r],nx=it.x+f[0],ny=it.y+f[1];if(!free(nx,ny)||!guards(it,f[0],f[1]))continue;
   for(const k of [-.25,.25]){if(Math.random()>dens+.1)continue;const a=k+(Math.random()-.5)*.1,b=.17+Math.random()*.06,c=fan(it.x+.5-f[1]*a+f[0]*b,it.y+.5+f[0]*a+f[1]*b);
    c.z=.045;c.fx=-f[0];c.fy=-f[1];if(Math.random()<.6){c.role='rail';c.kb=[-.2,.2].map(h=>[c.x-f[1]*h-f[0]*(b+.08),c.y+f[0]*h-f[1]*(b+.08),1.21])}crowd.push(c)}}
  const P1=(it,dx,dy,o)=>{const f=F[it.r];band.push({x:it.x+dx,y:it.y+dy,z:it.z,fx:f[0],fy:f[1],shirt:rnd(['#111','#222','#3a1f1f','#e8e8e8','#7a1b1b']),jacket:Math.random()<.4?'#151518':null,pants:rnd(['#15171c','#262f45','#2a2a2a']),skin:rnd(SKINS),hair:rnd(HAIRS),hs:rnd(['long','rocker','mohawk','short','afro','pony','buzz']),shades:Math.random()<.3,beard:Math.random()<.3,sneak:Math.random()<.4,ph:Math.random()*6,...o})};
