@@ -224,7 +224,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.13.0';
+const VERSION='3.14.0';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -261,7 +261,7 @@ const D={
  hoist:{n:'Moteur de levage',c:'struct',w:1,d:1,h:.4,cost:900,kw:1.5,kg:60,m:'hoist',sup:750,desc:'Palan accroché sur un pont : ajoute 750 kg de capacité (charge de travail).'},
  drape:{n:'Pendrillon',c:'struct',w:1,d:1,h:TZ-.05,cost:150,m:'hang',rot:1,paint:1,desc:'Tissu noir mat ignifugé à accrocher sous un pont, pour habiller la cage de scène et cacher les coulisses. La flèche indique le côté extérieur.'},
  security:{n:'Agent de sécurité',c:'struct',w:1,d:1,h:1.8,cost:250,m:'ground',rot:1,desc:'Agent en gilet fluo, à placer dans la fosse derrière les crash-barrières. La flèche indique le public.'},
- barrier:{n:'Crash barrière',c:'struct',w:1,d:1,h:1.1,cost:120,m:'ground',paint:1,rot:1,desc:'À aligner devant la scène, côté public.'},
+ barrier:{n:'Crash barrière',c:'struct',w:1,d:1,h:1.22,cost:120,m:'ground',paint:1,rot:1,desc:'Barrière anti-écrasement en alu : le public se tient sur son plancher et la bloque par son poids, la sécurité monte sur le marchepied. La flèche indique le côté public.'},
  linearray:{n:'Line array',c:'audio',w:1,d:1,h:2.2,cost:6000,kw:2.5,kg:400,m:'hang',rot:1,la:1,desc:'Grappe suspendue sous un pont, idéalement avec un moteur. La zone de dispersion s’affiche au placement.'},
  amprack:{n:"Rack d'amplis",c:'audio',w:1,d:1,h:1.3,cost:2200,kw:2.5,m:'surface',rot:1,desc:'Amplis de puissance sur roulettes, LED d’état en façade. À placer en coulisses près de la scène.'},
  spkstand:{n:'Enceinte sur pied',c:'audio',w:1,d:1,h:2.05,cost:900,kw:.4,m:'surface',rot:1,la:1,desc:'Petite enceinte active sur trépied, pour sonoriser une petite salle. La flèche indique la diffusion.'},
@@ -513,7 +513,8 @@ function ext(it){const w=fw(it),d=fd(it),h=D[it.t].h;let a=[it.x,it.y,it.z,it.x+
  return a}
 function sbb(e){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const X of [e[0],e[3]])for(const Y of [e[1],e[4]])for(const Z of [e[2],e[5]]){const p=P(X,Y,Z);x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}return[x0,y0,x1,y1]}
 // emprise réelle (sans le vide de la case), pour situer un personnage par rapport à un objet
-function tightExt(it){const e=ext(it),S0=SHW[it.t]||{lowtruss:[4,.3],keys:[1.64,.4],mic:[.3,.3],spkstand:[.5,.5]}[it.t];if(!S0||it.t==='stairs')return e;const w=it.r%2?S0[1]:S0[0],d=it.r%2?S0[0]:S0[1],cx=it.x+fw(it)/2,cy=it.y+fd(it)/2;return[cx-w/2,cy-d/2,e[2],cx+w/2,cy+d/2,e[5]]}
+function tightExt(it){if(it.t==='barrier'){const f=F[it.r],x=it.x+.5-f[0]*.08,y=it.y+.5-f[1]*.08,u=it.r%2?.05:.49,v=it.r%2?.49:.05;return[x-u,y-v,it.z,x+u,y+v,it.z+1.22]} // la grille seule
+ const e=ext(it),S0=SHW[it.t]||{lowtruss:[4,.3],keys:[1.64,.4],mic:[.3,.3],spkstand:[.5,.5]}[it.t];if(!S0||it.t==='stairs')return e;const w=it.r%2?S0[1]:S0[0],d=it.r%2?S0[0]:S0[1],cx=it.x+fw(it)/2,cy=it.y+fd(it)/2;return[cx-w/2,cy-d/2,e[2],cx+w/2,cy+d/2,e[5]]}
 // ordre de dessin : tri topologique des objets ET des personnages du show (entrées {_p:personnage,kind}), positions fixes donc recalculé seulement si la scène ou la caméra change
 function computeOrder(){
  const ppl=showing?[['crowd',crowd],['crew',crew],['band',band]].flatMap(([kind,l])=>l.map(q=>({_p:q,kind}))):[],L=items.concat(ppl),n=L.length,ni=items.length,eps=1e-6;
@@ -848,10 +849,7 @@ function drawItem(it){
  case'tower':drawTower(x,y);break;
  case'truss':drawTrussTile(x,y);break;
  case'hoist':drawHoist(cx,cy,z);break;
- case'barrier':{const ev=r%2===0,c='#b9c1ca';const A=(u,h)=>ev?P(x+u,y+.5,z+h):P(x+.5,y+u,z+h);
-  for(const u of [.08,.92]){if(ev)box(x+u-.06,y+.15,z,.12,.7,.05,'#7d858f');else box(x+.15,y+u-.06,z,.7,.12,.05,'#7d858f')}
-  line(A(.02,.15),A(.98,.15),c,2);line(A(.02,1.05),A(.98,1.05),c,2.4);line(A(.02,.1),A(.02,1.05),c,2);line(A(.98,.1),A(.98,1.05),c,2);
-  for(let i=1;i<9;i++)line(A(i/9,.15),A(i/9,1.05),'#9aa2ab',1.2);break}
+ case'barrier':drawBarrier(it);break;
  case'linearray':drawLA(it,d,x,y,z,r);break;
  case'sub':{const shk=showing?beat.kick*SPEC[0]:0;if(shk>.35){g.save();g.translate((Math.random()-.5)*shk*1.6,(Math.random()-.5)*shk)}const b=ob(.88,.88,.85);box(...b,'#1c2026',{top:'#262c35'});
   if(ff){const ex=showing?Math.min(1,beat.kick*.8+SPEC[0]*.4):0;fquad(b,ff,.05,.06,.95,.94,'#101317');fcirc(b,ff,.5,.48,.37,.38,'#2a3039','#566072',1.2);
@@ -2017,6 +2015,30 @@ function drawVidreg(it){const f=F[it.r],cx=it.x+fw(it)/2,cy=it.y+fd(it)/2,z=it.z
  R.flush()}
 // ---- lattes du praticable bas (bois)
 function ev2(x,y,w,dd,u,zt){line(P(x+w*u,y+.02,zt),P(x+w*u,y+dd-.02,zt),'rgba(20,12,6,.45)',.8)}
+// ---- crash barrière : plancher côté public (+b), grille, marchepied et jambes de force côté scène (-b)
+function drawBarrier(it){const R=Rig(it.x+.5,it.y+.5,it.z,F[it.r]),AL='#bcc5ce',OL='#0b0d10',SP=(a,b,c)=>P(...R.Lw(a,b,c)),H=1.16,lw=.55,o={top:'#dbe1e7',lw},fin=THUMB||cam.z*DPR>1.6;
+ const up=!THUMB&&at('cov',it.x,it.y)?D.ramp.h+.02:0; // passe-câbles dessous : plancher surélevé
+ if(up)for(const s of [-1,1])for(const[b0,b1] of [[.42,.48],[-.045,.015],[-.48,-.42]])R.box(s*.46-.03,s*.46+.03,b0,b1,0,up-.003,'#7d8791',o); // cales
+ // plancher en tôle larmée
+ R.box(-.49,.49,-.045,.48,up,up+.045,AL,{top:'#c9d1d8',lw,deco:v=>{const q=v.top;if(!q||MASK)return;R.rq(q,.04,.07,.96,.93,'#b3bcc5','rgba(40,48,58,.45)',.4);if(!fin)return;
+  g.strokeStyle='rgba(238,243,247,.75)';g.lineWidth=.5;g.beginPath();for(let i=0;i<9;i++)for(let j=0;j<5;j++){const u=.1+i*.1,w=.17+j*.165,k=(i+j)%2?1:-1,A=R.S(q,u-.022,w-.04*k),B=R.S(q,u+.022,w+.04*k);g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1])}g.stroke()}});
+ // châssis au sol, côté scène
+ for(const s of [-1,1])R.box(s*.465-.025,s*.465+.025,-.44,-.115,up,up+.045,AL,o);
+ R.box(-.49,.49,-.48,-.445,up,up+.045,AL,o);
+ // jambes de force
+ for(const s of [-1,1]){const a0=s*.465-.02,a1=s*.465+.02;R.hex([[a0,-.44,up+.05],[a1,-.44,up+.05],[a0,-.385,up+.05],[a1,-.385,up+.05],[a0,-.16,.98],[a1,-.16,.98],[a0,-.115,.98],[a1,-.115,.98]],AL,o)}
+ // marchepied
+ R.box(-.44,.44,-.275,-.115,.5,.53,AL,{top:'#c9d1d8',lw});
+ // cadre et grille
+ for(const s of [-1,1])R.box(s*.47-.02,s*.47+.02,-.105,-.055,up+.05,H,AL,o);
+ R.box(-.445,.445,-.105,-.055,up+.05,up+.09,AL,o);
+ const m0=up+.095,m1=H-.005;R.custom([[-.445,-.085,m0],[.445,-.075,m1]],()=>{const M=(u,v)=>SP(-.445+.89*u,-.08,m0+(m1-m0)*v);
+  poly([M(0,0),M(1,0),M(1,1),M(0,1)],'rgba(150,162,174,.2)');if(MASK)return;
+  const n=fin?11:6,r=1.2,path=()=>{g.beginPath();for(const k of [0,1])for(let i=-Math.ceil(n*r);i<n;i++){let u0=i/n,v0=0,u1=i/n+r,v1=1;if(u0<0){v0=-u0/r;u0=0}if(u1>1){v1=(1-i/n)/r;u1=1}if(v0>=1||v1<=0)continue;const A=M(k?1-u0:u0,v0),B=M(k?1-u1:u1,v1);g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1])}};
+  if(fin){path();g.strokeStyle='rgba(11,13,16,.5)';g.lineWidth=1;g.stroke()}path();g.strokeStyle=fin?'#aab4be':'rgba(170,180,190,.75)';g.lineWidth=.5;g.stroke()});
+ // lisse ronde en haut
+ R.custom([[-.5,-.11,H+.005],[.5,-.05,H+.06]],()=>{const A=SP(-.485,-.08,H+.03),B=SP(.485,-.08,H+.03);g.lineCap='round';line(A,B,OL,3.1);line(A,B,'#c4ccd4',2);line([A[0],A[1]-.5],[B[0],B[1]-.5],'#f0f4f7',.6);g.lineCap='butt'});
+ R.flush()}
 // ---- enceinte active sur trépied
 function drawSpkStand(it){const f=F[it.r],R=Rig(it.x+.5,it.y+.5,it.z,f),OL='#0b0d10',SP=(a,b,c)=>P(...R.Lw(a,b,c));
  R.custom([[-.36,-.36,0],[.36,.36,1.5]],()=>{const top=SP(0,0,.95),mid=SP(0,0,.35);for(const an of [.5,2.6,4.7]){const ft=SP(Math.cos(an)*.34,Math.sin(an)*.34,0);line(top,ft,OL,2.2);line(top,ft,'#4a5260',1);line(mid,SP(Math.cos(an)*.16,Math.sin(an)*.16,.35),'#6f7a85',.8);const fp=SP(Math.cos(an)*.34,Math.sin(an)*.34,.01);g.fillStyle='#0b0c0e';g.beginPath();g.ellipse(fp[0],fp[1],2,1.1,0,0,7);g.fill()}
@@ -2131,7 +2153,7 @@ function emit(k,a,bb,fn,own,ownFront){const q=lightSlot(a,bb,own,ownFront);light
 // silhouettes des objets fixes, gardées en mémoire ; les personnages et les têtes mobiles sont redessinés
 const LIVE=new Set(['security','shoulder','bcam','dolly','spot','beam','wash']);let masks=new Map(),maskKey='';
 function maskOf(it){const s=Math.min(5,Math.pow(1.25,Math.ceil(Math.log(cam.z*DPR)/Math.log(1.25)))),mk=camA+'|'+s.toFixed(3);if(mk!==maskKey){maskKey=mk;masks=new Map()}
- const L=layerOf(it),nb=L==='air'||L==='hang'?[[1,0],[-1,0],[0,1],[0,-1]].map(([i,j])=>at('air',it.x+i,it.y+j)?1:0).join('')+(at('obj',it.x,it.y)?.t||'')+(ltHost(it)?.r??'')+(isLamp(at('hang',it.x,it.y))?'l':''):it.t==='drape'?drapeFade(it):'';
+ const L=layerOf(it),nb=L==='air'||L==='hang'?[[1,0],[-1,0],[0,1],[0,-1]].map(([i,j])=>at('air',it.x+i,it.y+j)?1:0).join('')+(at('obj',it.x,it.y)?.t||'')+(ltHost(it)?.r??'')+(isLamp(at('hang',it.x,it.y))?'l':''):it.t==='barrier'?!!at('cov',it.x,it.y):it.t==='drape'?drapeFade(it):'';
  const key=[it.t,it.r,it.mode,nb].join();let c=masks.get(key);if(!c){const b=sbb(ext(it)),o=P(it.x,it.y,it.z),x0=b[0]-24,y0=b[1]-24,w=b[2]-b[0]+48,h=b[3]-b[1]+40,cv2=document.createElement('canvas');cv2.width=Math.ceil(w*s);cv2.height=Math.ceil(h*s);
   const x=cv2.getContext('2d');x.setTransform(s,0,0,s,-x0*s,-y0*s);drawInto(x,[it]);c={c:cv2,x:x0-o[0],y:y0-o[1],w:cv2.width/s,h:cv2.height/s};masks.set(key,c)}return c}
 function lightFlush(k,x,blend,drawPerson,fadeT){const old=g,{q,m,n}=LB;g=x;MASK=true;let any=false;const vw=[-cam.x/cam.z-12,-cam.y/cam.z-12,(VW-cam.x)/cam.z+12,(VH-cam.y)/cam.z+12];x.globalCompositeOperation=blend;x.globalAlpha=1;x.lineJoin='round';
@@ -2381,7 +2403,7 @@ function dropShadow(it){const L=layerOf(it);if(L==='air'||L==='hang'||L==='hoist
   if(!flush){ax=Math.max(ax,it.x);ay=Math.max(ay,it.y);bx=Math.min(bx,it.x+fw(it));by=Math.min(by,it.y+fd(it))}}
  poly([P(ax,ay,z),P(bx,ay,z),P(bx,by,z),P(ax,by,z)],`rgba(10,12,18,${it.t==='barrier'?.16:.28})`)}
 // emprise au sol des objets plus petits que leur case : [largeur, profondeur] à r=0
-const SHW={imag:[1.88,.12],linearray:[.9,.7],riser:[1.94,1.94],stairs:[.8,1],tower:[.5,.5],barrier:[.96,.1],amprack:[.72,.6],sub:[.88,.88],wedge:[.84,.64],foh:[1.94,.62],mon:[1.9,.66],lightdesk:[.9,.6],ledbar:[.9,.2],strobe:[.6,.3],hazer:[.6,.5],fog:[.5,.6],sparkular:[.5,.5],co2:[.42,.42],distro:[.76,.6],generator:[1.88,.84],gtramp:[.82,.5],bassamp:[.8,.5],ledwall:[4,.28],vidreg:[1.94,.6],djbooth:[1.94,.6],flight:[.84,.84]};
+const SHW={imag:[1.88,.12],linearray:[.9,.7],riser:[1.94,1.94],stairs:[.8,1],tower:[.5,.5],barrier:[.98,.96],amprack:[.72,.6],sub:[.88,.88],wedge:[.84,.64],foh:[1.94,.62],mon:[1.9,.66],lightdesk:[.9,.6],ledbar:[.9,.2],strobe:[.6,.3],hazer:[.6,.5],fog:[.5,.6],sparkular:[.5,.5],co2:[.42,.42],distro:[.76,.6],generator:[1.88,.84],gtramp:[.82,.5],bassamp:[.8,.5],ledwall:[4,.28],vidreg:[1.94,.6],djbooth:[1.94,.6],flight:[.84,.84]};
 // halos chauds / froids des projecteurs accrochés (montage) : peints sur la surface qu'ils éclairent (sol, dessus de praticable), donc jamais par-dessus les objets
 const haloCv={};function haloSprite(col){if(haloCv[col])return haloCv[col];const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),gr=x.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,`rgba(${col},.12)`);gr.addColorStop(1,`rgba(${col},0)`);x.fillStyle=gr;x.fillRect(0,0,128,128);return haloCv[col]=c}
 function lightHalos(){const out=[];for(const it of items){const L=D[it.t].light;if(!L||it.mode!=='hang'||L==='strobe'||L==='bar')continue;const f=F[it.r];out.push({x:it.x+.5+f[0]*.9,y:it.y+.5+f[1]*.9,c:(L==='spot'||L==='par')?'255,183,77':'79,195,247'})}return out}
