@@ -15,15 +15,16 @@ async def main():
         b = await launch(p)
         for nom, w, h, mob in VUES:
             errs = []; c = await b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2 if mob else 1, has_touch=mob, is_mobile=mob); pg = await c.new_page(); watch(pg, errs)
-            await open_game(pg, 'club'); await pg.click('.cat[data-c=audio]')
-            fams = await pg.evaluate("[...document.querySelectorAll('.it[data-fam]')].map(b=>b.dataset.fam)"); test(len(fams) == 4, f'familles {fams}')
-            for f in fams:
-                card = pg.locator(f'.it[data-fam={f}]'); await card.scroll_into_view_if_needed(); await pg.wait_for_timeout(350)
-                await (card.tap() if mob else card.click()); i = await pg.evaluate(INFO); r = i['r']
-                test(i['open'] and i['n'] >= 2, f'{f} : ouverture')
-                test(r[0] >= 0 and r[1] >= 0 and r[2] <= i['w'] and r[3] <= i['h'] and not i['debord'], f'{f} : hors écran {i}')
-                if OUT: await pg.screenshot(path=str(OUT / f'fam_{nom}_{f}.png'))
-                await pg.keyboard.press('Escape'); test(not (await pg.evaluate(INFO))['open'], f'{f} : Échap')
+            await open_game(pg, 'club'); fams = []
+            for cat, nb in (('light', 6), ('audio', 4)): # audio en dernier : la suite s'en sert
+              await pg.click(f'.cat[data-c={cat}]'); fams = await pg.evaluate("[...document.querySelectorAll('.it[data-fam]')].map(b=>b.dataset.fam)"); test(len(fams) == nb, f'familles {fams}')
+              for f in fams:
+                  card = pg.locator(f'.it[data-fam={f}]'); await card.scroll_into_view_if_needed(); await pg.wait_for_timeout(350)
+                  await (card.tap() if mob else card.click()); i = await pg.evaluate(INFO); r = i['r']
+                  test(i['open'] and i['n'] >= 2, f'{f} : ouverture')
+                  test(r[0] >= 0 and r[1] >= 0 and r[2] <= i['w'] and r[3] <= i['h'] and not i['debord'], f'{f} : hors écran {i}')
+                  if OUT: await pg.screenshot(path=str(OUT / f'fam_{nom}_{f}.png'))
+                  await pg.keyboard.press('Escape'); test(not (await pg.evaluate(INFO))['open'], f'{f} : Échap')
             # toucher la scène ferme sans rien poser ; toucher la carte deux fois ouvre puis ferme
             card = pg.locator('.it[data-fam=sub]'); n = await pg.evaluate('__sc.items.length')
             tap = (lambda l: l.tap()) if mob else (lambda l: l.click())

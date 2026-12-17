@@ -236,7 +236,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.19.0';
+const VERSION='3.20.0';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -286,16 +286,30 @@ const D={
  sub18:{n:'Caisson simple 18" (Compact)',fam:'sub',c:'audio',w:1,d:1,h:.62,cost:1200,kw:.8,kg:42,spl:128,bass:1,m:'surface',rot:1,desc:'Petit caisson cube à un seul haut-parleur, pour les clubs. Au sol, devant la scène.'},
  sub:{n:'Caisson double 18" (Standard)',fam:'sub',c:'audio',w:1,d:1,h:.74,cost:1800,kw:1.6,kg:82,spl:134,bass:2,m:'surface',rot:1,desc:'Deux haut-parleurs et double évent : le caisson de concert courant. Au sol, devant la scène.'},
  subhorn:{n:'Caisson infra à pavillon (Concert)',fam:'sub',c:'audio',w:1,d:1,h:1.02,cost:2800,kw:2.4,kg:135,spl:139,bass:3,m:'surface',rot:1,desc:'Caisson profond et massif à pavillon, grille renforcée et poignées latérales : des infra-basses qui se sentent dans toute la salle.'},
+ wedgemini:{n:'Petit wedge 10" (Mini)',fam:'wedge',c:'audio',w:1,d:1,h:.37,cost:350,kw:.25,kg:11,spl:118,m:'surface',rot:1,desc:'Petit retour discret à façade bombée, pour les petites scènes, les chanteurs et les DJ. Oriente-le vers le musicien.'},
  wedge:{n:'Wedge compact 12"',fam:'wedge',c:'audio',w:1,d:1,h:.5,cost:600,kw:.4,kg:16,spl:122,m:'surface',rot:1,desc:'Retour de scène : oriente-le vers le musicien.'},
  wedge2:{n:'Wedge double 15" (Rock)',fam:'wedge',c:'audio',w:1,d:1,h:.6,cost:950,kw:.7,kg:34,spl:128,m:'surface',rot:1,desc:'Retour large et puissant à deux haut-parleurs, grille renforcée : pour se faire entendre à côté d’une batterie.'},
  foh:{n:'Régie façade',c:'audio',w:2,d:1,h:1.3,cost:3500,kw:1,m:'surface',rot:1,desc:'Console son dans le public. Relie-la à la scène avec un multipaire.'},
  mon:{n:'Régie retours',c:'audio',w:2,d:1,h:1.45,cost:2500,kw:.8,m:'surface',rot:1,desc:'Console retours, en bord de scène.'},
- spot:{n:'Lyre Spot',c:'light',w:1,d:1,h:.8,cost:1400,kw:.45,kg:25,m:'both',rot:1,light:'spot',desc:"S'accroche sous un pont alu (aimantée) ou se pose au sol."},
- beam:{n:'Lyre Beam',c:'light',w:1,d:1,h:.75,cost:1300,kw:.35,kg:20,m:'both',rot:1,light:'beam',desc:'Faisceau serré et puissant. Sous un pont ou au sol.'},
- wash:{n:'Lyre Wash',c:'light',w:1,d:1,h:.8,cost:1200,kw:.5,kg:24,m:'both',rot:1,light:'wash',desc:'Grand bain de couleur. Sous un pont ou au sol.'},
- par:{n:'PAR LED',c:'light',w:1,d:1,h:.4,cost:250,kw:.15,kg:5,m:'both',rot:1,light:'par',desc:'Projecteur fixe : face sous un pont, contre-jour au sol.'},
- ledbar:{n:'Barre LED',c:'light',w:1,d:1,h:.2,cost:450,kw:.2,kg:6,m:'both',rot:1,light:'bar',desc:'Rampe de LED pour les contre-jours.'},
- strobe:{n:'Stroboscope',c:'light',w:1,d:1,h:.3,cost:500,kw:1,kg:8,m:'both',rot:1,light:'strobe',desc:'Flashs sur les refrains.'},
+ // Projecteurs : lm = flux affiché, pw = intensité du faisceau, sp = ouverture, lights = poids dans la note lumière ; forme dans FIX / BARK / STRK
+ spotmini:{n:'Spot compacte (Club)',fam:'spot',c:'light',w:1,d:1,h:.6,cost:800,kw:.2,kg:13,lm:5000,pw:.72,lights:.6,m:'both',rot:1,light:'spot',desc:'Petite lyre Spot légère : parfaite sous un pont bas ou dans un club.'},
+ spot:{n:'Spot standard',fam:'spot',c:'light',w:1,d:1,h:.8,cost:1400,kw:.45,kg:25,lm:12000,m:'both',rot:1,light:'spot',desc:"S'accroche sous un pont alu (aimantée) ou se pose au sol."},
+ spotxl:{n:'Spot longue portée (Arena)',fam:'spot',c:'light',w:1,d:1,h:.95,cost:2600,kw:.9,kg:38,lm:28000,pw:1.35,sp:1.15,lights:1.6,m:'both',rot:1,light:'spot',desc:'Grosse lyre Spot au faisceau très puissant, pour les grandes scènes. Lourde : surveille la charge du pont.'},
+ beammini:{n:'Beam compacte (Club)',fam:'beam',c:'light',w:1,d:1,h:.58,cost:750,kw:.15,kg:10,lm:4000,pw:.75,lights:.6,m:'both',rot:1,light:'beam',desc:'Petite lyre au faisceau fin et rapide, pour les petites scènes.'},
+ beam:{n:'Beam standard',fam:'beam',c:'light',w:1,d:1,h:.75,cost:1300,kw:.35,kg:20,lm:9000,m:'both',rot:1,light:'beam',desc:'Faisceau serré et puissant. Sous un pont ou au sol.'},
+ beamxl:{n:'Beam grande optique (Arena)',fam:'beam',c:'light',w:1,d:1,h:.92,cost:2400,kw:.6,kg:32,lm:20000,pw:1.2,sp:1.9,lights:1.6,m:'both',rot:1,light:'beam',desc:'Large optique et faisceau épais, visible de tout au fond de la salle.'},
+ washmini:{n:'Wash 7 LED (Club)',fam:'wash',c:'light',w:1,d:1,h:.58,cost:600,kw:.15,kg:8,lm:3500,pw:.75,sp:.9,lights:.6,m:'both',rot:1,light:'wash',desc:'Petite lyre à 7 LED pour colorer une petite scène.'},
+ wash:{n:'Wash 19 LED',fam:'wash',c:'light',w:1,d:1,h:.8,cost:1200,kw:.5,kg:24,lm:11000,m:'both',rot:1,light:'wash',desc:'Grand bain de couleur. Sous un pont ou au sol.'},
+ washxl:{n:'Wash 37 LED (Arena)',fam:'wash',c:'light',w:1,d:1,h:.95,cost:2300,kw:1,kg:35,lm:24000,pw:1.3,sp:1.15,lights:1.6,m:'both',rot:1,light:'wash',desc:'Énorme tête à 37 LED : un bain de couleur large et intense pour les grandes scènes.'},
+ parslim:{n:'PAR LED plat (Club)',fam:'par',c:'light',w:1,d:1,h:.36,cost:120,kw:.05,kg:2,lm:1500,pw:.7,lights:.5,m:'both',rot:1,light:'par',desc:'PAR extra-plat, très léger et bon marché.'},
+ par:{n:'PAR LED',fam:'par',c:'light',w:1,d:1,h:.4,cost:250,kw:.15,kg:5,lm:4000,m:'both',rot:1,light:'par',desc:'Projecteur fixe : face sous un pont, contre-jour au sol.'},
+ par64:{n:'PAR 64 halogène (Rock)',fam:'par',c:'light',w:1,d:1,h:.46,cost:180,kw:1,kg:4,lm:13000,pw:1.35,warm:.35,lights:1.2,m:'both',rot:1,light:'par',desc:'Le PAR d’époque, en alu : une lumière chaude et puissante pour pas cher, mais il consomme énormément.'},
+ ledbarmini:{n:'Barre LED courte (4 LED)',fam:'bar',c:'light',w:1,d:1,h:.2,cost:260,kw:.1,kg:3,lm:1500,pw:.85,lights:.6,m:'both',rot:1,light:'bar',desc:'Demi-barre de 50 cm, pour les petits recoins.'},
+ ledbar:{n:'Barre LED 1 m (8 LED)',fam:'bar',c:'light',w:1,d:1,h:.2,cost:450,kw:.2,kg:6,lm:3000,m:'both',rot:1,light:'bar',desc:'Rampe de LED pour les contre-jours.'},
+ ledbarpix:{n:'Barre LED pixel (24 LED)',fam:'bar',c:'light',w:1,d:1,h:.24,cost:900,kw:.4,kg:9,lm:6000,pw:1.3,lights:1.5,m:'both',rot:1,light:'bar',desc:'Deux rangées de 12 LED pilotées une par une : la lumière court le long de la barre.'},
+ strobe:{n:'Stroboscope',fam:'strobe',c:'light',w:1,d:1,h:.3,cost:500,kw:1,kg:8,lm:30000,m:'both',rot:1,light:'strobe',desc:'Flashs sur les refrains.'},
+ strobexl:{n:'Strobe LED à panneaux (Arena)',fam:'strobe',c:'light',w:1,d:1,h:.36,cost:1600,kw:1.5,kg:14,lm:70000,pw:1.45,lights:1.6,m:'both',rot:1,light:'strobe',desc:'Barre de flash entourée de deux panneaux de LED : un éclair énorme sur les refrains.'},
+ blinder:{n:'Blinder 4 lampes',fam:'strobe',c:'light',w:1,d:1,h:.56,cost:350,kw:2.6,kg:9,lm:40000,pw:1.15,warm:1,m:'both',rot:1,light:'strobe',desc:'Quatre grosses lampes chaudes tournées vers le public, qui s’allument en fin de phrase et sur les refrains. Très gourmand.'},
  lowtruss:{n:'Pont bas sur pieds',c:'struct',w:4,d:1,h:2.75,cost:900,kw:0,kg:0,cap:0,m:'surface',rot:1,desc:'Petit pont alu de 4 m sur deux pieds de levage à treuil (100 kg max). Accroche-y les projecteurs de ton choix (PAR, lyres, barres LED, strobes) comme sous un grand pont. Idéal au fond d’une petite scène.'},
  hazer:{n:'Machine à brume',c:'light',w:1,d:1,h:.35,cost:700,kw:1.2,m:'surface',rot:1,desc:'Brume fine qui révèle les faisceaux en Show Mode.'},
  fog:{n:'Machine à fumée',c:'light',w:1,d:1,h:.3,cost:400,kw:1.5,m:'surface',rot:1,desc:'Fumée lourde qui rampe au sol.'},
@@ -327,7 +341,7 @@ const D={
  flight:{n:'Flight case',c:'deco',w:1,d:1,h:.8,cost:150,m:'surface',paint:1,desc:'Pour habiller les coulisses.'},
 };
 // une famille = { nom de la carte, modèle montré au départ }. Nouvelle variante : une ligne dans D avec le même `fam` (ordre d'affichage = ordre dans D) ; sous-menu dès 2 modèles
-const FAMS={linearray:{n:'Line array',def:'linearray'},spkstand:{n:'Enceinte sur pied',def:'spkstand'},sub:{n:'Caisson de basses',def:'sub'},wedge:{n:'Retour de scène',def:'wedge'}};
+const FAMS={spot:{n:'Lyre Spot',def:'spot'},beam:{n:'Lyre Beam',def:'beam'},wash:{n:'Lyre Wash',def:'wash'},par:{n:'PAR',def:'par'},bar:{n:'Barre LED',def:'ledbar'},strobe:{n:'Strobe & blinder',def:'strobe'},linearray:{n:'Line array',def:'linearray'},spkstand:{n:'Enceinte sur pied',def:'spkstand'},sub:{n:'Caisson de basses',def:'sub'},wedge:{n:'Retour de scène',def:'wedge'}};
 const variants=f=>Object.keys(D).filter(k=>D[k].fam===f);
 for(const k in D){D[k].id=k;D[k].kw=D[k].kw||0;D[k].kg=D[k].kg||0}
 
@@ -885,6 +899,7 @@ function drawItem(it){
  case'barrier':drawBarrier(it);break;
  case'lamini':case'laarena':case'linearray':drawLA(it,d,x,y,z,r);break;
  case'sub18':case'subhorn':case'sub':drawSub(it);break;
+ case'wedgemini':drawWedgeMini(cx,cy,z,r);break;
  case'wedge2':case'wedge':drawWedge(cx,cy,z,r,it.t==='wedge2');break;
  case'amprack':{const b=ob(.72,.6,1.2,.08);for(const[a,c2] of (r%2?[[-.2,-.26],[.2,-.26],[-.2,.26],[.2,.26]]:[[-.26,-.2],[.26,-.2],[-.26,.2],[.26,.2]]).sort((p,q)=>SX*p[0]+SY*p[1]-SX*q[0]-SY*q[1]))box(cx+a-.04,cy+c2-.04,z,.08,.08,.08,'#15181c');
   box(...b,'#1c2026',{top:'#2a303a'});
@@ -920,13 +935,17 @@ function drawItem(it){
   box(...b,'#121316',{top:'#1c1f24'});
   if(ff){fquad(b,ff,0,0,1,1,'#05070a');const[TL,TR,BL]=faceQuad((u,v)=>FP(b,ff,.03+u*.94,.05+v*.9));blitQuad(feedFor(0),TL,TR,BL,showing?[40,22]:null)}else if(bkf)backPanel(b,bkf,1);break}
  case'security':drawSecurity(it);break;
- case'spot':case'beam':case'wash':case'par':drawFixture(it,cx,cy);break;
- case'ledbar':{const hang=it.mode==='hang';const q=barGeo(it);
+ case'spotmini':case'spot':case'spotxl':case'beammini':case'beam':case'beamxl':case'washmini':case'wash':case'washxl':case'parslim':case'par':case'par64':drawFixture(it,cx,cy);break;
+ case'ledbarmini':case'ledbarpix':case'ledbar':{const hang=it.mode==='hang';const q=barGeo(it);
   box(...q.b,'#151517');if(hang)drawMount(it);
   for(const c of q.cells)poly(c,'#40505f',null); // éteintes : la couleur du show est posée par la couche de lumière (drawBeams)
   it._lens=P(...q.c);break}
- case'strobe':{const hang=it.mode==='hang',b=ob(.6,.3,.26,hang?mountZ(it)-.31-z:0);box(...b,'#1e1e22');if(hang)drawMount(it);
-  if(ff){fquad(b,ff,.08,.15,.92,.85,'#cfd8e3');it._lens=FP(b,ff,.5,.5)}else{fquad(b,bkf,.2,.3,.8,.7,'#2a303a');it._lens=P(cx,cy,z+.14)}break}
+ case'strobexl':case'blinder':case'strobe':{const{b,ff:sf,c}=strGeo(it);box(...b,it.t==='blinder'?'#26292f':'#1e1e22');if(it.mode==='hang')drawMount(it);it._lens=P(...c);
+  if(!sf){fquad(b,bkf,.2,.3,.8,.7,'#2a303a');break}
+  if(it.t==='strobe')fquad(b,sf,.08,.15,.92,.85,'#cfd8e3');
+  else if(it.t==='strobexl'){for(const v of [.08,.64])for(let i=0;i<10;i++)for(let j=0;j<2;j++)fquad(b,sf,.04+i*.093,v+j*.15,.04+i*.093+.078,v+j*.15+.125,'#59636f');fquad(b,sf,.04,.41,.96,.59,'#dfe6ee','#0b0d10',.5)}
+  else for(const[u,v] of LAMP4){fcirc(b,sf,u,v,.2,.208,'#8d98a3','#0b0d10',.6);fcirc(b,sf,u,v,.165,.171,'#c9a56a');fcirc(b,sf,u,v,.06,.062,'#f6e3bd')}
+  break}
  case'hazer':{const b=ob(.6,.5,.35);box(...b,'#c9ced6',{stroke:'rgba(0,0,0,.5)'});if(ff)fcirc(b,ff,.5,.5,.16,.274,'#222');else fquad(b,bkf,.3,.3,.7,.7,'#7a828d');
   for(const k of [-.08,0,.08]){const[w0,d0]=r%2?[.03,.36]:[.36,.03],mx=cx-fv[0]*k,my=cy-fv[1]*k;poly([P(mx-w0/2,my-d0/2,z+.35),P(mx+w0/2,my-d0/2,z+.35),P(mx+w0/2,my+d0/2,z+.35),P(mx-w0/2,my+d0/2,z+.35)],'#8a919c')}break}
  case'fog':{const b=ob(.5,.6,.3);box(...b,'#3a3d44');if(ff)fcirc(b,ff,.5,.55,.18,.28,'#111');else fquad(b,bkf,.3,.3,.7,.7,'#25282e');const H=(k,h)=>r%2?P(cx,cy+k,z+h):P(cx+k,cy,z+h),hp=[H(-.2,.3),H(-.17,.42),H(.17,.42),H(.2,.3)];g.lineJoin='round';for(const[c2,lw] of [['#0b0d10',2.8],['#8f979f',1.5]]){g.strokeStyle=c2;g.lineWidth=lw;g.beginPath();hp.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke()}break}
@@ -1089,6 +1108,31 @@ function drawDeck(x,y,z,w,dd,h,c1){
 }
 // Retour de scène coaxial (bain de pieds) : profil trapézoïdal ~35°, pan coupé arrière, grille perforée, HP en filigrane,
 // poignées encastrées sur les flancs, embases Speakon à l'arrière
+// petit retour : coque moulée, grille bombée d'un bord à l'autre, embase de pied sur les flancs
+function drawWedgeMini(cx,cy,z,r){const f=F[r],U=[-f[1],f[0]],W=.29,ST='rgba(6,8,11,.85)',wp=(u,a,h)=>P(cx+U[0]*u+f[0]*a,cy+U[1]*u+f[1]*a,z+h),vis=(a,h)=>vis3(f[0]*a,f[1]*a,h),N=8;
+ const cv=t=>{const q=1-t;return[q*q*.24+2*q*t*.135+t*t*-.09,q*q*.1+2*q*t*.315+t*t*.37]}, // profil de la grille : t=0 en bas devant, t=1 en haut
+  C=Array.from({length:N+1},(_,i)=>cv(i/N)),prof=[[.205,0],...C,[-.15,.37],[-.24,.25],[-.24,0]],G=(u,t)=>wp(u*W,...cv(t)),quad=(p,q,u=W)=>[wp(-u,...p),wp(u,...p),wp(u,...q),wp(-u,...q)];
+ // dos, pan coupé et dessus
+ if(vis(-1,0)){poly(quad([-.24,0],[-.24,.25]),'#22262b',ST,.6);poly(quad([-.24,.06],[-.24,.2],.13),'#30353d','#59626e',.5);
+  for(const[u,c] of [[-.08,'#3b6ea8'],[0,'#3b6ea8'],[.08,'#8a939e']]){const q=wp(u,-.24,.13);g.fillStyle=c;g.beginPath();g.arc(q[0],q[1],1.25,0,7);g.fill();g.fillStyle='#0b0d10';g.beginPath();g.arc(q[0],q[1],.55,0,7);g.fill()}}
+ if(vis(-.12,.09))poly(quad([-.24,.25],[-.15,.37]),'#2b3037',ST,.6);
+ poly(quad([-.15,.37],[-.09,.37]),'#3a4049',ST,.6);
+ // bandeau avant avec ses deux prises
+ if(vis(.1,-.035)){poly(quad([.205,0],[.24,.1]),'#23272d',ST,.6);for(const s of [-1,1]){const e=(u,k)=>wp(s*u,.205+.035*k,.1*k);poly([e(.16,.32),e(.25,.32),e(.25,.72),e(.16,.72)],'#07080a','#454d58',.4)}}
+ // grille bombée : bandes du bas vers le haut, trame fine
+ const seen=[];for(let i=0;i<N;i++){const p=C[i],q=C[i+1];if(vis(q[1]-p[1],p[0]-q[0]))seen.push(i)}
+ if(seen.length){const i0=seen[0],i1=seen[seen.length-1]+1,edge=(u,a=i0/N,b=i1/N)=>Array.from({length:N+1},(_,i)=>G(u,a+(b-a)*i/N)),area=(u,a,b)=>[...edge(-u,a,b),...edge(u,a,b).reverse()];
+  poly(area(1),'#2b3037',ST,.6);
+  for(const i of seen)poly(area(.94,Math.max(i/N,.03),Math.min((i+1.15)/N,.97)),mixHex('#14171b','#2c3139',(i+.5)/N),null);
+  poly(area(.94,Math.max(i0/N,.03),.97),null,'#59626e',.5);
+  g.fillStyle='rgba(150,162,178,.17)';for(let j=0;j<15;j++){const t=.07+j*.062;if(t<i0/N)continue;for(let i=0;i<22;i++){const q=G(-.9+(i+(j%2)*.5)*.0835,t);g.fillRect(q[0]-.3,q[1]-.2,.6,.4)}}
+  if(!i0){poly([G(.02,.09),G(.2,.09),G(.2,.2),G(.02,.2)],'#dfe5ea','#0b0d10',.4);poly([G(.05,.125),G(.17,.125),G(.17,.165),G(.05,.165)],'#1b1e23',null)}}
+ // flancs : poignée le long de la grille, embase ronde pour un pied, vis
+ for(const s of [-1,1]){if(!vis3(U[0]*s,U[1]*s,0))continue;const q=prof.map(([a,h])=>wp(s*W,a,h)),left=P(U[0]*s,U[1]*s,0)[0]<P(0,0,0)[0];poly(q,left?'#2b3037':'#1e2227',ST,.7);
+  const disc=(a,h,R,c,st)=>poly(Array.from({length:20},(_,i)=>{const t=i/20*Math.PI*2;return wp(s*W,a+Math.cos(t)*R,h+Math.sin(t)*R)}),c,st,.5);
+  disc(-.07,.14,.068,'#343a43','#0b0d10');disc(-.07,.14,.03,'#07080a','#59626e');for(let i=0;i<4;i++){const t=Math.PI/4+i*Math.PI/2;disc(-.07+Math.cos(t)*.05,.14+Math.sin(t)*.05,.006,'#8a939e')}
+  poly([[.085,.225],[-.015,.295],[-.035,.272],[.065,.202]].map(([a,h])=>wp(s*W,a,h)),'#07080a','#59626e',.5);
+  for(const[a,h] of [[-.21,.03],[-.21,.225],[-.11,.335],[.18,.04],[.2,.105]])disc(a,h,.007,'#8a939e')}}
 function drawWedge(cx,cy,z,r,big){ // big : double 15", plus large, grille à barres
  const f=F[r],U=[-f[1],f[0]],[W,A,hf,hb,ch]=big?[.47,.37,.14,.6,.14]:[.42,.32,.12,.5,.12];
  const wp=(u,a,h)=>P(cx+U[0]*u+f[0]*a,cy+U[1]*u+f[1]*a,z+h);
@@ -1486,9 +1530,14 @@ function solidTurn(o,a,d,n,st,col,lw=1.5){const R=st.map(([t,w,h,e=1])=>RC.map((
 const lampRing=(c,a,n,r,k=24)=>Array.from({length:k},(_,i)=>{const t=i/k*Math.PI*2;return P(...mad(c,a,Math.cos(t)*r,n,Math.sin(t)*r))});
 // barre LED : b = boîte, cells = 8 LED (points écran, vides si la face lumineuse nous tourne le dos), c = milieu de la rangée, a = axe de la barre
 // au sol : LED sur le dessus ; accrochée : LED sur la face avant
-function barGeo(it){const{x,y,r}=it,hang=it.mode==='hang',zz=hang?mountZ(it)-.2:it.z,f=F[r],b=r%2===0?[x+.05,y+.4,zz,.9,.2,.15]:[x+.4,y+.05,zz,.2,.9,.15],ff=hang?frontFace(r):'T',cells=[];
- if(ff)for(let i=0;i<8;i++){const u0=(i+.2)/8,u1=(i+.8)/8,q=ff==='T'&&r%2?[.22,u0,.78,u1]:ff==='T'?[u0,.22,u1,.78]:[u0,.2,u1,.8];cells.push([FP(b,ff,q[0],q[1]),FP(b,ff,q[2],q[1]),FP(b,ff,q[2],q[3]),FP(b,ff,q[0],q[3])])}
- return{b,cells,vis:!!ff,a:r%2?[0,1]:[1,0],c:hang?[x+.5+f[0]*.1,y+.5+f[1]*.1,zz+.075]:[x+.5,y+.5,zz+.15]}}
+const BARK={ledbar:[.9,.2,.15,8,1],ledbarmini:[.5,.2,.15,4,1],ledbarpix:[.96,.26,.19,12,2]}; // longueur, largeur, hauteur, LED par rangée, rangées
+function barGeo(it){const{x,y,r}=it,[ln,wd,ht,n,rows]=BARK[it.t],hang=it.mode==='hang',zz=hang?mountZ(it)-.05-ht:it.z,f=F[r],b=r%2===0?[x+.5-ln/2,y+.5-wd/2,zz,ln,wd,ht]:[x+.5-wd/2,y+.5-ln/2,zz,wd,ln,ht],ff=hang?frontFace(r):'T',cells=[];
+ if(ff)for(let j=0;j<rows;j++)for(let i=0;i<n;i++){const u0=(i+.2)/n,u1=(i+.8)/n,m=.2,h=(1-2*m+.12*(rows-1))/rows,v0=rows>1?.14+j*(h+.02):m,v1=rows>1?v0+h-.08:1-m,q=ff==='T'&&r%2?[v0,u0,v1,u1]:[u0,v0,u1,v1];cells.push([FP(b,ff,q[0],q[1]),FP(b,ff,q[2],q[1]),FP(b,ff,q[2],q[3]),FP(b,ff,q[0],q[3])])}
+ return{b,cells,n,rows,hl:ln/2,vis:!!ff,a:r%2?[0,1]:[1,0],c:hang?[x+.5+f[0]*wd/2,y+.5+f[1]*wd/2,zz+ht/2]:[x+.5,y+.5,zz+ht]}}
+// stroboscopes et blinder : boîte, face lumineuse (null si elle nous tourne le dos) et son centre
+const STRK={strobe:[.6,.3,.26],strobexl:[.92,.3,.32],blinder:[.54,.24,.52]};
+function strGeo(it){const{x,y,r}=it,[w,d,h]=STRK[it.t],z=it.mode==='hang'?mountZ(it)-.05-h:it.z,f=F[r],b=r%2===0?[x+.5-w/2,y+.5-d/2,z,w,d,h]:[x+.5-d/2,y+.5-w/2,z,d,w,h];return{b,ff:frontFace(r),c:[x+.5+f[0]*d/2,y+.5+f[1]*d/2,z+h/2]}}
+const LAMP4=[[.27,.27],[.73,.27],[.27,.73],[.73,.73]];
 // ---------- accroche : colliers serrés autour des deux tubes du bas, tiges et traverse ----------
 const MDROP=.1,isLamp=it=>!!(it&&D[it.t].light&&it.mode==='hang');
 function mountOf(it){const lt=ltOf(it),cx=it.x+.5,cy=it.y+.5;if(lt){const{f,sd}=ltFrame(lt);return{lt,u:[sd[0],sd[1],0],v:[f[0],f[1],0],g:.11,z:lt.z+LT_HB,c:[cx,cy]}}
@@ -1508,8 +1557,15 @@ const FIX={
  beam:{aw:.145,top:.43,lens:.16,lr:.082,st:[[-.17,.07,.065,.6],[-.125,.105,.1,.5],[.02,.105,.1,.5],[.05,.092,.092,1],[.14,.092,.092,1],[.16,.1,.1,1]]},
  wash:{aw:.195,top:.45,lens:.1,lr:.142,st:[[-.16,.08,.075,.6],[-.11,.12,.115,.55],[-.02,.135,.13,.6],[.04,.158,.158,1],[.1,.158,.158,1]]},
  par:{aw:.14,top:.235,lens:.115,lr:.098,st:[[-.13,.05,.05,1],[-.09,.088,.088,1],[-.06,.108,.108,1],[.09,.108,.108,1],[.115,.118,.118,1]]}};
-function drawFixture(it,cx,cy){const kind=it.t,M=FIX[kind],par=kind==='par',hang=it.mode==='hang',m=hang?mountOf(it):null,sc=m&&m.lt&&!par?.8:1,Z=[0,0,1],dir=hang?-1:1;
- const z0=hang?m.z-MDROP-.026:it.z,pv=hang?M.top*sc:par?.2:.42,zp=z0+dir*pv;
+// autres tailles : k = échelle de l'appareil entier, rings = couronnes de LED [rayon, nombre, taille], lamp = une seule grosse lampe
+Object.assign(FIX,{spotmini:{...FIX.spot,k:.7},beammini:{...FIX.beam,k:.72},washmini:{...FIX.wash,k:.7,led0:.27,rings:[[.62,6,.26]]},
+ spotxl:{aw:.175,top:.46,lens:.235,lr:.092,k:1.14,st:[[-.21,.085,.08,.6],[-.16,.115,.11,.55],[-.15,.138,.13,.45],[.07,.138,.13,.45],[.12,.115,.115,1],[.235,.108,.108,1]]},
+ beamxl:{aw:.185,top:.46,lens:.19,lr:.128,k:1.12,st:[[-.17,.08,.075,.6],[-.12,.125,.12,.5],[.02,.13,.125,.5],[.06,.14,.14,1],[.165,.14,.14,1],[.19,.148,.148,1]]},
+ washxl:{aw:.235,top:.47,lens:.1,lr:.18,k:1.12,led0:.12,rings:[[.28,6,.12],[.55,12,.115],[.83,18,.11]],st:[[-.15,.09,.085,.6],[-.1,.15,.145,.55],[-.02,.17,.165,.6],[.04,.198,.198,1],[.1,.198,.198,1]]},
+ parslim:{aw:.145,top:.2,lens:.045,lr:.104,led0:.2,rings:[[.42,5,.2],[.78,10,.17]],st:[[-.035,.1,.1,1],[-.02,.122,.122,1],[.045,.122,.122,1]]},
+ par64:{aw:.145,top:.26,lens:.17,lr:.104,lamp:1,col:'#8d98a3',st:[[-.21,.04,.04,1],[-.19,.07,.07,1],[-.1,.112,.112,1],[.14,.112,.112,1],[.145,.126,.126,1],[.17,.126,.126,1]]}});
+function drawFixture(it,cx,cy){const kind=D[it.t].light,M=FIX[it.t],par=kind==='par',hang=it.mode==='hang',m=hang?mountOf(it):null,sc=(m&&m.lt&&!par?.8:1)*(M.k||1),Z=[0,0,1],dir=hang?-1:1;
+ const z0=hang?m.z-MDROP-.026:it.z,pv=hang?M.top*sc:(par?.2:.42)*sc,zp=z0+dir*pv;
  let ps,tl;if(par){const f=F[it.r];ps=Math.atan2(f[1],f[0]);tl=(hang?-18:35)*Math.PI/180}else{moverAim(it,cx,cy,zp,hang);ps=it._pan;tl=it._tilt}
  const h=[Math.cos(ps),Math.sin(ps),0],a=[-h[1],h[0],0],d=[h[0]*Math.cos(tl),h[1]*Math.cos(tl),Math.sin(tl)],n=[-h[0]*Math.sin(tl),-h[1]*Math.sin(tl),Math.cos(tl)],o=[cx,cy,zp],aw=M.aw*sc;
  const lw=mad(o,d,(M.lens+.004)*sc);it._lensW=lw;it._lens=P(...lw);
@@ -1522,7 +1578,7 @@ function drawFixture(it,cx,cy){const kind=it.t,M=FIX[kind],par=kind==='par',hang
  const cross=()=>solidBox([cx,cy,z0+dir*zb],a,h,Z,aw+tk,wd,tk,YK);
  const arm=k=>{const c=mad(o,a,k*aw),L=Math.abs(pv-zb)/2;solidBox([c[0],c[1],zp-dir*L],a,h,Z,tk,wd,L,YK);const out=a.map(q=>q*k);solidTurn(c,h,out,Z,[[-tk,wd*1.15,wd*1.15],[tk,wd*1.15,wd*1.15]],YK,1.1);
   if(k===near)solidTurn(c,h,out,Z,[[tk,wd*.62,wd*.62],[tk+.016*sc,wd*.5,wd*.5]],'#9aa8b3',.9)};
- const head=()=>{solidTurn(o,a,d,n,M.st.map(([t,w,q,e])=>[t*sc,w*sc,q*sc,e]),par?'#2c3138':'#39424c');if(MASK)return;
+ const head=()=>{solidTurn(o,a,d,n,M.st.map(([t,w,q,e])=>[t*sc,w*sc,q*sc,e]),M.col||(par?'#2c3138':'#39424c'));if(MASK)return;
   // ouïes de refroidissement sur le flanc visible
   if(!par){const w=M.st[2][1]*sc,fl=mad(o,a,near*(w+.001));for(let i=0;i<3;i++){const t=(-.11+i*.028)*sc;line(P(...mad(fl,d,t,n,-.05*sc)),P(...mad(fl,d,t,n,.05*sc)),'#12161a',.7)}}
   if(vdot(d)>.02)drawLens(it,kind,lw,a,n,M.lr*sc)};
@@ -1532,11 +1588,10 @@ const LAMP={spot:'#ffb74d',beam:'#4fc3f7',wash:'#d05cf0',par:'#ffc88c'};
 function drawLens(it,kind,c,a,n,r){const lc=showing?(it._col||'#ffffff'):LAMP[kind],C=P(...c),px=r*45,disc=(q,f,st,lw)=>poly(lampRing(c,a,n,r*q),f,st,lw),dot=(u,v,q,f,st,lw)=>poly(lampRing(mad(c,a,u*r,n,v*r),a,n,q*r,12),f,st,lw);
  const rad=(q,c0,c1,c2)=>{const gr=g.createRadialGradient(C[0],C[1],0,C[0],C[1],px*q);gr.addColorStop(0,c0);gr.addColorStop(.5,c1);gr.addColorStop(1,c2);return gr};
  disc(1,'#0c0e11','#05070a',.4);
- if(kind==='spot'){disc(.9,'#7f8b97');disc(.8,rad(.85,'#fff3dc',lc,'#6a3a08'));dot(-.26,.3,.17,'rgba(255,255,255,.6)')}
+ const M=FIX[it.t];if(kind==='spot'||M.lamp){disc(.9,'#7f8b97');disc(.8,rad(.85,'#fff3dc',lc,'#6a3a08'));dot(-.26,.3,.17,'rgba(255,255,255,.6)')}
  else if(kind==='beam'){disc(.86,'#1a2a33');disc(.66,rad(.7,'#f2fdff',lc,'#0b3550'));dot(-.2,.24,.14,'rgba(255,255,255,.75)')}
- else{const W=kind==='wash',cs=['#e2574f','#58b368','#4d8fe0','#e8c15a'];dot(0,0,W?.18:.28,showing?'#ffffff':W?'#c04fe0':'#f3ead8','#000',.25);
-  for(let i=0;i<6;i++){const t=i/6*Math.PI*2+.3;dot(Math.cos(t)*(W?.44:.62),Math.sin(t)*(W?.44:.62),W?.17:.28,showing?lc:W?'#c04fe0':cs[i%4],'#000',.25)}
-  if(W)for(let i=0;i<12;i++){const t=(i+.5)/12*Math.PI*2;dot(Math.cos(t)*.8,Math.sin(t)*.8,.15,showing?lc:'#a844c8','#000',.25)}}}
+ else{const W=kind==='wash',cs=['#e2574f','#58b368','#4d8fe0','#e8c15a'];dot(0,0,M.led0||(W?.18:.28),showing?'#ffffff':W?'#c04fe0':'#f3ead8','#000',.25);
+  (M.rings||(W?[[.44,6,.17],[.8,12,.15]]:[[.62,6,.28]])).forEach(([R,N,q],j)=>{for(let i=0;i<N;i++){const t=(i+(j%2?.5:0))/N*Math.PI*2+(j?0:.3);dot(Math.cos(t)*R,Math.sin(t)*R,q,showing?lc:W?(j?'#a844c8':'#c04fe0'):cs[i%4],'#000',.25)}})}}
 // lueur de l'optique (veille douce / show intense)
 function lensGlow(it,kind){const par=kind==='par',glow=showing?lightLevel():.25+.15*Math.sin(T*1.6+(it.id||0)),lc=showing?(it._col||'#ffffff'):LAMP[kind],L2=it._lens,rr=showing?(par?10:14):9;
  g.save();g.globalCompositeOperation='lighter';const gg=g.createRadialGradient(L2[0],L2[1],0,L2[0],L2[1],rr);gg.addColorStop(0,rgba(showing?'#ffffff':lc,.5*glow));gg.addColorStop(.4,rgba(lc,.32*glow));gg.addColorStop(1,rgba(lc,0));g.fillStyle=gg;g.fillRect(L2[0]-rr,L2[1]-rr,rr*2,rr*2);g.restore()}
@@ -2432,7 +2487,7 @@ function lightPut(k,slot,bb,fn){if(offView(bb))return;const l=ordBox.l,m=LB.m[k]
  if(fn&&!offView(bb))(LB.q[k][slot]||(LB.q[k][slot]=[])).push(fn)}
 function emit(k,a,bb,fn,own,ownFront){const q=lightSlot(a,bb,own,ownFront);lightPut(k,q.slot,bb,clipped(q.clip,bb,fn))}
 // silhouettes des objets fixes, gardées en mémoire ; les personnages et les têtes mobiles sont redessinés
-const LIVE=new Set(['security','shoulder','bcam','dolly','jib','jibxl','spot','beam','wash']);let masks=new Map(),maskKey='';
+const LIVE=new Set(['security','shoulder','bcam','dolly','jib','jibxl',...Object.keys(D).filter(k=>['spot','beam','wash'].includes(D[k].light))]);let masks=new Map(),maskKey='';
 function maskOf(it){const s=Math.min(5,Math.pow(1.25,Math.ceil(Math.log(cam.z*DPR)/Math.log(1.25)))),mk=camA+'|'+s.toFixed(3);if(mk!==maskKey){maskKey=mk;masks=new Map()}
  const L=layerOf(it),nb=L==='air'||L==='hang'?[[1,0],[-1,0],[0,1],[0,-1]].map(([i,j])=>at('air',it.x+i,it.y+j)?1:0).join('')+(at('obj',it.x,it.y)?.t||'')+(ltHost(it)?.r??'')+(isLamp(at('hang',it.x,it.y))?'l':''):it.t==='barrier'?(c=>!!at('cov',it.x,it.y)+(c?c.d1+'/'+c.d2+'/'+c.s:''))(barCorner(it)):it.t==='drape'?drapeFade(it):'';
  const key=[it.t,it.r,it.mode,nb].join();let c=masks.get(key);if(!c){const b=sbb(ext(it)),o=P(it.x,it.y,it.z),x0=b[0]-24,y0=b[1]-24,w=b[2]-b[0]+48,h=b[3]-b[1]+40,cv2=document.createElement('canvas');cv2.width=Math.ceil(w*s);cv2.height=Math.ceil(h*s);
@@ -2513,7 +2568,7 @@ function aimLights(){ // calcule la cible de chaque projecteur
    tx=Math.max(0,Math.min(GW,tx));ty=Math.max(0,Math.min(GH,ty));tz=surfH(Math.floor(tx),Math.floor(ty))}
   else{tx=cx+Math.sin(t*1.1*sp+i)*3.5;ty=cy+2+Math.cos(t*.8*sp+i*.7)*1.5;tz=TZ+3}
   if((scene!=='auto'||envId==='tv')&&(L==='spot'||L==='beam'||L==='wash')){const o=sceneAim(it,i,cx,cy,hang,t);if(o){tx=Math.max(0,Math.min(GW,o[0]));ty=Math.max(0,Math.min(GH,o[1]));tz=o[2]??surfH(Math.floor(tx),Math.floor(ty))}}
-  const lz=hang?it.z+.25:it.z+(L==='bar'?.2:.6);it._src=L==='bar'?barGeo(it).c:L==='strobe'&&hang?[cx+f[0]*.15,cy+f[1]*.15,mountZ(it)-.18]:[cx,cy,lz];it._tgt=[tx,ty,tz];it._aim=P(tx,ty,tz);it._lens=P(cx,cy,lz);
+  const lz=hang?it.z+.25:it.z+(L==='bar'?.2:.6);it._src=L==='bar'?barGeo(it).c:L==='strobe'?strGeo(it).c:[cx,cy,lz];it._tgt=[tx,ty,tz];it._aim=P(tx,ty,tz);it._lens=P(cx,cy,lz);
  });
  return lights;
 }
@@ -2523,11 +2578,14 @@ function beamBoxes(o){const q=BPARTS[o.t];return q?q.map(([a,b,z0,z1])=>{const w
 function drawBeams(lights){
  const p=pal(),k=beat.kick,hz=Math.min(1,.15+hazeLevel);
  const ord=items.filter(o=>{const l=layerOf(o);return o.t==='imag'||D[o.t].fly||!(l==='air'||l==='hoist'||l==='hang'||l==='cov')}),EB=ord.flatMap(o=>beamBoxes(o).map(e=>({o,e}))); // ce qui arrête la lumière, à sa taille réelle
- lights.forEach((it,i)=>{const L=D[it.t].light;const sh=beat.drop?(beat.step>>2):(Math.floor(beat.bar/2)%6===1?Math.floor((T*1.5-(it.x||0)*.3))&1:0);let col=L==='strobe'?'#ffffff':p[(i+sh)%2];
-  if(L==='beam')col=mixHex(col,'#c8f4ff',.45);else if(L==='spot')col=mixHex(col,'#ffd9a0',.3);it._col=col;
+ lights.forEach((it,i)=>{const{light:L,pw=1,sp=1,warm=0}=D[it.t];const sh=beat.drop?(beat.step>>2):(Math.floor(beat.bar/2)%6===1?Math.floor((T*1.5-(it.x||0)*.3))&1:0);let col=L==='strobe'?'#ffffff':p[(i+sh)%2];
+  if(L==='beam')col=mixHex(col,'#c8f4ff',.45);else if(L==='spot')col=mixHex(col,'#ffd9a0',.3);else if(warm&&L==='par')col=mixHex(col,'#ffb766',warm);it._col=col;
   if(scene==='black')return;
   if(scene==='electro')col=i%2?'#ff1744':'#00e5ff';
-  if(L==='strobe'){if(!(scene==='strobe'?strobeOn():(beat.drop&&beat.step%2===0&&k>.6)))return;const S=P(...it._src),s0=it._src;emit(0,[...s0,...s0],[S[0]-100,S[1]-75,S[0]+100,S[1]+75],()=>{const gr=g.createRadialGradient(S[0],S[1],0,S[0],S[1],150);gr.addColorStop(0,'rgba(255,255,255,.5)');gr.addColorStop(.35,'rgba(255,255,255,.16)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.beginPath();g.ellipse(S[0],S[1],150,110,0,0,7);g.fill()},it);return}
+  if(L==='strobe'){const bl=it.t==='blinder',lv=bl?(scene==='strobe'?(strobeOn()?1:.25):beat.drop?.35+.65*k:beat.bar%4===3?k*.8:0):(scene==='strobe'?strobeOn():beat.drop&&beat.step%2===0&&k>.6)?1:0;if(lv<.03)return;
+   const S=P(...it._src),s0=it._src,G=strGeo(it),Rr=150*(bl?.8:1)*pw,wc=bl?'#ffcf8f':'#ffffff';
+   emit(0,[...s0,...s0],[S[0]-Rr,S[1]-Rr*.73,S[0]+Rr,S[1]+Rr*.73],()=>{g.save();g.translate(S[0],S[1]);g.scale(1,.73);const gr=g.createRadialGradient(0,0,0,0,0,Rr);gr.addColorStop(0,rgba(wc,.5*lv));gr.addColorStop(.35,rgba(wc,.16*lv));gr.addColorStop(.7,rgba(wc,.04*lv));gr.addColorStop(1,rgba(wc,0));g.fillStyle=gr;g.fillRect(-Rr,-Rr,Rr*2,Rr*2);g.restore();
+    if(G.ff){if(bl)for(const[u,v] of LAMP4){fcirc(G.b,G.ff,u,v,.17,.177,rgba('#ffc170',.8*lv));fcirc(G.b,G.ff,u,v,.1,.104,rgba('#fff3d8',lv))}else fquad(G.b,G.ff,.04,.08,.96,.92,rgba('#f2f6ff',.75))}},it,!G.ff);return}
   if(scene==='strobe'&&!strobeOn())return;
   // départ : optique réelle ; arrivée : prolongement de l'axe de la tête jusqu'au sol (ou cible)
   const sw=it._lensW||it._src;let tw=it._tgt;
@@ -2540,23 +2598,23 @@ function drawBeams(lights){
     if(t0<=t1&&t0>.05&&t0<best){best=t0;bAx=ax;bO=j}}
    if(bO!==null){tw=[sw[0]+u[0]*best,sw[1]+u[1]*best,sw[2]+u[2]*best];const nrm=[0,0,0];nrm[bAx]=-Math.sign(u[bAx]);hitVis=nrm[0]*SX+nrm[1]*SY+1.067*nrm[2]>0;hAx=bAx;hBox=EB[bO].e}}
   const S=P(...sw),Tt=P(...tw),dist=Math.hypot(tw[0]-sw[0],tw[1]-sw[1],tw[2]-sw[2])||1,host=it._host||it,bar=L==='bar'?barGeo(it):null,away=bar?!bar.vis:((tw[0]-sw[0])*SX+(tw[1]-sw[1])*SY+(tw[2]-sw[2])*1.067)/dist<-.35; // away : l'appareil nous tourne le dos, il cache sa propre optique
-  const spread={spot:.09,beam:.022,wash:.32,par:.2,bar:.35}[L];const W=Math.max(2,dist*spread*TW*.5);
-  let inten={spot:.5,beam:.85,wash:.26,par:.3,bar:.28}[L]*(.65+.55*k);if(L==='beam'&&beat.drop)inten*=1.3;
+  const spread={spot:.09,beam:.022,wash:.32,par:.2,bar:.35}[L]*sp;const W=Math.max(2,dist*spread*TW*.5);
+  let inten={spot:.5,beam:.85,wash:.26,par:.3,bar:.28}[L]*(.65+.55*k)*pw;if(L==='beam'&&beat.drop)inten*=1.3;
   if(scene==='follow'){if(L==='par'||L==='bar')inten*=.25;else inten*=L==='wash'?.55:.5}else if(scene==='auto'&&envId==='tv'){inten*=L==='wash'?.38:L==='spot'?.42:.6}else if(scene==='strobe')inten*=1.35;else if(scene==='warm')inten*=.85;
   // PAR au sol (face / contre-jour) : grand halo radial très diffus au lieu d'un cône à bord net
   if(L==='par'&&it.mode!=='hang'){const lv=(.75+.25*k)*(scene==='follow'?.35:1),c=[S[0],S[1]-34],Rr=130;emit(0,[...sw,...sw],[c[0]-85,c[1]-72,c[0]+85,c[1]+72],()=>{const gr=g.createRadialGradient(c[0],c[1],0,c[0],c[1],Rr);gr.addColorStop(0,rgba(col,.22*lv));gr.addColorStop(.4,rgba(col,.1*lv));gr.addColorStop(.75,rgba(col,.03*lv));gr.addColorStop(1,rgba(col,0));g.fillStyle=gr;g.beginPath();g.ellipse(c[0],c[1],Rr,Rr*.85,0,0,7);g.fill();
    const lg=g.createRadialGradient(S[0],S[1],0,S[0],S[1],10);lg.addColorStop(0,rgba('#ffffff',.55*lv));lg.addColorStop(1,rgba(col,0));g.fillStyle=lg;g.beginPath();g.arc(S[0],S[1],10,0,7);g.fill()},host,away);return}
-  const dx=Tt[0]-S[0],dy=Tt[1]-S[1],len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len,w0=L==='beam'?1.2:L==='wash'?5:2.5;
+  const dx=Tt[0]-S[0],dy=Tt[1]-S[1],len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len,w0=(L==='beam'?1.2:L==='wash'?5:2.5)*(L==='beam'?sp:(FIX[it.t]||{}).k||1);
   const lay=[],cone=(wf,a0,a1)=>lay.push([wf,a0,a1]);
   if(L==='beam'){cone(2.2,inten*hz*.25,inten*hz*.05);cone(1,inten*hz,inten*hz*.35);cone(.35,inten*hz*.8,inten*hz*.3)}
   else if(L==='spot'){cone(1.35,inten*hz*.3,inten*hz*.05);cone(1,inten*hz*.75,inten*hz*.18)}
   else if(L==='wash'){cone(1.2,inten*hz*.45,inten*hz*.08);cone(.8,inten*hz*.35,inten*hz*.1)}
   else cone(1,inten*hz,inten*hz*.2);
   // le faisceau est découpé en tronçons : chacun passe devant ou derrière les objets selon sa profondeur réelle
-  const at3=u=>[sw[0]+(tw[0]-sw[0])*u,sw[1]+(tw[1]-sw[1])*u,sw[2]+(tw[2]-sw[2])*u],wm=Math.max(...lay.map(l=>l[0])),bh=u=>.45+dist*.13*u,hw=u=>bar?bh(u)*62:(w0+(W-w0)*u)*wm,N=Math.max(1,Math.min(10,Math.ceil(dist/.9)));
+  const at3=u=>[sw[0]+(tw[0]-sw[0])*u,sw[1]+(tw[1]-sw[1])*u,sw[2]+(tw[2]-sw[2])*u],wm=Math.max(...lay.map(l=>l[0])),hl=bar?bar.hl:0,bh=u=>hl+dist*.13*u,hw=u=>bar?bh(u)*62:(w0+(W-w0)*u)*wm,N=Math.max(1,Math.min(10,Math.ceil(dist/.9)));
   // barre LED : nappe qui part de toute la rangée de LED, parallèle à la barre
   const ba=bar&&(()=>{const o=P(0,0,0),e=P(bar.a[0],bar.a[1],0),v=[e[0]-o[0],e[1]-o[1]],q=(dx*v[0]+dy*v[1])/(v[0]*v[0]+v[1]*v[1]);return{v,g:[dx-v[0]*q,dy-v[1]*q]}})();
-  const seg=bar?(u0,u1)=>()=>{for(const[m,w] of [[1.22,.35],[1,.65]]){const gr=g.createLinearGradient(S[0],S[1],S[0]+ba.g[0],S[1]+ba.g[1]),a0=inten*hz*w;gr.addColorStop(0,rgba(col,a0*1.5));gr.addColorStop(.12,rgba(col,a0));gr.addColorStop(.7,rgba(col,a0*.3));gr.addColorStop(1,rgba(col,0));g.fillStyle=gr;g.beginPath();[[u0,1],[u1,1],[u1,-1],[u0,-1]].forEach(([u,d],n)=>{const h=(.45+(bh(u)-.45)*m)*d,X=S[0]+dx*u+ba.v[0]*h,Y=S[1]+dy*u+ba.v[1]*h;n?g.lineTo(X,Y):g.moveTo(X,Y)});g.fill()}}
+  const seg=bar?(u0,u1)=>()=>{for(const[m,w] of [[1.22,.35],[1,.65]]){const gr=g.createLinearGradient(S[0],S[1],S[0]+ba.g[0],S[1]+ba.g[1]),a0=inten*hz*w;gr.addColorStop(0,rgba(col,a0*1.5));gr.addColorStop(.12,rgba(col,a0));gr.addColorStop(.7,rgba(col,a0*.3));gr.addColorStop(1,rgba(col,0));g.fillStyle=gr;g.beginPath();[[u0,1],[u1,1],[u1,-1],[u0,-1]].forEach(([u,d],n)=>{const h=(hl+(bh(u)-hl)*m)*d,X=S[0]+dx*u+ba.v[0]*h,Y=S[1]+dy*u+ba.v[1]*h;n?g.lineTo(X,Y):g.moveTo(X,Y)});g.fill()}}
    :(u0,u1)=>()=>{for(const[wf,a0,a1] of lay){const gr=g.createLinearGradient(S[0],S[1],Tt[0],Tt[1]);gr.addColorStop(0,rgba(col,a0));if(L==='beam')gr.addColorStop(1,rgba(col,a1));else{gr.addColorStop(.8,rgba(col,a1+(a0-a1)*.2));gr.addColorStop(1,rgba(col,0))}g.fillStyle=gr;g.beginPath();[[u0,1],[u1,1],[u1,-1],[u0,-1]].forEach(([u,d],n)=>{const r=(w0+(W-w0)*u)*wf*d,X=S[0]+dx*u+nx*r,Y=S[1]+dy*u+ny*r;n?g.lineTo(X,Y):g.moveTo(X,Y)});g.fill()}};
   let run=0,cur=null,cb=null;const push=u=>{if(cur)(LB.q[0][cur.slot]||(LB.q[0][cur.slot]=[])).push(clipped(cur.clip,cb,seg(run,u)))};
   for(let n=0;n<N;n++){const u0=n/N,u1=(n+1)/N,A=at3(u0),B=at3(u1),r=hw(u1),bb=[S[0]+Math.min(dx*u0,dx*u1)-r,S[1]+Math.min(dy*u0,dy*u1)-r,S[0]+Math.max(dx*u0,dx*u1)+r,S[1]+Math.max(dy*u0,dy*u1)+r];
@@ -2567,8 +2625,8 @@ function drawBeams(lights){
    emit(0,e,[Tt[0]-R,Tt[1]-R*(hAx===2?.5:1),Tt[0]+R,Tt[1]+R*(hAx===2?.5:1)],()=>poolOn(tw,hAx,rho,[[0,rgba(col,Math.min(.9,.6*inten/.5)*pf)],[.6,rgba(col,.25*inten)],[1,rgba(col,0)]],hBox),host)}
   if(bar){ // chaque LED brille dans sa couleur, avec un halo qui suit la barre
    if(!bar.vis)return;const lv=Math.min(1,(.8+.2*k)*(scene==='follow'?.45:1)),b0=[S[0]-44,S[1]-34,S[0]+44,S[1]+34];
-   emit(0,[...sw,...sw],b0,()=>bar.cells.forEach((c,n)=>{const l=lv*(.78+.22*Math.sin(T*5-n*.8)),m=[(c[0][0]+c[2][0])/2,(c[0][1]+c[2][1])/2];for(const[R,a] of [[11,.2],[4.5,.4]]){const lg=g.createRadialGradient(m[0],m[1],0,m[0],m[1],R);lg.addColorStop(0,rgba(col,a*l));lg.addColorStop(1,rgba(col,0));g.fillStyle=lg;g.fillRect(m[0]-R,m[1]-R,R*2,R*2)}poly(c,rgba(mixHex(col,'#ffffff',.45),l),null)}),host);return}
-  emit(0,[...sw,...sw],[S[0]-16,S[1]-16,S[0]+16,S[1]+16],()=>{const lg=g.createRadialGradient(S[0],S[1],0,S[0],S[1],16);lg.addColorStop(0,rgba('#ffffff',.9));lg.addColorStop(.3,rgba(col,.7));lg.addColorStop(1,rgba(col,0));g.fillStyle=lg;g.fillRect(S[0]-16,S[1]-16,32,32)},host,away);
+   emit(0,[...sw,...sw],b0,()=>bar.cells.forEach((c,n)=>{const px=bar.rows>1,ci=n%bar.n,l=lv*(px?.3+.7*Math.max(0,Math.sin(T*7-ci*.75+(n>=bar.n?Math.PI:0))):.78+.22*Math.sin(T*5-n*.8)),m=[(c[0][0]+c[2][0])/2,(c[0][1]+c[2][1])/2];for(const[R,a] of px?[[7,.26]]:[[11,.2],[4.5,.4]]){const lg=g.createRadialGradient(m[0],m[1],0,m[0],m[1],R);lg.addColorStop(0,rgba(col,a*l));lg.addColorStop(1,rgba(col,0));g.fillStyle=lg;g.fillRect(m[0]-R,m[1]-R,R*2,R*2)}poly(c,rgba(mixHex(col,'#ffffff',.45),l),null)}),host);return}
+  const gR=16*((FIX[it.t]||{}).k||1);emit(0,[...sw,...sw],[S[0]-gR,S[1]-gR,S[0]+gR,S[1]+gR],()=>{const lg=g.createRadialGradient(S[0],S[1],0,S[0],S[1],gR);lg.addColorStop(0,rgba('#ffffff',.9));lg.addColorStop(.3,rgba(col,.7));lg.addColorStop(1,rgba(col,0));g.fillStyle=lg;g.fillRect(S[0]-gR,S[1]-gR,gR*2,gR*2)},host,away);
  });
 }
 
@@ -2680,7 +2738,7 @@ function footprint(x,y,z,w,d,col,lw,fa){poly([P(x,y,z),P(x+w,y,z),P(x+w,y+d,z),P
 // ombre douce sous les objets posés (ancrage au sol)
 function dropShadow(it){const L=layerOf(it);if(L==='air'||L==='hang'||L==='hoist'||L==='cov'||L==='drape'||it.t==='security'||it.t==='shoulder')return;
  if(it.t==='bcam'){softShadow(it.x+.5,it.y+.5,it.z+.005,.42);return}if(it.t==='dolly')return;if(D[it.t].arm){const q=jibPv(it);softShadow(q[0],q[1],it.z+.005,1.05,.4);return}
- if(['spot','beam','wash','par'].includes(it.t)){softShadow(it.x+.5,it.y+.5,it.z+.005,.24);return}
+ if(FIX[it.t]){softShadow(it.x+.5,it.y+.5,it.z+.005,.24*(FIX[it.t].k||1));return}
  if(['drums','mic','gtrstand','bassstand','keys'].includes(it.t)){const cx=it.x+fw(it)/2,cy=it.y+fd(it)/2,z=it.z+.005,f=F[it.r],U=[-f[1],f[0]],Lq=(u,v)=>[cx+U[0]*u+f[0]*v,cy+U[1]*u+f[1]*v];
   const pts=it.t==='drums'?[[0,.12,.42],[-.34,-.24,.18],[.46,-.24,.22],[0,-.62,.17],[-.64,-.12,.17],[-.5,.4,.17],[.62,.22,.17],[0,-.36,.1]]:it.t==='keys'?[[-.5,-.12,.13],[-.5,.12,.13],[.5,-.12,.13],[.5,.12,.13],[0,0,.18],[.3,-.42,.08]]:it.t==='mic'?[[0,0,.2]]:[[0,-.08,.2],[0,.06,.12]];
   for(const[u,v,rr] of pts){const q=Lq(u,v);softShadow(q[0],q[1],z,rr)}return}
@@ -2694,7 +2752,7 @@ function dropShadow(it){const L=layerOf(it);if(L==='air'||L==='hang'||L==='hoist
   if(!flush){ax=Math.max(ax,it.x);ay=Math.max(ay,it.y);bx=Math.min(bx,it.x+fw(it));by=Math.min(by,it.y+fd(it))}}
  poly([P(ax,ay,z),P(bx,ay,z),P(bx,by,z),P(ax,by,z)],`rgba(10,12,18,${it.t==='barrier'?.16:.28})`)}
 // emprise au sol des objets plus petits que leur case : [largeur, profondeur] à r=0
-const SHW={column:[.56,.6],satstand:[.7,.62],groundstack:[.92,.94],imag:[1.88,.12],linearray:[.9,.7],lamini:[.76,.56],laarena:[.9,.94],riser:[1.94,1.94],stairs:[.8,1],tower:[.5,.5],barrier:[.98,.96],amprack:[.72,.6],sub:[.94,.76],sub18:[.6,.6],subhorn:[.96,.96],wedge:[.84,.64],wedge2:[.94,.74],foh:[1.94,.62],mon:[1.9,.66],lightdesk:[.9,.6],ledbar:[.9,.2],strobe:[.6,.3],hazer:[.6,.5],fog:[.5,.6],sparkular:[.5,.5],co2:[.42,.42],distro:[.76,.6],generator:[1.88,.84],gtramp:[.82,.5],bassamp:[.8,.5],ledwall:[4,.28],vidreg:[1.94,.6],djbooth:[1.94,.6],flight:[.84,.84]};
+const SHW={column:[.56,.6],satstand:[.7,.62],groundstack:[.92,.94],imag:[1.88,.12],linearray:[.9,.7],lamini:[.76,.56],laarena:[.9,.94],riser:[1.94,1.94],stairs:[.8,1],tower:[.5,.5],barrier:[.98,.96],amprack:[.72,.6],sub:[.94,.76],sub18:[.6,.6],subhorn:[.96,.96],wedgemini:[.58,.48],wedge:[.84,.64],wedge2:[.94,.74],foh:[1.94,.62],mon:[1.9,.66],lightdesk:[.9,.6],ledbar:[.9,.2],ledbarmini:[.5,.2],ledbarpix:[.96,.26],strobe:[.6,.3],strobexl:[.92,.3],blinder:[.54,.24],hazer:[.6,.5],fog:[.5,.6],sparkular:[.5,.5],co2:[.42,.42],distro:[.76,.6],generator:[1.88,.84],gtramp:[.82,.5],bassamp:[.8,.5],ledwall:[4,.28],vidreg:[1.94,.6],djbooth:[1.94,.6],flight:[.84,.84]};
 // halos chauds / froids des projecteurs accrochés (montage) : peints sur la surface qu'ils éclairent (sol, dessus de praticable), donc jamais par-dessus les objets
 const haloCv={};function haloSprite(col){if(haloCv[col])return haloCv[col];const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),gr=x.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,`rgba(${col},.12)`);gr.addColorStop(1,`rgba(${col},0)`);x.fillStyle=gr;x.fillRect(0,0,128,128);return haloCv[col]=c}
 function lightHalos(){const out=[];for(const it of items){const L=D[it.t].light;if(!L||it.mode!=='hang'||L==='strobe'||L==='bar')continue;const f=F[it.r];out.push({x:it.x+.5+f[0]*.9,y:it.y+.5+f[1]*.9,c:(L==='spot'||L==='par')?'255,183,77':'79,195,247'})}return out}
@@ -2797,13 +2855,14 @@ function thumb0(t){const c=document.createElement('canvas');c.width=144;c.height
  if(d.tool){const x=c.getContext('2d');x.lineCap='round';x.strokeStyle='#0a0a0a';x.lineWidth=12;x.beginPath();x.moveTo(20,95);x.bezierCurveTo(50,20,95,120,125,30);x.stroke();x.strokeStyle=d.tool==='sdi'?'#2f7fd8':d.tool==='snake'?'#7a8794':'#5a2a2a';x.lineWidth=6;x.stroke();x.fillStyle=d.tool==='snake'?'#ff9f0a':'#d8283a';x.fillRect(12,88,16,16);x.fillRect(117,22,16,16);return c}
  const old=g;g=c.getContext('2d');THUMB=true;const it={id:0,t,x:0,y:0,r:d.rot?(d.arm||['foh','mon','lightdesk','vidreg'].includes(t)?2:0):0,z:0,mode:'surf'};if(d.m==='hang'||d.m==='hoist'||d.m==='truss')it.z=d.m==='truss'?TZ:d.m==='hoist'?TZ+.45:TZ-d.h;
  const w=d.w,dd=d.d,h=d.h+(t==='hoist'?1.2:t==='stairs'?.8:0);const pts=[];for(const[a,b,cc] of [[0,0,0],[w,0,0],[0,dd,0],[w,dd,0],[0,0,h],[w,0,h],[0,dd,h],[w,dd,h]])pts.push(P(a,b,it.z+cc));
- let x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1]));if(t==='truss'){x0-=20;x1+=20}if(d.arm){const b=drawnBox(it);x0=b[0];y0=b[1]+14;x1=b[2];y1=b[3]-6}
- const s=Math.min(124/(x1-x0),104/(y1-y0),2.4);g.setTransform(s,0,0,s,72-(x0+x1)/2*s,60-(y0+y1)/2*s);g.lineJoin='round';const wasShow=showing;showing=false;try{drawItem(it)}catch(e){console.error(e)}showing=wasShow;THUMB=false;g=old;return c}
+ let x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1]));const TB={spot:[.27,.86],beam:[.27,.86],wash:[.27,.86],par:[.19,.4],bar:[.42,.2],strobe:[.36,.42]}[d.light]; // projecteurs : cadrage serré, identique pour toute la famille (les tailles se comparent)
+ if(TB){const c=P(.5,.5,0),e=P(.5,.5,TB[1]);x0=c[0]-TB[0]*90;x1=c[0]+TB[0]*90;y0=e[1]-TB[0]*18;y1=c[1]+TB[0]*36}if(t==='truss'){x0-=20;x1+=20}if(d.arm){const b=drawnBox(it);x0=b[0];y0=b[1]+14;x1=b[2];y1=b[3]-6}
+ const s=Math.min(124/(x1-x0),104/(y1-y0),TB?5:2.4);g.setTransform(s,0,0,s,72-(x0+x1)/2*s,60-(y0+y1)/2*s);g.lineJoin='round';const wasShow=showing;showing=false;try{drawItem(it)}catch(e){console.error(e)}showing=wasShow;THUMB=false;g=old;return c}
 const thumbs={};
 function renderCats(){$('cats').innerHTML=CATS.map(c=>`<button class="cat${c.id===cat?' on':''}" data-c="${c.id}">${c.ic}<span>${c.n}</span></button>`).join('');
  for(const b of document.querySelectorAll('.cat'))b.onclick=()=>{cat=b.dataset.c;renderCats();renderItems()}}
 const thumbCv=k=>{thumbs[k]=thumbs[k]||thumb(k);const cc=document.createElement('canvas');cc.width=144;cc.height=120;cc.getContext('2d').drawImage(thumbs[k],0,0);return cc};
-const num=v=>String(v).replace('.',','),specs=d=>[d.kw&&num(d.kw)+' kW',d.kg&&num(d.kg)+' kg',d.spl&&Math.round(d.spl)+' dB'].filter(Boolean);
+const num=v=>String(v).replace('.',','),specs=d=>[d.kw&&num(d.kw)+' kW',d.kg&&num(d.kg)+' kg',d.lm&&fmt(d.lm)+' lm',d.spl&&Math.round(d.spl)+' dB'].filter(Boolean);
 const famLast={}; // dernier modèle choisi dans chaque famille : c'est lui que montre la carte
 function pickTool(k){cancelMove();tool=k;if(k&&D[k].fam)famLast[D[k].fam]=k;manualRot=false;lastPlaced=null;sel=null;cableStart=null;renderItems();showInfo();if(lastTouch||matchMedia('(pointer: coarse)').matches){lastTouch=true;centerGhost()}else computeGhost()}
 function renderItems(){closePop();const box=$('items'),seen=new Set();box.innerHTML='';$('bHand').classList.toggle('on',!tool);
