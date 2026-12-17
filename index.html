@@ -212,7 +212,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.9.0';
+const VERSION='3.9.1';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -263,7 +263,7 @@ const D={
  par:{n:'PAR LED',c:'light',w:1,d:1,h:.4,cost:250,kw:.15,kg:5,m:'both',rot:1,light:'par',desc:'Projecteur fixe : face sous un pont, contre-jour au sol.'},
  ledbar:{n:'Barre LED',c:'light',w:1,d:1,h:.2,cost:450,kw:.2,kg:6,m:'both',rot:1,light:'bar',desc:'Rampe de LED pour les contre-jours.'},
  strobe:{n:'Stroboscope',c:'light',w:1,d:1,h:.3,cost:500,kw:1,kg:8,m:'both',rot:1,light:'strobe',desc:'Flashs sur les refrains.'},
- lowtruss:{n:'Pont bas sur pieds',c:'light',w:4,d:1,h:2.75,cost:1600,kw:.6,m:'surface',rot:1,light:'par',lights:4,desc:'Petit pont alu de 4 m sur deux pieds à manivelle, équipé de 4 PAR LED. Idéal au fond d’une petite scène. La flèche indique le public.'},
+ lowtruss:{n:'Pont bas sur pieds',c:'light',w:4,d:1,h:2.75,cost:1600,kw:.6,kg:0,m:'surface',rot:1,light:'par',lights:4,desc:'Petit pont alu de 4 m sur deux pieds à manivelle, équipé de 4 PAR LED (env. 20 kg portés par ses propres pieds, hors charge des ponts alu). Idéal au fond d’une petite scène. La flèche indique le public.'},
  hazer:{n:'Machine à brume',c:'light',w:1,d:1,h:.35,cost:700,kw:1.2,m:'surface',rot:1,desc:'Brume fine qui révèle les faisceaux en Show Mode.'},
  fog:{n:'Machine à fumée',c:'light',w:1,d:1,h:.3,cost:400,kw:1.5,m:'surface',rot:1,desc:'Fumée lourde qui rampe au sol.'},
  sparkular:{n:'Étincelles froides',c:'light',w:1,d:1,h:.48,cost:900,kw:.7,m:'surface',rot:0,desc:'Machine à étincelles froides (Sparkular) en bord de scène : gerbe dorée sur les drops et le bouton Climax.'},
@@ -1889,19 +1889,19 @@ function drawSpkStand(it){const f=F[it.r],R=Rig(it.x+.5,it.y+.5,it.z,f),OL='#0b0
   g.fillStyle='#2a2e35';g.beginPath();g.ellipse(t[0],t[1],2,1.4,0,0,7);g.fill();g.strokeStyle='#59626e';g.stroke();const l=R.S(q,.85,.93);g.fillStyle=showing?'#4cd36b':'#1d3b22';g.fillRect(l[0]-.7,l[1]-.7,1.4,1.4)}});
  R.flush()}
 // ---- pont bas sur pieds avec 4 PAR LED
-const LT_A=[-1.2,-.4,.4,1.2];
+const LT_A=[-1.2,-.4,.4,1.2],LT_S=1.7,LT_R=.27,LT_HB=2.48;
 function ltFrame(it){const f=F[it.r],sd=[-f[1],f[0]],cx=it.x+fw(it)/2,cy=it.y+fd(it)/2;return{f,sd,cx,cy,W:(a,b,c)=>[cx+sd[0]*a+f[0]*b,cy+sd[1]*a+f[1]*b,it.z+c]}}
-function ltCans(it){const{W}=ltFrame(it);return LT_A.map((a,k)=>{const src=W(a,.17,2.3),tg=W(a*1.15,3.2+Math.sin(T*.5+k*1.7)*.4,0);tg[2]=surfH(Math.floor(tg[0]),Math.floor(tg[1]));return{...it,t:'par',mode:'hang',id:it.id*100+k,_host:it,_src:src,_tgt:tg}})}
+function ltCans(it){const{W}=ltFrame(it);return LT_A.map((a,k)=>{const src=W(a,.1,LT_HB-.42+.15),tg=W(a*1.15,3.2+Math.sin(T*.5+k*1.7)*.4,0);tg[2]=surfH(Math.floor(tg[0]),Math.floor(tg[1]));return{...it,t:'par',mode:'hang',id:it.id*100+k,_host:it,_src:src,_tgt:tg}})}
 function drawLowTruss(it){const{f,W}=ltFrame(it),R=Rig(it.x+fw(it)/2,it.y+fd(it)/2,it.z,f),OL='#0b0d10',SP=(a,b,c)=>P(...R.Lw(a,b,c)),HB=2.48,HT=2.72,L=1.98,p=pal();
- for(const s of [-1,1]){const a=s*1.86;R.custom([[a-.36,-.36,0],[a+.36,.36,HB]],()=>{const top=SP(a,0,.9);for(const an of [.6,2.7,4.8]){const ft=SP(a+Math.cos(an)*.32,Math.sin(an)*.32,0);line(top,ft,OL,2.2);line(top,ft,'#4a5260',1)}
+ for(const s of [-1,1]){const a=s*LT_S;R.custom([[a-LT_R,-LT_R,0],[a+LT_R,LT_R,HB]],()=>{const top=SP(a,0,.85);for(const an of [.6,2.7,4.8]){const ft=SP(a+Math.cos(an)*LT_R,Math.sin(an)*LT_R,0);line(top,ft,OL,2.2);line(top,ft,'#4a5260',1);const fp=SP(a+Math.cos(an)*LT_R,Math.sin(an)*LT_R,.005);g.fillStyle='#0b0c0e';g.beginPath();g.ellipse(fp[0],fp[1],1.8,1,0,0,7);g.fill()}
    const b0=SP(a,0,.2),b1=SP(a,0,HB);line(b0,b1,OL,3.4);line(b0,b1,'#3a3f47',2.2);line(SP(a,0,1.2),SP(a,0,HB),'#6f7a85',1);const cr=SP(a,0,1.05);g.fillStyle='#1d2126';g.fillRect(cr[0]-2.4,cr[1]-1.4,4.8,2.8)})}
  R.custom([[-L,-.13,HB-.02],[L,.13,HT+.02]],()=>{const ch=[[-.11,HB],[.11,HB],[0,HT]];const T2=(a,b,c)=>SP(a,b,c);g.lineCap='round';
   for(const[b,c] of ch){line(T2(-L,b,c),T2(L,b,c),OL,2.6);line(T2(-L,b,c),T2(L,b,c),'#cfd6de',1.5)}
   for(let a=-L,k=0;a<L-.01;a+=.25,k++){const a2=a+.25,b=k%2?.11:-.11;for(const[p1,p2] of [[[a,b,HB],[a2,0,HT]],[[a,-.11,HB],[a,.11,HB]],[[a2,0,HT],[a2,-b,HB]]]){line(T2(...p1),T2(...p2),'#9aa4ae',.8)}}g.lineCap='butt'});
- for(const a of LT_A){R.box(a-.02,a+.02,-.02,.02,HB-.12,HB,'#2a2e35');
-  R.box(a-.085,a+.085,.0,.22,HB-.34,HB-.14,'#15171a',{top:'#202329',deco:v=>{const q=v.bp;if(!q)return;const c=R.S(q,.5,.5);const on=showing&&lightLevel()>0;
-   g.fillStyle=on?p[LT_A.indexOf(a)%2]:'#2a2012';g.beginPath();g.ellipse(c[0],c[1],3.4,3.4,0,0,7);g.fill();g.strokeStyle='#59626e';g.lineWidth=.7;g.stroke();
-   if(on){g.save();g.globalCompositeOperation='lighter';const gr=g.createRadialGradient(c[0],c[1],0,c[0],c[1],12);gr.addColorStop(0,rgba(p[LT_A.indexOf(a)%2],.75));gr.addColorStop(1,rgba(p[0],0));g.fillStyle=gr;g.beginPath();g.arc(c[0],c[1],12,0,7);g.fill();g.restore()}}})}
+ for(const[k,a] of LT_A.entries()){const zc=HB-.42,c=R.Lw(a,0,zc);R.custom([[a-.16,-.16,zc],[a+.16,.2,HB-.04]],()=>{
+   const p1=SP(a-.07,.11,HB),p2=SP(a+.07,.11,HB),m=SP(a,.06,HB-.02),m2=SP(a,.04,HB-.1);line(p1,p2,OL,3.2);line(p1,p2,'#90a4ae',2);line(m,m2,OL,2.6);line(m,m2,'#90a4ae',1.4); // crochet de serrage sur le tube
+   if(!drawSprite('parH',it.r,c[0],c[1],c[2])){const q=P(c[0],c[1],c[2]+.2);g.fillStyle='#1d1d21';g.beginPath();g.ellipse(q[0],q[1],8,9,0,0,7);g.fill()}
+   if(showing&&lightLevel()>0){const f2=F[it.r],l=P(c[0]+f2[0]*.1,c[1]+f2[1]*.1,c[2]+.15);g.save();g.globalCompositeOperation='lighter';const gr=g.createRadialGradient(l[0],l[1],0,l[0],l[1],12);gr.addColorStop(0,rgba(p[k%2],.8));gr.addColorStop(1,rgba(p[k%2],0));g.fillStyle=gr;g.beginPath();g.arc(l[0],l[1],12,0,7);g.fill();g.restore()}})}
  R.flush()}
 // ---- pendrillon : tissu noir mat plissé, rendu translucide s'il masque la scène
 function drapeFade(it){const c=stageCenter(),k=SX*(it.x+.5-c[0])+SY*(it.y+.5-c[1]);return k>2.5}
@@ -2203,7 +2203,9 @@ function render(){
 function editOverlays(){
  if(placedIt&&T-placedAt<.6&&items.includes(placedIt)){const it=placedIt,k=1-(T-placedAt)/.6;prism(it.x,it.y,it.z,fw(it),fd(it),Math.min(D[it.t].h,3.2),`rgba(255,255,255,${.35*k})`,`rgba(255,236,150,${k})`,2)}
  if(tool&&lastPlaced&&items.includes(lastPlaced)){const it=lastPlaced;footprint(it.x,it.y,it.z,fw(it),fd(it),'rgba(143,208,255,.5)',1,.0001)}
- if(sel){const w=fw(sel),d=fd(sel);footprint(sel.x,sel.y,sel.z,w,d,'rgba(255,207,63,1)',2.5);const top=P(sel.x+w/2,sel.y+d/2,sel.z+D[sel.t].h+.3);g.fillStyle='#ffcf3f';g.beginPath();g.moveTo(top[0],top[1]);g.lineTo(top[0]-6,top[1]-10);g.lineTo(top[0]+6,top[1]-10);g.fill()}
+ if(sel&&sel.t==='lowtruss'){const{W}=ltFrame(sel);for(const s2 of [-1,1]){const a=s2*LT_S,q=[W(a-.36,-.36,.004),W(a+.36,-.36,.004),W(a+.36,.36,.004),W(a-.36,.36,.004)].map(v=>P(...v));poly(q,'rgba(255,207,63,.18)','#ffcf3f',2.5);g.setLineDash([4,4]);line(P(...W(a,0,.05)),P(...W(a,0,LT_HB)),'rgba(255,207,63,.7)',1.2);g.setLineDash([])}
+  g.setLineDash([6,5]);line(P(...W(-LT_S+.36,0,.004)),P(...W(LT_S-.36,0,.004)),'rgba(255,207,63,.8)',1.5);g.setLineDash([]);const top=P(...W(0,0,D.lowtruss.h+.3));g.fillStyle='#ffcf3f';g.beginPath();g.moveTo(top[0],top[1]);g.lineTo(top[0]-6,top[1]-10);g.lineTo(top[0]+6,top[1]-10);g.fill()}
+ else if(sel){const w=fw(sel),d=fd(sel);footprint(sel.x,sel.y,sel.z,w,d,'rgba(255,207,63,1)',2.5);const top=P(sel.x+w/2,sel.y+d/2,sel.z+D[sel.t].h+.3);g.fillStyle='#ffcf3f';g.beginPath();g.moveTo(top[0],top[1]);g.lineTo(top[0]-6,top[1]-10);g.lineTo(top[0]+6,top[1]-10);g.fill()}
  if(cableStart){const a=cableStart;footprint(a.x,a.y,a.z,fw(a),fd(a),'rgba(255,159,10,1)',2.5);if(hover){const A=P(a.x+fw(a)/2,a.y+fd(a)/2,a.z);g.setLineDash([5,4]);line(A,[hover.wx,hover.wy],'#ff9f0a',2);g.setLineDash([])}}
  if(ghost){const d=D[ghost.t],w=ghost.r%2?d.d:d.w,dd=ghost.r%2?d.w:d.d;const col=ghost.ok?'rgba(79,179,232,1)':'rgba(255,90,79,1)';
   const fz=d.m==='hang'||ghost.mode==='hang'?TZ:d.m==='hoist'?TZ:ghost.z;
