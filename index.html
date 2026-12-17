@@ -212,7 +212,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.8.0';
+const VERSION='3.8.1';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -354,7 +354,7 @@ function canPlace(t,x,y,r,ignore,support){ // support=true : on vérifie seuleme
  else if(m==='surface'){if(!free('obj'))return{ok:0,why:'Emplacement occupé'};const hs=tiles.map(([a,b])=>surfH(a,b));if(hs.some(v=>v!==hs[0]))return{ok:0,why:'Surface non plane'};z=hs[0]}
  else if(m==='truss'){if(!free('air'))return{ok:0,why:'Déjà un pont ici'};z=TZ}
  else if(m==='hoist'){if(!all('air'))return{ok:0,why:"Un moteur s'accroche sur un pont alu"};if(!free('hoist'))return{ok:0,why:'Déjà un moteur ici'};z=TZ+.45}
- else if(m==='hang'){const HL=t==='drape'?'drape':'hang';if(!all('air'))return{ok:0,why:"S'accroche sous un pont alu"};if(!free(HL))return{ok:0,why:'Déjà accroché ici'};z=TZ-d.h}
+ else if(m==='hang'){const HL=t==='drape'?'drape':'hang';if(!all('air'))return{ok:0,why:"S'accroche sous un pont alu"};if(t!=='drape'&&!support&&tiles.some(([a,b])=>{const o=at('obj',a,b);return o&&o.t==='tower'}))return{ok:0,why:'Une tour alu est dessous : accroche à côté'};if(!free(HL))return{ok:0,why:'Déjà accroché ici'};z=TZ-d.h}
  return{ok:1,x,y,r,z,mode,t};
 }
 const budgetLeft=()=>START-items.reduce((s,i)=>s+D[i.t].cost,0)-cables.reduce((s,c)=>s+c.cost,0);
@@ -563,7 +563,7 @@ function presetRock(put,C){
  for(let y=3;y<=10;y++){put('truss',2,y);put('truss',17,y)}
  put('hoist',0,11);put('hoist',19,11);put('linearray',0,11,0);put('linearray',19,11,0);
  for(let x=4;x<=15;x++)put(x%2?'spot':'beam',x,2,0);
- for(const x of [4,6,8,11,13,15])put('wash',x,11,0);
+ for(const x of [5,7,8,11,12,14])put('wash',x,11,0);
  put('strobe',9,11);put('strobe',10,11);
  for(const y of [4,6,8,10]){put('par',2,y,3);put('par',17,y,1)}
  put('ledwall',7,4,0);put('drums',9,5,0);
@@ -577,7 +577,7 @@ function presetRock(put,C){
  for(const x of [5,6,13,14])put('sub',x,11,0);
  for(let x=2;x<=17;x++)put('barrier',x,12,0);
  for(const x of [7,11,16])put('security',x,11,0);
- put('imag',1,11,0);put('imag',17,11,0);put('hoist',1,11);put('hoist',18,11);const sh1=put('shoulder',15,10,2),cam1=put('bcam',12,11,2),cam2=put('bcam',7,19,2),dl=put('dolly',10,10,2),vr=put('vidreg',11,19,2);
+ put('imag',3,11,0);put('imag',15,11,0);put('hoist',3,11);put('hoist',16,11);const sh1=put('shoulder',15,10,2),cam1=put('bcam',12,11,2),cam2=put('bcam',7,19,2),dl=put('dolly',10,10,2),vr=put('vidreg',11,19,2);
  for(let y=10;y<=18;y++)put('ramp',9,y,1);
  const foh=put('foh',8,19,2);const ld=put('lightdesk',10,19,2);
  put('gtrstand',4,6,0);put('bassstand',15,6,0);const mon=put('mon',17,6,1);put('stairs',16,5,3);
@@ -589,8 +589,8 @@ function presetRock(put,C){
 
 function presetClub(put,C){
  for(let y=7;y<=9;y++)for(let x=6;x<=12;x+=2)put('deck',x,y);
- put('tower',5,10);put('tower',14,10);for(let x=5;x<=14;x++)put('truss',x,10);put('hoist',5,10);put('hoist',14,10);
- put('linearray',5,10,0);put('linearray',14,10,0);
+ put('tower',5,10);put('tower',14,10);for(let x=3;x<=16;x++)put('truss',x,10);put('hoist',3,10);put('hoist',16,10);
+ put('linearray',3,10,0);put('linearray',16,10,0);
  for(const x of [7,9,10,12])put('par',x,10,0);
  put('drums',9,7,0);put('gtramp',7,7,0);put('bassamp',12,7,0);
  put('mic',8,8,0);put('mic',11,8,0);put('wedge',8,9,2);put('wedge',11,9,2);
@@ -607,9 +607,10 @@ function presetElectro(put,C){
  put('riser',9,6);put('djbooth',9,7,0);
  put('ledwall',6,4,0);put('ledwall',10,4,0);
  for(const[x,y] of [[3,2],[16,2],[3,11],[16,11]])put('tower',x,y);
- for(let x=3;x<=16;x++){put('truss',x,2);put('truss',x,11)}
+ for(let x=3;x<=16;x++)put('truss',x,2);
+ for(let x=1;x<=18;x++)put('truss',x,11);
  for(let y=3;y<=10;y++){put('truss',3,y);put('truss',16,y)}
- put('hoist',3,11);put('hoist',16,11);put('linearray',3,11,0);put('linearray',16,11,0);
+ put('hoist',1,11);put('hoist',18,11);put('linearray',1,11,0);put('linearray',18,11,0);
  for(let x=4;x<=15;x++)put(x%3===0?'wash':'beam',x,2,0);
  for(let x=4;x<=15;x++)if(x!==9&&x!==10)put(x%2?'beam':'wash',x,11,0);
  put('strobe',9,11);put('strobe',10,11);put('hoist',9,11);put('hoist',10,11);put('stairs',14,7,3);
