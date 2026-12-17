@@ -59,6 +59,7 @@ API de debug dans la page : `window.__sc = {buildExample, cam, P, put(t,x,y,r), 
 - **Modes de pose** (`D.m`) : `deck`, `riser`, `ground` (sol uniquement), `surface` (sol ou dessus de praticable, via `surfH`), `truss`, `hoist`, `hang` (sous un pont), `both` (accroché si possible, sinon posé).
 - Accroche : sous un **pont alu** (`air`, hauteur `TZ`) ou sous un **pont bas sur pieds** (`lowtruss`, hauteur `lt.z+LT_HB-LT_DROP`). **Interdit au-dessus d'une tour.** Hauteur d'un objet accroché : `z = support − d.h` → ses crochets sont à `z + d.h`.
 - **Environnement** (`ENVS`, `envId`, `envBudget`, `envKw`) : sol, murs, `room` (limites de salle pour la pose, le public, la couverture), palette, public (`crowd:'sides'`). Sauvegardé dans `snap()`.
+- **Bac à sable illimité** : `freeMode` (dans `snap().env.free`). `budgetLeft()` vaut alors `Infinity` : ne jamais l'afficher ni le passer à `fmt()` sans tester `freeMode`.
 
 ## 5. Conventions
 

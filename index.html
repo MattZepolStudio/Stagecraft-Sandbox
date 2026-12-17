@@ -40,7 +40,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #spec{width:64px;height:20px}
 </style>
 <div id="hud" class="panel">
-  <div class="hb" title="Budget restant"><svg viewBox="0 0 20 20"><ellipse cx="10" cy="14" rx="7" ry="3" fill="#c98f12"/><ellipse cx="10" cy="11" rx="7" ry="3" fill="#e9b320"/><ellipse cx="10" cy="8" rx="7" ry="3" fill="#ffd24a"/></svg><b id="hBud">0 €</b></div>
+  <div class="hb" id="hbBud" title="Budget restant"><svg viewBox="0 0 20 20"><ellipse cx="10" cy="14" rx="7" ry="3" fill="#c98f12"/><ellipse cx="10" cy="11" rx="7" ry="3" fill="#e9b320"/><ellipse cx="10" cy="8" rx="7" ry="3" fill="#ffd24a"/></svg><b id="hBud">0 €</b></div>
   <div class="hb" title="Charge électrique (kW)"><svg viewBox="0 0 20 20"><path d="M11 1 3 12h6l-2 7 9-12h-6z" fill="#ffcf3f"/></svg><div><b id="hKw">0</b> <small id="hKwc">/ 10 kW</small><div class="meter"><i id="mKw"></i></div></div></div>
   <div class="hb" title="Charge de levage sur les ponts (kg)"><svg viewBox="0 0 20 20"><path d="M10 2v6M6 8h8l-1 3H7z" stroke="#c9d0d8" stroke-width="2" fill="#c9d0d8"/><rect x="5" y="12" width="10" height="6" rx="1" fill="#8a96a3"/></svg><div><b id="hKg">0</b> <small id="hKgc">/ 0 kg</small><div class="meter"><i id="mKg"></i></div></div></div>
   <div class="hb" title="Couverture sonore du public"><svg viewBox="0 0 20 20"><path d="M3 8h3l5-4v12l-5-4H3z" fill="#ff8a4a"/><path d="M14 6q3 4 0 8" stroke="#ff8a4a" stroke-width="2" fill="none"/></svg><canvas id="spec" width="128" height="40"></canvas><div><b id="hDb">—</b> <small id="hCov">0 %</small><div class="meter vu"><i id="mDb"></i><u id="pDb"></u></div></div></div>
@@ -196,7 +196,7 @@ body.showing #showHud{display:flex}
   <p>Monte ta scène de concert de A à Z : praticables, ponts alu, son, lumières, backline… puis lance le <b>SHOWTIME</b>.</p>
   <p class="small">Clic / tap : poser ou sélectionner · Glisser l'objet sélectionné : le déplacer · Glisser ailleurs : bouger la vue · Molette / pincer : zoom · R : rotation · Suppr : supprimer · G : grille</p>
   <button class="btn pri" id="wInstall" style="display:none;width:100%;margin-bottom:8px">Installer l'application (plein écran)</button>
-  <div class="btns"><button class="btn pri" id="wEx">Scènes prêtes (Presets)</button><button class="btn" id="wNew">Partir de zéro</button><button class="btn" id="wCont" style="display:none">Reprendre</button></div>
+  <div class="btns"><button class="btn pri" id="wEx">Scènes prêtes (Presets)</button><button class="btn" id="wNew">Partir de zéro</button><button class="btn" id="wFree">Bac à sable illimité</button><button class="btn" id="wCont" style="display:none">Reprendre</button></div>
 </div></div>
 <div class="modal" id="mPresets"><div class="card panel wide">
   <h2>Scènes prêtes</h2>
@@ -207,7 +207,7 @@ body.showing #showHud{display:flex}
 <div class="modal" id="mMenu"><div class="card panel">
   <h2>Menu</h2>
   <p class="small">Version <b class="ver"></b> · La partie est aussi sauvegardée automatiquement dans ce navigateur.</p>
-  <div class="btns"><button class="btn pri" id="mInstall" style="display:none">Installer l'application</button><button class="btn" id="mFs">Plein écran</button><button class="btn" id="mSave">Sauvegarder</button><button class="btn" id="mLoad">Charger</button><button class="btn" id="mEx">Scènes prêtes</button><button class="btn red" id="mReset">Réinitialiser</button><button class="btn pri" id="mClose">Fermer</button></div>
+  <div class="btns"><button class="btn pri" id="mInstall" style="display:none">Installer l'application</button><button class="btn" id="mFs">Plein écran</button><button class="btn" id="mSave">Sauvegarder</button><button class="btn" id="mLoad">Charger</button><button class="btn" id="mEx">Scènes prêtes</button><button class="btn" id="mFree"></button><button class="btn red" id="mReset">Réinitialiser</button><button class="btn pri" id="mClose">Fermer</button></div>
 </div></div>
 <div class="modal" id="mWarn"><div class="card panel">
   <h2>Sécurité</h2>
@@ -224,7 +224,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.16.0';
+const VERSION='3.17.0';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -234,7 +234,7 @@ const ENVS={
  club:{n:'Café-concert',kw:14,floor:['#2b211a','#2d221b'],back:['#241b15','#261c16'],aud:['#2b211a','#2d221b'],wall:['#3a241d','#31201a'],style:'club',room:{x0:3,y0:7,x1:17,y1:21},pal:['#ffb74d','#ff8a3d'],lab:['','PUBLIC']},
  electro:{n:'Arène électro',kw:BASE_KW,floor:['#121622','#141926'],back:['#0f131d','#10141f'],aud:['#121622','#131825'],wall:['#0b0f1b','#0e1322'],style:'electro',lab:['BACKSTAGE','FOSSE']},
  tv:{n:'Studio TV',kw:BASE_KW,floor:['#2a2f3a','#2b303b'],back:['#252a34','#262b35'],aud:['#2a2f3a','#2b303b'],wall:['#242a35','#29303c'],style:'tv',crowd:'sides',pal:['#fff1dc','#e8eefc'],lab:['BACKSTAGE','PLATEAU']}};
-let envId='arena',envBudget=START,envKw=BASE_KW;
+let envId='arena',envBudget=START,envKw=BASE_KW,freeMode=false; // freeMode : bac à sable, argent illimité (kW, charge et sécurité comptent toujours)
 const ENV=()=>ENVS[envId]||ENVS.arena,RB=()=>ENV().room||{x0:0,y0:0,x1:GW,y1:GH};
 function setEnv(id,budget,kw){envId=ENVS[id]?id:'arena';envBudget=budget??START;envKw=kw??ENV().kw}
 const F=[[0,1],[-1,0],[0,-1],[1,0]]; // rot -> direction de face
@@ -395,7 +395,7 @@ function canPlace(t,x,y,r,ignore,support){ // support=true : on vérifie seuleme
  if(onLT&&mode==='hang'&&d.rot)r=lt0.r;
  return{ok:1,x,y,r,z,mode,t};
 }
-const budgetLeft=()=>envBudget-items.reduce((s,i)=>s+D[i.t].cost,0)-cables.reduce((s,c)=>s+c.cost,0);
+const budgetLeft=()=>freeMode?Infinity:envBudget-items.reduce((s,i)=>s+D[i.t].cost,0)-cables.reduce((s,c)=>s+c.cost,0);
 function addItem(res,skipBudget){
  const d=D[res.t];if(!skipBudget&&budgetLeft()<d.cost){toast('Budget insuffisant');return null}
  const it={id:nid++,t:res.t,x:res.x,y:res.y,r:d.rot?res.r:0,z:res.z,mode:res.mode};items.push(it);rebuild();return it;
@@ -599,7 +599,7 @@ function computeStats(){
 }
 function fmt(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,' ')}
 function updateHud(){const s=stats;
- $('hBud').textContent=fmt(s.budget)+' €';$('hBud').style.color=s.budget<0?'var(--bad)':'';
+ $('hBud').textContent=freeMode?'Illimité':fmt(s.budget)+' €';$('hbBud').title=freeMode?'Bac à sable : budget illimité':'Budget restant';$('mFree').textContent='Budget : '+(freeMode?'illimité':'limité');$('hBud').style.color=s.budget<0?'var(--bad)':'';
  $('hKw').textContent=s.kw.toFixed(1).replace('.',',')+' kW';$('hKwc').textContent='/ '+s.kwCap+' kW';
  const kp=s.kw/s.kwCap;$('mKw').style.width=Math.min(100,kp*100)+'%';$('mKw').style.background=kp>1?'var(--bad)':kp>.8?'var(--warn)':'var(--acc)';
  $('hKg').textContent=fmt(s.kg)+' kg';$('hKgc').textContent='/ '+fmt(s.kgCap)+' kg';
@@ -609,12 +609,12 @@ function updateHud(){const s=stats;
 }
 
 // ================= SAUVEGARDE / UNDO =================
-const snap=()=>JSON.stringify({items,cables,nid,env:{id:envId,budget:envBudget,kw:envKw}});
+const snap=()=>JSON.stringify({items,cables,nid,env:{id:envId,budget:envBudget,kw:envKw,free:freeMode}});
 function pushUndo(){undoStack.push(snap());if(undoStack.length>60)undoStack.shift()}
-function restore(js){moving=null;ghost=null;try{const o=JSON.parse(js);if(o.env)setEnv(o.env.id,o.env.budget,o.env.kw);else setEnv('arena');items=(o.items||[]).filter(i=>D[i.t]);cables=o.cables||[];nid=o.nid||items.reduce((m,i)=>Math.max(m,i.id),0)+1;sel=null;recomputeZ();changed(false)}catch(e){toast('Sauvegarde illisible')}}
+function restore(js){moving=null;ghost=null;try{const o=JSON.parse(js);if(o.env)setEnv(o.env.id,o.env.budget,o.env.kw);else setEnv('arena');freeMode=!!(o.env&&o.env.free);items=(o.items||[]).filter(i=>D[i.t]);cables=o.cables||[];nid=o.nid||items.reduce((m,i)=>Math.max(m,i.id),0)+1;sel=null;recomputeZ();changed(false)}catch(e){toast('Sauvegarde illisible')}}
 function fixRamps(){let ch=false;for(const it of items){if(it.t!=='ramp')continue;const isR=(a,b)=>at('cov',a,b);const h=isR(it.x-1,it.y)||isR(it.x+1,it.y),v=isR(it.x,it.y-1)||isR(it.x,it.y+1);const nr=v&&!h?1:h&&!v?0:it.r;if(nr%2!==it.r%2){it.r=nr;ch=true}}if(ch)rebuild()}
 function changed(save=true){rebuild();fixRamps();computeStats();if(save){try{localStorage.setItem('stagecraft-auto',snap())}catch(e){}}}
-function undo(){if(moving){cancelMove();return}lastPlaced=null;if(!undoStack.length){toast('Rien à annuler');return}restore(undoStack.pop());try{localStorage.setItem('stagecraft-auto',snap())}catch(e){}}
+function undo(){if(moving){cancelMove();return}lastPlaced=null;if(!undoStack.length){toast('Rien à annuler');return}const fm=freeMode;restore(undoStack.pop());freeMode=fm;computeStats();try{localStorage.setItem('stagecraft-auto',snap())}catch(e){}}
 
 // ================= ACTIONS =================
 let tTimer;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tTimer);tTimer=setTimeout(()=>t.classList.remove('on'),2200)}
@@ -799,8 +799,8 @@ function presetBuild(id,dry){const pr=PRESETS.find(q=>q.id===id)||PRESETS[0];set
  const cost=items.reduce((a,i)=>a+D[i.t].cost,0)+cables.reduce((a,c)=>a+c.cost,0);envBudget=Math.ceil((cost+pr.margin)/1000)*1000;
  if(dry){rebuild();fixRamps();computeStats()}else{sel=null;undoStack=[];changed();fit()}}
 function buildExample(){presetBuild('rock')}
-function presetEstimate(id){const sv={items,cables,nid,sel,envId,envBudget,envKw};presetBuild(id,true);const r={spent:envBudget-stats.budget,budget:envBudget,left:stats.budget,kw:stats.kw,cap:stats.kwCap,score:stats.score,n:items.length,warn:stats.warn.slice(),env:ENV().n};
- items=sv.items;cables=sv.cables;nid=sv.nid;sel=sv.sel;envId=sv.envId;envBudget=sv.envBudget;envKw=sv.envKw;rebuild();fixRamps();computeStats();return r}
+function presetEstimate(id){const sv={items,cables,nid,sel,envId,envBudget,envKw,freeMode};freeMode=false;presetBuild(id,true);const r={spent:envBudget-stats.budget,budget:envBudget,left:stats.budget,kw:stats.kw,cap:stats.kwCap,score:stats.score,n:items.length,warn:stats.warn.slice(),env:ENV().n};
+ items=sv.items;cables=sv.cables;nid=sv.nid;sel=sv.sel;envId=sv.envId;envBudget=sv.envBudget;envKw=sv.envKw;freeMode=sv.freeMode;rebuild();fixRamps();computeStats();return r}
 
 // ================= RENDU DES OBJETS =================
 let T=0; // temps global
@@ -2700,7 +2700,9 @@ function openPresets(from){presetFrom=from;const g2=$('presetGrid');g2.innerHTML
  close('mWelcome');close('mMenu');open('mPresets')}
 function loadPreset(id,show){let u=null;if(presetFrom==='menu'){pushUndo();u=undoStack.slice()}presetBuild(id);if(u)undoStack=u;close('mPresets');toast(PRESETS.find(q=>q.id===id).t);if(show&&!showing)setTimeout(()=>$('show').click(),60)}
 $('pBack').onclick=()=>{close('mPresets');open(presetFrom==='menu'?'mMenu':'mWelcome')};
-$('wEx').onclick=()=>openPresets('welcome');$('wNew').onclick=()=>{setEnv('arena');items=[];cables=[];changed();fit();close('mWelcome');toast('Commence par des praticables (Structure & Scène)')};
+$('wEx').onclick=()=>openPresets('welcome');const startEmpty=f=>{freeMode=f;setEnv('arena');items=[];cables=[];changed();fit();close('mWelcome');toast(f?'Bac à sable : argent illimité. Commence par des praticables (Structure & Scène)':'Commence par des praticables (Structure & Scène)')};
+$('wNew').onclick=()=>startEmpty(false);$('wFree').onclick=()=>startEmpty(true);
+$('mFree').onclick=()=>{freeMode=!freeMode;changed();toast(freeMode?'Bac à sable : argent illimité':stats.budget<0?'Budget limité : tu dépasses de '+fmt(-stats.budget)+' €':'Budget limité : il te reste '+fmt(stats.budget)+' €')};
 $('wCont').onclick=()=>{close('mWelcome')};
 $('bMute').onclick=()=>{muted=!muted;$('muteWave').style.opacity=muted?.2:1;if(master&&AC)master.gain.setTargetAtTime(muted?0:.35+.4*stats.cov,AC.currentTime,.05)};
 function verdict(){const s=stats.score;const n=Math.max(1,Math.min(5,Math.round(s/20)));$('stars').textContent='★'.repeat(n)+'☆'.repeat(5-n);
@@ -2785,7 +2787,7 @@ const doInstall=async()=>{if(!installEv)return;installEv.prompt();const r=await 
 $('mInstall').onclick=()=>{close('mMenu');doInstall()};$('wInstall').onclick=doInstall;
 addEventListener('appinstalled',()=>{$('mInstall').style.display='none';$('wInstall').style.display='none'});
 // sur téléphone dans le navigateur : plein écran dès le premier choix du menu d'accueil
-for(const id of ['wEx','wNew','wCont'])$(id).addEventListener('click',()=>{if(touch&&!isApp())goFs().catch(()=>{})});
+for(const id of ['wEx','wNew','wFree','wCont'])$(id).addEventListener('click',()=>{if(touch&&!isApp())goFs().catch(()=>{})});
 if(isApp())$('bFs').style.display='none';
 try{if('serviceWorker' in navigator&&location.protocol==='https:'){
  const hadSW=!!navigator.serviceWorker.controller;let reloaded=false;
@@ -2800,7 +2802,7 @@ let saved=null;try{saved=localStorage.getItem('stagecraft-auto')}catch(e){}
 if(saved&&JSON.parse(saved).items?.length){restore(saved);$('wCont').style.display='';}else changed(false);
 fit();open('mWelcome');
 document.fonts&&document.fonts.ready.then(()=>{for(const k in thumbs)delete thumbs[k];renderItems()});
-window.__sc={buildExample,cam,P,put:(t,x,y,r)=>{const c=canPlace(t,x,y,r);if(c.ok){addItem(c,1);changed()}return c.ok},get items(){return items},get stats(){return stats},get env(){return{id:envId,budget:envBudget,kw:envKw}},get presets(){return PRESETS.map(p=>p.id)},get showing(){return showing},get sel(){return sel},set sel(v){sel=v;showInfo()},get moving(){return moving},nudge(dx,dy){const i=moving.it;hover=hoverOf({...i,x:i.x+dx,y:i.y+dy});computeGhost()},get ghost(){return ghost},get cables(){return cables},setT:v=>T=v};
+window.__sc={buildExample,cam,P,put:(t,x,y,r)=>{const c=canPlace(t,x,y,r);if(c.ok){addItem(c,1);changed()}return c.ok},get items(){return items},get stats(){return stats},get env(){return{id:envId,budget:envBudget,kw:envKw,free:freeMode}},get presets(){return PRESETS.map(p=>p.id)},get showing(){return showing},get sel(){return sel},set sel(v){sel=v;showInfo()},get moving(){return moving},nudge(dx,dy){const i=moving.it;hover=hoverOf({...i,x:i.x+dx,y:i.y+dy});computeGhost()},get ghost(){return ghost},get cables(){return cables},setT:v=>T=v};
 requestAnimationFrame(frame);
 }
 </script>
