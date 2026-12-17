@@ -124,6 +124,17 @@ body.showing #cats,body.showing #bar,body.showing #dock,body.showing #info{displ
 .modal{position:fixed;inset:0;z-index:20;display:none;place-items:center;background:rgba(5,8,14,.6);padding:16px}
 .modal.open{display:grid}
 .card{width:min(440px,100%);padding:18px;max-height:90vh;overflow:auto}
+.card.wide{width:min(900px,100%)}
+#presetGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.pcard{position:relative;border:1px solid #3a5068;border-radius:12px;background:linear-gradient(#22344a,#182636);padding:12px 12px 10px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.pcard::before{content:"";position:absolute;left:0;top:0;right:0;height:4px;background:var(--c)}
+.pcard h3{margin:0;font:700 17px "Pixelify Sans",Inter,system-ui,sans-serif;color:#fff;display:flex;align-items:center;gap:8px}
+.pcard h3 svg{width:26px;height:26px;flex:none}
+.pcard p{margin:0;font:13px/1.4 Inter,system-ui,sans-serif;color:#b9c7d6;flex:1}
+.pchips{display:flex;flex-wrap:wrap;gap:6px}.pchips span{font:600 12px Inter,system-ui,sans-serif;background:#0f1a26;border:1px solid #33475d;border-radius:20px;padding:3px 9px;color:#e8eef5}
+.pchips span b{color:#ffcf3f}
+.pbtns{display:flex;gap:8px}.pbtns .btn{flex:1 1 0;min-height:40px;font-size:14px;padding:8px}
+@media (max-width:640px){#presetGrid{grid-template-columns:1fr}}
 .card h2{margin:0 0 6px;font-family:"Pixelify Sans";font-size:26px;line-height:1.1}
 .card p{margin:0 0 12px;color:#c9d6e3}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
@@ -173,12 +184,18 @@ body.showing #showHud{display:flex}
   <p>Monte ta scène de concert de A à Z : praticables, ponts alu, son, lumières, backline… puis lance le <b>SHOWTIME</b>.</p>
   <p class="small">Clic / tap : poser · Glisser : se déplacer (ou peindre les praticables et ponts à la souris) · Molette / pincer : zoom · R : rotation · Suppr : supprimer · G : grille</p>
   <button class="btn pri" id="wInstall" style="display:none;width:100%;margin-bottom:8px">Installer l'application (plein écran)</button>
-  <div class="btns"><button class="btn pri" id="wEx">Scène d'exemple</button><button class="btn" id="wNew">Partir de zéro</button><button class="btn" id="wCont" style="display:none">Reprendre</button></div>
+  <div class="btns"><button class="btn pri" id="wEx">Scènes prêtes (Presets)</button><button class="btn" id="wNew">Partir de zéro</button><button class="btn" id="wCont" style="display:none">Reprendre</button></div>
+</div></div>
+<div class="modal" id="mPresets"><div class="card panel wide">
+  <h2>Scènes prêtes</h2>
+  <p class="small">Choisis une scène pré-montée : modifie-la à ta guise ou lance directement le show.</p>
+  <div id="presetGrid"></div>
+  <div class="btns"><button class="btn" id="pBack">Retour</button></div>
 </div></div>
 <div class="modal" id="mMenu"><div class="card panel">
   <h2>Menu</h2>
   <p class="small">Version <b class="ver"></b> · La partie est aussi sauvegardée automatiquement dans ce navigateur.</p>
-  <div class="btns"><button class="btn pri" id="mInstall" style="display:none">Installer l'application</button><button class="btn" id="mFs">Plein écran</button><button class="btn" id="mSave">Sauvegarder</button><button class="btn" id="mLoad">Charger</button><button class="btn" id="mEx">Scène d'exemple</button><button class="btn red" id="mReset">Réinitialiser</button><button class="btn pri" id="mClose">Fermer</button></div>
+  <div class="btns"><button class="btn pri" id="mInstall" style="display:none">Installer l'application</button><button class="btn" id="mFs">Plein écran</button><button class="btn" id="mSave">Sauvegarder</button><button class="btn" id="mLoad">Charger</button><button class="btn" id="mEx">Scènes prêtes</button><button class="btn red" id="mReset">Réinitialiser</button><button class="btn pri" id="mClose">Fermer</button></div>
 </div></div>
 <div class="modal" id="mWarn"><div class="card panel">
   <h2>Sécurité</h2>
@@ -195,7 +212,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.7.3';
+const VERSION='3.8.0';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -259,6 +276,7 @@ const D={
  shoulder:{n:'Cadreur caméra épaule',c:'video',w:1,d:1,h:1.85,cost:2500,kw:.1,m:'surface',rot:1,desc:'Cadreur mobile avec caméra ENG à l’épaule : en fosse, en coulisses ou sur le plateau. La flèche indique son cadrage. Liaison vidéo sans fil (HF) : il suffit d’une régie vidéo.'},
  vidreg:{n:'Régie vidéo',c:'video',w:2,d:1,h:1.7,cost:6000,kw:1.2,m:'surface',rot:1,desc:'Serveur média, mélangeur et mur de 4 moniteurs multi-view. Les caméras s’y raccordent en SDI / fibre.'},
  sdi:{n:'Câble SDI / fibre',c:'video',tool:'sdi',cpm:6,desc:'Outil : touche une caméra puis la régie vidéo pour envoyer son image.'},
+ djbooth:{n:'Cabine DJ',c:'deco',w:2,d:1,h:1.15,cost:2500,kw:.6,m:'surface',rot:1,desc:'Table DJ avec 2 platines CDJ, table de mixage et ordinateur. Le DJ se place derrière (côté opposé à la flèche).'},
  flight:{n:'Flight case',c:'deco',w:1,d:1,h:.8,cost:150,m:'surface',paint:1,desc:'Pour habiller les coulisses.'},
 };
 for(const k in D){D[k].id=k;D[k].kw=D[k].kw||0;D[k].kg=D[k].kg||0}
@@ -460,7 +478,7 @@ function computeStats(){
  for(let y=AUD_Y+1;y<GH;y++)for(let x=0;x<GW;x++){n++;if(!las.length)continue;const L=soundAt(x+.5,y+.5,las);sum+=L;if(L>=101)ok++}
  s.cov=n?ok/n:0;s.db=las.length?Math.round(sum/n+(has('sub')?2:0)):0;
  s.lights=items.filter(i=>D[i.t].light).length;s.haze=count('hazer')+count('fog');
- s.band=['drums','gtramp','bassamp','mic','keys'].filter(has).length;
+ s.band=['drums','gtramp','bassamp','mic','keys'].filter(has).length+(has('djbooth')?3:0);
  s.vis=s.vcams?Math.min(1,s.vcams/3)*(has('imag')||has('ledwall')?1:.4):0;
  s.score=Math.min(1,s.cov)*26+Math.min(1,s.lights/18)*22+(s.haze?8:0)+Math.min(1,s.band/4)*16+s.safe/100*14+(has('ledwall')?4:0)+(has('sub')?4:0)+s.vis*6;
  stats=s;updateHud();
@@ -536,9 +554,7 @@ function cableTap(it){
 }
 
 // ================= SCÈNE D'EXEMPLE =================
-function buildExample(){
- items=[];cables=[];nid=1;rebuild();
- const put=(t,x,y,r=0)=>{const c=canPlace(t,x,y,r);if(!c.ok){console.warn('ex',t,x,y,c.why);return null}return addItem(c,1)};
+function presetRock(put,C){
  for(let y=4;y<=9;y++)for(let x=4;x<=14;x+=2)put('deck',x,y);
  put('riser',9,5);
  for(const[x,y] of [[2,2],[17,2],[2,11],[17,11]])put('tower',x,y);
@@ -568,10 +584,90 @@ function buildExample(){
  const dis=put('distro',18,2,2);const ar1=put('amprack',18,4,3);put('amprack',18,5,3);const gen=put('generator',15,0,0);
  for(const[x,y] of [[1,1],[2,1],[1,2],[5,1],[6,1],[0,5],[0,6]])put('flight',x,y);
  const gt=items.find(i=>i.t==='gtramp');
- const C=(a,b,type)=>{if(a&&b){const len=Math.max(2,Math.hypot(a.x-b.x,a.y-b.y));cables.push({a:a.id,b:b.id,type,cost:Math.round(len*D[type].cpm)})}};
  for(const k of [cam1,cam2,dl])if(k&&vr)C(k,vr,'sdi');C(foh,mon,'snake');C(ld,mon,'snake');C(gen,dis,'power');C(dis,mon,'power');C(dis,gt,'power');C(dis,ar1,'power');
- sel=null;undoStack=[];changed();fit();
 }
+
+function presetClub(put,C){
+ for(let y=7;y<=9;y++)for(let x=6;x<=12;x+=2)put('deck',x,y);
+ put('tower',5,10);put('tower',14,10);for(let x=5;x<=14;x++)put('truss',x,10);put('hoist',5,10);put('hoist',14,10);
+ put('linearray',5,10,0);put('linearray',14,10,0);
+ for(const x of [7,9,10,12])put('par',x,10,0);
+ put('drums',9,7,0);put('gtramp',7,7,0);put('bassamp',12,7,0);
+ put('mic',8,8,0);put('mic',11,8,0);put('wedge',8,9,2);put('wedge',11,9,2);
+ put('sub',5,9,0);put('sub',14,9,0);put('hazer',13,7,0);
+ const ld=put('foh',8,17,2);const dis=put('distro',15,8,3);put('stairs',14,8,3);
+ for(let x=5;x<=14;x++)if(x!==9)put('barrier',x,12,0);
+ for(const[x,y] of [[6,6],[7,6],[12,6]])put('flight',x,y);
+ for(let y=10;y<=16;y++)put('ramp',9,y,1);
+ const gt=items.find(i=>i.t==='gtramp'),ba=items.find(i=>i.t==='bassamp');
+ C(dis,gt,'power');C(dis,ba,'power');C(dis,ld,'power');C(ld,items.find(i=>i.t==='drums'),'snake');
+}
+function presetElectro(put,C){
+ for(let y=5;y<=9;y++)for(let x=6;x<=12;x+=2)put('deck',x,y);
+ put('riser',9,6);put('djbooth',9,7,0);
+ put('ledwall',6,4,0);put('ledwall',10,4,0);
+ for(const[x,y] of [[3,2],[16,2],[3,11],[16,11]])put('tower',x,y);
+ for(let x=3;x<=16;x++){put('truss',x,2);put('truss',x,11)}
+ for(let y=3;y<=10;y++){put('truss',3,y);put('truss',16,y)}
+ put('hoist',3,11);put('hoist',16,11);put('linearray',3,11,0);put('linearray',16,11,0);
+ for(let x=4;x<=15;x++)put(x%3===0?'wash':'beam',x,2,0);
+ for(let x=4;x<=15;x++)if(x!==9&&x!==10)put(x%2?'beam':'wash',x,11,0);
+ put('strobe',9,11);put('strobe',10,11);put('hoist',9,11);put('hoist',10,11);put('stairs',14,7,3);
+ for(const y of [4,6,8,10]){put('beam',3,y,3);put('beam',16,y,1)}
+ for(const y of [5,7,9]){put('par',3,y,3);put('par',16,y,1)}
+ put('sparkular',6,9,0);put('sparkular',13,9,0);put('co2',7,9,0);put('co2',12,9,0);put('par',8,9,0);put('par',11,9,0);put('ledbar',9,9,0);put('ledbar',10,9,0);
+ put('co2',6,5,0);put('co2',13,5,0);put('fog',7,5,0);put('fog',12,5,0);put('hazer',4,4,0);put('hazer',15,4,0);
+ for(const x of [5,6,13,14])put('sub',x,11,0);
+ for(let x=3;x<=16;x++)put('barrier',x,12,0);
+ for(const x of [7,12])put('security',x,11,0);
+ for(let y=10;y<=18;y++)put('ramp',9,y,1);
+ const foh=put('foh',8,19,2),ld=put('lightdesk',10,19,2);
+ const dis=put('distro',17,2,2),gen=put('generator',15,0,0);
+ for(const[x,y] of [[1,1],[2,1],[1,2],[0,5],[0,6]])put('flight',x,y);
+ C(gen,dis,'power');C(foh,items.find(i=>i.t==='djbooth'),'snake');C(ld,foh,'snake');
+}
+function presetTV(put,C){
+ for(let y=5;y<=9;y++)for(let x=5;x<=13;x+=2)put('deck',x,y);
+ put('riser',9,5);put('drums',9,5,0);
+ for(const[x,y] of [[3,3],[16,3],[3,11],[16,11]])put('tower',x,y);
+ for(let x=3;x<=16;x++)put('truss',x,3);
+ for(let x=0;x<=19;x++)put('truss',x,11);
+ for(let y=4;y<=10;y++){put('truss',3,y);put('truss',16,y)}
+ put('hoist',0,11);put('hoist',19,11);put('linearray',0,11,0);put('linearray',19,11,0);
+ put('imag',1,11,0);put('imag',17,11,0);put('hoist',1,11);put('hoist',18,11);
+ for(let x=4;x<=15;x++)put(x%2?'spot':'wash',x,3,0);
+ for(const x of [5,7,12,14])put('wash',x,11,0);
+ for(const y of [5,7,9]){put('par',3,y,3);put('par',16,y,1)}
+ put('ledwall',7,4,0);
+ put('gtramp',6,5,0);put('bassamp',13,5,0);put('keys',11,7,0);
+ for(const x of [7,9,13])put('mic',x,8,0);
+ for(const x of [7,9,13])put('wedge',x,9,2);
+ put('hazer',4,4,0);put('hazer',15,4,0);
+ for(const x of [5,6,13,14])put('sub',x,11,0);
+ for(let x=2;x<=17;x++)put('barrier',x,12,0);
+ put('security',8,11,0);put('security',15,11,0);
+ const dl=put('dolly',10,10,2),c1=put('bcam',7,10,2),c2=put('bcam',7,19,2);put('shoulder',15,9,1);
+ for(let y=11;y<=18;y++)put('ramp',9,y,1);
+ const foh=put('foh',8,19,2),ld=put('lightdesk',10,19,2),vr=put('vidreg',11,19,2);
+ put('gtrstand',5,6,0);const mon=put('mon',17,6,1);put('stairs',15,7,3);
+ const dis=put('distro',18,3,2),gen=put('generator',15,0,0);
+ for(const[x,y] of [[1,1],[2,1],[1,2],[0,5],[0,6]])put('flight',x,y);
+ for(const k of [dl,c1,c2])C(k,vr,'sdi');
+ C(foh,mon,'snake');C(ld,mon,'snake');C(gen,dis,'power');C(dis,mon,'power');C(dis,items.find(i=>i.t==='gtramp'),'power');
+}
+const PRESETS=[
+ {id:'rock',t:'Concert rock complet',d:'La grande scène de festival : ponts alu, line arrays, mur LED, groupe complet, effets FX et pôle vidéo.',c:'#ffb020',fn:presetRock},
+ {id:'club',t:'Club / Café-concert',d:'Petite scène en praticables 2×1 : batterie, stack guitare, ampli basse, 2 micros, 2 retours, 4 PAR LED et une mini-console en régie.',c:'#4fc3f7',fn:presetClub},
+ {id:'electro',t:'Show électro / DJ set',d:'Podium central et cabine DJ devant un grand mur LED, forêt de lyres Beam et Wash, fumée, CO2 et étincelles froides.',c:'#ff1744',fn:presetElectro},
+ {id:'tv',t:'Plateau captation live / TV',d:'Scène équilibrée pensée pour la captation : caméra sur rail, 2 caméras broadcast, cadreur épaule, écrans IMAG et régie vidéo.',c:'#30d158',fn:presetTV}];
+function presetBuild(id,dry){const pr=PRESETS.find(q=>q.id===id)||PRESETS[0];items=[];cables=[];nid=1;rebuild();
+ const put=(t,x,y,r=0)=>{const c=canPlace(t,x,y,r);if(!c.ok){if(!dry)console.warn('preset',id,t,x,y,c.why);return null}return addItem(c,1)};
+ const C=(a,b,type)=>{if(a&&b){const len=Math.max(2,Math.hypot(a.x-b.x,a.y-b.y));cables.push({a:a.id,b:b.id,type,cost:Math.round(len*D[type].cpm)})}};
+ pr.fn(put,C);
+ if(dry){rebuild();fixRamps();computeStats()}else{sel=null;undoStack=[];changed();fit()}}
+function buildExample(){presetBuild('rock')}
+function presetEstimate(id){const sv={items,cables,nid,sel};presetBuild(id,true);const r={spent:START-stats.budget,kw:stats.kw,cap:stats.kwCap,score:stats.score,n:items.length,warn:stats.warn.slice()};
+ items=sv.items;cables=sv.cables;nid=sv.nid;sel=sv.sel;rebuild();fixRamps();computeStats();return r}
 
 // ================= RENDU DES OBJETS =================
 let T=0; // temps global
@@ -661,6 +757,7 @@ function drawItem(it){
  case'bcam':drawBcam(it);break;
  case'dolly':drawDolly(it);break;
  case'shoulder':drawShoulder(it);break;
+ case'djbooth':drawDJ(it);break;
  case'vidreg':drawVidreg(it);break;
  case'imag':{const ev=r%2===0,top=TZ-.35,z0=top-1.5;const b=ev?[x+.06,y+.44,z0,w-.12,.12,1.5]:[x+.44,y+.06,z0,.12,dd-.12,1.5];
   for(const k of [.12,.88]){const pa=ev?[x+w*k,y+.5]:[x+.5,y+dd*k];line(P(pa[0],pa[1],TZ),P(pa[0],pa[1],top),'#9aa4ae',1.3)}
@@ -1395,7 +1492,7 @@ function person(x,y,z,o){
  const[sx,sy0]=P(x,y,z);const s=o.s||1;const jump=(o.jump||0)*ZH;const by=sy0-jump;
  const fx=o.fx??0,fy=o.fy??1,front=fx*SX+fy*SY>0;const qf=P(x+fx,y+fy,z);const tn=(qf[0]-sx)>=0?1:-1;const ql=P(x+fy,y-fx,z),ls=(ql[0]-sx)>=0?1:-1; // ls : côté écran de la main gauche // côté écran vers lequel le corps est tourné
  const X=u=>sx+u*s,Y=v=>by+v*s,pt=(u,v)=>[X(u),Y(v)];
- const seated=o.role==='drum',lean=o.role==='keys'?tn*1.6:o.role==='drum'?tn*.8:0;
+ const seated=o.role==='drum',lean=o.role==='keys'||o.role==='dj'?tn*1.4:o.role==='drum'?tn*.8:0;
  const hipY=seated?0:-25,shY=seated?-17:-42,headY=seated?-23.5:-48.5;
  const bang=(o.bang||0),hx=lean*1.4+(front?tn:-tn)*.6+bang*tn*.8,hy=headY+(o.role==='keys'?1:0)+bang*2.2;
  const skin=o.skin,skS=sh(skin,-.28),shirt=o.shirt,shS=sh(shirt,-.3),pants=o.pants||'#262f45',hair=o.hair;
@@ -1510,6 +1607,7 @@ function person(x,y,z,o){
   rim();return}
  torso();head();frontHair();
  if(o.role==='gtr'){const gi=guitar(o.bass);const fS=gi.ns>0?Rs:Ls,sS=gi.ns>0?Ls:Rs;arm(sS,gi.strum,gi.ns>0?-1:1);arm(fS,gi.fret,1,{low:1})}
+ else if(o.role==='dj'){const kl=o._k1||[-5,hipY-4],kr=o._k2||[5,hipY-4];arm(Ls,[kl[0]+Math.sin(T*2.6)*.9,kl[1]],1,{low:1});if(o.raise)arm(Rs,[8.5-(o.wave||0)*1.5,shY-17],-1);else arm(Rs,[kr[0]+Math.sin(T*2.1+1)*.9,kr[1]],-1,{low:1})}
  else if(o.role==='keys'){const kl=o._k1||[-5,hipY-4],kr=o._k2||[5,hipY-4];arm(Ls,[kl[0]+Math.sin(T*9+1)*.6,kl[1]],1);arm(Rs,[kr[0]+Math.sin(T*8)*.6,kr[1]],-1)}
  else if(o.role==='tech'&&o.noArms){}
  else if(o.role==='tech'){const kl=o._k1||[-5,hipY-4],kr=o._k2||[5,hipY-4],lj=o.job==='lumière',hit=lj?(o.kick||0)*1.6:0;
@@ -1543,6 +1641,7 @@ function buildShowPeople(){
    kit:{sn:K(.34,-.24,.62),hh:K(.64,-.12,.97),cr:K(.5,.4,1.24),tm:K(.15,.05,.76)}})}
   if(it.t==='gtramp'||it.t==='bassamp'){if(band.filter(b=>b.role==='gtr').length<3){const gx=it.x+.5+f[0]*1.1,gy=it.y+.5+f[1]*1.1;P1(it,.5+f[0]*1.1,.5+f[1]*1.1,{role:'gtr',arms:'play',bass:it.t==='bassamp',guitar:it.t==='gtramp'?rnd(['#c0392b','#f2f2f2','#1f6fb2','#e3b341','#151515']):rnd(['#3a2a1a','#7a1b1b','#20252d']),z:surfH(Math.floor(gx),Math.floor(gy))})}}
   if(it.t==='mic'&&!band.some(b=>Math.abs(b.x-(it.x+.5-f[0]*.52))<.6&&Math.abs(b.y-(it.y+.5-f[1]*.52))<.6))P1(it,.5-f[0]*.52,.5-f[1]*.52,{role:'sing',arms:'down',mic:[it.x+.5-f[0]*.3,it.y+.5-f[1]*.3,it.z+1.42]});
+  if(it.t==='djbooth'){const c=[it.x+fw(it)/2,it.y+fd(it)/2],sd2=[-f[1],f[0]];P1(it,fw(it)/2-f[0]*.62,fd(it)/2-f[1]*.62,{role:'dj',arms:'play',phones:1,kb:[[c[0]-sd2[0]*.6-f[0]*.05,c[1]-sd2[1]*.6-f[1]*.05,it.z+1.03],[c[0]+sd2[0]*.6-f[0]*.05,c[1]+sd2[1]*.6-f[1]*.05,it.z+1.03]]})}
   if(it.t==='keys'){const c=[it.x+fw(it)/2,it.y+fd(it)/2];P1(it,fw(it)/2-f[0]*.6,fd(it)/2-f[1]*.6,{role:'keys',arms:'play',kb:[[c[0]-sd[0]*.2-f[0]*.05,c[1]-sd[1]*.2-f[1]*.05,it.z+.97],[c[0]+sd[0]*.2-f[0]*.05,c[1]+sd[1]*.2-f[1]*.05,it.z+.97]]})}
  }
  buildCrew();
@@ -1722,6 +1821,20 @@ function drawShoulder(it){const f0=F[it.r],cx=it.x+.5,cy=it.y+.5,z=it.z;
  if(front){R.flush();drawP();RF.flush()}else{RF.flush();R.flush();drawP()}
  if(showing){const t=SP(CA,.095,C0+.2);g.save();g.globalCompositeOperation='lighter';const gr=g.createRadialGradient(t[0],t[1],0,t[0],t[1],8);gr.addColorStop(0,'rgba(255,60,40,.9)');gr.addColorStop(1,'rgba(255,40,20,0)');g.fillStyle=gr;g.beginPath();g.arc(t[0],t[1],8,0,7);g.fill();
   const an=SP(CA,-.25,C0+.36);for(let k=0;k<3;k++){const ph=((T*.9+k/3)%1),r=4+ph*16;g.strokeStyle=`rgba(127,227,255,${(1-ph)*.55})`;g.lineWidth=1;g.beginPath();g.arc(an[0],an[1]-2,r,Math.PI*1.15,Math.PI*1.85);g.stroke()}g.restore()}}
+// --- cabine DJ : 2 CDJ, table de mixage, ordinateur, bandeau LED face public
+function drawDJ(it){const f=F[it.r],cx=it.x+fw(it)/2,cy=it.y+fd(it)/2,z=it.z,R=Rig(cx,cy,z,f),H=.95,p=pal();
+ R.box(-.97,.97,-.3,.3,0,H,'#141518',{top:'#1f2228',deco:v=>{const q=v.bp;if(!q)return;R.rq(q,.02,.8,.98,.86,showing?p[0]:'#2a2e35');R.rq(q,.02,.06,.98,.1,showing?p[1]:'#22252b');
+  const c=R.S(q,.5,.45);g.save();g.fillStyle=showing?rgba(p[0],.9):'rgba(220,226,234,.55)';g.font='800 7px Inter,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('STAGECRAFT',c[0],c[1]);g.restore()}});
+ for(const a of [-.6,.6])R.box(a-.27,a+.27,-.26,.2,H,H+.07,'#1b1d22',{top:'#262a31',deco:v=>{const q=v.top;if(!q)return;const c=R.S(q,.5,.42),sp=showing?T*BPM/60*1.2:0;
+  g.fillStyle='#0b0c0e';g.beginPath();g.ellipse(c[0],c[1],7.5,3.8,0,0,7);g.fill();g.strokeStyle=showing?rgba(p[a<0?0:1],.95):'#5a626e';g.lineWidth=1;g.stroke();
+  const m=[c[0]+Math.cos(sp+a)*5.5,c[1]+Math.sin(sp+a)*2.8];g.fillStyle='#d9dde2';g.beginPath();g.arc(m[0],m[1],.9,0,7);g.fill();
+  R.rq(q,.1,.82,.62,.96,'#0d2a40');R.rq(q,.72,.06,.86,.18,showing&&beat.step%4<2?'#30d158':'#16301f','#0b0d10',.4);R.rq(q,.72,.24,.86,.36,'#ff9f0a','#0b0d10',.4)}});
+ R.box(-.25,.25,-.26,.2,H,H+.09,'#202329',{top:'#2b2f36',deco:v=>{const q=v.top;if(!q)return;
+  for(let k=0;k<4;k++){const u=.14+k*.24;for(const vv of [.82,.68,.54]){const c=R.S(q,u,vv);g.fillStyle='#15181c';g.beginPath();g.ellipse(c[0],c[1],1.5,.8,0,0,7);g.fill();g.strokeStyle='#6a7380';g.lineWidth=.5;g.stroke()}
+   R.rq(q,u-.02,.12,u+.02,.4,'#050608');const lv=showing?.15+.7*SPEC[k*5]:.5;R.rq(q,u-.06,.12+.28*lv-.03,u+.06,.12+.28*lv+.03,'#c9ced6','#0b0d10',.4)}
+  R.rq(q,.3,.02,.7,.08,'#050608');const xf=showing?.5+.3*Math.sin(T*.7):.5;R.rq(q,xf-.05,.01,xf+.05,.09,'#c9ced6')}});
+ R.box(-.1,.1,.02,.12,H+.09,H+.12,'#2a2e35');R.hex([[-.16,-.02,H+.12],[.16,-.02,H+.12],[-.16,.1,H+.12],[.16,.1,H+.12],[-.16,.06,H+.32],[.16,.06,H+.32],[-.16,.08,H+.32],[.16,.08,H+.32]],'#c9ced6',{deco:v=>{const q=v.bm;if(!q)return;R.rq(q,.06,.08,.94,.92,showing?'#101a2a':'#0b0e13');if(showing)for(let k=0;k<6;k++)R.rq(q,.1+k*.14,.12,.18+k*.14,.12+.7*SPEC[k*3],k%2?'#4fe3ff':'#ff4b8b')}});
+ R.flush()}
 // --- régie vidéo : serveur média, mélangeur, mur de 4 moniteurs multi-view
 function drawVidreg(it){const f=F[it.r],cx=it.x+fw(it)/2,cy=it.y+fd(it)/2,z=it.z,R=Rig(cx,cy,z,f),H=.62,AL='#8e98a3';
  const a0=-.97,a1=.44,b0=-.4,b1=.2,lg=.045;
@@ -2003,7 +2116,7 @@ function render(){
    const ra=Math.max(0,.8-(c.y-AUD_Y)*.07)*(.55+.45*beat.kick),rim=ra>.05?rgba(pp[(Math.floor(c.x*1.7))%2],ra):null;
    dr.push({k:(SX*c.x+SY*c.y)*10+1.2,f:()=>person(c.x,c.y,0,{...c,fx:0,fy:-1,jump:bounce*(.12+c.hype*.12),arms:up?'up':'down',pose:up?'':c.pose,kick:beat.kick,rim,wave:Math.sin(ph+c.ph)})})}
   for(const m of crew){const nod=m.phones?Math.max(0,Math.sin(T*BPM/60*Math.PI+m.ph))*.35:0;dr.push({k:(SX*m.x+SY*m.y)*10+1.3,f:()=>{bandTargets(m,1);person(m.x,m.y,m.z,{...m,bang:nod,kick:beat.kick})}})}
-  for(const m of band){const bang=m.role==='sing'?0:Math.max(0,Math.sin(T*BPM/60*Math.PI+m.ph))*(m.role==='drum'?.6:1);dr.push({k:(SX*m.x+SY*m.y)*10+1.3,f:()=>{bandTargets(m,1);person(m.x,m.y,m.z,{...m,bang,knee:beat.kick,wave:Math.sin(T*BPM/60*Math.PI*4),jump:m.role==='sing'?beat.kick*.05:0,sing:m.role==='sing'?.3+.7*Math.abs(Math.sin(T*5.3)):0,raise:m.role==='sing'&&(beat.drop||beat.bar%4===3),arms:m.arms})}})}}
+  for(const m of band){const bang=m.role==='sing'?0:Math.max(0,Math.sin(T*BPM/60*Math.PI+m.ph))*(m.role==='drum'?.6:1);dr.push({k:(SX*m.x+SY*m.y)*10+1.3,f:()=>{bandTargets(m,1);person(m.x,m.y,m.z,{...m,bang,knee:beat.kick,wave:Math.sin(T*BPM/60*Math.PI*4),jump:m.role==='sing'?beat.kick*.05:0,sing:m.role==='sing'?.3+.7*Math.abs(Math.sin(T*5.3)):0,raise:(m.role==='sing'||m.role==='dj')&&(beat.drop||beat.bar%4===3),arms:m.arms})}})}}
  dr.sort((a,b)=>a.k-b.k);
  const suf=new Array(order.length+1);suf[order.length]=1e9;for(let i=order.length-1;i>=0;i--)suf[i]=Math.min(suf[i+1],sortKey(order[i]));
  const fadeT=frontTrussFade();
@@ -2077,13 +2190,22 @@ const open=id=>$(id).classList.add('open'),close=id=>$(id).classList.remove('ope
 $('bMenu').onclick=()=>open('mMenu');$('mClose').onclick=()=>close('mMenu');
 $('mSave').onclick=()=>{try{localStorage.setItem('stagecraft-save',snap());toast('Scène sauvegardée')}catch(e){toast('Sauvegarde impossible dans ce navigateur')}close('mMenu')};
 $('mLoad').onclick=()=>{let s=null;try{s=localStorage.getItem('stagecraft-save')}catch(e){}if(s){pushUndo();restore(s);toast('Scène chargée')}else toast('Aucune sauvegarde');close('mMenu')};
-$('mEx').onclick=()=>{pushUndo();const u=undoStack.slice();buildExample();undoStack=u;close('mMenu')};
+$('mEx').onclick=()=>openPresets('menu');
 $('mReset').onclick=()=>{close('mMenu');open('mConfirm')};$('cNo').onclick=()=>close('mConfirm');
 $('cYes').onclick=()=>{pushUndo();items=[];cables=[];sel=null;changed();close('mConfirm')};
 $('safeBtn').onclick=()=>{const w=stats.warn;$('warnList').innerHTML=w.length?'':'<li class="good">Tout est conforme. Bon show !</li>';
  for(const[m,p] of w){const li=document.createElement('li');li.textContent=m;const b=document.createElement('b');b.textContent='−'+p+' %';li.appendChild(b);$('warnList').appendChild(li)}open('mWarn')};
 $('wClose').onclick=()=>close('mWarn');
-$('wEx').onclick=()=>{buildExample();close('mWelcome')};$('wNew').onclick=()=>{items=[];cables=[];changed();fit();close('mWelcome');toast('Commence par des praticables (Structure & Scène)')};
+const PICONS={rock:'<svg viewBox="0 0 24 24"><path d="M4 20V9l8-5 8 5v11" fill="none" stroke="#ffcf3f" stroke-width="2"/><path d="M8 20v-6h8v6" fill="#ffb020"/></svg>',club:'<svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4" fill="#4fc3f7"/><rect x="11" y="13" width="2" height="8" fill="#9fd6ff"/><path d="M7 21h10" stroke="#9fd6ff" stroke-width="2"/></svg>',electro:'<svg viewBox="0 0 24 24"><path d="M3 20 9 4M21 20 15 4" stroke="#ff1744" stroke-width="2.2"/><path d="M12 20 12 4" stroke="#00e5ff" stroke-width="2.2"/><rect x="6" y="16" width="12" height="4" rx="1" fill="#e8eef5"/></svg>',tv:'<svg viewBox="0 0 24 24"><rect x="3" y="7" width="12" height="9" rx="1.5" fill="#1d2a22" stroke="#30d158" stroke-width="1.6"/><path d="M15 10l6-3v9l-6-3z" fill="#30d158"/><circle cx="6" cy="4.5" r="1.8" fill="#ff3b30"/></svg>'};
+let presetFrom='welcome';
+function openPresets(from){presetFrom=from;const g2=$('presetGrid');g2.innerHTML='';
+ for(const pr of PRESETS){const e=presetEstimate(pr.id),st=Math.max(1,Math.min(5,Math.round(e.score/20)));const card=document.createElement('div');card.className='pcard';card.style.setProperty('--c',pr.c);
+  card.innerHTML=`<h3>${PICONS[pr.id]||''}${pr.t}</h3><p>${pr.d}</p><div class="pchips"><span>Budget <b>${fmt(e.spent)} €</b></span><span>Puissance <b>${(Math.round(e.kw*10)/10).toLocaleString('fr-FR')} kW</b> / ${fmt(e.cap)}</span><span style="color:#ffcf3f">${'★'.repeat(st)}<span style="opacity:.3;border:0;padding:0;background:none">${'★'.repeat(5-st)}</span></span></div><div class="pbtns"><button class="btn" data-a="edit">Charger &amp; éditer</button><button class="btn pri" data-a="show">Lancer SHOWTIME</button></div>`;
+  card.querySelector('[data-a="edit"]').onclick=()=>loadPreset(pr.id,false);card.querySelector('[data-a="show"]').onclick=()=>loadPreset(pr.id,true);g2.appendChild(card)}
+ close('mWelcome');close('mMenu');open('mPresets')}
+function loadPreset(id,show){let u=null;if(presetFrom==='menu'){pushUndo();u=undoStack.slice()}presetBuild(id);if(u)undoStack=u;close('mPresets');toast(PRESETS.find(q=>q.id===id).t);if(show&&!showing)setTimeout(()=>$('show').click(),60)}
+$('pBack').onclick=()=>{close('mPresets');open(presetFrom==='menu'?'mMenu':'mWelcome')};
+$('wEx').onclick=()=>openPresets('welcome');$('wNew').onclick=()=>{items=[];cables=[];changed();fit();close('mWelcome');toast('Commence par des praticables (Structure & Scène)')};
 $('wCont').onclick=()=>{close('mWelcome')};
 $('bMute').onclick=()=>{muted=!muted;$('muteWave').style.opacity=muted?.2:1;if(master&&AC)master.gain.setTargetAtTime(muted?0:.35+.4*stats.cov,AC.currentTime,.05)};
 function verdict(){const s=stats.score;const n=Math.max(1,Math.min(5,Math.round(s/20)));$('stars').textContent='★'.repeat(n)+'☆'.repeat(5-n);
