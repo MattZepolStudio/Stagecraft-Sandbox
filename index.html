@@ -224,7 +224,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.11.0';
+const VERSION='3.11.1';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -844,9 +844,7 @@ function drawItem(it){
   R.flush();break}
  case'tower':drawTower(x,y);break;
  case'truss':drawTrussTile(x,y);break;
- case'hoist':{const top=z+.4+3;g.setLineDash([3,2]);line(P(cx,cy,z+.35),P(cx,cy,top),'#9aa3ad',2);g.setLineDash([]);
-  line(P(cx,cy,z-.05),P(cx,cy,z+.05),'#9aa3ad',2);box(x+.32,y+.32,z+.05,.36,.36,.32,'#2b2d31',{top:'#3a3c42'});
-  fquad([x+.32,y+.32,z+.05,.36,.36,.32],VIS()[0],.2,.5,.8,.75,'#d9a516');fquad([x+.32,y+.32,z+.05,.36,.36,.32],VIS()[1],.2,.5,.8,.75,'#a67c10');break}
+ case'hoist':drawHoist(cx,cy,z);break;
  case'barrier':{const ev=r%2===0,c='#b9c1ca';const A=(u,h)=>ev?P(x+u,y+.5,z+h):P(x+.5,y+u,z+h);
   for(const u of [.08,.92]){if(ev)box(x+u-.06,y+.15,z,.12,.7,.05,'#7d858f');else box(x+.15,y+u-.06,z,.7,.12,.05,'#7d858f')}
   line(A(.02,.15),A(.98,.15),c,2);line(A(.02,1.05),A(.98,1.05),c,2.4);line(A(.02,.1),A(.02,1.05),c,2);line(A(.98,.1),A(.98,1.05),c,2);
@@ -1124,6 +1122,15 @@ function drawTrussTile(x,y){const A=(a,b)=>hasAir(a,b),z0=TZ,S=.4,o=.3;
   [x+1-o/2,y+.5,()=>Rt&&sqTruss(x+o+S,y+o,z0,o,S,S,'x',1)],[x+.5,y+1-o/2,()=>Dn&&sqTruss(x+o,y+o+S,z0,S,o,S,'y',1)]];
  pcs.sort((a,b)=>(SX*a[0]+SY*a[1])-(SX*b[0]+SY*b[1]));for(const pc of pcs)pc[2]();
 }
+// Moteur de levage : 4 élingues sur les membrures du pont, crochet, carter, chaîne qui sort du MILIEU du dessus (dessinée après le carter)
+function drawHoist(cx,cy,z){const O='#0b0d10',hk=z+.17,b=[cx-.18,cy-.18,z+.24,.36,.36,.32],top=b[2]+b[5];
+ const legs=[[-1,-1],[1,-1],[-1,1],[1,1]].sort((p,q)=>(SX*p[0]+SY*p[1])-(SX*q[0]+SY*q[1]));
+ for(const[i,j] of legs){const a=P(cx+i*.2,cy+j*.2,z-.05),h=P(cx,cy,hk);line(a,h,O,2.6);line(a,h,'#aab3bc',1.2);g.fillStyle=O;g.beginPath();g.ellipse(a[0],a[1],2.3,1.7,0,0,7);g.fill()}
+ line(P(cx,cy,hk-.02),P(cx,cy,b[2]+.02),O,4.6);line(P(cx,cy,hk),P(cx,cy,b[2]),'#cfd6de',2.4);
+ box(...b,'#2b2d31',{top:'#3a3c42'});fquad(b,VIS()[0],.2,.4,.8,.7,'#d9a516',O);fquad(b,VIS()[1],.2,.4,.8,.7,'#a67c10',O);
+ const c0=P(cx,cy,top),c1=P(cx,cy,top+2.9);g.fillStyle='#0b0d10';g.beginPath();g.ellipse(c0[0],c0[1],4,2,0,0,7);g.fill();
+ const fade=(r,G,B)=>{const q=g.createLinearGradient(0,c0[1],0,c1[1]);q.addColorStop(0,`rgb(${r},${G},${B})`);q.addColorStop(.7,`rgb(${r},${G},${B})`);q.addColorStop(1,`rgba(${r},${G},${B},0)`);return q};
+ const lc=g.lineCap;g.lineCap='butt';const lk=(col,w,d)=>{g.setLineDash(d);line(c0,c1,col,w);g.setLineDash([])};lk(fade(11,13,16),3.4,[]);lk(fade(122,132,143),1.1,[]);lk(fade(190,198,206),2.3,[3.2,2.6]);g.lineCap=lc}
 // Tour alu : truss carré 100 % ajouré — 4 membrures, cadres tous les mètres, croisillons, embase fine boulonnée
 function drawTower(x,y){
  const s0=.4,X=x+.3,Y=y+.3,z0=.07,z1=TZ;
@@ -2369,8 +2376,7 @@ function render(){
  drawCables();
  const halos=showing?[]:lightHalos();if(halos.length){const rb=RB();paintHalos(halos,rb.x0,rb.y0,rb.x1-rb.x0,rb.y1-rb.y0,0)}
  for(const it of las){if(it.t!=='linearray')continue;const z=surfH(it.x,it.y)+.01;const c=P(it.x+.5,it.y+.5,z);
-  g.fillStyle='rgba(10,12,18,.3)';g.beginPath();g.ellipse(c[0],c[1],24,12,0,0,7);g.fill();
-  if(!showing){g.setLineDash([2,5]);line(P(it.x+.5,it.y+.5,it.z),P(it.x+.5,it.y+.5,z),'rgba(255,207,63,.35)',1.2);g.setLineDash([])}}
+  g.fillStyle='rgba(10,12,18,.3)';g.beginPath();g.ellipse(c[0],c[1],24,12,0,0,7);g.fill()}
  let lights=[];if(showing)lights=aimLights();
  if(!order)computeOrder();const ph=T*BPM/60*Math.PI*2,pp=pal();
  const drawPerson=(kind,m)=>{
