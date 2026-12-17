@@ -65,6 +65,8 @@ API de debug dans la page : `window.__sc = {buildExample, cam, P, put(t,x,y,r), 
 - **Environnement** (`ENVS`, `envId`, `envBudget`, `envKw`) : sol, murs, `room` (limites de salle pour la pose, le public, la couverture), palette, public (`crowd:'sides'`). Sauvegardé dans `snap()`.
 - **Familles** (`FAMS`, champ `fam` dans `D`) : plusieurs modèles d'un même matériel = une seule carte avec sous-menu (`openPop`). Teste les propriétés (`D[t].fly` grappe suspendue, `bass` renfort de basses en dB, `fam`) et jamais `t==='linearray'` ou `t==='sub'`, sinon les autres modèles sont oubliés.
 - **Projecteurs** : teste `D[t].light` (spot, beam, wash, par, bar, strobe), jamais `t==='spot'`. Le modèle règle `pw` (intensité), `sp` (ouverture), `lights` (poids dans la note), `lm` (affiché) ; formes dans `FIX` (échelle `k`), `BARK` (barres), `STRK` (strobes, blinder).
+- **Pendrillon** : son côté est `drapeF(it)` (jamais `F[it.r]`) : derrière les projecteurs qui partagent le pont.
+- **Plateforme surélevée** (`platform`, `isPlat`) : calque `deck`, le matériel se pose dessus. Ses garde-corps sont des entrées `{_arm:objet,rail:1}` de `order` (devant ou derrière ce qui est posé) ; pas de garde-corps entre deux plateformes voisines.
 - **Éclairages spéciaux** (section « EFFETS LUMIÈRE », après `drawBeams`) : `ball`, `tube`, `matrix`, `uv` ont leur propre lueur dans `GLOW` (et leur centre dans `GLOWC`) ; `follow`, `profile`, `sweep` passent par `drawBeams`. La poursuite vise `starOf()` (le chanteur). Lueur ronde : `blot()` (pastille en mémoire), jamais un dégradé par lampe.
 - **Bac à sable illimité** : `freeMode` (dans `snap().env.free`). `budgetLeft()` vaut alors `Infinity` : ne jamais l'afficher ni le passer à `fmt()` sans tester `freeMode`.
 

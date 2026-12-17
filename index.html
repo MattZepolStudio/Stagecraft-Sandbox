@@ -245,7 +245,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.24.0';
+const VERSION='3.25.0';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -275,12 +275,13 @@ const CATS=[
 const D={
  deck:{n:'Praticable 2×1',c:'struct',w:2,d:1,h:1,cost:250,m:'deck',paint:1,desc:"Plateau de scène modulaire de 1 m de haut. S'aimante aux praticables voisins."},
  lowdeck:{n:'Praticable bas 2×1',c:'struct',w:2,d:1,h:.5,cost:200,m:'deck',paint:1,desc:'Plateau bas de 50 cm en bois, pour les petites salles et les cafés-concerts.'},
+ platform:{n:'Plateforme surélevée 2×2',c:'struct',w:2,d:2,h:1.2,cost:900,kg:140,m:'deck',rot:1,desc:'Échafaudage de 1,20 m avec garde-corps et échelle, au-dessus du public. Pose dessus une poursuite, une caméra ou une régie. L’échelle est à l’opposé de la flèche.'},
  riser:{n:'Praticable batterie',c:'struct',w:2,d:2,h:.4,cost:300,m:'riser',desc:'Estrade 2×2 à poser sur les praticables.'},
  stairs:{n:'Escalier',c:'struct',w:1,d:1,h:1,cost:150,m:'ground',rot:1,desc:"Accès scène, à coller contre un praticable. La flèche indique la descente."},
  tower:{n:'Tour alu + embase',c:'struct',w:1,d:1,h:TZ,cost:600,kg:0,m:'ground',sup:400,desc:'Pied de structure : porte le pont à 6 m et supporte 400 kg.'},
  truss:{n:'Pont alu (1 m)',c:'struct',w:1,d:1,h:.45,cost:180,kg:10,m:'truss',paint:1,desc:"Segment à 6 m. Angles, T et croix se raccordent seuls. Doit reposer sur des tours ou des moteurs."},
  hoist:{n:'Moteur de levage',c:'struct',w:1,d:1,h:.4,cost:900,kw:1.5,kg:60,m:'hoist',sup:750,desc:'Palan accroché sur un pont : ajoute 750 kg de capacité (charge de travail).'},
- drape:{n:'Pendrillon',c:'struct',w:1,d:1,h:TZ-.05,cost:150,m:'hang',rot:1,paint:1,desc:'Tissu noir mat ignifugé à accrocher sous un pont, pour habiller la cage de scène et cacher les coulisses. La flèche indique le côté extérieur.'},
+ drape:{n:'Pendrillon',c:'struct',w:1,d:1,h:TZ-.05,cost:150,m:'hang',rot:1,paint:1,desc:'Tissu noir mat ignifugé à accrocher sous un pont, pour habiller la cage de scène et cacher les coulisses. La flèche indique le côté extérieur. Si des projecteurs partagent le pont, il se place tout seul derrière eux.'},
  security:{n:'Agent de sécurité',c:'struct',w:1,d:1,h:1.8,cost:250,m:'ground',rot:1,desc:'Agent en gilet fluo, à placer dans la fosse derrière les crash-barrières. La flèche indique le public.'},
  barrier:{n:'Crash barrière',c:'struct',w:1,d:1,h:1.22,cost:120,m:'ground',paint:1,rot:1,desc:'Barrière anti-écrasement en alu : le public se tient sur son plancher et la bloque par son poids, la sécurité monte sur le marchepied. La flèche indique le côté public. Posée dans un coin, entre deux lignes, elle devient toute seule une pièce d’angle.'},
  // Familles : plusieurs modèles d'un même matériel partagent `fam` (voir FAMS) et une seule carte dans l'inventaire, avec un sous-menu.
@@ -318,7 +319,7 @@ const D={
  ledbarpix:{n:'Barre LED pixel (24 LED)',fam:'bar',c:'light',w:1,d:1,h:.24,cost:900,kw:.4,kg:9,lm:6000,pw:1.3,lights:1.5,m:'both',rot:1,light:'bar',desc:'Deux rangées de 12 LED pilotées une par une : la lumière court le long de la barre.'},
  sweepbar:{n:'Lyre barre (rideau)',c:'light',w:1,d:1,h:.48,cost:2200,kw:.4,kg:21,lm:14000,lights:1.8,m:'both',rot:1,light:'sweep',desc:'Barre motorisée à huit faisceaux fins qui bascule : mets-en plusieurs côte à côte pour former un mur de lumière.'},
  profile:{n:'Découpe',c:'light',w:1,d:1,h:.62,cost:550,kw:.75,kg:9,lm:11000,lights:.9,m:'both',rot:1,light:'profile',desc:'Projecteur fixe au bord bien net. Tourné vers un musicien, il l’éclaire ; sinon, il projette un motif au sol.'},
- followspot:{n:'Poursuite avec opérateur',c:'light',w:1,d:1,h:1.8,cost:3800,kw:1.5,kg:48,lm:60000,lights:2,m:'surface',rot:1,light:'follow',desc:'Gros projecteur sur pied et son technicien : il garde le chanteur dans la lumière pendant tout le show. Tourne la flèche vers la scène.'},
+ followspot:{n:'Poursuite avec opérateur',c:'light',w:1,d:1,h:1.8,cost:3800,kw:1.5,kg:48,lm:60000,lights:2,m:'surface',rot:1,light:'follow',desc:'Gros projecteur sur pied et son technicien : il garde le chanteur dans la lumière pendant tout le show. Tourne la flèche vers la scène. Pour passer au-dessus du public, pose-le sur une plateforme surélevée.'},
  mirrorball:{n:'Boule à facettes 50 cm',fam:'ball',c:'light',w:1,d:1,h:.95,cost:280,kw:.05,kg:7,lights:.8,m:'hang',light:'ball',desc:'Suspendue sous un pont, elle tourne et couvre la salle de petits points de lumière.'},
  mirrorballxl:{n:'Boule à facettes 80 cm',fam:'ball',c:'light',w:1,d:1,h:1.25,cost:750,kw:.1,kg:18,lights:1.4,m:'hang',light:'ball',desc:'Grande boule, avec davantage de points de lumière, pour les salles plus vastes.'},
  ledtubemini:{n:'Tube LED 1 m',fam:'tube',c:'light',w:1,d:1,h:1.15,cost:160,kw:.04,kg:4,lm:1200,lights:.4,m:'surface',light:'tube',desc:'Tube court à poser devant un ampli ou au bord de la scène.'},
@@ -431,8 +432,12 @@ function fd(it){return it.r%2?D[it.t].w:D[it.t].d}
 function layerOf(it){if(it.t==='ramp')return'cov';if(it.t==='drape')return'drape';const m=D[it.t].m;return m==='deck'?'deck':m==='riser'?'riser':m==='truss'?'air':m==='hoist'?'hoist':(m==='hang'||(m==='both'&&it.mode==='hang'))?'hang':'obj'}
 const isMoving=it=>!!moving&&moving.list.includes(it);
 let keepSurf=false; // true : un objet posé reste posé, même sous un pont
-function rebuild(){order=null;occ={};for(const it of items){if(isMoving(it))continue;const L=layerOf(it);for(let i=0;i<fw(it);i++)for(let j=0;j<fd(it);j++)occ[L+(it.x+i)+','+(it.y+j)]=it}}
+function rebuild(){order=null;occ={};drapeC.clear();for(const it of items){if(isMoving(it))continue;const L=layerOf(it);for(let i=0;i<fw(it);i++)for(let j=0;j<fd(it);j++)occ[L+(it.x+i)+','+(it.y+j)]=it}}
 const at=(L,x,y)=>occ[L+x+','+y];
+// côté du pont où pend un pendrillon : celui de sa flèche, sauf si des projecteurs partagent le pont. Il passe alors derrière eux (côté opposé à la scène), sinon il boucherait leurs faisceaux
+const drapeC=new Map();function drapeF(it){const f=F[it.r],key=it.x+','+it.y+','+it.r;let q=drapeC.get(key);if(q)return q;const ax=it.r%2,dx=ax?0:1,dy=ax?1:0;let lamp=false;
+ for(const s of [1,-1])for(let n=s>0?0:1;n<GH&&at('air',it.x+dx*n*s,it.y+dy*n*s);n++)if(isLamp(at('hang',it.x+dx*n*s,it.y+dy*n*s)))lamp=true;
+ const c=stageCenter(),off=ax?it.x+.5-c[0]:it.y+.5-c[1];q=lamp&&Math.abs(off)>.6?(ax?[Math.sign(off),0]:[0,Math.sign(off)]):f;drapeC.set(key,q);return q}
 const surfH=(x,y)=>{const dk=at('deck',x,y);return dk?D[dk.t].h+(at('riser',x,y)?.4:0):0};
 function canPlace(t,x,y,r,ignore,support){ // support=true : on vérifie seulement que l'objet existant est encore porté (pas les places libres)
  const d=D[t],w=r%2?d.d:d.w,dd=r%2?d.w:d.d;
@@ -445,11 +450,11 @@ function canPlace(t,x,y,r,ignore,support){ // support=true : on vérifie seuleme
  const lt0=at('obj',x,y),onLT=!!(lt0&&lt0.t==='lowtruss'&&lt0!==ignore&&t!=='drape'&&tiles.every(([a,b])=>at('obj',a,b)===lt0));
  if(m==='both'){const hok=all('air')||onLT;if(support?(ignore&&ignore.mode==='hang'&&hok):(hok&&!keepSurf&&free('hang'))){m='hang';mode='hang'}else{m='surface';mode='surf'}}
  if(m==='deck'){if(!free('deck'))return{ok:0,why:'Déjà un praticable ici'};if(!free('obj'))return{ok:0,why:'Un objet gêne au sol'};if(!free('cov'))return{ok:0,why:'Un passe-câble passe ici'};z=0}
- else if(m==='riser'){if(!all('deck'))return{ok:0,why:'À poser sur des praticables'};if(!free('riser')||!free('obj'))return{ok:0,why:'Emplacement occupé'};z=D[at('deck',x,y).t].h}
+ else if(m==='riser'){if(!all('deck'))return{ok:0,why:'À poser sur des praticables'};if(tiles.some(([a,b])=>isPlat(at('deck',a,b))))return{ok:0,why:'Se pose sur la scène, pas sur une plateforme'};if(!free('riser')||!free('obj'))return{ok:0,why:'Emplacement occupé'};z=D[at('deck',x,y).t].h}
  else if(t==='ramp'){if(tiles.some(([a,b])=>at('deck',a,b)))return{ok:0,why:'Se pose au sol, pas sur la scène'};if(!free('cov'))return{ok:0,why:'Déjà un passe-câble ici'};z=0}
  else if(m==='ground'){if(tiles.some(([a,b])=>at('deck',a,b)))return{ok:0,why:'Se pose au sol, pas sur la scène'};if(!free('obj'))return{ok:0,why:'Emplacement occupé'};z=0;
-  if(t==='stairs'){const f=F[r];if(!at('deck',x-f[0],y-f[1]))return{ok:0,why:"L'escalier se colle contre le bord d'un praticable"}}}
- else if(m==='surface'){if(!free('obj'))return{ok:0,why:'Emplacement occupé'};const hs=tiles.map(([a,b])=>surfH(a,b));if(hs.some(v=>v!==hs[0]))return{ok:0,why:'Surface non plane'};z=hs[0]}
+  if(t==='stairs'){const f=F[r];if(isPlat(at('deck',x-f[0],y-f[1])))return{ok:0,why:'La plateforme a déjà son échelle'};if(!at('deck',x-f[0],y-f[1]))return{ok:0,why:"L'escalier se colle contre le bord d'un praticable"}}}
+ else if(m==='surface'){if(!free('obj'))return{ok:0,why:'Emplacement occupé'};const hs=tiles.map(([a,b])=>surfH(a,b));if(hs.some(v=>v!==hs[0]))return{ok:0,why:'Surface non plane'};z=hs[0];const pl=at('deck',x,y);if(!support&&isPlat(pl)&&(t==='bcam'||t==='followspot')&&at('deck',x-F[r][0],y-F[r][1])!==pl)return{ok:0,why:'Le technicien serait dans le vide : tourne l’appareil ou avance d’une case'}}
  else if(m==='truss'){if(!free('air'))return{ok:0,why:'Déjà un pont ici'};z=TZ}
  else if(m==='hoist'){if(!all('air'))return{ok:0,why:"Un moteur s'accroche sur un pont alu"};if(!free('hoist'))return{ok:0,why:'Déjà un moteur ici'};z=TZ+.45}
  else if(m==='hang'){const HL=t==='drape'?'drape':'hang';if(!all('air')&&!onLT)return{ok:0,why:"S'accroche sous un pont alu"};if(t!=='drape'&&!support&&!onLT&&tiles.some(([a,b])=>{const o=at('obj',a,b);return o&&o.t==='tower'}))return{ok:0,why:'Une tour alu est dessous : accroche à côté'};if(!free(HL))return{ok:0,why:'Déjà accroché ici'};z=onLT?lt0.z+LT_HB-LT_DROP-d.h:TZ-d.h;if(onLT&&z<lt0.z)return{ok:0,why:'Trop long pour un pont bas'}}
@@ -573,7 +578,7 @@ function ext(it){if(it._arm)return it.e;const w=fw(it),d=fd(it),h=D[it.t].h;let 
  if(D[it.t].arm)a[5]=it.z+3.05; // départ du bras compris
  if(it.t==='stairs')a[5]=1.8; // main courante comprise
  if(it.t==='truss')a=[it.x,it.y,TZ,it.x+1,it.y+1,TZ+.45];
- if(it.t==='drape'){const f=F[it.r];if(it.r%2===0){const yy=it.y+.5+f[1]*.4;a=[it.x,yy-.03,it.z,it.x+1,yy+.03,TZ]}else{const xx=it.x+.5+f[0]*.4;a=[xx-.03,it.y,it.z,xx+.03,it.y+1,TZ]}}
+ if(it.t==='drape'){const f=drapeF(it);if(it.r%2===0){const yy=it.y+.5+f[1]*.4;a=[it.x,yy-.03,it.z,it.x+1,yy+.03,TZ]}else{const xx=it.x+.5+f[0]*.4;a=[xx-.03,it.y,it.z,xx+.03,it.y+1,TZ]}}
  return a}
 function sbb(e){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const X of [e[0],e[3]])for(const Y of [e[1],e[4]])for(const Z of [e[2],e[5]]){const p=P(X,Y,Z);x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}return[x0,y0,x1,y1]}
 // emprise réelle (sans le vide de la case), pour situer un personnage par rapport à un objet
@@ -582,7 +587,7 @@ function tightExt(it){if(it.t==='barrier'){const C=barCorner(it);if(C){const k=.
  const e=ext(it),S0=SHW[it.t]||{lowtruss:[4,.3],keys:[1.64,.4],mic:[.3,.3],spkstand:[.5,.5]}[it.t];if(!S0||it.t==='stairs')return e;const w=it.r%2?S0[1]:S0[0],d=it.r%2?S0[0]:S0[1],cx=it.x+fw(it)/2,cy=it.y+fd(it)/2;return[cx-w/2,cy-d/2,e[2],cx+w/2,cy+d/2,e[5]]}
 // ordre de dessin : tri topologique des objets ET des personnages du show (entrées {_p:personnage,kind}), positions fixes donc recalculé seulement si la scène ou la caméra change
 function computeOrder(){
- const ppl=showing?[['crowd',crowd],['crew',crew],['band',band]].flatMap(([kind,l])=>l.map(q=>({_p:q,kind}))):[],its=items.concat(items.filter(o=>isJib(o)&&!isMoving(o)).flatMap(jibArms)),L=its.concat(ppl),n=L.length,ni=its.length,eps=1e-6;
+ const ppl=showing?[['crowd',crowd],['crew',crew],['band',band]].flatMap(([kind,l])=>l.map(q=>({_p:q,kind}))):[],its=items.concat(items.filter(o=>isJib(o)&&!isMoving(o)).flatMap(jibArms),items.filter(o=>isPlat(o)&&!isMoving(o)).flatMap(platRails)),L=its.concat(ppl),n=L.length,ni=its.length,eps=1e-6;
  const pe=(q,r,h)=>[q.x-r,q.y-r,q.z,q.x+r,q.y+r,q.z+h],gk=e=>SX*(e[0]+e[3])/2+SY*(e[1]+e[4])/2;
  const E=L.map(o=>o._p?pe(o._p,.14,o._p.role==='drum'?1.1:1.75):ext(o)),TE=its.map(o=>ppl.length?tightExt(o):null),S=L.map((o,i)=>sbb(o._p?pe(o._p,.35,2.1):E[i])),K=L.map((o,i)=>o._p?gk(E[i])*10+1.3:sortKey(o)),beh=L.map(()=>[]);
  const flat=its.map(o=>{if(o._arm)return false;const l=layerOf(o);return l==='deck'||l==='riser'||l==='cov'});
@@ -593,7 +598,7 @@ function computeOrder(){
   if(pi&&pj)return gk(E[i])<gk(E[j]);
   // un praticable se dessine avant tout ce qui se trouve à sa hauteur ou au-dessus, même sur le praticable voisin (pieds, ombres et câbles qui débordent)
   if(!pi&&flat[i]&&E[j][2]>=E[i][5]-eps&&!(!pj&&flat[j]))return true;if(!pj&&flat[j]&&E[i][2]>=E[j][5]-eps&&!(!pi&&flat[i]))return false;
-  {const ha=A._arm||A,hb=B._arm||B;if(ha===hb){const ka=A._arm?A.k:-1,kb=B._arm?B.k:-1;return(ka<kb)===jibTo(ha)}} // tronçons d'une même girafe
+  {const ha=A._arm||A,hb=B._arm||B;if(ha===hb&&isJib(ha)){const ka=A._arm?A.k:-1,kb=B._arm?B.k:-1;return(ka<kb)===jibTo(ha)}} // tronçons d'une même girafe
   if(A.t==='lowtruss'&&B.mode==='hang'&&ltOf(B)===A)return true;if(B.t==='lowtruss'&&A.mode==='hang'&&ltOf(A)===B)return false;
   const ea=pj&&!pi?TE[i]:E[i],eb=pi&&!pj?TE[j]:E[j],ab=sep(ea,eb),ba=sep(eb,ea);
   if(ab&&ba)return null;if(ab)return true;if(ba)return false; // deux axes contradictoires : aucun rayon de vue ne touche les deux
@@ -770,7 +775,7 @@ function presetRock(put,C){
  for(const x of [5,6,13,14])put('sub',x,11,0);
  for(let x=2;x<=17;x++)put('barrier',x,12,0);
  for(const x of [7,11,16])put('security',x,11,0);
- put('imag',3,11,0);put('imag',15,11,0);put('hoist',3,11);put('hoist',16,11);const sh1=put('shoulder',15,10,2),cam1=put('bcam',12,11,2),cam2=put('bcam',7,19,2),fsp=put('followspot',13,19,2),dl=put('dolly',10,10,2),vr=put('vidreg',11,19,2);
+ put('imag',3,11,0);put('imag',15,11,0);put('hoist',3,11);put('hoist',16,11);const sh1=put('shoulder',15,10,2),cam1=put('bcam',12,11,2),plt=put('platform',13,19,2),cam2=put('bcam',14,19,2),fsp=put('followspot',13,19,2),dl=put('dolly',10,10,2),vr=put('vidreg',11,19,2);
  for(let y=10;y<=18;y++)put('ramp',9,y,1);
  const foh=put('foh',8,19,2);const ld=put('lightdesk',10,19,2);
  put('gtrstand',4,6,0);put('bassstand',15,6,0);const mon=put('mon',17,6,1);put('stairs',16,5,3);
@@ -910,6 +915,7 @@ function drawItem(it){
  const bkf=(()=>{const f=faceOf(-F[r][0],-F[r][1]);return faceVis(f)?f:null})();
  const backPanel=(b,f,h)=>{fquad(b,f,.06,.08,.94,.92,'#14171c');fquad(b,f,.3,.55,.7,.8,'#2a303a','#0b0d10');for(const u of [.38,.5,.62]){const q=FP(b,f,u,.68);g.fillStyle='#0b0d10';g.beginPath();g.arc(q[0],q[1],1.6,0,7);g.fill()}if(h)for(let i=1;i<4;i++)line(FP(b,f,.15,.12+i*.08),FP(b,f,.85,.12+i*.08),'#0b0d10',1)};
  switch(it.t){
+ case'platform':drawPlatform(it);break;
  case'deck':drawDeck(x,y,z,w,dd,1,'#4a515c');break;
  case'lowdeck':{drawDeck(x,y,z,w,dd,.5,'#5a4330');const t0=z+.5;for(let q=1;q<6;q++){const u=q/6;ev2(x,y,w,dd,u,t0)}break}
  case'spkstand':drawSpkStand(it);break;
@@ -1858,7 +1864,7 @@ function buildShowPeople(){
   for(let i=0;i<n;i++)crowd.push(fan(x+.15+Math.random()*.7,y+.15+Math.random()*.7))}
  // premier rang : debout sur le plancher des crash barrières, contre la grille, tourné vers la scène
  // seulement si la barrière protège la scène : pas autour d'une régie ni d'une zone fermée, et jamais dos à la scène
- const stg=stageCenter(),back=new Set(),q=[];for(let x=rbc.x0;x<rbc.x1;x++)for(let y=rbc.y0;y<y0c;y++)if(at('deck',x,y)||y===rbc.y0)q.push([x,y]);
+ const stg=stageCenter(),back=new Set(),q=[];for(let x=rbc.x0;x<rbc.x1;x++)for(let y=rbc.y0;y<y0c;y++)if(at('deck',x,y)&&!isPlat(at('deck',x,y))||y===rbc.y0)q.push([x,y]);
  while(q.length){const[x,y]=q.pop(),k=x+','+y;if(x<rbc.x0||x>=rbc.x1||y<rbc.y0||y>=rbc.y1||back.has(k)||at('obj',x,y)?.t==='barrier')continue;back.add(k);for(const[i,j] of F)q.push([x+i,y+j])}
  const guards=(it,fx,fy)=>{const cx=it.x+.5,cy=it.y+.5;if((stg[0]-cx)*fx+(stg[1]-cy)*fy>=0||!back.has((it.x-Math.sign(fx))+','+(it.y-Math.sign(fy))))return false;
   return!desks.some(([a,b])=>{const u=(cx-a)*fx+(cy-b)*fy,v=Math.abs((a-cx)*fy-(b-cy)*fx);return u>0&&u<5&&v<5})};
@@ -2115,7 +2121,7 @@ function jibArms(it){const q=jibLim(it),N=jibN(it),out=[],live=showing,th=live?[
   out.push({_arm:it,k,e})}return out}
 const jibTo=it=>{const f=F[it.r];return f[0]*SX+f[1]*SY>0}; // le bras vient vers nous
 // rectangle écran de tout ce qui est dessiné (bras compris)
-function drawnBox(it){const b=sbb(ext(it));if(isJib(it))for(const o of jibArms(it)){const q=sbb(o.e);b[0]=Math.min(b[0],q[0]);b[1]=Math.min(b[1],q[1]);b[2]=Math.max(b[2],q[2]);b[3]=Math.max(b[3],q[3])}return b}
+function drawnBox(it){const b=sbb(ext(it));if(isJib(it)||isPlat(it))for(const o of isJib(it)?jibArms(it):platRails(it)){const q=sbb(o.e);b[0]=Math.min(b[0],q[0]);b[1]=Math.min(b[1],q[1]);b[2]=Math.max(b[2],q[2]);b[3]=Math.max(b[3],q[3])}return b}
 const jibW=(L,s)=>{const t=Math.max(0,Math.min(1,s/L));return[.078-.03*t,.112-.042*t]};
 // poutre effilée entre s0 et s1 : faces longues pleines, arêtes marquées, bouts fermés seulement si demandé
 function jibBeam(J,s0,s1,cap0,cap1){const[w0,h0]=jibW(J.L,s0),[w1,h1]=jibW(J.L,s1),C=[[-1,-1],[1,-1],[1,1],[-1,1]],p0=C.map(([i,j])=>P(...J.A(s0-(cap0?0:.012),i*w0,j*h0))),p1=C.map(([i,j])=>P(...J.A(s1+(cap1?0:.012),i*w1,j*h1))),col='#525b68';
@@ -2184,7 +2190,7 @@ function drawJib(it){const J=jibPose(it),N=jibN(it);if(jibTo(it)){drawJibBase(it
 // ombre du bras, au sol : peinte avant tous les objets
 function jibShade(it){const J=jibPose(it),q=(s,u)=>{const p=J.A(s);return P(p[0]+J.a[0]*u,p[1]+J.a[1]*u,it.z+.004)};poly([q(-.2,-.1),q(J.L,-.06),q(J.L,.06),q(-.2,.1)],'rgba(8,10,16,.16)');softShadow(J.tip[0],J.tip[1],it.z+.004,.32,.2)}
 // une entrée de l'ordre de dessin : tronçon de bras, base de girafe ou objet entier
-const drawOne=o=>o._arm?drawJibSeg(o._arm,o.k):isJib(o)?drawJibBase(o):drawItem(o);
+const drawOne=o=>o._arm?(o.rail?drawPlatRail(o._arm,o.k):drawJibSeg(o._arm,o.k)):isJib(o)?drawJibBase(o):isPlat(o)?drawPlatBase(o):drawItem(o);
 // --- cadreur caméra épaule (ENG) : corps ET caméra en volume dans le même repère (a = sa droite, b = devant, c = hauteur). La caméra repose sur l'épaule droite,
 // œil droit au viseur, main droite dans la poignée de zoom, main gauche sous l'objectif. Pièces triées dans ce repère local : leurs boîtes ne se chevauchent pas.
 function drawShoulder(it){const f0=F[it.r],cx=it.x+.5,cy=it.y+.5,z=it.z;
@@ -2449,7 +2455,7 @@ function ltTrussLines(lt,part){const{f,W}=ltFrame(lt),SP=(a,b,c)=>P(...W(a,b,c))
 
 // ---- pendrillon : tissu noir mat plissé, rendu translucide s'il masque la scène
 function drapeFade(it){const c=stageCenter(),k=SX*(it.x+.5-c[0])+SY*(it.y+.5-c[1]);return k>2.5}
-function drawDrape(it){const f=F[it.r],ev=it.r%2===0,z=it.z,h=TZ-z,sw=showing?Math.sin(T*1.3+it.x*.7+it.y*.5)*.012:0;
+function drawDrape(it){const f=drapeF(it),ev=it.r%2===0,z=it.z,h=TZ-z,sw=showing?Math.sin(T*1.3+it.x*.7+it.y*.5)*.012:0;
  const b=ev?[it.x,it.y+.5+f[1]*.4-.025,z,1,.05,h]:[it.x+.5+f[0]*.4-.025,it.y,z,.05,1,h];
  const fade=!THUMB&&drapeFade(it);if(fade)g.globalAlpha*=.3;
  box(...b,'#101114',{top:'#1a1c20',stroke:'rgba(8,10,14,.9)'});
@@ -2658,9 +2664,9 @@ function lightPut(k,slot,bb,fn){if(offView(bb))return;const l=ordBox.l,m=LB.m[k]
  if(fn&&!offView(bb))(LB.q[k][slot]||(LB.q[k][slot]=[])).push(fn)}
 function emit(k,a,bb,fn,own,ownFront){const q=lightSlot(a,bb,own,ownFront);lightPut(k,q.slot,bb,clipped(q.clip,bb,fn))}
 // silhouettes des objets fixes, gardées en mémoire ; les personnages et les têtes mobiles sont redessinés
-const LIVE=new Set(['followspot','profile','sweepbar','security','shoulder','bcam','dolly','jib','jibxl',...Object.keys(D).filter(k=>['spot','beam','wash'].includes(D[k].light))]);let masks=new Map(),maskKey='';
+const LIVE=new Set(['platform','followspot','profile','sweepbar','security','shoulder','bcam','dolly','jib','jibxl',...Object.keys(D).filter(k=>['spot','beam','wash'].includes(D[k].light))]);let masks=new Map(),maskKey='';
 function maskOf(it){const s=Math.min(5,Math.pow(1.25,Math.ceil(Math.log(cam.z*DPR)/Math.log(1.25)))),mk=camA+'|'+s.toFixed(3);if(mk!==maskKey){maskKey=mk;masks=new Map()}
- const L=layerOf(it),nb=L==='air'||L==='hang'?[[1,0],[-1,0],[0,1],[0,-1]].map(([i,j])=>at('air',it.x+i,it.y+j)?1:0).join('')+(at('obj',it.x,it.y)?.t||'')+(ltHost(it)?.r??'')+(isLamp(at('hang',it.x,it.y))?'l':''):it.t==='barrier'?(c=>!!at('cov',it.x,it.y)+(c?c.d1+'/'+c.d2+'/'+c.s:''))(barCorner(it)):it.t==='drape'?drapeFade(it):'';
+ const L=layerOf(it),nb=L==='air'||L==='hang'?[[1,0],[-1,0],[0,1],[0,-1]].map(([i,j])=>at('air',it.x+i,it.y+j)?1:0).join('')+(at('obj',it.x,it.y)?.t||'')+(ltHost(it)?.r??'')+(isLamp(at('hang',it.x,it.y))?'l':''):it.t==='barrier'?(c=>!!at('cov',it.x,it.y)+(c?c.d1+'/'+c.d2+'/'+c.s:''))(barCorner(it)):it.t==='drape'?drapeFade(it)+','+drapeF(it):'';
  const key=[it.t,it.r,it.mode,nb].join();let c=masks.get(key);if(!c){const b=sbb(ext(it)),o=P(it.x,it.y,it.z),x0=b[0]-24,y0=b[1]-24,w=b[2]-b[0]+48,h=b[3]-b[1]+40,cv2=document.createElement('canvas');cv2.width=Math.ceil(w*s);cv2.height=Math.ceil(h*s);
   const x=cv2.getContext('2d');x.setTransform(s,0,0,s,-x0*s,-y0*s);drawInto(x,[it]);c={c:cv2,x:x0-o[0],y:y0-o[1],w:cv2.width/s,h:cv2.height/s};masks.set(key,c)}return c}
 function lightFlush(k,x,blend,drawPerson,fadeT){const old=g,{q,m,n}=LB;g=x;MASK=true;let any=false;const vw=[-cam.x/cam.z-12,-cam.y/cam.z-12,(VW-cam.x)/cam.z+12,(VH-cam.y)/cam.z+12];x.globalCompositeOperation=blend;x.globalAlpha=1;x.lineJoin='round';
@@ -2828,18 +2834,46 @@ const fr1=v=>v-Math.floor(v),rnd1=n=>fr1(Math.sin(n*127.1+11.7)*43758.55),UP3=[0
 const dotCv={};function dotSprite(col){if(dotCv[col])return dotCv[col];const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,rgba(col,1));gr.addColorStop(.35,rgba(col,.45));gr.addColorStop(1,rgba(col,0));x.fillStyle=gr;x.fillRect(0,0,64,64);return dotCv[col]=c}
 const blot=(c,r,col,a)=>{g.globalAlpha=Math.min(1,a);g.drawImage(dotSprite(col),c[0]-r,c[1]-r,r*2,r*2);g.globalAlpha=1};
 // ---------- poursuite : projecteur sur pied tenu par un technicien ----------
-const FS_D=.64,FS_H=1.34,FS_F=.16;
+const FS_D=.64,FS_H=1.34,FS_F=.1;
+function followStand(x,y,z,f0){ // deux jambes devant, une entre les pieds du technicien
+ const X3=[1,0,0],Y3=[0,1,0],ST='#4b5560',DK='#2b323a',ax=(c0,c1,r,col,lw=1)=>solidTurn([x,y,z+(c0+c1)/2],X3,UP3,Y3,[[(c0-c1)/2,r,r],[(c1-c0)/2,r,r]],col,lw);
+ const legs=[3.1416,1.05,-1.05].map(q=>[f0[0]*Math.cos(q)-f0[1]*Math.sin(q),f0[0]*Math.sin(q)+f0[1]*Math.cos(q),0]).map(u=>({u,k:u[0]*SX+u[1]*SY})).sort((a,b)=>a.k-b.k);
+ const leg=u=>{const w=[-u[1],u[0],0],o=[x,y,z],A=mad(o,u,.055,UP3,.5),B=mad(o,u,.31,UP3,.135),v=[0,1,2].map(i=>B[i]-A[i]),L=Math.hypot(...v),d=v.map(q=>q/L),n=[-d[2]*u[0],-d[2]*u[1],Math.hypot(d[0],d[1])],near=vdot(u)>0;
+  const wheel=()=>{const c=mad(o,u,.4,UP3,.045);solidTurn(c,u,w,UP3,[[-.02,.045,.045],[.02,.045,.045]],'#1a1d22',.9);const s=vdot(w)>0?1:-1;solidTurn(c,u,w.map(q=>q*s),UP3,[[.02,.018,.018],[.024,.018,.018]],'#aab4bf',.5);solidBox(mad(o,u,.4,UP3,.1),u,w,UP3,.03,.028,.012,'#8e98a3',.5)};
+  const beam=()=>solidBox(mad(o,u,.235,UP3,.118),u,w,UP3,.2,.026,.02,ST,.7),strut=()=>solidBox(A.map((q,i)=>(q+B[i])/2),w,d,n,.017,L/2,.013,'#6f7a88',.6);
+  if(near){wheel();beam();strut()}else{strut();wheel();beam()}};
+ for(const l of legs)if(l.k<=0)leg(l.u);
+ ax(.08,.5,.05,DK);ax(.5,.56,.068,'#59636d');ax(.56,.9,.036,'#c3ccd6');ax(.9,.98,.052,DK); // fût, collier, tube chromé, tête
+ {const u=legs[2].u,w=[-u[1],u[0],0],c=mad([x,y,z],w,.085,UP3,.53);solidTurn(c,u,w,UP3,[[-.03,.012,.012],[.01,.012,.012],[.012,.03,.03],[.03,.03,.03]],'#c9a227',.7)} // molette de serrage
+ for(const l of legs)if(l.k>0)leg(l.u)}
+// ---------- plateforme : échafaudage de 1,20 m, plancher bois et garde-corps. On y pose une poursuite, une caméra, une régie…
+// Chaque garde-corps est trié à part ({_arm:plateforme,rail,e}) : ceux du fond passent derrière ce qui est posé dessus, ceux de devant par-dessus.
+const isPlat=it=>!!(it&&it.t==='platform'),PLR=.965;
+function platKit(it){const H=D.platform.h,f=F[it.r],A3=[-f[1],f[0],0],F3=[f[0],f[1],0],O=[it.x+1,it.y+1,it.z],Q=(a,b,c)=>mad(O,A3,a,F3,b,UP3,c);
+ const tube=(p,q,w=2.2,col='#b4bec9')=>{const a=P(...p),b=P(...q),lc=g.lineCap;g.lineCap='round';line(a,b,'#0b0d10',w+1.5);if(!MASK){line(a,b,col,w);line([a[0]-w*.18,a[1]],[b[0]-w*.18,b[1]],'rgba(255,255,255,.28)',w*.3)}g.lineCap=lc};
+ const E=[[0,1],[1,0],[0,-1],[-1,0]].map(([a,b],k)=>{const n=mad([0,0,0],A3,a,F3,b).map(Math.round);return{k,a,b,n,vis:n[0]*SX+n[1]*SY>0,p:(u,c)=>a?Q(a*PLR,u*PLR,c):Q(u*PLR,b*PLR,c)}});return{H,A3,F3,O,Q,tube,E}}
+function drawPlatBase(it){const{H,A3,F3,O,Q,tube,E}=platKit(it),R0=PLR;
+ const under=e=>{tube(e.p(-1,.12),e.p(1,.12),1.6,'#8e98a3');tube(e.p(-1,.14),e.p(1,H-.16),1.4,'#7d8894');tube(e.p(1,.14),e.p(-1,H-.16),1.4,'#7d8894')},
+  foot=c=>{const o=Q(c.a*R0,c.b*R0,0);solidBox(mad(o,UP3,.012),A3,F3,UP3,.07,.07,.012,'#59636d',.6);tube(mad(o,UP3,.03),mad(o,UP3,H-.1),2.6)},
+  ladder=()=>{for(const u of [-.24,.24])tube(Q(u,-R0-.07,.02),Q(u,-R0-.07,H+.04),1.9);for(let i=0;i<4;i++)tube(Q(-.24,-R0-.07,.2+i*(H-.2)/3.6),Q(.24,-R0-.07,.2+i*(H-.2)/3.6),1.5,'#8e98a3')};
+ for(const e of E)if(!e.vis){if(e.b===-1)ladder();under(e)}
+ const C=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>({a,b,k:vdot(mad([0,0,0],A3,a,F3,b))})).sort((p,q)=>p.k-q.k);foot(C[0]);for(const e of E)if(e.vis)under(e);for(const c of C.slice(1))foot(c);
+ solidBox(mad(O,UP3,H-.06),A3,F3,UP3,.99,.99,.06,'#3a424d',.9);
+ if(!MASK){const t=.93;poly([[-t,-t],[t,-t],[t,t],[-t,t]].map(([a,b])=>P(...Q(a,b,H+.002))),'#6b543c','#0b0d10',.6);for(let i=1;i<6;i++)line(P(...Q(-t+i*t/3,-t,H+.003)),P(...Q(-t+i*t/3,t,H+.003)),'rgba(20,12,6,.55)',.8)}
+ for(const e of E)if(e.vis&&e.b===-1)ladder()}
+function drawPlatRail(it,k){const{H,tube,E}=platKit(it),e=E[k],t=H+1,m=H+.52,gap=e.b===-1;for(const[u0,u1] of gap?[[-1,-.36],[.36,1]]:[[-1,1]]){tube(e.p(u0,m),e.p(u1,m),1.5);for(const u of gap?[u0,u1]:[-1,0,1])tube(e.p(u,H),e.p(u,t),2);tube(e.p(u0,t),e.p(u1,t),2.2,'#ffcf3f')}}
+// pas de garde-corps entre deux plateformes collées ; e : le plan du bord, jamais à l'intérieur des cases
+function platRails(it){const out=[],z=it.z+D.platform.h,x=it.x,y=it.y;for(const{k,n} of platKit(it).E){const c=n[0]?[0,1].map(i=>[n[0]>0?x+2:x-1,y+i]):[0,1].map(i=>[x+i,n[1]>0?y+2:y-1]);if(c.every(([a,b])=>isPlat(at('deck',a,b))&&at('deck',a,b)!==it))continue;
+  const X=n[0]>0?x+2:x,Y=n[1]>0?y+2:y;out.push({_arm:it,rail:1,k,e:n[0]?[X,y,z,X,y+2,z+1]:[x,Y,z,x+2,Y,z+1]})}return out}
+function drawPlatform(it){const l=THUMB?[0,1,2,3].map(k=>({k})):platRails(it),E=platKit(it).E;drawPlatBase(it);for(const v of [false,true])for(const o of l)if(E[o.k].vis===v)drawPlatRail(it,o.k)}
 function followAim(it){const f0=F[it.r],m=showing?starOf():null,ox=it.x+.5+f0[0]*FS_F,oy=it.y+.5+f0[1]*FS_F,oz=it.z+FS_H,b0=Math.atan2(f0[1],f0[0]);let pan=b0,tl=-.03,on=false;
  if(m){const dx=m.x-ox,dy=m.y-oy,da=angLerp(b0,Math.atan2(dy,dx),1)-b0;on=Math.abs(da)<1.25;if(on){pan=b0+da+Math.sin(T*1.3)*.012;tl=Math.max(-.6,Math.min(.6,Math.atan2(m.z+1.05-oz,Math.hypot(dx,dy))))}}
  const dt=Math.min(.1,T-(it._at??T));it._at=T;const k=it._pan==null||!showing?1:Math.min(1,dt*4);it._pan=it._pan==null?pan:angLerp(it._pan,pan,k);it._tilt=it._tilt==null?tl:it._tilt+(tl-it._tilt)*k;it._on=on;
  const f=[Math.cos(it._pan),Math.sin(it._pan)],c=Math.cos(it._tilt),s=Math.sin(it._tilt);return{f,o:[ox,oy,oz],d:[f[0]*c,f[1]*c,s],n:[-f[0]*s,-f[1]*s,c],a:[-f[1],f[0],0]}}
 function drawFollow(it){const A=followAim(it),{f,o,d,n,a}=A,D0=FS_D,z=it.z,H=FS_H,tx=o[0],ty=o[1],x0=tx-f[0]*D0,y0=ty-f[1]*D0;
  const{R,va,vb,part,B,whole,OL}=crewKit(x0,y0,z,f,x0,y0,f,camLook(it));const W=(t,u=0,w=0)=>mad(o,d,t,a,u,n,w);
- // pied à trois branches, fût et fourche
- const f0=F[it.r];part(-.36,.36,D0-.24,D0+.4,0,.98,()=>{const RT=Rig(tx,ty,z,f0),Q=(p,q,c)=>P(...RT.Lw(p,q,c));g.lineCap='round';
-  const lg=[[0,.36],[-.31,-.18],[.31,-.18]].sort((p,q)=>(RT.Lw(...p,0)[0]-RT.Lw(...q,0)[0])*SX+(RT.Lw(...p,0)[1]-RT.Lw(...q,0)[1])*SY);
-  for(const[p,q] of lg){const ft=Q(p,q,.02),hi=Q(0,0,.52),lo=Q(0,0,.2);line(lo,Q(p*.55,q*.55,.24),OL,2.2);line(lo,Q(p*.55,q*.55,.24),'#8e98a3',1);g.fillStyle='#14171b';g.beginPath();g.ellipse(ft[0],ft[1]+.4,2.6,1.4,0,0,7);g.fill();line(hi,ft,OL,3.6);line(hi,ft,'#4b5560',2.1)}
-  line(Q(0,0,.16),Q(0,0,.98),OL,4.6);line(Q(0,0,.16),Q(0,0,.98),'#6f7a88',3);line(Q(0,0,.62),Q(0,0,.98),'#aab4bf',1.6);g.lineCap='butt'});
+ // pied : trois jambes renforcées sur roulettes, colonne télescopique, puis la fourche
+ const f0=F[it.r];part(-.42,.42,.2,D0+.35,0,.98,()=>followStand(tx,ty,z,f0));
  B(-.05,.05,D0-.05,D0+.05,.981,1.03,'#c9a227',{top:'#e0bb45'});B(-.2,.2,D0-.03,D0+.03,1.031,1.065,'#4b5560',{top:'#65717e'});
  for(const k of [-1,1])B(k>0?.172:-.2,k>0?.2:-.172,D0-.03,D0+.03,1.066,H+.03,'#4b5560',{top:'#65717e'});
  // tube : boîtier de lampe, corps, changeur de couleurs, optique
@@ -3261,7 +3295,7 @@ function outline(slot,list,col,lw,fill){
   Object.assign(slot,{key,c:dk,f,x:x0,y:y0,w:w/s,h:h/s})}
  const ga=g.globalAlpha;g.drawImage(slot.c,slot.x,slot.y,slot.w,slot.h);if(fill){g.globalAlpha=ga*fill;g.drawImage(slot.f,slot.x,slot.y,slot.w,slot.h);g.globalAlpha=ga}}
 // flèche d'orientation au pied de l'objet
-function dirArrow(o,z){if(!D[o.t].rot)return;const w=fw(o),d=fd(o),f=F[o.r],cx=o.x+w/2,cy=o.y+d/2,c=P(cx+f[0]*w/2,cy+f[1]*d/2,z),e=P(cx+f[0]*(w/2+.55),cy+f[1]*(d/2+.55),z),n=Math.atan2(e[1]-c[1],e[0]-c[0]);
+function dirArrow(o,z){if(!D[o.t].rot)return;const w=fw(o),d=fd(o),f=o.t==='drape'?drapeF(o):F[o.r],cx=o.x+w/2,cy=o.y+d/2,c=P(cx+f[0]*w/2,cy+f[1]*d/2,z),e=P(cx+f[0]*(w/2+.55),cy+f[1]*(d/2+.55),z),n=Math.atan2(e[1]-c[1],e[0]-c[0]);
  const tri=(k,col)=>{line(c,e,col,k);g.fillStyle=col;g.beginPath();for(const[r,q] of [[k*1.6,0],[9+k,Math.PI-.5],[9+k,Math.PI+.5]])g.lineTo(e[0]+r*Math.cos(n+q),e[1]+r*Math.sin(n+q));g.closePath();g.fill()};tri(4.5,'#0b0d10');tri(2.2,'#ffcf3f')}
 // fil à plomb sous un objet accroché : montre au-dessus de quelle case il se trouve
 const inAir=o=>['air','hoist','hang','drape'].includes(layerOf(o));
@@ -3307,7 +3341,7 @@ function thumb0(t){const c=document.createElement('canvas');c.width=144;c.height
  const old=g;g=c.getContext('2d');THUMB=true;const it={id:0,t,x:0,y:0,r:d.rot?(d.arm||['foh','mon','lightdesk','vidreg'].includes(t)?2:0):0,z:0,mode:'surf'};if(d.m==='hang'||d.m==='hoist'||d.m==='truss')it.z=d.m==='truss'?TZ:d.m==='hoist'?TZ+.45:TZ-d.h;
  const w=d.w,dd=d.d,h=d.h+(t==='hoist'?1.2:t==='stairs'?.8:0);const pts=[];for(const[a,b,cc] of [[0,0,0],[w,0,0],[0,dd,0],[w,dd,0],[0,0,h],[w,0,h],[0,dd,h],[w,dd,h]])pts.push(P(a,b,it.z+cc));
  let x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1]));const TB={spot:[.27,.86],beam:[.27,.86],wash:[.27,.86],par:[.19,.4],bar:[.42,.2],strobe:[.36,.42],profile:[.3,.62],sweep:[.42,.5],matrix:[.5,1.05],uv:[.42,.34]}[d.light]||{laser:[.22,.34],confetti:[.25,.8]}[d.fam]||{flame:[.23,.42],sparkular:[.23,.5],co2:[.28,.6],hazer:[.28,.36],fog:[.27,.44]}[t]; // projecteurs : cadrage serré, identique pour toute la famille (les tailles se comparent)
- if(TB){const c=P(.5,.5,0),e=P(.5,.5,TB[1]);x0=c[0]-TB[0]*90;x1=c[0]+TB[0]*90;y0=e[1]-TB[0]*18;y1=c[1]+TB[0]*36}if(t==='truss'){x0-=20;x1+=20}if(d.arm){const b=drawnBox(it);x0=b[0];y0=b[1]+14;x1=b[2];y1=b[3]-6}
+ if(TB){const c=P(.5,.5,0),e=P(.5,.5,TB[1]);x0=c[0]-TB[0]*90;x1=c[0]+TB[0]*90;y0=e[1]-TB[0]*18;y1=c[1]+TB[0]*36}if(t==='truss'){x0-=20;x1+=20}if(t==='platform'){const b=drawnBox(it);x0=b[0];y0=b[1];x1=b[2];y1=b[3]}if(d.arm){const b=drawnBox(it);x0=b[0];y0=b[1]+14;x1=b[2];y1=b[3]-6}
  const s=Math.min(124/(x1-x0),104/(y1-y0),TB?5:2.4);g.setTransform(s,0,0,s,72-(x0+x1)/2*s,60-(y0+y1)/2*s);g.lineJoin='round';const wasShow=showing;showing=false;try{drawItem(it)}catch(e){console.error(e)}showing=wasShow;THUMB=false;g=old;return c}
 const thumbs={};
 function renderCats(){$('cats').innerHTML=CATS.map(c=>`<button class="cat${c.id===cat?' on':''}" data-c="${c.id}">${c.ic}<span>${c.n}</span></button>`).join('');
