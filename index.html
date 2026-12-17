@@ -212,7 +212,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.8.3';
+const VERSION='3.8.4';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -1643,7 +1643,7 @@ function buildShowPeople(){
    kit:{sn:K(.34,-.24,.62),hh:K(.64,-.12,.97),cr:K(.5,.4,1.24),tm:K(.15,.05,.76)}})}
   if(it.t==='gtramp'||it.t==='bassamp'){if(band.filter(b=>b.role==='gtr').length<3){const gx=it.x+.5+f[0]*1.1,gy=it.y+.5+f[1]*1.1;P1(it,.5+f[0]*1.1,.5+f[1]*1.1,{role:'gtr',arms:'play',bass:it.t==='bassamp',guitar:it.t==='gtramp'?rnd(['#c0392b','#f2f2f2','#1f6fb2','#e3b341','#151515']):rnd(['#3a2a1a','#7a1b1b','#20252d']),z:surfH(Math.floor(gx),Math.floor(gy))})}}
   if(it.t==='mic'&&!band.some(b=>Math.abs(b.x-(it.x+.5-f[0]*.52))<.6&&Math.abs(b.y-(it.y+.5-f[1]*.52))<.6))P1(it,.5-f[0]*.52,.5-f[1]*.52,{role:'sing',arms:'down',mic:[it.x+.5-f[0]*.3,it.y+.5-f[1]*.3,it.z+1.42]});
-  if(it.t==='djbooth'){const c=[it.x+fw(it)/2,it.y+fd(it)/2],sd2=[-f[1],f[0]];P1(it,fw(it)/2-f[0]*.62,fd(it)/2-f[1]*.62,{role:'dj',arms:'play',phones:1,kb:[[c[0]-sd2[0]*.6-f[0]*.05,c[1]-sd2[1]*.6-f[1]*.05,it.z+1.03],[c[0]+sd2[0]*.6-f[0]*.05,c[1]+sd2[1]*.6-f[1]*.05,it.z+1.03]]})}
+  if(it.t==='djbooth'){const c=[it.x+fw(it)/2,it.y+fd(it)/2],sd2=[-f[1],f[0]];P1(it,fw(it)/2-f[0]*.44,fd(it)/2-f[1]*.44,{role:'dj',arms:'play',phones:1,kb:[[c[0]-sd2[0]*.45-f[0]*.08,c[1]-sd2[1]*.45-f[1]*.08,it.z+1.03],[c[0]+sd2[0]*.45-f[0]*.08,c[1]+sd2[1]*.45-f[1]*.08,it.z+1.03]]})}
   if(it.t==='keys'){const c=[it.x+fw(it)/2,it.y+fd(it)/2];P1(it,fw(it)/2-f[0]*.6,fd(it)/2-f[1]*.6,{role:'keys',arms:'play',kb:[[c[0]-sd[0]*.2-f[0]*.05,c[1]-sd[1]*.2-f[1]*.05,it.z+.97],[c[0]+sd[0]*.2-f[0]*.05,c[1]+sd[1]*.2-f[1]*.05,it.z+.97]]})}
  }
  buildCrew();
