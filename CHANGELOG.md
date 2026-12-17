@@ -2,6 +2,7 @@
 
 Une ligne par version publiée (la plus récente en haut). Format des commits : `vX.Y.Z : résumé`.
 
+- **v3.11.2** : la lumière des projecteurs ne traverse plus les moteurs de levage
 - **v3.11.1** : moteur de levage redessiné (chaîne au centre du carter, crochet et élingues fixés aux tubes du pont), plus de pointillés jaunes sous les line arrays
 - **v3.11.0** : nouvelle sélection (objet réellement touché, contour lumineux de sa silhouette, barre Déplacer / Tourner / Derrière / Supprimer) et déplacement des objets déjà posés en les faisant glisser, avec ce qu'ils portent et leurs câbles ; un praticable ne peut plus écraser un passe-câble
 - **v3.10.7** : cadreurs sur trépied redessinés en volume (mains sur les manches de panoramique, regard dans le viseur, pieds et trépied fixes pendant que la caméra pivote), nouvelle caméra et trépied à trois jambes, teintes accordées sur la caméra sur rail

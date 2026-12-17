@@ -224,7 +224,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.11.1';
+const VERSION='3.11.2';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -2194,6 +2194,9 @@ function drawBeams(lights){
  // occultation : une source cachée par un objet placé devant elle (plus haut qu'elle) ne doit pas briller à travers
  const ord=order?order.filter(o=>!o._p):items,idx=new Map(ord.map((o,i)=>[o,i])),EB=ord.map(o=>{const e=ext(o);return{e,b:sbb(e)}});
  const hidden=(it0,S,zs)=>{const it=it0._host||it0,i0=idx.get(it)??-1;for(let j=i0+1;j<ord.length;j++){const o=ord[j];if(o===it||layerOf(o)==='air'||layerOf(o)==='hoist')continue;const{e,b}=EB[j];if(e[5]>zs+.05&&S[0]>b[0]+2&&S[0]<b[2]-2&&S[1]>b[1]+2&&S[1]<b[3]-2)return true}return false};
+ // carter des moteurs de levage : au-dessus de tous les projecteurs, donc toujours devant leur lumière → sa silhouette est retirée du calque lumineux
+ g.save();const hs=items.filter(o=>o.t==='hoist');if(hs.length){const v=[-cam.x/cam.z-9,-cam.y/cam.z-9,VW/cam.z+18,VH/cam.z+18];g.beginPath();g.rect(...v);
+  for(const o of hs){const pt=[];for(const i of [.32,.68])for(const j of [.32,.68])for(const h of [.24,.56])pt.push(P(o.x+i,o.y+j,o.z+h));hull2(pt).forEach((c,n)=>n?g.lineTo(c[0],c[1]):g.moveTo(c[0],c[1]));g.closePath()}g.clip('evenodd')}
  g.globalCompositeOperation='lighter';
  lights.forEach((it,i)=>{const L=D[it.t].light;const sh=beat.drop?(beat.step>>2):(Math.floor(beat.bar/2)%6===1?Math.floor((T*1.5-(it.x||0)*.3))&1:0);let col=L==='strobe'?'#ffffff':p[(i+sh)%2];
   if(L==='beam')col=mixHex(col,'#c8f4ff',.45);else if(L==='spot')col=mixHex(col,'#ffd9a0',.3);it._col=col;
@@ -2231,7 +2234,7 @@ function drawBeams(lights){
   if(hitVis&&(tw[2]<3||!cutB)){const R=W*(L==='wash'?1.3:1.1);const pf=scene==='follow'?.35:(scene==='auto'&&envId==='tv')?.3:1;const pg=g.createRadialGradient(Tt[0],Tt[1],0,Tt[0],Tt[1],R);pg.addColorStop(0,rgba(col,Math.min(.9,.6*inten/.5)*pf));pg.addColorStop(.6,rgba(col,.25*inten));pg.addColorStop(1,rgba(col,0));g.fillStyle=pg;g.beginPath();g.ellipse(Tt[0],Tt[1],R,R*.5,0,0,7);g.fill()}
   if(!occ){const lg=g.createRadialGradient(S[0],S[1],0,S[0],S[1],16);lg.addColorStop(0,rgba('#ffffff',.9));lg.addColorStop(.3,rgba(col,.7));lg.addColorStop(1,rgba(col,0));g.fillStyle=lg;g.fillRect(S[0]-16,S[1]-16,32,32)}
  });
- g.globalCompositeOperation='source-over';
+ g.restore();g.globalCompositeOperation='source-over';
 }
 
 // ================= AUDIO (boucle synthétisée) =================
