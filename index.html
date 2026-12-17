@@ -138,8 +138,8 @@ body.showing #cats,body.showing #bar,body.showing #dock,body.showing #info{displ
 .card{width:min(440px,100%);padding:18px;max-height:90vh;overflow:auto}
 .card.wide{width:min(900px,100%)}
 #muTop{display:flex;justify-content:space-between;gap:12px;align-items:baseline}#muName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#muBpm{flex:none;color:#ffcf3f;font-weight:700;white-space:nowrap}#muLine{display:block;width:100%;height:56px;margin:8px 0;background:#0b0e13;border-radius:6px;cursor:pointer}#muInfo,#muMsg{font-size:13px}@media (orientation:landscape) and (max-height:550px) and (max-width:860px){.pad,.fxp{width:46px;flex-basis:46px;font-size:8.5px}#stars{display:none}#dmx,#fxbar{gap:3px;padding:3px}}
-#clapB{position:fixed;left:50%;top:92px;transform:translateX(-50%);z-index:7;display:none;padding:5px 12px;border-radius:14px;background:rgba(23,33,45,.92);border:1px solid #ffcf3f;font-size:13px;font-weight:600;pointer-events:none}body.showing.clap #clapB{display:block}#muLive{margin:0 0 10px;padding:8px 10px;border:1px solid #2e3743;border-radius:8px;background:rgba(0,0,0,.18)}#muLive summary{font-size:14px;font-weight:700;cursor:pointer;min-height:24px}#muLive:not([open]){padding:6px 10px}#muLiveI{font-size:13px;margin:4px 0 8px}#muVu{display:flex;gap:6px;margin:0 0 8px}#muVu span{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px}#muVu i{display:block;width:100%;height:30px;border-radius:3px;background:linear-gradient(#ff5a4f,#ffcf3f 35%,#4cd36b 70%) bottom/100% var(--v,0%) no-repeat,#0b0e13}#muVu b{font-size:9.5px;letter-spacing:.4px;color:#9fb0c3}#muVu span.solo b{color:#ffcf3f}#muLive .btn{min-height:38px;font-size:14px;padding:6px 8px;flex-basis:90px}
-#muAmbi{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;font-size:13px}#muAmbi label{display:flex;align-items:center;gap:8px;flex:1 1 auto;min-height:32px}#muAmbi input{width:20px;height:20px;accent-color:#ffcf3f}#muSw{display:flex;gap:4px}#muSw i{width:26px;height:18px;border-radius:4px;border:1px solid #4b6683;background:#1c2030;transition:background .15s}.ambV{position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1}
+#clapB{position:fixed;left:50%;top:92px;transform:translateX(-50%);z-index:7;display:none;padding:5px 12px;border-radius:14px;background:rgba(23,33,45,.92);border:1px solid #ffcf3f;font-size:13px;font-weight:600;pointer-events:none}body.showing.clap #clapB{display:block}#muLive{margin:0 0 10px;padding:8px 10px;border:1px solid #2e3743;border-radius:8px;background:rgba(0,0,0,.18)}#muLive .muH{font-size:14px}#muLiveI{font-size:13px;margin:4px 0 8px}#muVu{display:flex;gap:6px;margin:0 0 8px}#muVu span{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px}#muVu i{display:block;width:100%;height:30px;border-radius:3px;background:linear-gradient(#ff5a4f,#ffcf3f 35%,#4cd36b 70%) bottom/100% var(--v,0%) no-repeat,#0b0e13}#muVu b{font-size:9.5px;letter-spacing:.4px;color:#9fb0c3}#muVu span.solo b{color:#ffcf3f}#muLive .btn{min-height:38px;font-size:14px;padding:6px 8px;flex-basis:90px}
+#muAmbi{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;font-size:13px}#muAmbi label{display:flex;align-items:center;gap:8px;flex:1 1 auto;min-height:32px}#muAmbi input{width:20px;height:20px;accent-color:#ffcf3f}#muSw,#muSwT{display:flex;gap:4px}#muTabV{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;font-size:13px}#muTabV label{display:flex;align-items:center;gap:8px;flex:1 1 100%}#muTabV input{width:20px;height:20px;accent-color:#ffcf3f}#muZone{display:flex;gap:6px;flex:1 1 auto}#muZone .btn{min-height:34px;font-size:13px;padding:4px 8px;flex:1 1 0}#muSwT i{width:22px;height:16px;border-radius:4px;border:1px solid #4b6683;background:#1c2030}#muSw i,#muSwT i{width:26px;height:18px;border-radius:4px;border:1px solid #4b6683;background:#1c2030;transition:background .15s}.ambV{position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1}
 #muVol{display:flex;align-items:center;gap:12px;font-size:13px;margin:0 0 10px}#muSfx{flex:1;min-width:0;height:28px;accent-color:#ffcf3f}#muYt{display:flex;gap:8px;margin:0 0 12px}#muYt input{flex:1 1 auto;min-width:0;min-height:40px;padding:6px 10px;border-radius:8px;border:2px solid #4b6683;background:#0b0e13;color:#e8eef5;font:16px Inter,system-ui,sans-serif}#muYt .btn{flex:none;min-height:40px;font-size:14px;padding:7px 12px}
 /* lecteur YouTube : toujours visible et jamais recouvert (200 px de côté au moins, règle de YouTube) */
 #ytBox{position:fixed;display:none;z-index:21;right:8px;top:84px;width:320px;height:200px;background:#000;border:2px solid #4b6683;border-radius:8px;overflow:hidden}#ytBox iframe{display:block;width:100%;height:100%;border:0}body.yt.showing #ytBox,body.yt #mMusic.open~#ytBox{display:block}body.yt #mMusic{align-items:end}body.yt #mMusic .card{max-height:calc(100vh - 312px)}
@@ -196,6 +196,8 @@ body.showing #showHud{display:flex}
 #verdict{font-size:13px;color:#c9d6e3;max-width:260px}
 .small{font-size:12px;color:var(--dim)}
 .ver{font:600 13px Inter,system-ui,sans-serif;color:#ffd86a;vertical-align:middle;white-space:nowrap}
+/* ordinateur : panneau « Ma musique » sur deux colonnes (morceau | synchro live), tout visible sans défiler, à gauche du lecteur YouTube */
+@media (min-width:1000px){#mMusic .card{width:min(900px,calc(100vw - 360px));display:grid;grid-template-columns:1fr 1fr;column-gap:18px;align-items:start}#mMusic .card>*{grid-column:1}#mMusic #muLive{grid-column:2;grid-row:1/span 9;margin:0}#mMusic .card>.btns{margin-top:4px}#muVu i{height:64px}#muVu b{font-size:11px}#muSw i,#muSwT i{width:36px;height:22px}body.showing #mMusic{place-items:end start;padding:8px 8px 118px}body.showing #mMusic .card{width:min(900px,calc(100vw - 360px));max-height:calc(100vh - 130px)}}
 </style>
 <div id="toast"></div>
 <div id="placeBar"><button id="pbRot" title="Tourner"><svg viewBox="0 0 24 24" fill="none" stroke="#1b1200" stroke-width="2.6"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M18 2v5h-5"/></svg></button><button id="pbOk">Poser ici</button><button id="pbNo" style="display:none">Annuler</button></div>
@@ -234,12 +236,12 @@ body.showing #showHud{display:flex}
   <div class="btns"><button class="btn pri" id="mInstall" style="display:none">Installer l'application</button><button class="btn" id="mFs">Plein écran</button><button class="btn" id="mSave">Sauvegarder</button><button class="btn" id="mLoad">Charger</button><button class="btn" id="mEx">Scènes prêtes</button><button class="btn" id="mFree"></button><button class="btn" id="mMus">Ma musique</button><button class="btn" id="mQual" title="Netteté de l'image : baisse-la si le jeu est saccadé"></button><button class="btn red" id="mReset">Réinitialiser</button><button class="btn pri" id="mClose">Fermer</button></div>
 </div></div>
 <div class="modal" id="mMusic"><div class="card panel">
-  <h2>Ma musique</h2><p id="muHelp">Choisis un morceau ou une vidéo MP4 de ton téléphone : les lumières et les effets suivront son rythme pendant le show. Le fichier reste sur ton appareil. Tu peux aussi coller un lien YouTube.</p>
+  <h2>Ma musique</h2><p id="muHelp">Choisis un morceau ou une vidéo MP4 de ton ordinateur (ou glisse-le sur la page) : les lumières et les effets suivront son rythme pendant le show. Le fichier reste sur ton appareil. Tu peux aussi coller un lien YouTube.</p>
   <input type="file" id="muFile" accept="audio/*,video/mp4,video/webm,.mp3,.m4a,.wav,.ogg,.flac,.aac,.opus,.mp4,.webm" hidden>
   <div id="muOn" style="display:none"><div id="muTop"><b id="muName"></b><span id="muBpm"></span></div><canvas id="muLine"></canvas><p id="muInfo"></p><div id="muAmbi"><label><input type="checkbox" id="muAmbiC"> Adapter les lumières à la vidéo (Ambilight)</label><span id="muSw" title="Couleurs lues à gauche, au centre et à droite de l’image"><i></i><i></i><i></i></span></div>
    <div class="btns"><button class="btn" id="muPlay">Écouter</button><button class="btn" id="muTap"><span id="muTapT">Taper le rythme</span></button><button class="btn" id="muHalf" title="Si les lumières vont trop vite">Tempo ÷2</button><button class="btn" id="muDbl" title="Si les lumières vont trop lentement">Tempo ×2</button><button class="btn" id="muShift" title="Si les mesures démarrent au mauvais moment">Décaler d'un temps</button><button class="btn" id="muWipe" title="Oublie les moments forts notés sur cette vidéo">Effacer les forts</button><button class="btn red" id="muOff">Musique du jeu</button></div></div>
   <form id="muYt"><input id="muUrl" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Lien YouTube" aria-label="Lien YouTube"><button class="btn" id="muGo">Ajouter</button></form>
-  <details id="muLive" open><summary>Synchro live</summary><p id="muLiveI"></p><div id="muVu"><span><i id="vukick"></i><b>KICK</b></span><span><i id="vubass"></i><b>BASS</b></span><span><i id="vuvox"></i><b>VOX</b></span><span><i id="vugtr"></i><b>GTR</b></span><span><i id="vucymb"></i><b>CYMB</b></span></div><div class="btns"><button class="btn" id="muMic">Micro</button><button class="btn" id="muTab">Capturer un onglet (YouTube)</button><button class="btn red" id="muExtOff">Couper</button></div></details>
+  <div id="muLive"><b class="muH">Synchro live</b><p id="muLiveI"></p><div id="muVu"><span><i id="vukick"></i><b>KICK</b></span><span><i id="vubass"></i><b>BASS</b></span><span><i id="vuvox"></i><b>VOX</b></span><span><i id="vugtr"></i><b>GTR</b></span><span><i id="vucymb"></i><b>CYMB</b></span></div><div class="btns"><button class="btn" id="muMic">Micro</button><button class="btn" id="muTab">Capturer un onglet (YouTube)</button><button class="btn red" id="muExtOff">Couper</button></div><div id="muTabV"><label><input type="checkbox" id="muAmbiT"> Ambilight sur l’image de l’onglet</label><div id="muZone"><button class="btn" data-z="pip" title="Analyse seulement le lecteur YouTube affiché dans le jeu (onglet du jeu partagé)">Fenêtre PiP du jeu</button><button class="btn" data-z="tab" title="Analyse toute l’image partagée (onglet YouTube en plein écran)">Onglet YouTube complet</button></div><span id="muSwT"><i></i><i></i><i></i></span></div></div>
   <label id="muVol">Volume des effets<input type="range" id="muSfx" min="0" max="100" step="5"></label>
   <p id="muMsg"></p><div class="btns"><button class="btn pri" id="muPick">Choisir un fichier</button><button class="btn" id="muClose">Fermer</button></div></div></div>
 <div id="ytBox"><div id="ytP"></div></div>
@@ -258,7 +260,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.29.0';
+const VERSION='3.29.1';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -3322,33 +3324,37 @@ function emitOvation(){if(!ovation()||!crowd.length)return;const rb=RB(),cx=(rb.
 async function liveMic(){const say=m=>{$('muMsg').textContent=m};if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){say('Ce navigateur ne donne pas accès au micro.');return}
  try{const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});liveUse(s,'mic')}
  catch(e){say(e&&e.name==='NotAllowedError'?'Accès au micro refusé. Autorise-le dans les réglages du site (cadenas à côté de l’adresse).':'Micro indisponible.')}}
-async function liveTab(){const say=m=>{$('muMsg').textContent=m};
+async function liveTab(){const say=m=>{$('muMsg').textContent=m};if(!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia)){say('Ce navigateur ne sait pas partager un onglet : utilise Chrome ou Edge.');return}
  try{const s=await navigator.mediaDevices.getDisplayMedia({video:true,audio:{suppressLocalAudioPlayback:false},preferCurrentTab:true,selfBrowserSurface:'include',systemAudio:'include'});
   if(!s.getAudioTracks().length){s.getTracks().forEach(t=>t.stop());say('Aucun son partagé : choisis cet onglet et coche « Partager aussi l’audio ».');return}
-  s.getVideoTracks().forEach(t=>t.stop());liveUse(s,'tab')} // seule la piste audio est gardée
+  liveUse(s,'tab')} // la piste vidéo est gardée pour l'Ambilight
  catch(e){say(e&&e.name==='NotAllowedError'?'Partage annulé.':'Le partage du son de l’onglet est impossible ici.')}}
 function liveUse(s,kind){liveStop(true);AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();const n=AC.createMediaStreamSource(s);n.connect(liveNode());
- liveExt={kind,s,n};s.getAudioTracks()[0].addEventListener('ended',()=>{if(liveExt&&liveExt.s===s){liveStop();toast('Synchro live arrêtée')}});liveOn=true;padLive();$('muMsg').textContent='';
+ liveExt={kind,s,n};if(kind==='tab'&&s.getVideoTracks().length){const v=document.createElement('video');v.muted=true;v.playsInline=true;v.className='ambV';v.srcObject=new MediaStream(s.getVideoTracks());document.body.appendChild(v);v.play().catch(()=>{});liveExt.v=v}s.getAudioTracks()[0].addEventListener('ended',()=>{if(liveExt&&liveExt.s===s){liveStop();toast('Synchro live arrêtée')}});liveOn=true;padLive();$('muMsg').textContent='';
  if(master&&showing&&!(song&&(song.buf||song.yt)))songRestart();musUI();toast(kind==='mic'?'Micro branché : la scène suit ce qu’il entend':'Son de l’onglet branché : la scène le suit')}
-function liveStop(quiet){const x=liveExt;liveExt=null;if(!x)return;try{x.n.disconnect()}catch(e){}x.s.getTracks().forEach(t=>t.stop());if(!quiet){if(master&&showing&&!(song&&(song.buf||song.yt)))songRestart();musUI()}}
+function liveStop(quiet){const x=liveExt;liveExt=null;if(!x)return;if(x.v){x.v.srcObject=null;x.v.remove()}try{x.n.disconnect()}catch(e){}x.s.getTracks().forEach(t=>t.stop());if(!quiet){if(master&&showing&&!(song&&(song.buf||song.yt)))songRestart();musUI()}}
 function padLive(){const b=document.querySelector('.pad[data-s=live]');if(b)b.classList.toggle('on',liveOn)}
-function liveUI(){const e=liveExt;$('muExtOff').style.display=e?'':'none';$('muMic').classList.toggle('pri',!!e&&e.kind==='mic');$('muTab').classList.toggle('pri',!!e&&e.kind==='tab');
+function liveUI(){const e=liveExt;$('muAmbiT').checked=AMB.pref;for(const b of document.querySelectorAll('#muZone .btn'))b.classList.toggle('pri',b.dataset.z===AMB.zone);$('muExtOff').style.display=e?'':'none';$('muMic').classList.toggle('pri',!!e&&e.kind==='mic');$('muTab').classList.toggle('pri',!!e&&e.kind==='tab');
  $('muLiveI').textContent=e?(e.kind==='mic'?'Micro branché':'Son de l’onglet branché')+(LV.ok&&LV.io.length>3?' · environ '+Math.round(60/LV.per)+' BPM':LV.ok?' · à l’écoute…':' · rien entendu pour l’instant'):
-  'La scène peut aussi suivre ce qu’entend le micro'+(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia?', ou le son de cet onglet (YouTube compris).':'. Capturer un onglet : disponible sur PC ; sur téléphone, utilise un fichier MP3 ou MP4.')}
+  'La scène peut aussi suivre ce qu’entend le micro, ou le son et l’image d’un onglet (YouTube compris).'}
 $('muMic').onclick=liveMic;$('muTab').onclick=liveTab;$('muExtOff').onclick=()=>{liveStop();toast('Synchro live arrêtée')};
-if(!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia))$('muTab').style.display='none';
 // glisser-déposer un fichier audio n'importe où sur la page
 // ================= AMBILIGHT : la lumière reprend les couleurs de la vidéo =================
 // image réduite à 32×18 lue 12 fois par seconde : couleur vive dominante à gauche, au centre, à droite ; luminosité ; changement d'image (coupe)
-const AMB={pref:localStorage.getItem('stagecraft-ambi')!=='0',ok:false,c:['#dce8ff','#ffc46b','#dce8ff'],rgb:[null,null,null],viv:[0,0,0],lum:.5,mot:0,cut:0,ft:-9,k:1,at:0,prev:null,calm:false},ambC=document.createElement('canvas');ambC.width=32;ambC.height=18;const ambX=ambC.getContext('2d',{willReadFrequently:true});
+const AMB={pref:localStorage.getItem('stagecraft-ambi')!=='0',zone:localStorage.getItem('stagecraft-ambz')||'pip',ok:false,c:['#dce8ff','#ffc46b','#dce8ff'],rgb:[null,null,null],viv:[0,0,0],lum:.5,mot:0,cut:0,ft:-9,k:1,at:0,prev:null,calm:false},ambC=document.createElement('canvas');ambC.width=32;ambC.height=18;const ambX=ambC.getContext('2d',{willReadFrequently:true});
 const ambOn=()=>AMB.ok&&AMB.pref&&showing&&scene==='auto';
 function vidFree(v){if(!v)return;try{v.pause();URL.revokeObjectURL(v.src)}catch(e){}v.remove()}
 const hexOf=c=>'#'+c.map(q=>Math.round(Math.max(0,Math.min(255,q))).toString(16).padStart(2,'0')).join('');
-function ambStep(){const v=song&&song.vid;
- if(!v||!showing||!master||!songSrc||!AMB.pref){AMB.ok=false;AMB.prev=null;if(v&&!v.paused)v.pause();return}
- const tg=songTime()%song.dur;if(v.paused&&!v.ended)v.play().catch(()=>{});if(!v.seeking&&Math.abs(v.currentTime-tg)>.3)v.currentTime=tg; // l'image suit le son du morceau
- if(T-AMB.at<1/12||v.readyState<2)return;const dt=Math.min(.5,T-AMB.at);AMB.at=T;
- try{ambX.drawImage(v,0,0,32,18)}catch(e){return}const d=ambX.getImageData(0,0,32,18).data,cur=new Float32Array(576),acc=[[0,0,0,0],[0,0,0,0],[0,0,0,0]];let lum=0,dif=0;
+function ambRect(v){const W=v.videoWidth,H=v.videoHeight;if(v!==(liveExt&&liveExt.v)||AMB.zone!=='pip')return[0,0,W,H];
+ const b=$('ytBox');if(!b.offsetWidth)return[0,0,W,H];const q=b.getBoundingClientRect(),kx=W/innerWidth,ky=H/innerHeight; // l'onglet du jeu est partagé : on ne lit que le lecteur YouTube, pas la scène autour
+ return[(q.left+2)*kx,(q.top+2)*ky,(q.width-4)*kx,(q.height-4)*ky]}
+function ambStep(){const fv=song&&song.vid,fon=!!fv&&!!master&&!!songSrc,tv=liveExt&&liveExt.v,v=fon?fv:tv||null;
+ if(fv&&!fon&&!fv.paused)fv.pause();
+ if(!v||!showing||!AMB.pref){AMB.ok=false;AMB.prev=null;if(fv&&!fv.paused)fv.pause();return}
+ if(v===fv){const tg=songTime()%song.dur;if(v.paused&&!v.ended)v.play().catch(()=>{});if(!v.seeking&&Math.abs(v.currentTime-tg)>.3)v.currentTime=tg} // l'image suit le son du morceau
+ else if(v.paused)v.play().catch(()=>{});
+ if(T-AMB.at<1/12||v.readyState<2||!v.videoWidth)return;const dt=Math.min(.5,T-AMB.at);AMB.at=T;
+ try{const r=ambRect(v);if(r[2]<4||r[3]<4)return;ambX.drawImage(v,...r,0,0,32,18)}catch(e){return}const d=ambX.getImageData(0,0,32,18).data,cur=new Float32Array(576),acc=[[0,0,0,0],[0,0,0,0],[0,0,0,0]];let lum=0,dif=0;
  for(let y=0;y<18;y++)for(let x=0;x<32;x++){const n=y*32+x,j=n*4,r=d[j],gg=d[j+1],b=d[j+2],mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),l=(.2126*r+.7152*gg+.0722*b)/255;cur[n]=l;lum+=l;if(AMB.prev)dif+=Math.abs(l-AMB.prev[n]);
   const sa=mx?(mx-mn)/mx:0,vv=mx/255;if(vv<.14||sa<.3)continue; // noir et gris ternes ignorés
   const w=sa*sa*vv,z=x<11?0:x<21?1:2,A=acc[z];A[0]+=r*w;A[1]+=gg*w;A[2]+=b*w;A[3]+=w}
@@ -3359,11 +3365,11 @@ function ambStep(){const v=song&&song.vid;
  for(let z=0;z<3;z++){const A=acc[z];if(A[3]>(z===1?10:11)*18*.012){const m=Math.max(A[0],A[1],A[2])||1,t=[A[0]/m*255,A[1]/m*255,A[2]/m*255],o=AMB.rgb[z];AMB.rgb[z]=o&&AMB.viv[z]>0?o.map((q,i)=>q+(t[i]-q)*a):t;AMB.viv[z]=.5}else AMB.viv[z]-=dt;
   AMB.c[z]=AMB.viv[z]>0?hexOf(AMB.rgb[z]):z===1?'#ffc46b':'#dce8ff'} // image sans couleur vive : blanc froid sur les côtés, ambre au centre
  AMB.ok=true}
-$('muAmbiC').onchange=e=>{AMB.pref=e.target.checked;localStorage.setItem('stagecraft-ambi',AMB.pref?'1':'0');toast(AMB.pref?'Ambilight : la lumière suit les couleurs de la vidéo':'Ambilight coupé')};
+$('muAmbiC').onchange=$('muAmbiT').onchange=e=>{AMB.pref=e.target.checked;$('muAmbiC').checked=$('muAmbiT').checked=AMB.pref;localStorage.setItem('stagecraft-ambi',AMB.pref?'1':'0');toast(AMB.pref?'Ambilight : la lumière suit les couleurs de la vidéo':'Ambilight coupé')};
+for(const b of document.querySelectorAll('#muZone .btn'))b.onclick=()=>{AMB.zone=b.dataset.z;localStorage.setItem('stagecraft-ambz',AMB.zone);AMB.prev=null;liveUI()};
 addEventListener('dragover',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files'))e.preventDefault()});
 addEventListener('drop',e=>{const f=e.dataTransfer&&e.dataTransfer.files[0];if(!f)return;e.preventDefault();if(!/^(audio|video)\/|\.(mp3|m4a|wav|ogg|flac|aac|opus|mp4|webm)$/i.test(f.type+' '+f.name)){toast('Dépose un fichier audio (MP3, M4A, WAV…)');return}musOpen();songLoad(f)});
-// écran bas (téléphone en paysage) : la synchro live reste repliée
-const musOpen=()=>{cancelMove();close('mMenu');$('muLive').open=innerHeight>500||!!liveExt||liveOn;open('mMusic');musUI()};$('mMus').onclick=musOpen;$('bMusic').onclick=musOpen;
+const musOpen=()=>{cancelMove();close('mMenu');open('mMusic');musUI()};$('mMus').onclick=musOpen;$('bMusic').onclick=musOpen;
 
 
 // ================= RENDU PRINCIPAL =================
@@ -3554,7 +3560,7 @@ function editOverlays(){
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);tuneLight((now-last)/1000);qTune((now-last)/1000);last=now;T+=dt;
  if(showing){updateBeat();hazeLevel=Math.min(1,hazeLevel+dt*.15*stats.haze);}
- ambStep();updSpec(dt);updDb(dt);spawnHaze(dt);updFX(dt);edgePan(dt);updHover();render();drawSpec();updPlaceBar();updSelBar();if($('mMusic').classList.contains('open')){if(song)drawSong();for(const k of ['kick','bass','vox','gtr','cymb']){const v=INS.on||LV.ok?INS[k]:0,e=$('vu'+k);e.style.setProperty('--v',Math.round(v*100)+'%');e.parentNode.classList.toggle('solo',INS.solo===(k==='kick'||k==='cymb'?'drum':k))}if(Math.floor(T*2)!==Math.floor((T-dt)*2))liveUI();if(song&&song.vid){const w=$('muSw').children;for(let z=0;z<3;z++)w[z].style.background=AMB.ok&&AMB.pref?AMB.c[z]:'#1c2030'}}document.body.classList.toggle('clap',ovation());requestAnimationFrame(frame)}
+ ambStep();updSpec(dt);updDb(dt);spawnHaze(dt);updFX(dt);edgePan(dt);updHover();render();drawSpec();updPlaceBar();updSelBar();if($('mMusic').classList.contains('open')){if(song)drawSong();for(const k of ['kick','bass','vox','gtr','cymb']){const v=INS.on||LV.ok?INS[k]:0,e=$('vu'+k);e.style.setProperty('--v',Math.round(v*100)+'%');e.parentNode.classList.toggle('solo',INS.solo===(k==='kick'||k==='cymb'?'drum':k))}if(Math.floor(T*2)!==Math.floor((T-dt)*2))liveUI();for(const id of ['muSw','muSwT']){const w=$(id).children;for(let z=0;z<3;z++)w[z].style.background=AMB.ok&&AMB.pref?AMB.c[z]:'#1c2030'}}document.body.classList.toggle('clap',ovation());requestAnimationFrame(frame)}
 
 // ================= UI =================
 function thumb(t){const ca=camA;camA=0;setView();try{return thumb0(t)}finally{camA=ca;setView()}}

@@ -76,7 +76,7 @@ with sync_playwright() as p:
     pg.click('#muOff'); pg.wait_for_timeout(900); ok(ev('!song&&!!seqT&&!!master'), 'retour à la musique du jeu pendant le show'); pg.click('#muClose')
     pg.click('#show'); pg.wait_for_timeout(700); ok(ev('!seqT&&!master&&!songSrc'), 'arrêt')
     ev('musOpen()'); pg.set_input_files('#muFile', {'name': 'photo.jpg', 'mimeType': 'image/jpeg', 'buffer': b'pas du son'}); pg.wait_for_timeout(800); m = pg.inner_text('#muMsg'); ok('lu' in m and not ev('!!song'), f'fichier illisible : « {m} »')
-    for nom, w, h in (('paysage', 915, 412), ('petit', 740, 360)):      # la fenêtre et le pupitre tiennent en paysage
+    for nom, w, h in (('pc', 1280, 720), ('grand', 1920, 1080)):      # ordinateur : le panneau et le pupitre tiennent sans défiler
         pg.set_viewport_size({'width': w, 'height': h}); ev("loadPreset('electro',false)"); ev('musOpen()')
         if not ev('!!song'): pg.set_input_files('#muFile', {'name': 'Mon super morceau.wav', 'mimeType': 'audio/wav', 'buffer': wavs['electro 124']}); pg.wait_for_timeout(300); pg.wait_for_function('()=>__ev("!!song&&!songBusy")', timeout=60000)
         pg.click('#muClose'); pg.click('#show'); pg.wait_for_timeout(800); H = "Math.max(...[...document.querySelectorAll('#showHud button,#mMusic.open button')].filter(b=>b.offsetWidth&&b.checkVisibility()).map(b=>{const r=b.getBoundingClientRect();return Math.max(r.right-innerWidth,r.bottom-innerHeight,-r.left,-r.top)}))"
