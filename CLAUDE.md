@@ -19,6 +19,7 @@ pip install playwright && playwright install chromium
 python3 tools/tests/smoke.py       # 0 erreur attendue (bureau / portrait / paysage + show)
 python3 tools/tests/angles.py      # 4 angles de caméra + show, 0 erreur
 python3 tools/tests/presets.py     # 4 presets : aucune pièce refusée, aucune alerte, budget > 0
+python3 tools/tests/deplacer.py    # sélection + déplacement : souris, doigt, 4 angles, toutes les scènes
 python3 tools/tests/shot.py --preset club --show --at 10,9,1.5 --zoom 4 --out club.png
 ```
 Les erreurs « fonts.googleapis.com » sont normales hors ligne.
@@ -35,7 +36,7 @@ API de debug dans la page : `window.__sc = {buildExample, cam, P, put(t,x,y,r), 
 | CATALOGUE | `CATS` (catégories), `D` (≈ 55 objets : `n,c,w,d,h,cost,kw,kg,cap,sup,m,rot,paint,light,la,desc`) |
 | OUTILS MATH / DESSIN | caméra 4 angles (`camA`, `rotW`, `setView` → `SX,SY`), `P(x,y,z)`, `poly`, `line`, `sh`, `rgba`, `box`, `FP`/`fquad`/`fcirc` (faces `L R N W T`) |
 | OCCUPATION & RÈGLES | `layerOf`, `rebuild`, **`canPlace`** (modes de pose), `addItem`, `recomputeZ` |
-| SÉLECTION | `computeGhost`, `pickItem`, `ext` (AABB monde), `sbb`, **`computeOrder`** (tri topologique), `sortKey` |
+| SÉLECTION | `computeGhost`, `startMove`/`fitMove`/`commitMove` (déplacement), `pickItem`/`hitDist`, `outline` (contour), `updSelBar`, `ext` (AABB monde), `sbb`, **`computeOrder`** (tri topologique), `sortKey` |
 | STATS | `laLevel`/`soundAt` (couverture), **`computeStats`** (kW, kg, alertes, sécurité, score) |
 | SAUVEGARDE | `snap` (items, câbles, env), `restore`, `changed`, `undo` |
 | PRESETS | `presetRock/Club/Electro/TV`, `PRESETS`, **`presetBuild(id,dry)`**, `presetEstimate` |
@@ -87,6 +88,8 @@ API de debug dans la page : `window.__sc = {buildExample, cam, P, put(t,x,y,r), 
 16. Le cache du service worker garde l'ancienne version tant que `CACHE` n'a pas changé. Le numéro de version affiché sert à vérifier.
 17. **Personnages dans le tri** : pendant le show, `order` mélange objets et personnages (entrées `{_p,kind}`). Tout code qui parcourt `order` doit ignorer les entrées `_p`, et `order=null` au début et à la fin du show.
 18. **Cohérence des angles** : la vue (caméra k, objet r) doit être identique à (caméra 0, objet r+k). Sur une face, `u` va toujours de gauche à droite à l'écran (`FP`). Pour un cercle sur une face : `fcirc` ou `Rig.ci`, jamais une ellipse à plat.
+
+19. **Sélection / déplacement** : `pickItem` teste les **pixels réels** (`hitDist`), jamais le rectangle englobant. Pendant un déplacement (`moving`), les objets en main sont retirés de `occ` (`rebuild`) et dessinés par `drawMoving` ; toute action qui change `items` doit d'abord appeler `cancelMove()`. Ce qui est porté suit (`carried`), ce qui perdrait son appui bloque la pose (`fitMove`) : rien ne doit disparaître en silence.
 
 ## 7. Où ajouter quoi
 

@@ -2,6 +2,7 @@
 
 Une ligne par version publiée (la plus récente en haut). Format des commits : `vX.Y.Z : résumé`.
 
+- **v3.11.0** : nouvelle sélection (objet réellement touché, contour lumineux de sa silhouette, barre Déplacer / Tourner / Derrière / Supprimer) et déplacement des objets déjà posés en les faisant glisser, avec ce qu'ils portent et leurs câbles ; un praticable ne peut plus écraser un passe-câble
 - **v3.10.7** : cadreurs sur trépied redessinés en volume (mains sur les manches de panoramique, regard dans le viseur, pieds et trépied fixes pendant que la caméra pivote), nouvelle caméra et trépied à trois jambes, teintes accordées sur la caméra sur rail
 - **v3.10.6** : cadreur caméra épaule redessiné en volume (caméra posée sur l'épaule, œil au viseur, mains sur la poignée de zoom et sous l'objectif, pieds plantés), casque qui fait le tour de la tête, « CREW » plus discret, plus de liseré lumineux sur les personnages ni d'ondes au-dessus de la caméra
 - **v3.10.5** : correction générale de l'isométrie — personnages triés avec les objets (jambes entières, tours et ponts bien devant), instruments jamais en miroir, façades et voyants dans le bon plan sous les 4 angles, ombres à la forme réelle, halos posés au sol, lueur du mur LED qui ne traverse plus, escalier et groupe électrogène redessinés
