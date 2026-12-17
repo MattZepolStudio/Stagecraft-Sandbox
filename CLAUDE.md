@@ -21,6 +21,8 @@ python3 tools/tests/angles.py      # 4 angles de caméra + show, 0 erreur
 python3 tools/tests/presets.py     # 4 presets : aucune pièce refusée, aucune alerte, budget > 0
 python3 tools/tests/deplacer.py    # sélection + déplacement : souris, doigt, 4 angles, toutes les scènes
 python3 tools/tests/familles.py    # sous-menus des familles : bureau, portrait, paysage
+python3 tools/tests/sons.py        # volume des effets sous la musique + boutons de déclenchement
+python3 tools/tests/musique.py     # « Ma musique » : tempo, premier temps, moments forts sur 13 morceaux synthétisés
 python3 tools/tests/shot.py --preset club --show --at 10,9,1.5 --zoom 4 --out club.png
 ```
 Les erreurs « fonts.googleapis.com » sont normales hors ligne.
@@ -49,6 +51,7 @@ API de debug dans la page : `window.__sc = {buildExample, cam, P, put(t,x,y,r), 
 | Petites salles, barrières | `drawBarrier` / `barCorner` + `drawBarCorner` (crash barrière, angle automatique selon les voisines), `drawSpkStand`, `ltFrame`/`drawLowTruss`/`ltTrussLines` (pont bas porteur) |
 | FX / SHOW | `drawDrape`, `drawSecurity`, `updFX`/`emitFX`, **`drawLights`** (`emit`, `lightFlush`), `emitFrontLight`, `frontTrussFade`, `spawnHaze`/`drawHaze`, `aimLights`, **`drawBeams`** |
 | AUDIO | synthé WebAudio (`startAudio`, `playStep`, `updateBeat` → `beat.kick/bar/step/drop`) |
+| MA MUSIQUE | `songLoad` → `songFeatures` (bandes, attaques) → `songPeriod` (tempo) → `songGrid` (temps, premier temps) → `songBars` (passages forts) ; `updSongBeat` remplace l'horloge du synthé |
 | RENDU PRINCIPAL | `drawVenue` (sol/murs par environnement), `drawCables`, `render`, `frame` |
 | UI / ENTRÉES | HUD, panneau d'inventaire, `openPresets`/`loadPreset`, `fit`, gestes tactiles, plein écran |
 
@@ -100,7 +103,9 @@ API de debug dans la page : `window.__sc = {buildExample, cam, P, put(t,x,y,r), 
 
 21. **Girafes** (`jib`, `jibxl`) : le bras survole les voisins, donc `computeOrder` ajoute des entrées `{_arm:objet,k}` (un tronçon chacune, boîte = volume balayé pendant tout le show). Tout code qui parcourt `order` doit traiter `_arm` (comme `_p`) : dessiner avec `drawOne`, jamais `drawItem`. Le rectangle à l'écran est `drawnBox`, pas `sbb(ext(it))`. Ne jamais ranger de référence (occ, objets) dans un élément de `items` : `snap()` les sérialise tels quels (utiliser un `WeakMap`, comme `jibMem`).
 
-22. **Effets spéciaux** : lasers (`emitLasers`, champ `laser`, jamais `light`), flammes (`emitFire`) et confettis (`emitConf`). Les confettis sont opaques : ils vont dans le calque 2, posé après la lumière, sinon ils brillent. Les particules vivent hors de `items` (`clearFX` au début et à la fin du show). Le lancer de rayon est commun : `rayHit`. Sons : table `SFX` (voix continues, `updSfx`) et `sfxBang` (canons), toujours branchés sur `master` pour suivre le bouton Son et l'arrêt du show.
+22. **Effets spéciaux** : lasers (`emitLasers`, champ `laser`, jamais `light`), flammes (`emitFire`) et confettis (`emitConf`). Les confettis sont opaques : ils vont dans le calque 2, posé après la lumière, sinon ils brillent. Les particules vivent hors de `items` (`clearFX` au début et à la fin du show). Le lancer de rayon est commun : `rayHit`. Sons : table `SFX` (voix continues, `updSfx`) et `sfxBang` (canons), toujours branchés sur `master` pour suivre le bouton Son et l'arrêt du show. Volumes : `SFXG`, à mesurer **au-dessus de 500 Hz** (un téléphone ne restitue pas les graves, un bruit « égal » à la musique y paraît 15 dB trop fort) et toujours sous la musique. Boutons `.fxp` : `fxPress`/`fxUp`, table `FXBTN` ; un nouvel effet s'y ajoute et passe par `fxActive`.
+
+23. **Horloge unique** : tout mouvement en rythme lit `beat` (`pos` temps écoulés, `kick`, `bar`, `step`, `drop`, `p16` place dans la phrase, 8 = début du drop, `dk` numéro du drop), jamais `T*BPM` ni `bar%16` : sinon il ne suit pas la musique du joueur. `songLat` retire le retard du haut-parleur. Toute retouche de l'analyse se vérifie avec `tools/tests/musique.py` (tempos connus, fichiers passés par le vrai sélecteur).
 
 ## 7. Où ajouter quoi
 
