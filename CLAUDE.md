@@ -1,7 +1,7 @@
 # CLAUDE.md — Stagecraft Sandbox
 
 Guide de travail pour Claude (Claude Code / VS Code). **À lire avant toute modification.**
-Les skills détaillés sont dans `.claude/skills/` : `stagecraft-release`, `stagecraft-iso-art`, `stagecraft-characters`, `stagecraft-presets`, `stagecraft-perf` (fluidité).
+Les skills détaillés sont dans `.claude/skills/` : `stagecraft-release`, `stagecraft-iso-art`, `stagecraft-characters`, `stagecraft-presets`, `stagecraft-perf` (fluidité), `stagecraft-tests` (quels tests lancer : seulement ceux liés au changement, plus `smoke.py`).
 
 ## 1. Le projet en bref
 
@@ -134,3 +134,4 @@ API de debug dans la page : `window.__sc = {buildExample, cam, P, put(t,x,y,r), 
 - **Scène prête / environnement de salle** → skill `stagecraft-presets`.
 - **Le jeu rame / objet ou effet lourd** → skill `stagecraft-perf`.
 - **Publier** → skill `stagecraft-release`.
+- **Choisir les tests** → skill `stagecraft-tests`.

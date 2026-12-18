@@ -13,12 +13,7 @@ Le jeu est servi par GitHub Pages (branche `main`) et installé en PWA chez le p
    - `index.html` : `const VERSION='x.y.z';`
    - `sw.js` : `const CACHE='stagecraft-vx.y.z';`
    - x.y.0 = nouvelle fonctionnalité · x.y.z = correctif.
-2. **Tests automatiques** (0 erreur de page attendue ; les erreurs Google Fonts hors ligne sont normales) :
-   ```bash
-   python3 tools/tests/smoke.py
-   python3 tools/tests/angles.py
-   python3 tools/tests/presets.py
-   ```
+2. **Tests automatiques** : seulement ceux liés au changement, plus `smoke.py`. Le choix se fait avec le skill **`stagecraft-tests`**. La batterie complète est réservée aux changements du cœur du jeu (0 erreur de page attendue ; les erreurs Google Fonts hors ligne sont normales).
 3. **Vérification visuelle** de la zone modifiée avec `tools/tests/shot.py` :
    - en Montage **et** en Showtime ;
    - sous **les 4 angles** de caméra (`--angle 0..3`) ;

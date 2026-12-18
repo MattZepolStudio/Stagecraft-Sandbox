@@ -1,0 +1,52 @@
+---
+name: stagecraft-tests
+description: Choisir les tests à lancer avant de publier Stagecraft Sandbox — seulement ceux liés au changement, plus smoke.py, pour qu'une petite publication prenne 3 à 5 minutes au lieu de 20. À utiliser avant chaque publication, après une fusion avec l'autre session, ou quand on se demande quels tests lancer.
+---
+
+# Quels tests lancer
+
+Décision du propriétaire (2026-12-18) : **seulement les tests liés au changement**, plus `smoke.py`. La batterie complète prenait une vingtaine de minutes, parce que plusieurs tests jouent de la musique en temps réel.
+
+## Règle
+
+1. Toujours `smoke.py` : il charge tout le jeu, le show et les presets, et relève les erreurs de page.
+2. Plus les tests des zones touchées (tableau ci-dessous). Une zone touchée = une fonction modifiée, ou une fonction qui la lit.
+3. **Un test à la fois** pour ceux marqués ⏱ : ils mesurent des temps (coups, appuis, applaudissements). En parallèle, la machine ralentit et ils échouent à tort. Les autres peuvent tourner ensemble, deux ou trois à la fois.
+4. Un échec pendant une exécution en parallèle : relancer ce test **seul** avant de chercher un bug.
+5. Batterie complète **seulement** si le changement touche le cœur partagé par tout le jeu : `computeOrder`, `render`/`frame`, `canPlace`, `drawLights`/`emit`, `snap`/`restore`, l'audio de base (`startAudio`, `master`, `beatCore`), ou les styles communs du HUD. Ou si le propriétaire la demande.
+6. Dans la réponse au propriétaire, dire quels tests ont tourné. Si un test lié n'a pas tourné, le dire aussi.
+
+## Zone touchée → tests
+
+| Zone (fonctions, fichiers) | Tests | Durée env. |
+|---|---|---|
+| Toujours | `smoke.py` | 1–2 min |
+| Dessin d'un objet, caméra, `drawItem`, `Rig`, sprites | `angles.py` + captures `shot.py` (4 angles) | 1 min |
+| Presets, `ENVS`, catalogue `D` (prix, kW, kg), `computeStats` | `presets.py` | 1 min |
+| Familles `FAMS`, sous-menus, inventaire, barre d'outils du montage | `familles.py` | 1 min |
+| Sélection, déplacement, `pickItem`, `startMove`/`fitMove`, `carried` | `deplacer.py` | 2–3 min |
+| Effets spéciaux, `SFX`/`SFXG`, `sfxBus`, boutons `.fxp` | `sons.py` ⏱ | 2 min |
+| « Ma musique » fichier : `songLoad`, `songFeatures`, `songGrid`, `mood`, panneau `#mMusic` | `musique.py` ⏱ | 6 min |
+| YouTube : `ytLoad`, `ytFit`, `#ytBox`, partage à l'ajout d'un lien | `youtube.py` | 1 min |
+| Synchro live : `lvBlock`, `INS`, worklet, `liveMic`/`liveTab`, ovation | `live.py` ⏱ | 4 min |
+| Ambilight : `AMB`, `ambStep`, `ambRect`, vidéo du fichier ou de l'onglet | `ambilight.py` ⏱ | 2 min |
+| Pupitre au clavier, conduite : `deskDown`, `cue*`, `#dmx`, `setScene`, `flashOn`, `lsSpeed` | `pupitre.py` ⏱ | 1–2 min |
+| Effet ou objet lourd, faisceaux, brume, particules, netteté | `fluidite.py` (skill `stagecraft-perf`) | 2 min |
+
+Exemples :
+- Nouveau projecteur → `smoke.py`, `angles.py` + captures, `presets.py` s'il entre dans un preset, `fluidite.py` s'il a un faisceau.
+- Texte d'un bouton du panneau musique → `smoke.py`, `musique.py`.
+- Nouvelle touche du pupitre → `smoke.py`, `pupitre.py`.
+
+## Après une fusion avec l'autre session
+
+Ses tests ont déjà tourné de son côté. Relancer `smoke.py`, les tests de **mes** zones et ceux d'une zone que nous avons modifiée tous les deux. Pas la batterie complète.
+
+## Commandes
+
+```bash
+export PYTHONIOENCODING=utf-8      # Windows : accents dans la console
+python tools/tests/smoke.py        # sous Windows : python, pas python3
+python tools/tests/pupitre.py "$TEMP/m"   # dossier facultatif : captures d'écran
+```
+Un test réussi finit par `… OK` et une sortie 0. Un échec affiche les lignes `!!`, puis `ECHEC : …`.
