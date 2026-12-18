@@ -4,6 +4,17 @@ Ce document décrit le fichier qu'une IA (ou une personne) peut écrire pour pil
 
 Exemple complet et valide : [`show-exemple.json`](show-exemple.json).
 
+## 0. À l'attention de l'IA qui lit ce document
+
+Ta mission : écrire un `show.json` valide pour **un morceau précis**, en suivant ce document. Pour ça, il te faut 4 informations : la **durée**, le **tempo** (BPM), l'**instant du premier temps** de la mesure 1, et la **structure** (intro, couplets, refrains, montées, drops, breaks, outro, en mesures ou en secondes).
+
+1. **Les infos sont déjà au-dessus de ce document** (consigne copiée depuis le jeu : durée, tempo, premier temps, drops, énergie de chaque mesure) : écris directement le show, sans poser de question.
+2. **On t'a donné le fichier audio** (MP3, WAV…) : analyse-le toi-même si tu sais exécuter du code. Par exemple, avec Python et `librosa` : `beat_track` pour le tempo et les temps, l'énergie RMS par mesure pour la structure, et les drops là où l'énergie et les basses remontent fort après une montée. Annonce en une ligne ce que tu as trouvé (tempo, premier temps, sections), puis donne le JSON.
+3. **Tu n'as ni infos ni fichier** : ne devine pas. Pose **une seule question** : demande le fichier audio, ou à défaut le titre et l'artiste, la durée, le tempo et la structure. Propose aussi la méthode la plus simple : charger le morceau dans le jeu (Ma musique), puis cliquer **Copier pour une IA**, qui donne toutes les infos mesurées.
+4. **Tu connais le morceau seulement par son titre** : tu peux estimer sa structure, mais dis-le clairement, et préfère les temps `b` (mesures) avec le tempo officiel.
+
+Quand tu as ce qu'il faut, réponds avec **le JSON complet dans un seul bloc de code**, sans autre texte que la ligne d'analyse du cas 2 et, à la fin, une phrase pour l'importer : copier ta réponse puis bouton **Coller un show** dans Ma musique (ou l'enregistrer dans un fichier `.json` et bouton **Importer un show**).
+
 ## 1. Structure
 
 ```json
@@ -164,7 +175,7 @@ Dans un groupe, les projecteurs sont rangés de gauche à droite. `u` = place da
 
 ## 6. Importer dans le jeu
 
-**Faire écrire le show par une IA** : charge le morceau, puis clique **Copier pour une IA** dans le cadre Show lumière. Le jeu copie une consigne avec la durée, le tempo, le premier temps et les drops détectés, suivie de cette spécification. Colle-la dans l'IA et enregistre sa réponse dans un fichier `.json`.
+**Faire écrire le show par une IA** : charge le morceau, puis clique **Copier pour une IA** dans le cadre Show lumière. Le jeu copie une consigne avec la durée, le tempo, le premier temps et les drops détectés, suivie de cette spécification. Colle-la dans l'IA, copie toute sa réponse, puis clique **Coller un show** : le jeu retrouve le JSON tout seul, même avec du texte autour. Tu peux aussi enregistrer la réponse dans un fichier `.json` et utiliser **Importer un show**.
 
 1. Charge d'abord le morceau dans **Ma musique** (bouton note de musique). Sans morceau, le show suit la musique du jeu.
 2. Dans le cadre **Show lumière**, clique **Importer un show** et choisis le fichier `.json`.
