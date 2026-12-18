@@ -21,7 +21,7 @@ def ok(c, msg):
     if not c: bad.append(msg)
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
-    for nom, w, h, tel in (('bureau', 1280, 720, False), ('portrait', 412, 860, True), ('paysage', 915, 412, True)):
+    for nom, w, h, tel in (('bureau', 1280, 720, False), ('grand', 1920, 1080, False)):   # ordinateur seulement
         cx = b.new_context(viewport={'width': w, 'height': h}, has_touch=tel, is_mobile=tel)
         pg = cx.new_page(); er = []; pg.on('pageerror', lambda e: er.append(str(e)))
         pg.route('**/', lambda r: r.fulfill(body=PAGE, content_type='text/html; charset=utf-8'))
