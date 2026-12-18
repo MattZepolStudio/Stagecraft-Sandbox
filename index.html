@@ -265,7 +265,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.31.1';
+const VERSION='3.32.0';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -277,7 +277,7 @@ const ENVS={
  tv:{n:'Studio TV',kw:BASE_KW,floor:['#2a2f3a','#2b303b'],back:['#252a34','#262b35'],aud:['#2a2f3a','#2b303b'],wall:['#242a35','#29303c'],style:'tv',crowd:'sides',pal:['#fff1dc','#e8eefc'],lab:['BACKSTAGE','PLATEAU']}};
 let envId='arena',envBudget=START,envKw=BASE_KW,freeMode=false; // freeMode : bac à sable, argent illimité (kW, charge et sécurité comptent toujours)
 const ENV=()=>ENVS[envId]||ENVS.arena,RB=()=>ENV().room||{x0:0,y0:0,x1:GW,y1:GH};
-function setEnv(id,budget,kw){envId=ENVS[id]?id:'arena';envBudget=budget??START;envKw=kw??ENV().kw}
+function setEnv(id,budget,kw){icVer++;envId=ENVS[id]?id:'arena';envBudget=budget??START;envKw=kw??ENV().kw}
 const F=[[0,1],[-1,0],[0,-1],[1,0]]; // rot -> direction de face
 const $=id=>document.getElementById(id);
 const cv=$('cv');let g=cv.getContext('2d');
@@ -455,7 +455,7 @@ function fd(it){return it.r%2?D[it.t].w:D[it.t].d}
 function layerOf(it){if(it.t==='ramp')return'cov';if(it.t==='drape')return'drape';const m=D[it.t].m;return m==='deck'?'deck':m==='riser'?'riser':m==='truss'?'air':m==='hoist'?'hoist':(m==='hang'||(m==='both'&&it.mode==='hang'))?'hang':'obj'}
 const isMoving=it=>!!moving&&moving.list.includes(it);
 let keepSurf=false; // true : un objet posé reste posé, même sous un pont
-function rebuild(){order=null;occ={};drapeC.clear();for(const it of items){if(isMoving(it))continue;const L=layerOf(it);for(let i=0;i<fw(it);i++)for(let j=0;j<fd(it);j++)occ[L+(it.x+i)+','+(it.y+j)]=it}}
+function rebuild(){order=null;icVer++;occ={};drapeC.clear();for(const it of items){if(isMoving(it))continue;const L=layerOf(it);for(let i=0;i<fw(it);i++)for(let j=0;j<fd(it);j++)occ[L+(it.x+i)+','+(it.y+j)]=it}}
 const at=(L,x,y)=>occ[L+x+','+y];
 // côté du pont où pend un pendrillon : celui de sa flèche, sauf si des projecteurs partagent le pont. Il passe alors derrière eux (côté opposé à la scène), sinon il boucherait leurs faisceaux
 const drapeC=new Map();function drapeF(it){const f=F[it.r],key=it.x+','+it.y+','+it.r;let q=drapeC.get(key);if(q)return q;const ax=it.r%2,dx=ax?0:1,dy=ax?1:0;let lamp=false;
@@ -1574,7 +1574,9 @@ function solidBox(o,a,d,n,ha,hd,hn,col,lw=.6){const A=[[a,ha],[d,hd],[n,hn]];for
   poly([[-1,-1],[1,-1],[1,1],[-1,1]].map(([p,q])=>P(...mad(c,u,p*hu,v,q*hv))),MASK?'#000':lit(col,nv),'#0b0d10',lw)}}
 // solide tourné le long de d : sections st=[position, demi-largeur, demi-hauteur, forme (1 = rond, .5 = carré arrondi), couleur]
 const RN=16,RC=Array.from({length:RN},(_,i)=>{const t=(i+.5)/RN*Math.PI*2;return[Math.cos(t),Math.sin(t)]}),sPow=(v,e)=>e===1?v:Math.sign(v)*Math.pow(Math.abs(v),e);
-function solidTurn(o,a,d,n,st,col,lw=1.5){const R=st.map(([t,w,h,e=1])=>RC.map(([c,s])=>mad(o,d,t,a,w*sPow(c,e),n,h*sPow(s,e)))),S=R.map(r=>r.map(q=>P(...q))),toV=vdot(d)>0,N=st.length-1,fin=THUMB||cam.z*DPR>2.2; // de loin : facettes sans liseré, moins de calcul
+const RC8=RC.filter((_,i)=>i%2);
+// petit à l'écran (rayon < 9 pixels) : 8 facettes au lieu de 16, la différence ne se voit pas
+function solidTurn(o,a,d,n,st,col,lw=1.5){const RW=!THUMB&&Math.max(...st.map(q=>Math.max(q[1],q[2])))*45*cam.z*DPR<9?RC8:RC,RN=RW.length;const R=st.map(([t,w,h,e=1])=>RW.map(([c,s])=>mad(o,d,t,a,w*sPow(c,e),n,h*sPow(s,e)))),S=R.map(r=>r.map(q=>P(...q))),toV=vdot(d)>0,N=st.length-1,fin=THUMB||cam.z*DPR>2.2; // de loin : facettes sans liseré, moins de calcul
 
  for(let m=0;m<N;m++){const j=toV?m:N-1-m,k=j+1,cl=st[j][4]||col,H=hull2([...S[j],...S[k]]);if(MASK){poly(H,'#000','#000',lw);continue}
   poly(H,cl,'#0b0d10',lw);
@@ -2699,7 +2701,7 @@ function maskOf(it){const s=Math.min(5,Math.pow(1.25,Math.ceil(Math.log(cam.z*DP
 function lightFlush(k,x,blend,drawPerson,fadeT){const old=g,{q,m,n}=LB;g=x;MASK=true;let any=false;const vw=[-cam.x/cam.z-12,-cam.y/cam.z-12,(VW-cam.x)/cam.z+12,(VH-cam.y)/cam.z+12];x.globalCompositeOperation=blend;x.globalAlpha=1;x.lineJoin='round';
  try{for(let j=0;j<=n;j++){const l=q[k][j];if(l){any=true;for(const f of l)f()}if(j===n||!any||!m[k][j])continue;const vb=ordBox.l[j].b;if(vb[2]<vw[0]||vb[0]>vw[2]||vb[3]<vw[1]||vb[1]>vw[3])continue; // hors de l'écran
   const o=order[j];if(lightQ<=.5&&(o.kind==='crowd'||o.t==='barrier'))continue; // qualité réduite : le public et ses barrières ensemble, sinon la grille se découpe sur les gens
-  x.globalCompositeOperation='destination-out';if(o._p)drawPerson(o.kind,o._p);else{x.globalAlpha=fadeT.has(o)?.35:1;if(o._arm||LIVE.has(o.t))drawOne(o);else{const c=maskOf(o),p=P(o.x,o.y,o.z);x.drawImage(c.c,p[0]+c.x,p[1]+c.y,c.w,c.h)}x.globalAlpha=1}
+  x.globalCompositeOperation='destination-out';if(o._p)drawPerson(o.kind,o._p);else{x.globalAlpha=fadeT.has(o)?.35:1;if(o._arm||LIVE.has(o.t)){if(!lvMask(o,x))drawOne(o)}else{const c=maskOf(o),p=P(o.x,o.y,o.z);x.drawImage(c.c,p[0]+c.x,p[1]+c.y,c.w,c.h)}x.globalAlpha=1}
   x.globalCompositeOperation=blend}}finally{g=old;MASK=false;x.globalCompositeOperation='source-over'}}
 function layerCtx(c,LW,LH,M){if(c.width!==LW||c.height!==LH){c.width=LW;c.height=LH}const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.clearRect(0,0,LW,LH);x.setTransform(M);return x}
 function drawLights(LW,LH,lights,drawPerson,fadeT){lightBegin();emitFrontLight();drawBeams(lights);emitLasers();emitLedGlow();emitFX();emitOvation();emitFire();emitConf();const M=g.getTransform(),FWd=LW,FHt=LH,M2=DOMMatrix.fromMatrix(M);LW=Math.round(LW*lightQ);LH=Math.round(LH*lightQ);const kx=LW/FWd,ky=LH/FHt;M2.a*=kx;M2.e*=kx;M2.d*=ky;M2.f*=ky;
@@ -3489,7 +3491,55 @@ function paintHalos(hs,x,y,w,d,z){hs=hs.filter(h=>h.x>x-1.1&&h.x<x+w+1.1&&h.y>y-
 // ================= RENDU PRINCIPAL (vectoriel lisse HD) =================
 const mg=g;
 const W2=()=>g.setTransform(cam.z*DPR,0,0,cam.z*DPR,cam.x*DPR,cam.y*DPR),ID=()=>g.setTransform(1,0,0,1,0,0);
-function render(){
+// ===== OBJETS FIXES EN CACHE =====
+// Un objet qui ne bouge pas est dessiné une fois dans sa petite image, puis recopié tant que la vue ne change pas.
+// La clé : angle, zoom, position de la vue (au pixel près), montage ou show, et icVer (tout changement de la scène).
+// Pas de cache pour ce qui s'anime (ICANIM, projecteurs, lasers, subs, LIVE) : tools/tests/cache.py vérifie la liste.
+let icVer=0,icKey='',icLast='',icN=0,icM=null,icMem=new WeakMap();
+const ICANIM=new Set(['foh','mon','lightdesk','vidreg','djbooth','ledwall','imag','mirrorball','mirrorballxl','hazer','drape','bcam','dolly','shoulder','matrix','ledtube','ledtubemini','uvbar','lowtruss']);
+const icOk=t=>!(ICANIM.has(t)||LIVE.has(t)||D[t].light||D[t].laser||D[t].bass);
+function icBegin(){lvF++;icM=g.getTransform();icLast=icKey;icKey=[camA,icM.a,icM.d,Math.round(icM.e*100),Math.round(icM.f*100),showing?1:0,icVer,cv.width,cv.height].join('|');icN=0}
+function icDraw(it){if(!icOn||icKey!==icLast||!icOk(it.t))return false; // vue qui bouge : dessin direct
+ let e=icMem.get(it);const M=icM,a=M.a,ik=icKey+'|'+it.t+','+it.x+','+it.y+','+it.r+','+it.z+','+it.mode; // l'objet lui-même aussi, au cas où il change sans rebuild()
+ if(!e||e.k!==ik){const b=sbb(ext(it)),x0=Math.floor(a*(b[0]-24)+M.e),y0=Math.floor(a*(b[1]-24)+M.f),x1=Math.ceil(a*(b[2]+24)+M.e),y1=Math.ceil(a*(b[3]+16)+M.f);
+  if(x1<=0||y1<=0||x0>=cv.width||y0>=cv.height){icMem.set(it,{k:ik,c:null});return true} // hors de l'écran : rien à dessiner
+  const w=x1-x0,h=y1-y0;if(!(w>=1&&h>=1)||w*h>4e6||icN>=60)return false;icN++;
+  const c=e&&e.c&&e.c.width===w&&e.c.height===h?e.c:document.createElement('canvas');if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+  const x=c.getContext('2d'),old=g;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,w,h);x.setTransform(a,0,0,a,M.e-x0,M.f-y0);x.lineJoin='round';x.lineCap='butt';x.globalAlpha=1;
+  g=x;try{drawItem(it)}finally{g=old}e={k:ik,c,x:x0,y:y0};icMem.set(it,e)}
+ if(e.c){g.setTransform(1,0,0,1,0,0);g.drawImage(e.c,e.x,e.y);g.setTransform(M)}return true}
+let icOn=true,lvF=0;const lvMem=new WeakMap();
+// objet animé (lyre, caméra) : dessiné une fois par image dans sa petite image, recopiée à l'écran puis réutilisée
+// comme masque par la couche de lumière (lightFlush), au lieu d'être redessiné une seconde fois
+function lvDraw(it){if(!icOn||!LIVE.has(it.t)||isJib(it)||isPlat(it))return false;const M=icM,a=M.a,b=sbb(ext(it)),x0=Math.floor(a*(b[0]-24)+M.e),y0=Math.floor(a*(b[1]-24)+M.f),x1=Math.ceil(a*(b[2]+24)+M.e),y1=Math.ceil(a*(b[3]+16)+M.f);
+ let e=lvMem.get(it);if(!e){e={c:null};lvMem.set(it,e)}e.f=lvF;e.on=false;
+ if(x1<=0||y1<=0||x0>=cv.width||y0>=cv.height)return true;
+ const w=x1-x0,h=y1-y0;if(!(w>=1&&h>=1)||w*h>4e6){e.f=-1;return false}
+ if(!e.c)e.c=document.createElement('canvas');const c=e.c;if(c.width<w||c.height<h){c.width=Math.max(c.width,w);c.height=Math.max(c.height,h)}
+ const x=c.getContext('2d'),old=g;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,w,h);x.setTransform(a,0,0,a,M.e-x0,M.f-y0);x.lineJoin='round';x.lineCap='butt';x.globalAlpha=1;
+ g=x;try{drawItem(it)}finally{g=old}Object.assign(e,{x:x0,y:y0,w,h,on:true});
+ g.setTransform(1,0,0,1,0,0);g.drawImage(c,0,0,w,h,x0,y0,w,h);g.setTransform(M);return true}
+function lvMask(o,x){const e=lvMem.get(o);if(!e||e.f!==lvF)return false;if(!e.on)return true;const L=x.getTransform(),M=icM,k=L.a/M.a,kd=L.d/M.d;
+ x.setTransform(1,0,0,1,0,0);x.drawImage(e.c,0,0,e.w,e.h,(e.x-M.e)*k+L.e,(e.y-M.f)*kd+L.f,e.w*k,e.h*kd);x.setTransform(L);return true}
+// ===== PUBLIC EN CACHE =====
+// Le public (souvent 300 personnes) était redessiné trait par trait deux fois par image : un tiers du calcul du show.
+// Chaque spectateur garde quelques petites images de lui-même (bras, poing, applaudissement) ; le saut n'est qu'un décalage.
+// La clé contient l'échelle à l'écran et la position au quart de pixel : rien de flou. Une image par toile (une grande feuille
+// partagée était recopiée en entier à chaque ajout).
+let crBuilt=0,crN=0,crMem=new WeakMap(),crOn=true;
+function crowdDraw(c,o){if(!icOn||!crOn)return false;const M=g.getTransform(),a=M.a;if(M.b||M.c||Math.abs(M.d-a)>1e-6)return false;
+ const up=o.arms==='up',ps=o.pose||'';let k;
+ if(up){o.wave=Math.round((o.wave||0)*2)/2;k='u'+o.wave}else if(ps==='fist'){o.kick=Math.round((o.kick||0)*3)/3;k='f'+o.kick}else if(ps==='clap'){o.kick=(o.kick||0)>.5?1:0;k='c'+o.kick}else{o.wave=Math.round(o.wave||0);k='d'+o.wave}
+ const[sx,sy]=P(c.x,c.y,c.z),Dx=a*sx+M.e,Dy=a*sy+M.f,ix=Math.floor(Dx),iy=Math.floor(Dy),qx=Math.round((Dx-ix)*4)/4,qy=Math.round((Dy-iy)*4)/4;
+ const key=k+'|'+camA+'|'+a.toFixed(4)+'|'+qx+','+qy;let m=crMem.get(c);if(!m){m=new Map();crMem.set(c,m)}
+ let e=m.get(key);
+ if(!e){if(crBuilt>=40)return false;crBuilt++;if(m.size>12){crN-=m.size;m.clear()}if(++crN>5000){crN=1;crMem=new WeakMap();m=new Map();crMem.set(c,m)} // caméra qui bouge : les autres attendent l'image suivante, dessinés à l'ancienne
+  const k2=(c.s||1)*a,ox=Math.ceil(15*k2)+1,oy=Math.ceil(70*k2)+1,w=ox+Math.ceil(15*k2)+1,h=oy+Math.ceil(7*k2)+1,cv2=document.createElement('canvas');cv2.width=w;cv2.height=h;
+  const x=cv2.getContext('2d'),old=g;x.setTransform(a,0,0,a,ox+qx-a*sx,oy+qy-a*sy);x.lineJoin='round';
+  g=x;try{person(c.x,c.y,c.z,{...o,jump:0})}finally{g=old}
+  e={c:cv2,ox,oy};m.set(key,e)}
+ const jd=Math.round((o.jump||0)*ZH*a);g.setTransform(1,0,0,1,0,0);g.drawImage(e.c,ix-e.ox,iy-e.oy-jd);g.setTransform(M);return true}
+function render(){crBuilt=0;
  g=mg;const LW=cv.width,LH=cv.height;g.imageSmoothingEnabled=true;ID();g.globalAlpha=1;g.globalCompositeOperation='source-over';g.fillStyle='#0d1117';g.fillRect(0,0,LW,LH);
  W2();g.lineJoin='round';drawVenue();
  const las=items.filter(i=>D[i.t].la);
@@ -3505,7 +3555,8 @@ function render(){
  const drawPerson=(kind,m)=>{
   if(kind==='crowd'){const c=m,bounce=Math.max(0,Math.sin(ph/2+c.ph))*beat.kick;const ov=ovation(),up=ov||(c.hype+stats.score/100)>.9&&Math.sin(T*.5+c.ph)>-.3;
    const hold=c.role==='rail'&&!up;if(hold)bandTargets(c,c.s); // mains sur la lisse : pas de saut
-   person(c.x,c.y,c.z,{...c,jump:hold?0:bounce*(.12+c.hype*.12),knee:hold?bounce*.8:0,arms:up?'up':'down',pose:up?'':c.pose,kick:beat.kick,wave:ov?Math.sin(T*13+c.ph*3):Math.sin(ph+c.ph)})}
+   const o={...c,jump:hold?0:bounce*(.12+c.hype*.12),knee:hold?bounce*.8:0,arms:up?'up':'down',pose:up?'':c.pose,kick:beat.kick,wave:ov?Math.sin(T*13+c.ph*3):Math.sin(ph+c.ph)};
+   if(hold||!crowdDraw(c,o))person(c.x,c.y,c.z,o)}
   else if(kind==='crew'){const nod=m.phones?Math.max(0,Math.sin(beat.pos*Math.PI+m.ph))*.35:0;bandTargets(m,1);person(m.x,m.y,m.z,{...m,bang:nod,kick:beat.kick})}
   else{const a=insAct(m),bang=m.role==='sing'?0:Math.max(0,Math.sin(beat.pos*Math.PI+m.ph))*(m.role==='drum'?.6:1)*a,sg=m.role==='sing',idle=sg&&INS.on&&INS.idle;bandTargets(m,1);
    person(m.x,m.y,m.z,{...m,bang,knee:m.role==='drum'&&INS.on?INS.kick:beat.kick*a,wave:Math.sin(beat.pos*Math.PI*4)*(INS.on&&!sg?.2+.8*a:1),jump:sg&&!idle?beat.kick*.05:0,sing:sg&&!idle?(INS.on?INS.vox:.3+.7*Math.abs(Math.sin(T*5.3))):0,raise:!idle&&(sg||m.role==='dj')&&(INS.on&&sg?INS.vox>.7:beat.drop||beat.bar%4===3),arms:m.arms})}};
@@ -3513,7 +3564,8 @@ function render(){
  const ltAfter=new Map();{const last=new Map();for(const o of order)if(o.mode==='hang'&&!isMoving(o)){const l=ltOf(o);if(l)last.set(l,o)}for(const[l,o] of last)ltAfter.set(o,l)}
  if(showing)for(const b of items)if(plateApart(b)){dropShadow(b);drawBarrier(b,true)}
  for(const it of items)if(isJib(it)&&!isMoving(it))jibShade(it);
- for(const oi of order){if(oi._p){drawPerson(oi.kind,oi._p);continue}if(oi._arm){drawOne(oi);continue}if(isMoving(oi))continue;if(!plateApart(oi))dropShadow(oi);if(fadeT.has(oi)){g.globalAlpha=.35;drawItem(oi);g.globalAlpha=1}else drawOne(oi);if(halos.length&&(oi.t==='riser'||D[oi.t].m==='deck'))paintHalos(halos,oi.x,oi.y,fw(oi),fd(oi),oi.z+D[oi.t].h);{const l=ltAfter.get(oi);if(l)ltTrussLines(l,'front')}}
+ icBegin();
+ for(const oi of order){if(oi._p){drawPerson(oi.kind,oi._p);continue}if(oi._arm){drawOne(oi);continue}if(isMoving(oi))continue;if(!plateApart(oi))dropShadow(oi);if(fadeT.has(oi)){g.globalAlpha=.35;drawItem(oi);g.globalAlpha=1}else if(!icDraw(oi)&&!lvDraw(oi))drawOne(oi);if(halos.length&&(oi.t==='riser'||D[oi.t].m==='deck'))paintHalos(halos,oi.x,oi.y,fw(oi),fd(oi),oi.z+D[oi.t].h);{const l=ltAfter.get(oi);if(l)ltTrussLines(l,'front')}}
  drawHaze();
  if(showing){drawLights(LW,LH,lights,drawPerson,fadeT);
   if(scene==='strobe'&&strobeOn()){ID();g.fillStyle='rgba(230,238,255,.13)';g.fillRect(0,0,LW,LH);W2()}
