@@ -131,6 +131,18 @@ API de debug dans la page : `window.__sc = {buildExample, cam, P, put(t,x,y,r), 
 
 30. **Musiciens qui bougent** (v3.41.0, `bandPrep`/`bandStep`/`bandDecide`/`bandSort`, après `bandTargets`) : les postes (`m.st`) sont calculés au début du show et vérifiés tous les 15 cm (`bandOk` : surface du plateau à la même hauteur, aucun objet du calque `obj`, loin de la batterie, des claviers et du DJ) ; un poste qui contourne un pied de micro passe par un point `v`. La maison est `hx,hy`. L'ordre de dessin n'est **pas** recalculé en entier : `bandSort` replace seulement les musiciens dans `order` avec les mêmes règles que `computeOrder` (`bsMeta`, vidé par `computeOrder`). Un nouveau personnage qui se déplace doit passer par `bandSort`, sinon il passe devant ou derrière le matériel au mauvais moment. Loin de son micro, le chanteur le tient en main (`mic:null`). Poursuite : point visé `it._fp` qui rattrape l'artiste (`followAim`), le faisceau et la tache au sol le suivent ; `starOf` = touche F (`folSel`, geste `fo` de la conduite), puis solo, puis guitariste en solo (`_solo`), puis chanteur.
 
+31. **Lumière : effets en données** (v3.42.0, section `LUMIÈRE : EFFETS EN DONNÉES + MOTEUR`, avant `aimLights`). Un effet ne se code **jamais en dur** dans le rendu : c'est un objet de `LXCUES`, exécuté par le moteur. Base du futur pupitre (façon GrandMA) : l'éditeur lira et écrira ces objets.
+   - **Cue** : `{id, n nom, tags ['calm'|'mid'|'high'|'build'|'drop'], hold mesures, L:[couches]}`.
+   - **Couche** : `{g groupe, pos, dim, col, beam}`, toutes facultatives sauf `g`. Une couche plus loin dans `L` remplace les précédentes pour les projecteurs de son groupe (ex. `movers` puis `beams`).
+   - **Groupes** `LXG` : sélection par propriétés, `{n, light:[types], mode:'hang'|'floor', row:'front'|'back' (pont face/fond), laser:1}`. Projecteurs triés de gauche à droite, `u` = place dans le groupe (0..1).
+   - **pos** `{f figure de LXPOS, v vitesse, ofs 'alt' (pairs/impairs) ou nombre (phase répartie sur le groupe), sym:'mirror'}`. Une figure `(cx,cy,u,ph)=>[x,y(,z)]` donne une cible au sol ou en l'air.
+   - **dim** `{f de LXDIM (static, pulse, chase, alt, cascade, breathe, strobe, build), lo, hi, v, w, src:'kick'|'bass'|'mid'|'high'|'none'}`. Résultat : un multiplicateur de l'intensité, 0 = éteint.
+   - **col** `{f de LXCOL (pair, fixed, run, split, grad, flow), c:[couleurs], v, accent:'white'}`. Sans `c`, c'est la palette du moment `pal()`. Les mélanges passent par `lxMix` (6 crans), sinon `bGrad` crée un dégradé par image.
+   - **beam** `{zoom ouverture, breathe:1, prism:1}`. Le prisme crée des sources virtuelles `Object.create(appareil)` avec `_host` et `_hi`.
+   - **Séquenceur** `lsStep` : un choix par mesure selon `bandEn()` et `beat.p16`. Montée (`build`) en mesures 6-7, noir sur le dernier temps (`LXS.blk`), `drop` en 8, sans répéter les deux derniers. L'affectation projecteur → couche (`LXS.lay`) n'est refaite qu'au changement de cue ou de parc. Par image : aucune allocation (`LXO`), seulement des appels de fonctions.
+   - **Ne s'applique qu'en automatique** (`lsOn()` : show, `scene==='auto'`, hors plateau TV, sans ambilight). Un pad du pupitre garde la main.
+   - **Ajouter un effet** : une ligne de `LXCUES`. Une nouvelle brique : une entrée de `LXPOS`, `LXDIM` ou `LXCOL`, jamais un `if` dans `aimLights` ou `drawBeams`.
+
 ## 7. Où ajouter quoi
 
 - **Nouvel équipement** → skill `stagecraft-iso-art`.
