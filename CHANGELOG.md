@@ -2,6 +2,7 @@
 
 Une ligne par version publiée (la plus récente en haut). Format des commits : `vX.Y.Z : résumé`.
 
+- **v3.33.0** : show plus fluide (scène électro de 28 à 32 images/s en 1920×1080) : lyres gardées en image à des angles arrondis (environ 2°, partagées entre lyres identiques), lueurs triées par zones de l'écran (le coût ne grandit plus avec la taille de la salle)
 - **v3.32.0** : jeu plus fluide (show d'environ 20 à 30 images/s, montage à 60) : objets fixes et public gardés en image, lyres dessinées une seule fois par image, petites lyres à 8 facettes
 - **v3.31.1** : compteur d'images par seconde, à afficher depuis le menu (images/s, temps de calcul et pire image)
 - **v3.31.0** : pupitre au clavier pendant le show, dans l’ordre des boutons à l’écran : A Z E R T pour les effets (flammes, confettis, CO2, étincelles, fumée), les chiffres pour les boutons du pupitre de gauche à droite, sans trou (Live, ambiances, Blackout, Enreg., Conduite), 0 pour l’automatique ; Espace maintenu : flash blanc plein feu, + / − ou Alt + molette : vitesse des mouvements, Échap : fin du show ; touches inscrites sur les boutons ; conduite lumière : « Enreg. » note tes gestes calés sur le morceau, « Conduite » les rejoue (même en reprenant au milieu), repères jaunes sur la frise, une conduite par morceau ou vidéo YouTube

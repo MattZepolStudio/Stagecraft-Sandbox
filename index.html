@@ -265,7 +265,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.32.0';
+const VERSION='3.33.0';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -1621,11 +1621,18 @@ Object.assign(FIX,{spotmini:{...FIX.spot,k:.7},beammini:{...FIX.beam,k:.72},wash
  parslim:{aw:.145,top:.2,lens:.045,lr:.104,led0:.2,rings:[[.42,5,.2],[.78,10,.17]],st:[[-.035,.1,.1,1],[-.02,.122,.122,1],[.045,.122,.122,1]]},
  profile:{aw:.15,top:.38,lens:.35,lr:.088,st:[[-.2,.075,.075,.6],[-.18,.125,.125,.6],[0,.125,.125,.6],[.03,.085,.085,1],[.2,.08,.08,1],[.205,.1,.1,1],[.33,.1,.1,1],[.35,.108,.108,1]]},
  par64:{aw:.145,top:.26,lens:.17,lr:.104,lamp:1,col:'#8d98a3',st:[[-.21,.04,.04,1],[-.19,.07,.07,1],[-.1,.112,.112,1],[.14,.112,.112,1],[.145,.126,.126,1],[.17,.126,.126,1]]}});
-function drawFixture(it,cx,cy){const kind=D[it.t].light,M=FIX[it.t],pro=kind==='profile',par=kind==='par'||pro,hang=it.mode==='hang',m=hang?mountOf(it):null,sc=(m&&m.lt&&!par?.8:1)*(M.k||1),Z=[0,0,1],dir=hang?-1:1;
+// orientation de l'appareil (une fois par image) : angles exacts, optique exacte (origine du faisceau et de la lueur)
+function fixGeo(it,cx,cy){const kind=D[it.t].light,M=FIX[it.t],pro=kind==='profile',par=kind==='par'||pro,hang=it.mode==='hang',m=hang?mountOf(it):null,sc=(m&&m.lt&&!par?.8:1)*(M.k||1),dir=hang?-1:1;
  const z0=hang?m.z-MDROP-.026:it.z,pv=hang?M.top*sc:(pro?.3:par?.2:.42)*sc,zp=z0+dir*pv;
  let ps,tl;if(par&&!(pro&&showing)){const f=F[it.r];ps=Math.atan2(f[1],f[0]);tl=(pro?hang?-42:30:hang?-18:35)*Math.PI/180;if(pro){it._pan=ps;it._tilt=tl}}else{moverAim(it,cx,cy,zp,hang);ps=it._pan;tl=it._tilt}
+ const h=[Math.cos(ps),Math.sin(ps),0],d=[h[0]*Math.cos(tl),h[1]*Math.cos(tl),Math.sin(tl)],lw=mad([cx,cy,zp],d,(M.lens+.004)*sc);it._lensW=lw;it._lens=P(...lw);
+ return{kind,M,pro,par,hang,m,sc,dir,z0,pv,zp,ps,tl,lit:vdot(d)>.02}}
+// FXQ : pas des angles du dessin (cache des lyres, lvDraw) ; les faisceaux gardent les angles exacts
+let FXQ=0,FXG=null;
+function drawFixture(it,cx,cy){const G=FXG||fixGeo(it,cx,cy),{kind,M,par,hang,sc,dir,z0,pv,zp}=G,Z=[0,0,1];
+ let{ps,tl}=G;if(FXQ){ps=Math.round((((ps%TAU)+TAU)%TAU)/FXQ)*FXQ;tl=Math.round(tl/FXQ)*FXQ}
  const h=[Math.cos(ps),Math.sin(ps),0],a=[-h[1],h[0],0],d=[h[0]*Math.cos(tl),h[1]*Math.cos(tl),Math.sin(tl)],n=[-h[0]*Math.sin(tl),-h[1]*Math.sin(tl),Math.cos(tl)],o=[cx,cy,zp],aw=M.aw*sc;
- const lw=mad(o,d,(M.lens+.004)*sc);it._lensW=lw;it._lens=P(...lw);
+ const lw=mad(o,d,(M.lens+.004)*sc);
  const zb=par?.012:.15*sc,tk=par?.011:.02*sc,wd=par?.022:.045*sc,YK=par?'#4a545e':'#37424b',near=vdot(a)>0?1:-1; // zb : distance de la traverse de l'étrier au support
  const base=()=>{if(par)return;const f=F[it.r],F3=[f[0],f[1],0],A3=[-f[1],f[0],0],c=[cx,cy,z0+dir*.06*sc];
   const body=()=>{solidBox(c,A3,F3,Z,.17*sc,.14*sc,.055*sc,'#2b323a');if(MASK)return;const fs=vdot(F3)>0?1:-1,q=(u,v)=>P(...mad(c,F3,fs*.14*sc,A3,u*sc,Z,v*sc));
@@ -1640,7 +1647,7 @@ function drawFixture(it,cx,cy){const kind=D[it.t].light,M=FIX[it.t],pro=kind==='
   if(!par){const w=M.st[2][1]*sc,fl=mad(o,a,near*(w+.001));for(let i=0;i<3;i++){const t=(-.11+i*.028)*sc;line(P(...mad(fl,d,t,n,-.05*sc)),P(...mad(fl,d,t,n,.05*sc)),'#12161a',.7)}}
   if(vdot(d)>.02)drawLens(it,kind,lw,a,n,M.lr*sc)};
  if(hang){arm(-near);head();arm(near);cross();base();drawMount(it)}else{base();cross();arm(-near);head();arm(near)}
- if(!MASK&&!THUMB&&vdot(d)>.02)lensGlow(it,kind)}
+ if(!MASK&&!THUMB&&!FXQ&&vdot(d)>.02)lensGlow(it,kind)}
 const LAMP={profile:'#ffdf9e',spot:'#ffb74d',beam:'#4fc3f7',wash:'#d05cf0',par:'#ffc88c'};
 function drawLens(it,kind,c,a,n,r){const lc=showing?(it._col||'#ffffff'):LAMP[kind],C=P(...c),px=r*45,disc=(q,f,st,lw)=>poly(lampRing(c,a,n,r*q),f,st,lw),dot=(u,v,q,f,st,lw)=>poly(lampRing(mad(c,a,u*r,n,v*r),a,n,q*r,12),f,st,lw);
  const rad=(q,c0,c1,c2)=>{const gr=g.createRadialGradient(C[0],C[1],0,C[0],C[1],px*q);gr.addColorStop(0,c0);gr.addColorStop(.5,c1);gr.addColorStop(1,c2);return gr};
@@ -2670,7 +2677,7 @@ function tuneLight(dt){if(!showing){slowT=0;return}slowT=dt>.036?slowT+dt:Math.m
 let shadeCv=null,LB=null,ordBox=null,lightCv=null,confCv=null;
 function lightBegin(){if(!order)computeOrder();
  if(!ordBox||ordBox.o!==order){const pe=(q,r,h)=>[q.x-r,q.y-r,q.z,q.x+r,q.y+r,q.z+h],at=new Map();
-  ordBox={o:order,at,l:order.map((o,j)=>{at.set(o._p||o,j);return o._p?{e:pe(o._p,.14,o._p.role==='drum'?1.1:1.75),b:sbb(pe(o._p,.35,2.2))}:{e:lightExt(o),b:sbb(ext(o))}})}}
+  ordBox={o:order,at,l:order.map((o,j)=>{at.set(o._p||o,j);return o._p?{e:pe(o._p,.14,o._p.role==='drum'?1.1:1.75),b:sbb(pe(o._p,.35,2.2))}:{e:lightExt(o),b:sbb(ext(o))}})};ordGrid(ordBox)}
  const n=order.length;LB={n,q:[0,1,2].map(()=>Array.from({length:n+1},()=>null)),m:[0,1,2].map(()=>new Uint8Array(n))}}
 // taille réelle (et non la case entière) : sinon un faisceau qui frôle un objet mince serait cru « dedans » et brillerait à travers
 const LSZ={followspot:[.7,.9],mirrorball:[.5,.5],mirrorballxl:[.78,.78],ledtube:[.12,.12],ledtubemini:[.12,.12],profile:[.4,.5],sweepbar:[.94,.2],matrix:[.92,.14],uvbar:[.9,.2],spot:[.5,.45],beam:[.45,.4],wash:[.5,.45],par:[.4,.4],hoist:[.4,.4],truss:[1,1],security:[.5,.4],shoulder:[.7,.7],bcam:[.7,.7],jib:[1.7,2.6],jibxl:[1.7,2.6],gtrstand:[.45,.35],bassstand:[.45,.35],sparkular:[.4,.4],drums:[1.7,1.5]};
@@ -2681,7 +2688,15 @@ const behind=(a,b)=>(SX>0?a[3]<=b[0]+1e-6:a[0]>=b[3]-1e-6)||(SY>0?a[4]<=b[1]+1e-
 // own : l'appareil qui éclaire, ownFront s'il nous tourne le dos ; src : point de départ d'un cône.
 // Si un objet DEVANT a été dessiné avant un objet DERRIÈRE (ex. bord de scène / rideau), sa silhouette est découpée à part (clip).
 const BOXY=new Set(['deck','deck1','deck22','lowdeck','riser','imag','ledwall','sub','sub18','subhorn','flight','generator','amprack','distro','foh','mon','vidreg','djbooth','gtramp','bassamp']);
-function lightSlot(a,bb,own,ownFront,src){const l=ordBox.l,fr=[];let last=-1;for(let j=0;j<l.length;j++){const{e,b}=l[j];if(b[0]-4>=bb[2]||b[2]+4<=bb[0]||b[1]-4>=bb[3]||b[3]+4<=bb[1])continue;
+// index par zones de l'écran : une lueur ne consulte que les objets et les gens dont le rectangle touche le sien,
+// au lieu de toute la salle (le coût grandissait comme projecteurs × objets × public)
+const OGC=96;
+function ordGrid(O){const G=new Map(),c=v=>Math.floor(v/OGC);O.l.forEach(({b},j)=>{for(let x=c(b[0]-4);x<=c(b[2]+4);x++)for(let y=c(b[1]-4);y<=c(b[3]+4);y++){const k=x*8192+y;let a=G.get(k);if(!a)G.set(k,a=[]);a.push(j)}});O.g=G;O.s=new Uint32Array(O.l.length);O.st=0}
+function ordNear(bb){const O=ordBox;if(O.qb===bb)return O.qo; // lightSlot puis lightPut demandent le même rectangle
+ const G=O.g,S=O.s,st=++O.st,out=[],c=v=>Math.floor(v/OGC);if(st>4e9){S.fill(0);O.st=1}
+ for(let x=c(bb[0]);x<=c(bb[2]);x++)for(let y=c(bb[1]);y<=c(bb[3]);y++){const a=G.get(x*8192+y);if(a)for(const j of a)if(S[j]!==O.st){S[j]=O.st;out.push(j)}}
+ out.sort((p,q)=>p-q);O.qb=bb;O.qo=out;return out} // ordre de dessin conservé
+function lightSlot(a,bb,own,ownFront,src){const l=ordBox.l,fr=[];let last=-1;for(const j of ordNear(bb)){const{e,b}=l[j];if(b[0]-4>=bb[2]||b[2]+4<=bb[0]||b[1]-4>=bb[3]||b[3]+4<=bb[1])continue;
   const o=order[j];let f,nu=false;if(own&&o===own)f=ownFront;else{const ab=behind(a,e),ba=behind(e,a);nu=ab&&ba;f=ab&&(!ba||(src&&e[2]>a[5]&&behind(src,e)&&!behind(e,src))); // le bord d'un cône venu de derrière ne déborde pas sur un objet suspendu
     if(!f&&src&&o.t==='imag'&&Math.abs((src[0]-o.x-fw(o)/2)*F[o.r][0]+(src[1]-o.y-fd(o)/2)*F[o.r][1])<.8)f=true} // projecteur accroché à côté d'un écran : son cône ne bave pas sur l'image
   if(f)fr.push(j);else if(!nu)last=j}
@@ -2689,7 +2704,7 @@ function lightSlot(a,bb,own,ownFront,src){const l=ordBox.l,fr=[];let last=-1;for
 function boxHull(j){const q=ordBox.l[j];if(q.h)return q.h;const e=D[order[j].t]?.m==='deck'&&order[j].t!=='platform'?ext(order[j]):q.e,pt=[];for(const X of [e[0],e[3]])for(const Y of [e[1],e[4]])for(const Z of [e[2],e[5]])pt.push(P(X,Y,Z));return q.h=hull2(pt)}
 function clipped(clip,bb,fn){if(!clip.length)return fn;return()=>{g.save();for(const j of clip){g.beginPath();g.rect(bb[0]-60,bb[1]-60,bb[2]-bb[0]+120,bb[3]-bb[1]+120);boxHull(j).forEach((c,n)=>n?g.lineTo(c[0],c[1]):g.moveTo(c[0],c[1]));g.closePath();g.clip('evenodd')}fn();g.restore()}}
 const offView=b=>b[2]*cam.z+cam.x<0||b[0]*cam.z+cam.x>VW||b[3]*cam.z+cam.y<0||b[1]*cam.z+cam.y>VH;
-function lightPut(k,slot,bb,fn){if(offView(bb))return;const l=ordBox.l,m=LB.m[k];for(let j=slot;j<l.length;j++){const b=l[j].b;if(b[0]-4<bb[2]&&b[2]+4>bb[0]&&b[1]-4<bb[3]&&b[3]+4>bb[1])m[j]=1}
+function lightPut(k,slot,bb,fn){if(offView(bb))return;const l=ordBox.l,m=LB.m[k];for(const j of ordNear(bb)){if(j<slot)continue;const b=l[j].b;if(b[0]-4<bb[2]&&b[2]+4>bb[0]&&b[1]-4<bb[3]&&b[3]+4>bb[1])m[j]=1}
  if(fn&&!offView(bb))(LB.q[k][slot]||(LB.q[k][slot]=[])).push(fn)}
 function emit(k,a,bb,fn,own,ownFront){const q=lightSlot(a,bb,own,ownFront);lightPut(k,q.slot,bb,clipped(q.clip,bb,fn))}
 // silhouettes des objets fixes, gardées en mémoire ; les personnages et les têtes mobiles sont redessinés
@@ -3508,14 +3523,34 @@ function icDraw(it){if(!icOn||icKey!==icLast||!icOk(it.t))return false; // vue q
   const x=c.getContext('2d'),old=g;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,w,h);x.setTransform(a,0,0,a,M.e-x0,M.f-y0);x.lineJoin='round';x.lineCap='butt';x.globalAlpha=1;
   g=x;try{drawItem(it)}finally{g=old}e={k:ik,c,x:x0,y:y0};icMem.set(it,e)}
  if(e.c){g.setTransform(1,0,0,1,0,0);g.drawImage(e.c,e.x,e.y);g.setTransform(M)}return true}
-let icOn=true,lvF=0;const lvMem=new WeakMap();
+let icOn=true,fxOn=true,lvF=0;const lvMem=new WeakMap();
 // objet animé (lyre, caméra) : dessiné une fois par image dans sa petite image, recopiée à l'écran puis réutilisée
 // comme masque par la couche de lumière (lightFlush), au lieu d'être redessiné une seconde fois
+// Lyres : l'appareil dessiné à des angles arrondis à 1,5° est gardé en image, partagée par les appareils identiques
+// (même modèle, même accroche, même couleur) ; seule la lueur de l'optique reste dessinée à chaque image.
+const FXS=new Map(),TAU=2*Math.PI;let fxBuilt=0;
+function fxDraw(it,e){const M=icM,a=M.a;if(M.b||M.c||Math.abs(M.d-a)>1e-6)return false;
+ const cx=it.x+fw(it)/2,cy=it.y+fd(it)/2,G=fixGeo(it,cx,cy),m=G.m,[sx,sy]=P(cx,cy,G.z0),Dx=a*sx+M.e,Dy=a*sy+M.f,ix=Math.floor(Dx),iy=Math.floor(Dy),fx=0,fy=0;
+ // pas des angles : la tête ne bouge jamais de plus d'un demi-pixel à l'écran (environ 3° en vue large, moins de près)
+ const st=Math.min(.07,Math.max(.012,.5/(a*G.sc*12))),qp=Math.round((((G.ps%TAU)+TAU)%TAU)/st),qt=Math.round(G.tl/st);
+ const key=[it.t,it.r,m?(m.lt?'L':'T')+m.u+m.v+m.g+(m.z-G.z0).toFixed(3):'',qp,qt,showing?(it._col||'#ffffff'):'-',camA,a.toFixed(4)].join('|');
+ let s=FXS.get(key);
+ if(s){FXS.delete(key);FXS.set(key,s)} // le plus récent en dernier
+ else{if(fxBuilt>=48)return false;fxBuilt++;
+  const b=sbb(ext(it)),ox=Math.ceil(a*(sx-b[0]+24))+1,oy=Math.ceil(a*(sy-b[1]+24))+1,w=ox+Math.ceil(a*(b[2]+24-sx))+1,h=oy+Math.ceil(a*(b[3]+16-sy))+1;
+  if(!(w>=1&&h>=1)||w*h>4e6)return false;
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),old=g;x.setTransform(a,0,0,a,ox+fx-a*sx,oy+fy-a*sy);x.lineJoin='round';x.lineCap='butt';
+  g=x;FXQ=st;FXG=G;try{drawFixture(it,cx,cy)}finally{g=old;FXQ=0;FXG=null}
+  s={c,ox,oy};FXS.set(key,s);if(FXS.size>900)FXS.delete(FXS.keys().next().value)}
+ Object.assign(e,{c:s.c,x:ix-s.ox,y:iy-s.oy,w:s.c.width,h:s.c.height,on:true});
+ g.setTransform(1,0,0,1,0,0);g.drawImage(s.c,e.x,e.y);g.setTransform(M);
+ if(!THUMB&&G.lit)lensGlow(it,G.kind);return true}
 function lvDraw(it){if(!icOn||!LIVE.has(it.t)||isJib(it)||isPlat(it))return false;const M=icM,a=M.a,b=sbb(ext(it)),x0=Math.floor(a*(b[0]-24)+M.e),y0=Math.floor(a*(b[1]-24)+M.f),x1=Math.ceil(a*(b[2]+24)+M.e),y1=Math.ceil(a*(b[3]+16)+M.f);
  let e=lvMem.get(it);if(!e){e={c:null};lvMem.set(it,e)}e.f=lvF;e.on=false;
  if(x1<=0||y1<=0||x0>=cv.width||y0>=cv.height)return true;
+ if(D[it.t].light&&FIX[it.t]&&fxOn&&fxDraw(it,e))return true;
  const w=x1-x0,h=y1-y0;if(!(w>=1&&h>=1)||w*h>4e6){e.f=-1;return false}
- if(!e.c)e.c=document.createElement('canvas');const c=e.c;if(c.width<w||c.height<h){c.width=Math.max(c.width,w);c.height=Math.max(c.height,h)}
+ if(!e.own)e.own=document.createElement('canvas');const c=e.c=e.own;if(c.width<w||c.height<h){c.width=Math.max(c.width,w);c.height=Math.max(c.height,h)}
  const x=c.getContext('2d'),old=g;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,w,h);x.setTransform(a,0,0,a,M.e-x0,M.f-y0);x.lineJoin='round';x.lineCap='butt';x.globalAlpha=1;
  g=x;try{drawItem(it)}finally{g=old}Object.assign(e,{x:x0,y:y0,w,h,on:true});
  g.setTransform(1,0,0,1,0,0);g.drawImage(c,0,0,w,h,x0,y0,w,h);g.setTransform(M);return true}
@@ -3539,7 +3574,7 @@ function crowdDraw(c,o){if(!icOn||!crOn)return false;const M=g.getTransform(),a=
   g=x;try{person(c.x,c.y,c.z,{...o,jump:0})}finally{g=old}
   e={c:cv2,ox,oy};m.set(key,e)}
  const jd=Math.round((o.jump||0)*ZH*a);g.setTransform(1,0,0,1,0,0);g.drawImage(e.c,ix-e.ox,iy-e.oy-jd);g.setTransform(M);return true}
-function render(){crBuilt=0;
+function render(){crBuilt=0;fxBuilt=0;
  g=mg;const LW=cv.width,LH=cv.height;g.imageSmoothingEnabled=true;ID();g.globalAlpha=1;g.globalCompositeOperation='source-over';g.fillStyle='#0d1117';g.fillRect(0,0,LW,LH);
  W2();g.lineJoin='round';drawVenue();
  const las=items.filter(i=>D[i.t].la);

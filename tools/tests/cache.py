@@ -1,7 +1,8 @@
 """Cache de dessin (objets fixes, lyres réutilisées comme masques, public) : l'image doit rester la même.
 
 1. Pour les 4 scènes prêtes, en montage et en show : une image dessinée sans cache, puis avec cache.
-   Objets seuls (public dessiné à l'ancienne des deux côtés) : quasiment aucun pixel différent.
+   Objets seuls (public et lyres dessinés à l'ancienne des deux côtés) : quasiment aucun pixel différent.
+   Lyres en image (fxDraw) : angles arrondis à environ 2°, on tolère un peu plus.
    Public en cache : ses bras bougent par petits crans, on tolère un peu plus.
 2. Chaque objet mis en cache (icOk) doit avoir un dessin qui ne change pas avec le temps.
    Un nouvel objet animé doit être ajouté à ICANIM dans index.html, sinon il resterait figé.
@@ -19,8 +20,8 @@ threading.Thread(target=sv.serve_forever, daemon=True).start()
 PAGE = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read().replace('window.__sc=', 'window.__ev=c=>eval(c);window.__sc=', 1)
 
 # image sans cache puis avec (plusieurs passes : le cache ne se remplit que par paquets, vue immobile)
-SAME = r"""(crowd)=>{const grab=()=>mg.getImageData(0,0,cv.width,cv.height).data;crOn=crowd;
- icOn=false;render();const A=grab();icOn=true;for(let i=0;i<16;i++)render();const B=grab();crOn=true;
+SAME = r"""([crowd,fx])=>{const grab=()=>mg.getImageData(0,0,cv.width,cv.height).data;crOn=crowd;fxOn=fx;
+ icOn=false;render();const A=grab();icOn=true;for(let i=0;i<16;i++)render();const B=grab();crOn=true;fxOn=true;
  let n=0;for(let i=0;i<A.length;i+=4){const d=Math.max(Math.abs(A[i]-B[i]),Math.abs(A[i+1]-B[i+1]),Math.abs(A[i+2]-B[i+2]));if(d>40)n++}return n}"""
 # dessin de chaque objet en cache à plusieurs instants : il ne doit pas changer
 ANIM = r"""async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -52,12 +53,13 @@ with sync_playwright() as p:
             print(f'  {len(put)} modèles posés en plus pour le test' + (f', impossibles à poser : {" ".join(no)}' if no else ''))
         for mode in ['montage', 'show']:
             if mode == 'show': pg.click('#show'); pg.wait_for_timeout(2500)
-            n = ev(SAME, False); ok(n <= 150, f'{pr} {mode} : objets en cache, {n} pixels nettement différents (150 max)')
-            n = ev(SAME, True); ok(n <= 1500, f'{pr} {mode} : avec le public en cache, {n} pixels nettement différents (1 500 max)')
+            n = ev(SAME, [False, False]); ok(n <= 150, f'{pr} {mode} : objets en cache, {n} pixels nettement différents (150 max)')
+            n = ev(SAME, [False, True]); ok(n <= 900, f'{pr} {mode} : lyres en image (angles arrondis), {n} pixels nettement différents (900 max)')
+            n = ev(SAME, [True, False]); ok(n <= 1500, f'{pr} {mode} : avec le public en cache, {n} pixels nettement différents (1 500 max)')
             a = ev(ANIM); ok(not a, f'{pr} {mode} : objets en cache qui s’animent ' + (' '.join(a) if a else 'aucun'))
         if pr == 'rock':  # rotation sans rebuild : l'objet change, le cache doit le voir
             ev('(()=>{const it=items.find(i=>icOk(i.t)&&D[i.t].rot&&i.t!=="barrier");it.r=(it.r+1)%4;return 0})()')
-            n = ev(SAME, False); ok(n <= 150, f'rock : objet tourné sans rebuild, {n} pixels différents')
+            n = ev(SAME, [False, False]); ok(n <= 150, f'rock : objet tourné sans rebuild, {n} pixels différents')
         cx.close()
     ok(not er, 'erreurs de page : ' + (' | '.join(er[:3]) if er else 'aucune'))
     b.close()
