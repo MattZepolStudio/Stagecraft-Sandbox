@@ -2,6 +2,7 @@
 
 Une ligne par version publiée (la plus récente en haut). Format des commits : `vX.Y.Z : résumé`.
 
+- **v3.34.0** : show encore plus fluide (rock de 31 à 35 images/s, TV de 47 à 56, électro de 35 à 37 en 1920×1080) : salle (sol, murs) gardée en image, ponts estompés et PAR en cache, mur LED peint d'un seul geste
 - **v3.33.0** : show plus fluide (scène électro de 28 à 32 images/s en 1920×1080) : lyres gardées en image à des angles arrondis (environ 2°, partagées entre lyres identiques), lueurs triées par zones de l'écran (le coût ne grandit plus avec la taille de la salle)
 - **v3.32.0** : jeu plus fluide (show d'environ 20 à 30 images/s, montage à 60) : objets fixes et public gardés en image, lyres dessinées une seule fois par image, petites lyres à 8 facettes
 - **v3.31.1** : compteur d'images par seconde, à afficher depuis le menu (images/s, temps de calcul et pire image)
