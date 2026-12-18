@@ -2,6 +2,7 @@
 
 Une ligne par version publiée (la plus récente en haut). Format des commits : `vX.Y.Z : résumé`.
 
+- **v3.30.0** : nouveaux modèles : escalier sans rampe (famille « Escalier ») ; petit praticable 1×1 et grand plateau 2×2 d'une seule pièce (famille « Praticable »)
 - **v3.29.3** : en ajoutant un lien YouTube, la fenêtre de partage de l’onglet s’ouvre d’elle-même : un clic sur « Partager » et les lumières, les effets et l’Ambilight suivent la vidéo, sans taper le rythme ; si on refuse, la vidéo joue quand même ; le panneau « Ma musique » se pose au-dessus du pupitre, quelle que soit sa hauteur
 - **v3.29.2** : retour à la pleine netteté partout, bouton « Qualité » retiré ; le jeu se développe désormais pour l'ordinateur seulement
 - **v3.29.1** : sur ordinateur, l’Ambilight marche aussi avec la capture d’onglet : l’image partagée colore les projecteurs, en lisant soit seulement le lecteur YouTube du jeu (« Fenêtre PiP du jeu »), soit tout l’onglet (« Onglet YouTube complet », pour YouTube en plein écran) ; le jeu vise désormais l’ordinateur : bouton de capture toujours présent, panneau « Ma musique » sur deux colonnes avec la synchro live dépliée, de grands vu-mètres et les pastilles de couleur, sans défilement
