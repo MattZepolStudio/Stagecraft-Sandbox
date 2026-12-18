@@ -2,6 +2,7 @@
 
 Une ligne par version publiée (la plus récente en haut). Format des commits : `vX.Y.Z : résumé`.
 
+- **v3.36.0** : grand public bien plus léger : 160 looks de spectateurs qui partagent leurs images (2 000 images au lieu de 16 000 pour 2 000 spectateurs, prêtes en quelques secondes) ; sur une grande grille d'essai avec 2 000 spectateurs, de 16 à 30 images/s. Premier pas vers les scènes de festival
 - **v3.35.1** : régies (FOH, retours, console lumière, régie vidéo) et pendrillons gardés en image et rafraîchis 12 fois par seconde, caméras (pied, travelling, épaule) et girafe refaites 20 fois par seconde, premier rang du public (mains sur la barrière) en cache lui aussi, plateforme surélevée en image, silhouettes des personnes reprises de l'image de l'écran : scène TV de 55 à 84 images/s, rock de 37 à 44
 - **v3.35.0** : grand public bien plus fluide (750 spectateurs : de 21 à 29 images/s en 1920×1080) : poses du public rangées sur de grandes planches partagées, réserve de poses agrandie, calque de lumière réduit qui réutilise les images de l'écran ; mesure `fluidite.py --gros`
 - **v3.34.0** : show encore plus fluide (rock de 31 à 35 images/s, TV de 47 à 56, électro de 35 à 37 en 1920×1080) : salle (sol, murs) gardée en image, ponts estompés et PAR en cache, mur LED peint d'un seul geste

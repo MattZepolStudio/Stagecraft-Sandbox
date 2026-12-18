@@ -265,7 +265,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.35.1';
+const VERSION='3.36.0';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -1892,10 +1892,12 @@ function person(x,y,z,o){
 }
 function hex3(c){if(c[0]==='#')return c;const m=c.match(/\d+/g);return'#'+m.slice(0,3).map(v=>(+v).toString(16).padStart(2,'0')).join('')}
 const SKINS=['#f1c9a5','#d9a27b','#a86b45','#6e4429','#f6d7b8','#c68a5e'],HAIRS=['#2b1d12','#5a3a1a','#141414','#c89b48','#8a2f1c','#d9d9d9','#e3c36b','#3b2a20'],SHIRTS=['#d8283a','#2c6cb0','#24262c','#e8e8e8','#3a8a46','#7b3fa0','#ff8a2a','#3a4458','#c9a227','#1f8a8a'],PANTS=['#262f45','#1c1f26','#3a4f72','#5b5f66','#2e2a26'],HATS=['#8a1c24','#1d3d6b','#2b2b2b','#c9a227'];
-let crowd=[],band=[],crew=[];
+let crowd=[],band=[],crew=[];const LOOKS=[];
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 function buildShowPeople(){
- const fan=(x,y)=>({x,y,z:0,fx:0,fy:-1,shirt:rnd(SHIRTS),pants:rnd(PANTS),skin:rnd(SKINS),hair:rnd(HAIRS),hs:rnd(HAIRSTYLES),hat:rnd(HATS),print:Math.random()<.4?rnd(['#f2f2f2','#ffcf3f','#111','#ff5a4f']):null,sneak:Math.random()<.5,beard:Math.random()<.15,ph:Math.random()*6.28,hype:Math.random(),pose:rnd(['','','fist','clap']),s:.92+Math.random()*.12});
+ // 160 looks tirés une fois : les spectateurs qui se ressemblent partagent leurs images (crowdDraw, crSh)
+ if(!LOOKS.length)for(let i=0;i<160;i++)LOOKS.push({look:i,shirt:rnd(SHIRTS),pants:rnd(PANTS),skin:rnd(SKINS),hair:rnd(HAIRS),hs:rnd(HAIRSTYLES),hat:rnd(HATS),print:Math.random()<.4?rnd(['#f2f2f2','#ffcf3f','#111','#ff5a4f']):null,sneak:Math.random()<.5,beard:Math.random()<.15,s:.92+Math.random()*.12});
+ const fan=(x,y)=>({...rnd(LOOKS),x,y,z:0,fx:0,fy:-1,ph:Math.random()*6.28,hype:Math.random(),pose:rnd(['','','fist','clap'])});
  crowd=[];band=[];crew=[];const dens=.25+.85*stats.score/100;
  const rbc=RB(),sides=ENV().crowd==='sides';
  // le public arrive par le fond de la salle : il ne passe pas les barrières (une zone fermée reste vide)
@@ -3604,8 +3606,8 @@ function lvMask(o,x){const e=lvMem.get(o);if(!e||e.f!==lvF)return false;if(!e.on
 // regrouper ses dessins (16 ms par image avec 750 spectateurs). Une image neuve vit seule pendant une image, puis elle est
 // rangée sur une grande planche partagée AU DÉBUT de l'image suivante (crAtlas), avant tout dessin : écrire dans une planche
 // déjà utilisée dans l'image en cours la faisait recopier en entier.
-let crBuilt=0,crN=0,crMem=new WeakMap(),crOn=true;const CRP=2048,crPages=[],crPend=[];
-function crReset(){crN=0;crMem=new WeakMap();crPend.length=0;for(const p of crPages){p.x.clearRect(0,0,CRP,CRP);p.sx=p.sy=p.sh=0}}
+let crBuilt=0,crN=0,crMem=new WeakMap(),crSh=new Map(),crOn=true;const CRP=2048,crPages=[],crPend=[];
+function crReset(){crN=0;crMem=new WeakMap();crSh.clear();crPend.length=0;for(const p of crPages){p.x.clearRect(0,0,CRP,CRP);p.sx=p.sy=p.sh=0}}
 function crAtlas(){if(!crPend.length)return;
  for(const e of crPend){if(!e.c)continue;const w=e.c.width,h=e.c.height;if(w>256||h>512)continue;let p=null;
   for(const q of crPages){if(q.sx+w>CRP){q.sx=0;q.sy+=q.sh+1;q.sh=0}if(q.sy+h<=CRP){p=q;break}}
@@ -3618,10 +3620,11 @@ function crowdDraw(c,o){if(!icOn||!crOn)return false;const L=g.getTransform();if
  const up=o.arms==='up',ps=o.pose||'';let k;
  if(c.role==='rail'&&!up){o.knee=Math.round((o.knee||0)*5)/5;k='r'+o.knee} // premier rang, mains sur la lisse : seuls les genoux bougent (5 crans)
  else if(up){o.wave=Math.round((o.wave||0)*2)/2;k='u'+o.wave}else if(ps==='fist'){o.kick=Math.round((o.kick||0)*3)/3;k='f'+o.kick}else if(ps==='clap'){o.kick=(o.kick||0)>.5?1:0;k='c'+o.kick}else{o.wave=Math.round(o.wave||0);k='d'+o.wave}
- const[sx,sy]=P(c.x,c.y,c.z),Dx=a*sx+M.e,Dy=a*sy+M.f,ix=Math.floor(Dx),iy=Math.floor(Dy),qx=Math.round((Dx-ix)*4)/4,qy=Math.round((Dy-iy)*4)/4;
- const key=k+'|'+camA+'|'+a.toFixed(4)+'|'+qx+','+qy;let m=crMem.get(c);if(!m){m=new Map();crMem.set(c,m)}
+  // sh : image partagée par look (au pixel près) ; premier rang (mains sur la lisse) : images propres, au quart de pixel
+ const sh=!c.role&&c.look!=null,[sx,sy]=P(c.x,c.y,c.z),Dx=a*sx+M.e,Dy=a*sy+M.f,ix=sh?Math.round(Dx):Math.floor(Dx),iy=sh?Math.round(Dy):Math.floor(Dy),qx=sh?0:Math.round((Dx-ix)*4)/4,qy=sh?0:Math.round((Dy-iy)*4)/4;
+ const key=k+'|'+camA+'|'+a.toFixed(4)+'|'+qx+','+qy+(sh?'|'+c.look+'|'+c.fx+','+c.fy+'|'+ps:'');let m=sh?crSh:crMem.get(c);if(!m){m=new Map();crMem.set(c,m)}
  let e=m.get(key);
- if(!e){if(crBuilt>=40)return false;crBuilt++;if(m.size>24){crN-=m.size;m.clear()}if(++crN>16000){crReset();crN=1;m=new Map();crMem.set(c,m)} // caméra qui bouge : les autres attendent l'image suivante, dessinés à l'ancienne
+ if(!e){if(crBuilt>=40)return false;crBuilt++;if(!sh&&m.size>24){crN-=m.size;m.clear()}if(++crN>16000){crReset();crN=1;m=sh?crSh:new Map();if(!sh)crMem.set(c,m)} // caméra qui bouge : les autres attendent l'image suivante, dessinés à l'ancienne
   const k2=(c.s||1)*a,ox=Math.ceil(15*k2)+1,oy=Math.ceil(70*k2)+1,w=ox+Math.ceil(15*k2)+1,h=oy+Math.ceil(7*k2)+1,cv2=document.createElement('canvas');cv2.width=w;cv2.height=h;
   const x=cv2.getContext('2d'),old=g;x.setTransform(a,0,0,a,ox+qx-a*sx,oy+qy-a*sy);x.lineJoin='round';
   g=x;try{person(c.x,c.y,c.z,{...o,jump:0})}finally{g=old}
