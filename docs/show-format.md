@@ -162,7 +162,17 @@ Dans un groupe, les projecteurs sont rangés de gauche à droite. `u` = place da
 - Fin : un cue `calm` qui ralentit, puis `black` sur le dernier temps.
 - `follow` sur le soliste pendant un solo, puis retour à `sing`.
 
-## 6. Vérification
+## 6. Importer dans le jeu
+
+**Faire écrire le show par une IA** : charge le morceau, puis clique **Copier pour une IA** dans le cadre Show lumière. Le jeu copie une consigne avec la durée, le tempo, le premier temps et les drops détectés, suivie de cette spécification. Colle-la dans l'IA et enregistre sa réponse dans un fichier `.json`.
+
+1. Charge d'abord le morceau dans **Ma musique** (bouton note de musique). Sans morceau, le show suit la musique du jeu.
+2. Dans le cadre **Show lumière**, clique **Importer un show** et choisis le fichier `.json`.
+3. Le show est rangé avec ce morceau et se joue tout seul au lancement du show. Le bouton **Conduite** du pupitre l'arrête ou le relance.
+
+**Exporter la conduite** télécharge en `show.json` ce qui est noté pour le morceau : un show importé ou tes gestes enregistrés avec **Enreg.**. Tu peux le retoucher, le donner à une IA, puis le réimporter.
+
+## 7. Vérification
 
 Le jeu refuse un show qui contient une erreur et explique laquelle :
 - format ;
