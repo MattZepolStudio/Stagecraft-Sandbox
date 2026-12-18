@@ -267,7 +267,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.38.0';
+const VERSION='3.39.0';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -276,7 +276,7 @@ const ENVS={
  arena:{n:'Salle de concert',kw:BASE_KW,floor:['#3a3f47','#373c44'],back:['#2c3037','#2a2e35'],aud:['#333842','#31363f'],wall:['#1a202b','#212836'],style:'arena',lab:['BACKSTAGE','PUBLIC']},
  club:{n:'Café-concert',kw:14,floor:['#2b211a','#2d221b'],back:['#241b15','#261c16'],aud:['#2b211a','#2d221b'],wall:['#3a241d','#31201a'],style:'club',room:{x0:3,y0:7,x1:17,y1:21},pal:['#ffb74d','#ff8a3d'],lab:['','PUBLIC']},
  electro:{n:'Arène électro',kw:BASE_KW,floor:['#121622','#141926'],back:['#0f131d','#10141f'],aud:['#121622','#131825'],wall:['#0b0f1b','#0e1322'],style:'electro',lab:['BACKSTAGE','FOSSE']},
- fest:{n:'Festival plein air',kw:BASE_KW,gw:36,gh:44,floor:['#1d2a1b','#1f2d1d'],back:['#2b2c29','#2d2e2b'],aud:['#222e1e','#243120'],wall:['#16241a','#1b2b1f'],style:'fest',out:1,day:{floor:['#5d8c43','#608f46'],back:['#8d8a7b','#918e7f'],aud:['#6a8c49','#6d904c']},lab:['BACKSTAGE','PUBLIC'],labY:30,crowd:{dens:1.8,back:.3,side:.3,vis:1}},
+ fest:{n:'Festival plein air',kw:BASE_KW,gw:36,gh:44,floor:['#1d2a1b','#1f2d1d'],back:['#2b2c29','#2d2e2b'],aud:['#222e1e','#243120'],wall:['#16241a','#1b2b1f'],style:'fest',out:1,day:{floor:['#5d8c43','#608f46'],back:['#8d8a7b','#918e7f'],aud:['#6a8c49','#6d904c']},lab:['BACKSTAGE','PUBLIC'],labY:30,crowd:{dens:1.8,vis:1}},
  tv:{n:'Studio TV',kw:BASE_KW,floor:['#2a2f3a','#2b303b'],back:['#252a34','#262b35'],aud:['#2a2f3a','#2b303b'],wall:['#242a35','#29303c'],style:'tv',crowd:'sides',pal:['#fff1dc','#e8eefc'],lab:['BACKSTAGE','PLATEAU']}};
 let envId='arena',envBudget=START,envKw=BASE_KW,freeMode=false,dayMode=false; // freeMode : bac à sable, argent illimité (kW, charge et sécurité comptent toujours)
 const ENV=()=>ENVS[envId]||ENVS.arena,RB=()=>ENV().room||{x0:0,y0:0,x1:GW,y1:GH};
@@ -1957,16 +1957,33 @@ function buildShowPeople(){
  // dans les angles morts et derrière un objet haut du public (régie sur plateforme…) : moins de monde à dessiner
  const CF=typeof ENV().crowd==='object'?ENV().crowd:null,sd=items.filter(i=>D[i.t].stage);
  const SX0=sd.length?Math.min(...sd.map(i=>i.x)):GW/2-5,SX1=sd.length?Math.max(...sd.map(i=>i.x+fw(i))):GW/2+5,SCX=(SX0+SX1)/2,SHW=(SX1-SX0)/2,SFY=sd.length?Math.max(...sd.map(i=>i.y+fd(i))):AUD_Y;
- const hiB=(x,y)=>{const o=at('obj',x,y)||at('deck',x,y);return o&&o.t!=='barrier'&&!D[o.t].stage&&(o.z||0)+D[o.t].h>=1.2&&y>=SFY};
- const seeF=(px,py)=>{const ex=Math.max(SX0,Math.min(SX1,px)),dy=py-SFY;let v=Math.abs(px-ex)>dy*1.73?.25:1;
+ const hiB=(x,y)=>{const o=at('obj',x,y)||at('deck',x,y);return o&&o.t!=='barrier'&&o.t!=='tower'&&!D[o.t].stage&&(o.z||0)+D[o.t].h>=1.2&&y>=SFY+3};
+ const seeF=(px,py)=>{const ex=Math.max(SX0,Math.min(SX1,px)),dy=py-SFY;let v=1;
   const L=Math.hypot(px-ex,dy),n=Math.ceil(L*2);for(let k=2;k<n;k++){const t=k/n,qx=Math.floor(px+(ex-px)*t),qy=Math.floor(py+(SFY-py)*t);if((qx!==Math.floor(px)||qy!==Math.floor(py))&&L*(1-t)>.5&&L*t<7&&hiB(qx,qy)){v=Math.min(v,.2);break}}return v};
- const cfK=(x,y)=>{if(!CF)return 1;const dz=y-y0c,dx=Math.abs(x+.5-SCX)-SHW;return(CF.dens||1)*(CF.vis?seeF(x+.5,y+.5):1)*(dz>=8?Math.max(CF.back,1-(dz-8)*.045):1)*(dx>0?Math.max(CF.side,1-dx*.08):1)};
+ // carte de densité (plein air) : éventail face à la scène, ombre de vue derrière la régie, fond qui s'effiloche, un peu de bruit pour casser les bords
+ const ss=(a,b,v)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t)},pw=(t,L)=>{if(t<=L[0][0])return L[0][1];for(let i=1;i<L.length;i++)if(t<=L[i][0]){const[a,b]=L[i-1],[c,d]=L[i];return b+(d-b)*(t-a)/(c-a)}return L[L.length-1][1]};
+ const regi=items.filter(o=>(['foh','mon','lightdesk','vidreg','followspot'].includes(o.t)||isPlat(o))&&o.y>=SFY+2);let SHD=null;
+ if(regi.length){const x0=Math.min(...regi.map(o=>o.x)),x1=Math.max(...regi.map(o=>o.x+fw(o))),y0=Math.min(...regi.map(o=>o.y)),y1=Math.max(...regi.map(o=>o.y+fd(o))),ox=(x0+x1)/2,oy=(y0+y1)/2,L=Math.hypot(ox-SCX,oy-SFY)||1,dx=(ox-SCX)/L,dy=(oy-SFY)/L;
+  SHD={ox,oy,dx,dy,hd:Math.abs(dx)*(x1-x0)/2+Math.abs(dy)*(y1-y0)/2,hw:Math.abs(dy)*(x1-x0)/2+Math.abs(dx)*(y1-y0)/2}}
+ const shadeK=(px,py)=>{if(!SHD)return 1;const rx=px-SHD.ox,ry=py-SHD.oy,u=rx*SHD.dx+ry*SHD.dy-SHD.hd,v=Math.abs(rx*SHD.dy-ry*SHD.dx);if(u<=-.5)return 1;
+  const hw=SHD.hw+Math.max(0,u)*.16,lo=.15+Math.max(0,Math.min(.3,(u-8)*.04));return 1-ss(hw+1.6,hw,v)*ss(-.5,1,u)*(1-lo)};
+ // éventail : part des bords extérieurs de la scène (tours avant comprises) ; au-delà d'environ 45° de la façade, angle mort presque vide
+ const ft=items.filter(o=>o.t==='tower'&&Math.abs(o.y+.5-SFY)<3),EX0=Math.min(SX0,...ft.map(o=>o.x)),EX1=Math.max(SX1,...ft.map(o=>o.x+fw(o)));
+ const cfK=(x,y)=>{if(!CF)return 1;const px=x+.5,py=y+.5,dy=Math.max(.5,py-SFY),off=Math.max(0,EX0-px,px-EX1),nz=.82+.36*fN(px*.35,py*.35,7);
+  const cone=1-.9*ss(.45,1,off/(dy+.5)),back=pw(py-y0c,[[0,1],[5,1],[8,.6],[13,.28],[20,.1]]),obs=CF.vis?seeF(px,py):1;
+  return(CF.dens||1)*Math.min(1,cone*back*nz)*Math.min(shadeK(px,py),obs<1?obs:1)};
+ // passe-câbles : une fine allée libre au milieu du capot
+ const okPos=(px,py)=>{const x=Math.floor(px),y=Math.floor(py);if(x<rbc.x0||x>=rbc.x1||y<y0c||y>=rbc.y1||!open.has(x+','+y)||at('obj',x,y)||at('deck',x,y))return false;const c=at('cov',x,y);if(!c)return true;
+  return(at('cov',x,y-1)||at('cov',x,y+1))?Math.abs(px-x-.5)>.3:Math.abs(py-y-.5)>.3};
  const desks=items.filter(o=>['foh','mon','lightdesk','vidreg'].includes(o.t)&&o.y+fd(o)>y0c).map(o=>[o.x+fw(o)/2,o.y+fd(o)/2]);
  // enclos de régie : même ouvert d'un côté, personne entre ses barrières et les pupitres
  for(const b of items)if(b.t==='barrier'){const f=F[b.r];let m=0;for(const[a,c] of desks){const u=(b.x+.5-a)*f[0]+(b.y+.5-c)*f[1],v=Math.abs((a-b.x-.5)*f[1]-(c-b.y-.5)*f[0]);if(u>0&&u<5&&v<5)m=Math.max(m,Math.ceil(u)+1)}
   for(let k=1;k<=m;k++){const x=b.x-f[0]*k,y=b.y-f[1]*k;if(at('obj',x,y)?.t==='barrier')break;open.delete(x+','+y)}}
- for(let y=y0c;y<rbc.y1;y++)for(let x=rbc.x0;x<rbc.x1;x++){if(at('obj',x,y)||at('deck',x,y)||!open.has(x+','+y))continue;if(sides&&x>=5&&x<=14)continue;const dd=(sides?dens*.55:dens)*cfK(x,y);let n=Math.floor(dd)+(Math.random()<dd%1?1:0);if(y<AUD_Y+3&&Math.random()<.6)n++;
-  for(let i=0;i<n;i++)crowd.push(fan(x+.15+Math.random()*.7,y+.15+Math.random()*.7))}
+ for(let y=y0c;y<rbc.y1;y++)for(let x=rbc.x0;x<rbc.x1;x++){if(at('obj',x,y)||at('deck',x,y)||!open.has(x+','+y))continue;if(sides&&x>=5&&x<=14)continue;const dd=(sides?dens*.55:dens)*cfK(x,y);
+  // zone clairsemée en plein air : petits groupes de 2 à 4 plutôt que des points isolés réguliers
+  if(CF&&dd<.55){if(Math.random()<dd/3){const m=2+Math.floor(Math.random()*3),cx=x+.2+Math.random()*.6,cy=y+.2+Math.random()*.6;const gp=[];for(let i=0;i<m*3&&gp.length<m;i++){const a=Math.random()*6.283,r=.25+Math.random()*.4,px=cx+Math.cos(a)*r,py=cy+Math.sin(a)*r;if(okPos(px,py)&&gp.every(([qx,qy])=>Math.hypot(px-qx,py-qy)>.38)){gp.push([px,py]);crowd.push(fan(px,py))}}}continue}
+  let n=Math.floor(dd)+(Math.random()<dd%1?1:0);if(y<AUD_Y+3&&Math.random()<.6)n++;
+  for(let i=0;i<n;i++)for(let t=0;t<4;t++){const px=x+.15+Math.random()*.7,py=y+.15+Math.random()*.7;if(!CF||okPos(px,py)){crowd.push(fan(px,py));break}}}
  // premier rang : debout sur le plancher des crash barrières, contre la grille, tourné vers la scène
  // seulement si la barrière protège la scène : pas autour d'une régie ni d'une zone fermée, et jamais dos à la scène
  const stg=stageCenter(),back=new Set(),q=[];for(let x=rbc.x0;x<rbc.x1;x++)for(let y=rbc.y0;y<y0c;y++)if(at('deck',x,y)&&!isPlat(at('deck',x,y))||y===rbc.y0)q.push([x,y]);
@@ -3603,7 +3620,7 @@ function festFence(rb,yw,xw){const p=festPal(),tube=cCss(p.tube),dk=cCss(p.tubeD
    for(const[a,b] of [[at3(u0,FZ),at3(u1,FZ)],[at3(u0,1.98),at3(u1,1.98)],[at3(u0,BZ),at3(u0,1.98)],[at3(u1,BZ),at3(u1,1.98)]]){line(a,b,dk,2.4);line(a,b,tube,1.3)}}
   for(let i=1;i<n;i++){const u=i*3.5;for(const z of [.5,1.7]){const a=at3(u-.08,z),b=at3(u+.08,z);line(a,b,dk,4.4);line(a,b,tube,2.6)}}};
  side([rb.x0,yw],[rb.x1,yw],rb.x1-rb.x0,null,[xw,yw]);side([xw,rb.y0],[xw,rb.y1],rb.y1-rb.y0,[xw,yw],null);
- const ey=Math.round(rb.y0+(rb.y1-rb.y0)*.7);for(const d of [.2,1.4]){line(P(xw,ey+d,0),P(xw,ey+d,2.3),dk,2.4);line(P(xw,ey+d,0),P(xw,ey+d,2.3),tube,1.3)}poly([P(xw,ey,2.3),P(xw,ey+1.6,2.3),P(xw,ey+1.6,2.9),P(xw,ey,2.9)],showing?'#2bd46a':'#239a52','#0b0d10',.8)}
+}
 function festMarks(E,rb){if(!showing){g.setLineDash([6,5]);line(P(rb.x0,AUD_Y,0),P(rb.x1,AUD_Y,0),'rgba(255,207,63,.3)',1.3);line(P(rb.x0,BACK_Y,0),P(rb.x1,BACK_Y,0),'rgba(143,208,255,.22)',1.3);g.setLineDash([])}
  const o=P(0,0,0),ex=P(1,0,0),ey2=P(0,1,0);g.save();g.transform((ex[0]-o[0])/20,(ex[1]-o[1])/20,(ey2[0]-o[0])/20,(ey2[1]-o[1])/20,o[0],o[1]);g.fillStyle='rgba(255,255,255,.07)';
  g.font='700 22px "Pixelify Sans",sans-serif';g.fillText(E.lab[0],8*20,2.1*20);g.font='700 44px "Pixelify Sans",sans-serif';g.textAlign='center';g.fillText(E.lab[1],(rb.x0+rb.x1)/2*20,(E.labY||19)*20);g.textAlign='start';g.restore()}

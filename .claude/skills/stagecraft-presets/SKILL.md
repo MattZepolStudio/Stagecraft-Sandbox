@@ -13,7 +13,7 @@ club:{n:'Café-concert',kw:14,floor:[c1,c2],back:[..],aud:[..],wall:[cy,cx],styl
 - `style` pilote `drawVenue` (`arena` béton, `club` parquet + briques, `electro` sol sombre brillant + liserés, `tv` studio + marquages, `fest` herbe, arbres et clôture de chantier : `festEdge`).
 - `out:1` : plein air, avec bouton jour / nuit ; `day:{floor,back,aud}` : couleurs du sol de jour.
 - `gw`, `gh` : taille du terrain (20×24 par défaut, festival 36×44). `labY` : ligne du mot PUBLIC au sol.
-- `crowd:{dens,back,side,vis}` (plein air) : foule `dens` fois plus serrée devant la scène, qui descend jusqu'à `back` au fond et `side` sur les côtés ; `vis` vide les angles morts et l'arrière des objets hauts du public. Moins de monde à dessiner, même impression de foule.
+- `crowd:{dens,vis}` (plein air) : foule `dens` fois plus serrée devant la scène ; la carte `cfK` (`buildShowPeople`) fait l'éventail depuis les bords de la scène et ses tours avant, l'angle mort au-delà de 45°, l'ombre derrière la régie et le fond en petits groupes ; `vis` vide aussi l'arrière des objets hauts du public. Moins de monde à dessiner, même impression de foule.
 - `room` limite la pose (`canPlace` → « Hors de la salle »), le public, la couverture sonore et le cadrage (`fit`).
 - `pal` remplace la palette automatique du show ; `envId==='tv'` active l'éclairage « studio » (lyres calées sur les musiciens) et les caméras live par défaut.
 - L'environnement est sauvegardé (`snap().env`). « Partir de zéro » repasse en `arena`.
