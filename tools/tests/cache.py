@@ -39,7 +39,7 @@ def ok(c, msg):
 with sync_playwright() as p:
     b = p.chromium.launch()
     seen = set(); er = []
-    for pr in ['rock', 'club', 'electro', 'tv']:
+    for pr in ['rock', 'club', 'electro', 'tv', 'fest']:
         cx = b.new_context(viewport={'width': 1280, 'height': 720}); pg = cx.new_page()
         pg.on('pageerror', lambda e: er.append(str(e)))
         pg.route('**/', lambda r: r.fulfill(body=PAGE, content_type='text/html; charset=utf-8'))

@@ -62,7 +62,7 @@ async def main():
             bad += [f'{name} : {e}' for e in errs]; await ctx.close()
         # 3. tous les objets de toutes les scènes : viser retrouve l'objet, déplacer ne perd rien
         pg = await b.new_page(viewport={'width': 1400, 'height': 800}); errs = []; watch(pg, errs)
-        for pr in ('rock', 'club', 'electro', 'tv'):
+        for pr in ('rock', 'club', 'electro', 'tv', 'fest'):
             await open_game(pg, pr)
             r = await pg.evaluate("""()=>{const out={n:0,moved:0,lost:[],home:[]};const ids=__sc.items.map(i=>i.id),cam=__sc.cam;
              for(const id of ids){const it=__sc.items.find(i=>i.id===id);out.n++;const n0=__sc.items.length,k0=__sc.cables.length,s0=JSON.stringify(__sc.items),b0=__sc.stats.budget;

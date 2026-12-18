@@ -18,7 +18,7 @@ python3 -m http.server 8000        # puis http://localhost:8000
 pip install playwright && playwright install chromium
 python3 tools/tests/smoke.py       # 0 erreur attendue (bureau / portrait / paysage + show)
 python3 tools/tests/angles.py      # 4 angles de caméra + show, 0 erreur
-python3 tools/tests/presets.py     # 4 presets : aucune pièce refusée, aucune alerte, budget > 0
+python3 tools/tests/presets.py     # 5 presets : aucune pièce refusée, aucune alerte, budget > 0
 python3 tools/tests/deplacer.py    # sélection + déplacement : souris, doigt, 4 angles, toutes les scènes
 python3 tools/tests/familles.py    # sous-menus des familles : bureau, portrait, paysage
 python3 tools/tests/sons.py        # volume des effets sous la musique + boutons de déclenchement
@@ -40,7 +40,7 @@ API de debug dans la page : `window.__sc = {buildExample, cam, P, put(t,x,y,r), 
 
 | Section | Contenu clé |
 |---|---|
-| VERSION / CONSTANTES | `VERSION`, `TW=64,TH=32,ZH=30` (px), `TZ=6` (hauteur des ponts, m), `GW=20,GH=24`, `AUD_Y=12` (début public), `BACK_Y=3`, `START`, `BASE_KW`, **`ENVS` + `setEnv()`** (environnement de salle) |
+| VERSION / CONSTANTES | `VERSION`, `TW=64,TH=32,ZH=30` (px), `TZ=6` (hauteur des ponts, m), `GW,GH` (taille du terrain, **variable** : 20×24, ou `gw`/`gh` de la salle, posée par `gridSet()` dans `setEnv`), `AUD_Y=12` (début public), `BACK_Y=3`, `START`, `BASE_KW`, **`ENVS` + `setEnv()`** (environnement de salle) |
 | CATALOGUE | `CATS` (catégories), `D` (≈ 55 objets : `n,c,w,d,h,cost,kw,kg,cap,sup,m,rot,paint,light,la,desc`) |
 | OUTILS MATH / DESSIN | caméra 4 angles (`camA`, `rotW`, `setView` → `SX,SY`), `P(x,y,z)`, `poly`, `line`, `sh`, `rgba`, `box`, `FP`/`fquad`/`fcirc` (faces `L R N W T`) |
 | OCCUPATION & RÈGLES | `layerOf`, `rebuild`, **`canPlace`** (modes de pose), `addItem`, `recomputeZ` |
@@ -68,7 +68,7 @@ API de debug dans la page : `window.__sc = {buildExample, cam, P, put(t,x,y,r), 
 - **Calques** (`layerOf`) : `deck, riser, cov (passe-câbles), obj, air (ponts), hoist, hang, drape`. Une case peut contenir un objet par calque.
 - **Modes de pose** (`D.m`) : `deck`, `riser`, `ground` (sol uniquement), `surface` (sol ou dessus de praticable, via `surfH`), `truss`, `hoist`, `hang` (sous un pont), `both` (accroché si possible, sinon posé).
 - Accroche : sous un **pont alu** (`air`, hauteur `TZ`) ou sous un **pont bas sur pieds** (`lowtruss`, hauteur `lt.z+LT_HB-LT_DROP`). **Interdit au-dessus d'une tour.** Hauteur d'un objet accroché : `z = support − d.h` → ses crochets sont à `z + d.h`.
-- **Environnement** (`ENVS`, `envId`, `envBudget`, `envKw`) : sol, murs, `room` (limites de salle pour la pose, le public, la couverture), palette, public (`crowd:'sides'`). Sauvegardé dans `snap()`.
+- **Environnement** (`ENVS`, `envId`, `envBudget`, `envKw`) : sol, murs, `room` (limites de salle pour la pose, le public, la couverture), palette, public (`crowd:'sides'`). Sauvegardé dans `snap()`. Taille du terrain `gw`/`gh` (festival : 36×44) : `GW`, `GH`, `CX0`, `CY0` changent avec la salle ; tout code qui change `envId` sans `setEnv` doit appeler `gridSet()`. Ne jamais écrire 20 ou 24 en dur. Plein air (`style:'fest'`, `festEdge` : arbres et clôture à la place des murs) ; `crowd:{dens,back,side,vis}` : densité devant la scène, puis moins de monde au fond, sur les côtés, dans les angles morts et derrière un objet haut du public (`cfK` dans `buildShowPeople`).
 - **Familles** (`FAMS`, champ `fam` dans `D`) : plusieurs modèles d'un même matériel = une seule carte avec sous-menu (`openPop`). Teste les propriétés (`D[t].fly` grappe suspendue, `bass` renfort de basses en dB, `fam`) et jamais `t==='linearray'` ou `t==='sub'`, sinon les autres modèles sont oubliés.
 - **Escaliers** : teste `D[t].stair` (famille `stairs` : `stairs` avec rampe, `stairsopen` sans), et `D[t].rail` pour la main courante ; jamais `t==='stairs'`. **Praticables de scène** : teste `D[t].stage` (famille `deck` : `deck` 2×1, `deck1` 1×1, `deck22` 2×2 d'une pièce `one`), jamais `t==='deck'`.
 - **Projecteurs** : teste `D[t].light` (spot, beam, wash, par, bar, strobe), jamais `t==='spot'`. Le modèle règle `pw` (intensité), `sp` (ouverture), `lights` (poids dans la note), `lm` (affiché) ; formes dans `FIX` (échelle `k`), `BARK` (barres), `STRK` (strobes, blinder).

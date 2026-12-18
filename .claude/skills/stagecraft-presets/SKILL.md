@@ -10,7 +10,9 @@ description: Créer ou modifier une scène prête (preset) et son environnement 
 club:{n:'Café-concert',kw:14,floor:[c1,c2],back:[..],aud:[..],wall:[cy,cx],style:'club',
       room:{x0:3,y0:7,x1:17,y1:21}, pal:['#ffb74d','#ff8a3d'], crowd:'sides'?, lab:['BACKSTAGE','PUBLIC']}
 ```
-- `style` pilote `drawVenue` (`arena` béton, `club` parquet + briques, `electro` sol sombre brillant + liserés, `tv` studio + marquages).
+- `style` pilote `drawVenue` (`arena` béton, `club` parquet + briques, `electro` sol sombre brillant + liserés, `tv` studio + marquages, `fest` herbe, arbres et clôture de chantier : `festEdge`).
+- `gw`, `gh` : taille du terrain (20×24 par défaut, festival 36×44). `labY` : ligne du mot PUBLIC au sol.
+- `crowd:{dens,back,side,vis}` (plein air) : foule `dens` fois plus serrée devant la scène, qui descend jusqu'à `back` au fond et `side` sur les côtés ; `vis` vide les angles morts et l'arrière des objets hauts du public. Moins de monde à dessiner, même impression de foule.
 - `room` limite la pose (`canPlace` → « Hors de la salle »), le public, la couverture sonore et le cadrage (`fit`).
 - `pal` remplace la palette automatique du show ; `envId==='tv'` active l'éclairage « studio » (lyres calées sur les musiciens) et les caméras live par défaut.
 - L'environnement est sauvegardé (`snap().env`). « Partir de zéro » repasse en `arena`.

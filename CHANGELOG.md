@@ -2,6 +2,7 @@
 
 Une ligne par version publiée (la plus récente en haut). Format des commits : `vX.Y.Z : résumé`.
 
+- **v3.37.0** : nouvelle scène prête « Grande scène de festival » : salle plein air de 36 × 44 m (herbe, arbres, clôture de chantier, sortie de secours), scène de 18 m sous trois ponts, line arrays arena, écrans géants de chaque côté, régie au milieu du public ; foule serrée dans l'axe de la scène, plus clairsemée au fond, sur les côtés, dans les angles morts et derrière la régie (environ 1 100 spectateurs, 29 images/s en 1920×1080)
 - **v3.36.0** : grand public bien plus léger : 160 looks de spectateurs qui partagent leurs images (2 000 images au lieu de 16 000 pour 2 000 spectateurs, prêtes en quelques secondes) ; sur une grande grille d'essai avec 2 000 spectateurs, de 16 à 30 images/s. Premier pas vers les scènes de festival
 - **v3.35.1** : régies (FOH, retours, console lumière, régie vidéo) et pendrillons gardés en image et rafraîchis 12 fois par seconde, caméras (pied, travelling, épaule) et girafe refaites 20 fois par seconde, premier rang du public (mains sur la barrière) en cache lui aussi, plateforme surélevée en image, silhouettes des personnes reprises de l'image de l'écran : scène TV de 55 à 84 images/s, rock de 37 à 44
 - **v3.35.0** : grand public bien plus fluide (750 spectateurs : de 21 à 29 images/s en 1920×1080) : poses du public rangées sur de grandes planches partagées, réserve de poses agrandie, calque de lumière réduit qui réutilise les images de l'écran ; mesure `fluidite.py --gros`
