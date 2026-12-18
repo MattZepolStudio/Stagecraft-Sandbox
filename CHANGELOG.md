@@ -2,6 +2,7 @@
 
 Une ligne par version publiée (la plus récente en haut). Format des commits : `vX.Y.Z : résumé`.
 
+- **v3.31.1** : compteur d'images par seconde, à afficher depuis le menu (images/s, temps de calcul et pire image)
 - **v3.31.0** : pupitre au clavier pendant le show, dans l’ordre des boutons à l’écran : A Z E R T pour les effets (flammes, confettis, CO2, étincelles, fumée), les chiffres pour les boutons du pupitre de gauche à droite, sans trou (Live, ambiances, Blackout, Enreg., Conduite), 0 pour l’automatique ; Espace maintenu : flash blanc plein feu, + / − ou Alt + molette : vitesse des mouvements, Échap : fin du show ; touches inscrites sur les boutons ; conduite lumière : « Enreg. » note tes gestes calés sur le morceau, « Conduite » les rejoue (même en reprenant au milieu), repères jaunes sur la frise, une conduite par morceau ou vidéo YouTube
 - **v3.30.0** : nouveaux modèles : escalier sans rampe (famille « Escalier ») ; petit praticable 1×1 et grand plateau 2×2 d'une seule pièce (famille « Praticable »)
 - **v3.29.3** : en ajoutant un lien YouTube, la fenêtre de partage de l’onglet s’ouvre d’elle-même : un clic sur « Partager » et les lumières, les effets et l’Ambilight suivent la vidéo, sans taper le rythme ; si on refuse, la vidéo joue quand même ; le panneau « Ma musique » se pose au-dessus du pupitre, quelle que soit sa hauteur

@@ -177,6 +177,7 @@ body.showing #cats,body.showing #bar,body.showing #dock,body.showing #info{displ
 #selBar .sr svg{width:20px;height:20px}#selBar #sbMove{background:linear-gradient(#ffe16a,#ffb020);border-color:#fff3b0;color:#1b1200;min-width:72px}#selBar #sbDel{border-color:#c0505e;background:#4a2430}
 @media (max-width:760px),(max-height:550px){body.hassel #info{display:none!important}}
 body.showing #placeBar,body.showing #selBar{display:none!important}
+#fpsBox{position:fixed;right:14px;top:74px;z-index:14;display:none;padding:4px 9px;background:rgba(15,21,29,.86);border:1px solid #33465c;border-radius:7px;font:600 12px/1.25 Inter,system-ui,sans-serif;color:#cfd8e3;pointer-events:none;font-variant-numeric:tabular-nums;text-align:right}#fpsBox b{font-size:16px}#fpsBox.on{display:block}#fpsBox i{font-style:normal;color:#8597ab}
 #toast{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:15;padding:8px 14px;background:#17212d;border:2px solid var(--warn);border-radius:8px;font-size:13.5px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:calc(100% - 24px);text-align:center}
 #toast.on{opacity:1}
 #showHud{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:6;display:none;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px 14px;padding:8px 12px;width:max-content;max-width:calc(100vw - 16px)}
@@ -233,10 +234,11 @@ body.showing #showHud{display:flex}
   <div id="presetGrid"></div>
   <div class="btns"><button class="btn" id="pBack">Retour</button></div>
 </div></div>
+<div id="fpsBox"></div>
 <div class="modal" id="mMenu"><div class="card panel">
   <h2>Menu</h2>
   <p class="small">Version <b class="ver"></b> · La partie est aussi sauvegardée automatiquement dans ce navigateur.</p>
-  <div class="btns"><button class="btn pri" id="mInstall" style="display:none">Installer l'application</button><button class="btn" id="mFs">Plein écran</button><button class="btn" id="mSave">Sauvegarder</button><button class="btn" id="mLoad">Charger</button><button class="btn" id="mEx">Scènes prêtes</button><button class="btn" id="mFree"></button><button class="btn" id="mMus">Ma musique</button><button class="btn red" id="mReset">Réinitialiser</button><button class="btn pri" id="mClose">Fermer</button></div>
+  <div class="btns"><button class="btn pri" id="mInstall" style="display:none">Installer l'application</button><button class="btn" id="mFs">Plein écran</button><button class="btn" id="mSave">Sauvegarder</button><button class="btn" id="mLoad">Charger</button><button class="btn" id="mEx">Scènes prêtes</button><button class="btn" id="mFree"></button><button class="btn" id="mMus">Ma musique</button><button class="btn" id="mFps"></button><button class="btn red" id="mReset">Réinitialiser</button><button class="btn pri" id="mClose">Fermer</button></div>
 </div></div>
 <div class="modal" id="mMusic"><div class="card panel">
   <h2>Ma musique</h2><p id="muHelp">Choisis un morceau ou une vidéo MP4 de ton ordinateur (ou glisse-le sur la page) : les lumières et les effets suivront son rythme pendant le show. Le fichier reste sur ton appareil. Tu peux aussi coller un lien YouTube.</p>
@@ -263,7 +265,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.31.0';
+const VERSION='3.31.1';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -3571,9 +3573,14 @@ function editOverlays(){
  }
 }
 let last=performance.now();
-function frame(now){const dt=Math.min(.05,(now-last)/1000);tuneLight((now-last)/1000);last=now;T+=dt;lsT+=dt*lsSpeed;cueStep();
+// compteur d'images par seconde : moyenne sur une demi-seconde, et la pire image (saccade) sur la même période
+let fpsOn=false,fpsN=0,fpsT=0,fpsW=0,fpsCost=0;try{fpsOn=localStorage.getItem('stagecraft-fps')==='1'}catch(e){}
+function fpsTick(dt,cost){if(!fpsOn)return;fpsN++;fpsT+=dt;fpsW=Math.max(fpsW,dt);fpsCost+=cost;if(fpsT<.5)return;const f=fpsN/fpsT,el=$('fpsBox'),c=f>=50?'#5ad17a':f>=30?'#ffcf3f':'#ff5a4f';
+ el.innerHTML=`<b style="color:${c}">${Math.round(f)}</b> i/s<br><i>calcul ${(fpsCost/fpsN).toFixed(1).replace('.',',')} ms · pire ${Math.round(fpsW*1000)} ms</i>`;fpsN=0;fpsT=0;fpsW=0;fpsCost=0}
+function updFps(){$('mFps').textContent='Images/s : '+(fpsOn?'affichées':'masquées');$('fpsBox').classList.toggle('on',fpsOn)}
+function frame(now){const t0=fpsOn?performance.now():0,dt=Math.min(.05,(now-last)/1000);if(fpsOn)fpsTick((now-last)/1000,0);tuneLight((now-last)/1000);last=now;T+=dt;lsT+=dt*lsSpeed;cueStep();
  if(showing){updateBeat();hazeLevel=Math.min(1,hazeLevel+dt*.15*stats.haze);}
- ambStep();updSpec(dt);updDb(dt);spawnHaze(dt);updFX(dt);edgePan(dt);updHover();render();drawSpec();updPlaceBar();updSelBar();if($('mMusic').classList.contains('open')){if(song)drawSong();for(const k of ['kick','bass','vox','gtr','cymb']){const v=INS.on||LV.ok?INS[k]:0,e=$('vu'+k);e.style.setProperty('--v',Math.round(v*100)+'%');e.parentNode.classList.toggle('solo',INS.solo===(k==='kick'||k==='cymb'?'drum':k))}if(Math.floor(T*2)!==Math.floor((T-dt)*2))liveUI();for(const id of ['muSw','muSwT']){const w=$(id).children;for(let z=0;z<3;z++)w[z].style.background=AMB.ok&&AMB.pref?AMB.c[z]:'#1c2030'}}document.body.classList.toggle('clap',ovation());requestAnimationFrame(frame)}
+ ambStep();updSpec(dt);updDb(dt);spawnHaze(dt);updFX(dt);edgePan(dt);updHover();render();drawSpec();updPlaceBar();updSelBar();if($('mMusic').classList.contains('open')){if(song)drawSong();for(const k of ['kick','bass','vox','gtr','cymb']){const v=INS.on||LV.ok?INS[k]:0,e=$('vu'+k);e.style.setProperty('--v',Math.round(v*100)+'%');e.parentNode.classList.toggle('solo',INS.solo===(k==='kick'||k==='cymb'?'drum':k))}if(Math.floor(T*2)!==Math.floor((T-dt)*2))liveUI();for(const id of ['muSw','muSwT']){const w=$(id).children;for(let z=0;z<3;z++)w[z].style.background=AMB.ok&&AMB.pref?AMB.c[z]:'#1c2030'}}document.body.classList.toggle('clap',ovation());if(fpsOn)fpsCost+=performance.now()-t0;requestAnimationFrame(frame)}
 
 // ================= UI =================
 function thumb(t){const ca=camA;camA=0;setView();try{return thumb0(t)}finally{camA=ca;setView()}}
@@ -3642,6 +3649,7 @@ function loadPreset(id,show){let u=null;if(presetFrom==='menu'){pushUndo();u=und
 $('pBack').onclick=()=>{close('mPresets');open(presetFrom==='menu'?'mMenu':'mWelcome')};
 $('wEx').onclick=()=>openPresets('welcome');const startEmpty=f=>{freeMode=f;setEnv('arena');items=[];cables=[];changed();fit();close('mWelcome');toast(f?'Bac à sable : argent illimité. Commence par des praticables (Structure & Scène)':'Commence par des praticables (Structure & Scène)')};
 $('wNew').onclick=()=>startEmpty(false);$('wFree').onclick=()=>startEmpty(true);
+$('mFps').onclick=()=>{fpsOn=!fpsOn;fpsN=fpsT=fpsW=fpsCost=0;try{localStorage.setItem('stagecraft-fps',fpsOn?'1':'0')}catch(e){}updFps();if(fpsOn)$('fpsBox').innerHTML='<i>mesure…</i>'};
 $('mFree').onclick=()=>{freeMode=!freeMode;changed();toast(freeMode?'Bac à sable : argent illimité':stats.budget<0?'Budget limité : tu dépasses de '+fmt(-stats.budget)+' €':'Budget limité : il te reste '+fmt(stats.budget)+' €')};
 $('wCont').onclick=()=>{close('mWelcome')};
 $('bMute').onclick=()=>{muted=!muted;$('muteWave').style.opacity=muted?.2:1;ytMute();if(master&&AC){master.gain.setTargetAtTime(muted?0:.35+.4*stats.cov,AC.currentTime,.05);sfxBus.gain.setTargetAtTime(muted?0:sfxGain(),AC.currentTime,.05)}};
@@ -3796,7 +3804,7 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){
 }}catch(e){}
 
 // ================= DÉMARRAGE =================
-resize();rebuild();renderCats();renderItems();
+resize();updFps();rebuild();renderCats();renderItems();
 let saved=null;try{saved=localStorage.getItem('stagecraft-auto')}catch(e){}
 if(saved&&JSON.parse(saved).items?.length){restore(saved);$('wCont').style.display='';}else changed(false);
 fit();open('mWelcome');

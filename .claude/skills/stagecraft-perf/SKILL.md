@@ -14,6 +14,9 @@ python3 tools/tests/fluidite.py --compare ancien.html   # ancienne version (git 
 - Mesure le **show** (c'est lui qui rame), après 3 à 6 s : le public et la fumée se mettent en place.
 - Écart de moins de 5 % : du bruit. Refais la mesure avant de conclure.
 
+## Dans le jeu
+Menu ☰ « Images/s » : compteur en haut à droite (`fpsTick`, `#fpsBox`, mémorisé dans `stagecraft-fps`). Il donne les images/s sur une demi-seconde, le temps de calcul moyen d'une image (JS seul, sans la peinture du navigateur) et la pire image de la période (saccades). C'est la mesure qui compte sur la vraie machine du propriétaire.
+
 ## Trouver ce qui coûte
 - **Profil CPU global** (Chrome DevTools Protocol, `Profiler.start`, intervalle de 200 µs) et regarder le temps **propre** : `fill`, `stroke`, `drawImage` = peinture des pixels ; `(program)` = navigateur.
 - **Piège** : chronométrer une fonction (`performance.now()` autour) trompe. Le canevas peint en différé, donc le temps de peinture tombe au hasard dans la fonction qui le déclenche : la même fonction a mesuré 10 ms puis 42 ms par image. Pour isoler un coût, **retire la pièce** dans une copie et mesure l'image entière.
