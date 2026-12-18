@@ -267,7 +267,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.40.0';
+const VERSION='3.41.0';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -619,7 +619,8 @@ function tightExt(it){if(it.t==='barrier'){const C=barCorner(it);if(C){const k=.
   const f=F[it.r],x=it.x+.5-f[0]*.08,y=it.y+.5-f[1]*.08,u=it.r%2?.05:.49,v=it.r%2?.49:.05;return[x-u,y-v,it.z,x+u,y+v,it.z+1.22]} // la grille seule
  const e=ext(it),S0=SHW[it.t]||{lowtruss:[4,.3],keys:[1.64,.4],mic:[.3,.3],spkstand:[.5,.5]}[it.t];if(!S0||D[it.t].stair)return e;const w=it.r%2?S0[1]:S0[0],d=it.r%2?S0[0]:S0[1],cx=it.x+fw(it)/2,cy=it.y+fd(it)/2;return[cx-w/2,cy-d/2,e[2],cx+w/2,cy+d/2,e[5]]}
 // ordre de dessin : tri topologique des objets ET des personnages du show (entrées {_p:personnage,kind}), positions fixes donc recalculé seulement si la scène ou la caméra change
-function computeOrder(){
+var bsM={c:new WeakMap()}; // repères de tri gardés pour bandSort (vidés à chaque calcul complet)
+function computeOrder(){bsM.c=new WeakMap();
  const ppl=showing?[['crowd',crowd],['crew',crew],['band',band]].flatMap(([kind,l])=>l.map(q=>({_p:q,kind}))):[],its=items.concat(items.filter(o=>isJib(o)&&!isMoving(o)).flatMap(jibArms),items.filter(o=>isPlat(o)&&!isMoving(o)).flatMap(platRails)),L=its.concat(ppl),n=L.length,ni=its.length,eps=1e-6;
  const pe=(q,r,h)=>[q.x-r,q.y-r,q.z,q.x+r,q.y+r,q.z+h],gk=e=>SX*(e[0]+e[3])/2+SY*(e[1]+e[4])/2;
  const E=L.map(o=>o._p?pe(o._p,.14,o._p.role==='drum'?1.1:1.75):ext(o)),TE=its.map(o=>ppl.length?tightExt(o):null),S=L.map((o,i)=>sbb(o._p?pe(o._p,.35,2.1):E[i])),K=L.map((o,i)=>o._p?gk(E[i])*10+1.3:sortKey(o)),beh=L.map(()=>[]);
@@ -2019,7 +2020,7 @@ function buildShowPeople(){
   if(it.t==='djbooth'){const c=[it.x+fw(it)/2,it.y+fd(it)/2],sd2=[-f[1],f[0]];P1(it,fw(it)/2-f[0]*.44,fd(it)/2-f[1]*.44,{role:'dj',arms:'play',phones:1,kb:[[c[0]-sd2[0]*.45-f[0]*.08,c[1]-sd2[1]*.45-f[1]*.08,it.z+1.03],[c[0]+sd2[0]*.45-f[0]*.08,c[1]+sd2[1]*.45-f[1]*.08,it.z+1.03]]})}
   if(it.t==='keys'){const c=[it.x+fw(it)/2,it.y+fd(it)/2];P1(it,fw(it)/2-f[0]*.6,fd(it)/2-f[1]*.6,{role:'keys',arms:'play',kb:[[c[0]-sd[0]*.2-f[0]*.05,c[1]-sd[1]*.2-f[1]*.05,it.z+.97],[c[0]+sd[0]*.2-f[0]*.05,c[1]+sd[1]*.2-f[1]*.05,it.z+.97]]})}
  }
- buildCrew();
+ buildCrew();bandPrep();
 }
 
 // ---- équipe technique : ingé façade, pupitreur lumière, ingé retours, roadie
@@ -2042,6 +2043,58 @@ function bandTargets(m,s){const[sx,sy]=P(m.x,m.y,m.z);const L=w=>{const q=P(...w
   const right=beat.drop&&beat.step%4===0?m.kit.cr:m.kit.hh,left=beat.step>=12&&!beat.drop?m.kit.tm:m.kit.sn;
   const d1=L(left),d2=L(right);m._d1=d1;m._d2=d2;m._lift=[sn,hh];m._h1=[d1[0]*.85,d1[1]-5-sn*4];m._h2=[d2[0]*.85,d2[1]-5-hh*4]}
  if(m.kb){m._k1=L(m.kb[0]);m._k2=L(m.kb[1])}}
+
+// ---- musiciens qui bougent pendant le show (v3.41.0) : postes sûrs calculés au début du show (sur le plateau, chemin sans matériel),
+// marche adoucie (accélère puis ralentit), décisions à chaque mesure selon l'énergie de la musique ; place dans l'ordre de dessin recalculée par bandSort
+let bandSil=0,bandLP=-1,folSel=-1;
+function bandEn(){if(bandSil>1)return 0;if(INS.on)return Math.min(1,.3+.7*Math.max(INS.kick,INS.cymb,INS.gtr,INS.vox));if(mood.on)return mood.e;return beat.drop?1:.5}
+function bandOk(x,y,m){for(const[dx,dy] of [[0,0],[-.26,-.26],[.26,-.26],[-.26,.26],[.26,.26]]){const px=x+dx,py=y+dy,cx=Math.floor(px),cy=Math.floor(py);
+  if(cx<0||cy<0||cx>=GW||cy>=GH||!(at('deck',cx,cy)||at('riser',cx,cy))||Math.abs(surfH(cx,cy)-m.z)>.06)return false;
+  if(Math.hypot(px-m.hx,py-m.hy)>.45&&(at('obj',cx,cy)||at('hoist',cx,cy)))return false}
+ return band.every(o=>o===m||(o.role!=='drum'&&o.role!=='keys'&&o.role!=='dj')||Math.hypot(x-o.x,y-o.y)>.95)}
+function bandPath(m,a,b){const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.15);for(let i=1;i<=n;i++){const t=i/n;if(!bandOk(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,m))return false}return true}
+function bandPrep(){folSel=-1;bandSil=0;bandLP=-1;for(const m of band){m.hx=m.x;m.hy=m.y;m.path=[];m.v=0;m.walk=0;m.st=[];m.cur=null;m._bar=-1;m._away=0;m._solo=false}
+ const sgs=band.filter(m=>m.role==='sing'),sg=sgs.sort((a,b)=>Math.hypot(a.x-SC[0],a.y-SC[1])-Math.hypot(b.x-SC[0],b.y-SC[1]))[0]; // seul le chanteur principal (le plus près du centre) quitte son micro
+ for(const m of band){if(m.role==='sing'?m!==sg:m.role!=='gtr')continue;const f=[m.fx,m.fy],sd=[-f[1],f[0]],H=[m.hx,m.hy],Q=(a,b)=>[H[0]+sd[0]*a+f[0]*b,H[1]+sd[1]*a+f[1]*b];
+  const C=m.role==='sing'?[[[-1.1,0],[-1.1,1]],[[1.1,0],[1.1,1]],[[-1.1,0],[-1.1,1.4]],[[1.1,0],[1.1,1.4]],[null,[-1.7,.35]],[null,[1.7,.35]],[null,[-2.5,.25]],[null,[2.5,.25]],[null,[-1.2,0]],[null,[1.2,0]],[null,[-1.9,-.1]],[null,[1.9,-.1]],[null,[-2.7,-.2]],[null,[2.7,-.2]],[null,[-1.3,-.6]],[null,[1.3,-.6]]]
+   :[[null,[-.7,0]],[null,[.7,0]],[null,[-1.1,.2]],[null,[1.1,.2]],[null,[0,.6]],[null,[-.5,.6]],[null,[.5,.6]]];
+  for(const[v,p] of C){const P2=Q(...p),V=v?Q(...v):null;if(V?bandPath(m,H,V)&&bandPath(m,V,P2):bandPath(m,H,P2))m.st.push({p:P2,v:V,fwd:p[1]>=.9})}
+  if(m.role==='gtr'&&sg){const dx=sg.hx-m.hx,dy=sg.hy-m.hy,d=Math.hypot(dx,dy);for(const r of [1.05,1.5])if(d>r+.3){const P2=[sg.hx-dx/d*r+f[0]*.25,sg.hy-dy/d*r+f[1]*.25];if(bandPath(m,H,P2)){m.st.push({p:P2,v:null,near:1});break}}}}}
+function bandGo(m,ok){const tg=o=>o.cur?o.cur.p:[o.hx??o.x,o.hy??o.y],L=m.st.filter(q=>ok(q)&&band.every(o=>o===m||Math.hypot(q.p[0]-o.x,q.p[1]-o.y)>.85&&Math.hypot(q.p[0]-tg(o)[0],q.p[1]-tg(o)[1])>.85));
+ if(!L.length)return false;const q=rnd(L);m.cur=q;m.path=q.v?[q.v,q.p]:[q.p];m._away=0;m._stay=2+Math.floor(Math.random()*3);return true}
+function bandHome(m){if(!m.cur)return;m.path=m.cur.v?[m.cur.v,[m.hx,m.hy]]:[[m.hx,m.hy]];m.cur=null;m._solo=false;m._away=0}
+function bandDecide(m,en,sil){if(sil||scene==='black'){bandHome(m);return}m._away++;if(m.path.length)return;
+ if(m.role==='sing'){if(!m.cur){if(m._away>=3&&Math.random()<(beat.drop||en>.72?.55:.18))bandGo(m,q=>beat.drop&&m.st.some(q=>q.fwd)?q.fwd:true)}else if(m._away>=m._stay||en<.45&&!beat.drop)bandHome(m);return}
+ const solo=soloM()===m||scene==='strobe'||beat.drop&&Math.random()<.3; // guitares : petits pas en rythme, rapprochement du chanteur sur les solos et les climax
+ if(m.cur){if(m._away>=m._stay||m.cur.near&&!solo)bandHome(m);return}
+ if(m._away>=2&&Math.random()<(solo?.7:.3)&&(solo&&bandGo(m,q=>!!q.near)||bandGo(m,q=>!q.near))&&solo)m._solo=true}
+function bandStep(dt){if(!showing||!band.length)return;if(beat.pos===bandLP)bandSil+=dt;else bandSil=0;bandLP=beat.pos;
+ const en=bandEn(),sil=bandSil>1;
+ for(const m of band){if(!m.st||!m.st.length)continue;if(m._bar!==beat.bar){m._bar=beat.bar;bandDecide(m,en,sil)}
+  const q=m.path[0];if(!q){m.v=0;continue}const dx=q[0]-m.x,dy=q[1]-m.y,d=Math.hypot(dx,dy);
+  if(d<.01){m.x=q[0];m.y=q[1];m.path.shift();continue}
+  m.v=Math.min(.95,m.v+dt*1.6,Math.sqrt(3.2*d)+.05);const st=Math.min(d,m.v*dt),nx=m.x+dx/d*st,ny=m.y+dy/d*st;
+  if((m._blk||0)<3&&band.some(o=>o!==m&&Math.hypot(nx-o.x,ny-o.y)<.62&&Math.hypot(nx-o.x,ny-o.y)<Math.hypot(m.x-o.x,m.y-o.y))){m.v=0;m._blk=(m._blk||0)+dt;if(m._blk>1.2&&m.cur){const leg1=m.path.length>1;bandHome(m);if(leg1)m.path=[[m.hx,m.hy]];m._blk=0}continue} // quelqu'un sur le chemin : il attend, puis rebrousse chemin ; en rentrant, il passe au bout de 3 s
+  m._blk=0;
+  m.x=nx;m.y=ny;m.walk+=st}}
+// place des musiciens dans l'ordre de dessin : mêmes règles que computeOrder, contre les entrées qui se chevauchent à l'écran
+const bsSep=(a,b)=>(SX>0?a[3]<=b[0]+1e-6:a[0]>=b[3]-1e-6)||(SY>0?a[4]<=b[1]+1e-6:a[1]>=b[4]-1e-6)||a[5]<=b[2]+1e-6,bsGk=e=>SX*(e[0]+e[3])/2+SY*(e[1]+e[4])/2;
+function bsMeta(q){let M=bsM.c.get(q);if(M)return M;
+ if(q._p){const p=q._p;M={p:1,e:[p.x-.14,p.y-.14,p.z,p.x+.14,p.y+.14,p.z+(p.role==='drum'?1.1:1.75)],s:sbb([p.x-.35,p.y-.35,p.z,p.x+.35,p.y+.35,p.z+2.1])};if(q.kind==='band')return M}
+ else{const E=ext(q),l=q._arm?null:layerOf(q);M={e:E,te:tightExt(q),flat:l==='deck'||l==='riser'||l==='cov',s:sbb(E)}}
+ bsM.c.set(q,M);return M}
+function bandSort(){if(!order||!showing||!band.some(m=>m.path&&(m._ox==null||Math.abs(m.x-m._ox)+Math.abs(m.y-m._oy)>.05)))return;
+ const rest=order.filter(o=>!(o._p&&o.kind==='band')),mine=order.filter(o=>o._p&&o.kind==='band');
+ for(const be of mine){const m=be._p,me=bsMeta(be),e=me.e,s2=me.s;m._ox=m.x;m._oy=m.y;let lo=-1,hi=rest.length;
+  for(let i=0;i<rest.length;i++){const M=bsMeta(rest[i]),s1=M.s;if(s1[2]<=s2[0]||s2[2]<=s1[0]||s1[3]<=s2[1]||s2[3]<=s1[1])continue;
+   let r;if(M.p)r=bsGk(e)<bsGk(M.e);else if(M.flat&&e[2]>=M.e[5]-1e-6)r=false;else{const ab=bsSep(e,M.te),ba=bsSep(M.te,e);r=ab&&ba?null:ab?true:ba?false:bsGk(e)<bsGk(M.te)}
+   if(r===false)lo=i;else if(r===true&&i<hi)hi=i}
+  rest.splice(lo+1,0,be)}
+ order=rest}
+// poursuite : touche F (chanteur, guitaristes… puis automatique), enregistrée dans la conduite
+const folWho=()=>folSel>=0?band[folSel]||null:null,FOLN={sing:'chanteur',gtr:'guitariste',bass:'bassiste',keys:'claviériste',dj:'DJ',drum:'batteur'};
+function folSet(i){folSel=i;cueRec(['fo',i]);const m=folWho();toast('Poursuite : '+(m?FOLN[m.bass?'bass':m.role]||'musicien':'automatique (chanteur, solos)'))}
+function folNext(){if(!items.some(i=>i.t==='followspot')||!band.length){toast('Pas de poursuite ou pas de musicien sur scène');return}folSet(folSel+1>=band.length?-1:folSel+1)}
 
 // ================= VIDÉO & BROADCAST =================
 // --- moteur de pièces 3D locales (comme les régies) : boîtes orientées + tri de profondeur
@@ -2937,14 +2990,14 @@ function drawBeams(lights){
   if(scene==='strobe'&&!strobeOn()&&!flashOn)return;
   // départ : optique réelle ; arrivée : prolongement de l'axe de la tête jusqu'au sol (ou cible)
   const sw=it._lensW||it._src;let tw=it._tgt;
-  const fol=L==='follow'?starOf():null;if(fol)tw=[fol.x,fol.y,fol.z+1.05];
+  const fol=L==='follow'&&it._fp?{x:it._fp[0],y:it._fp[1],z:it._fp[2]}:null;if(fol)tw=[fol.x,fol.y,fol.z+1.05];
   if(it._lensW&&(L==='spot'||L==='beam'||L==='wash'||L==='sweep'||L==='par'&&it.mode==='hang')){const dd=[Math.cos(it._tilt)*Math.cos(it._pan),Math.cos(it._tilt)*Math.sin(it._pan),Math.sin(it._tilt)];
    if(dd[2]<-.05){const zf=surfH(Math.floor(sw[0]+dd[0]*((sw[2]-1)/-dd[2])),Math.floor(sw[1]+dd[1]*((sw[2]-1)/-dd[2])))||0,tt=(sw[2]-zf)/-dd[2];tw=[sw[0]+dd[0]*tt,sw[1]+dd[1]*tt,zf]}else{const tt=7;tw=[sw[0]+dd[0]*tt,sw[1]+dd[1]*tt,sw[2]+dd[2]*tt]}}
   // le faisceau s'arrête sur le premier objet touché (lancer de rayon sur les volumes des objets)
   const hit=rayHit(sw,tw,it,it._host,fol?OVERLOW:L==='profile'&&it._mus?STAGEY:null);tw=hit.p;const hitVis=hit.vis,hAx=hit.ax,hBox=hit.box;
   const S=P(...sw),Tt=P(...tw),dist=Math.hypot(tw[0]-sw[0],tw[1]-sw[1],tw[2]-sw[2])||1,host=it._host||it,bar=L==='bar'?barGeo(it):null,away=bar?!bar.vis:((tw[0]-sw[0])*SX+(tw[1]-sw[1])*SY+(tw[2]-sw[2])*1.067)/dist<-.35; // away : l'appareil nous tourne le dos, il cache sa propre optique
   const spread={spot:.09,beam:.022,wash:.32,par:.2,bar:.35,sweep:.02,profile:it._mus?.085:.13,follow:30/(dist*32)}[L]*sp;const W=Math.max(2,dist*spread*TW*.5);
-  let inten={spot:.5,beam:.85,wash:.26,par:.3,bar:.28,sweep:.5,profile:.42,follow:.62}[L]*(L==='follow'?1:moodOn()?moodLv(L,i):L==='profile'?1:.65+.55*k)*pw*(amb&&L!=='follow'?AMB.k*(AMB.calm&&(L==='beam'||L==='spot')?.5:1):1);if(flashOn)inten=Math.max(inten*1.6,.6*pw);if(inten<.012)return;if(L==='beam'&&beat.drop)inten*=1.3;
+  let inten={spot:.5,beam:.85,wash:.26,par:.3,bar:.28,sweep:.5,profile:.42,follow:.62}[L]*(L==='follow'?(bandEn()<.25?.55:1):moodOn()?moodLv(L,i):L==='profile'?1:.65+.55*k)*pw*(amb&&L!=='follow'?AMB.k*(AMB.calm&&(L==='beam'||L==='spot')?.5:1):1);if(flashOn)inten=Math.max(inten*1.6,.6*pw);if(inten<.012)return;if(L==='beam'&&beat.drop)inten*=1.3;
   if(scene==='follow'){if(L==='follow')inten*=1.35;else if(L==='par'||L==='bar'||L==='sweep'||L==='profile')inten*=.25;else inten*=(L==='wash'?.55:.5)*(fsOn?.45:1)}else if(scene==='auto'&&envId==='tv'){inten*=L==='follow'||L==='profile'?.7:L==='wash'?.38:L==='spot'?.42:.6}else if(scene==='strobe')inten*=1.35;else if(scene==='warm')inten*=.85;
   // PAR au sol (face / contre-jour) : grand halo radial très diffus au lieu d'un cône à bord net
   if(L==='par'&&it.mode!=='hang'){const lv=(moodOn()?.3+.4*mood.e+.35*mood.b[0]:.75+.25*k)*(scene==='follow'?.35:1),c=[S[0],S[1]-34],Rr=130;emit(0,[...sw,...sw],[c[0]-85,c[1]-72,c[0]+85,c[1]+72],()=>{const gr=g.createRadialGradient(c[0],c[1],0,c[0],c[1],Rr);gr.addColorStop(0,rgba(col,.22*lv));gr.addColorStop(.4,rgba(col,.1*lv));gr.addColorStop(.75,rgba(col,.03*lv));gr.addColorStop(1,rgba(col,0));g.fillStyle=gr;g.beginPath();g.ellipse(c[0],c[1],Rr,Rr*.85,0,0,7);g.fill();
@@ -2997,7 +3050,7 @@ function drawBeams(lights){
 }
 
 // ================= EFFETS LUMIÈRE : poursuite, boule à facettes, tubes, matrice, rideau de faisceaux, lumière noire =================
-const starOf=()=>soloM()||band.find(m=>m.role==='sing')||band.find(m=>m.role==='dj')||band[0]||null; // l'artiste suivi par les poursuites
+const starOf=()=>folWho()||soloM()||band.find(m=>m._solo)||band.find(m=>m.role==='sing')||band.find(m=>m.role==='dj')||band[0]||null; // l'artiste suivi par les poursuites
 const fr1=v=>v-Math.floor(v),rnd1=n=>fr1(Math.sin(n*127.1+11.7)*43758.55),UP3=[0,0,1];
 // pastille floue gardée en mémoire (un dégradé par lampe serait trop lent sur mobile)
 const dotCv={};function dotSprite(col){if(dotCv[col])return dotCv[col];const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,rgba(col,1));gr.addColorStop(.35,rgba(col,.45));gr.addColorStop(1,rgba(col,0));x.fillStyle=gr;x.fillRect(0,0,64,64);return dotCv[col]=c}
@@ -3036,8 +3089,10 @@ function platRails(it){const out=[],z=it.z+D.platform.h,x=it.x,y=it.y;for(const{
   const X=n[0]>0?x+2:x,Y=n[1]>0?y+2:y;out.push({_arm:it,rail:1,k,e:n[0]?[X,y,z,X,y+2,z+1]:[x,Y,z,x+2,Y,z+1]})}return out}
 function drawPlatform(it){const l=THUMB?[0,1,2,3].map(k=>({k})):platRails(it),E=platKit(it).E;drawPlatBase(it);for(const v of [false,true])for(const o of l)if(E[o.k].vis===v)drawPlatRail(it,o.k)}
 function followAim(it){const f0=F[it.r],m=showing?starOf():null,ox=it.x+.5+f0[0]*FS_F,oy=it.y+.5+f0[1]*FS_F,oz=it.z+FS_H,b0=Math.atan2(f0[1],f0[0]);let pan=b0,tl=-.03,on=false;
- if(m){const dx=m.x-ox,dy=m.y-oy,da=angLerp(b0,Math.atan2(dy,dx),1)-b0;on=Math.abs(da)<1.25;if(on){pan=b0+da+Math.sin(T*1.3)*.012;tl=Math.max(-.6,Math.min(.6,Math.atan2(m.z+1.05-oz,Math.hypot(dx,dy))))}}
- const dt=Math.min(.1,T-(it._at??T));it._at=T;const k=it._pan==null||!showing?1:Math.min(1,dt*4);it._pan=it._pan==null?pan:angLerp(it._pan,pan,k);it._tilt=it._tilt==null?tl:it._tilt+(tl-it._tilt)*k;it._on=on;
+ const dt=Math.min(.1,T-(it._at??T));it._at=T;if(!showing||!m)it._fp=null;
+ if(m){if(!it._fp)it._fp=[m.x,m.y,m.z];else{const k=Math.min(1,dt*2.4);it._fp[0]+=(m.x-it._fp[0])*k;it._fp[1]+=(m.y-it._fp[1])*k;it._fp[2]+=(m.z-it._fp[2])*k} // l'opérateur rattrape l'artiste
+  const fp=it._fp,dx=fp[0]-ox,dy=fp[1]-oy,da=angLerp(b0,Math.atan2(dy,dx),1)-b0;on=Math.abs(da)<1.25;if(on){pan=b0+da+Math.sin(T*1.3)*.012;tl=Math.max(-.6,Math.min(.6,Math.atan2(fp[2]+1.05-oz,Math.hypot(dx,dy))))}}
+ const k=it._pan==null||!showing?1:Math.min(1,dt*9);it._pan=it._pan==null?pan:angLerp(it._pan,pan,k);it._tilt=it._tilt==null?tl:it._tilt+(tl-it._tilt)*k;it._on=on;
  const f=[Math.cos(it._pan),Math.sin(it._pan)],c=Math.cos(it._tilt),s=Math.sin(it._tilt);return{f,o:[ox,oy,oz],d:[f[0]*c,f[1]*c,s],n:[-f[0]*s,-f[1]*s,c],a:[-f[1],f[0],0]}}
 function drawFollow(it){const A=followAim(it),{f,o,d,n,a}=A,D0=FS_D,z=it.z,H=FS_H,tx=o[0],ty=o[1],x0=tx-f[0]*D0,y0=ty-f[1]*D0;
  const{R,va,vb,part,B,whole,OL}=crewKit(x0,y0,z,f,x0,y0,f,camLook(it));const W=(t,u=0,w=0)=>mad(o,d,t,a,u,n,w);
@@ -3894,15 +3949,15 @@ function render(){crBuilt=0;fxBuilt=0;crAtlas();
  for(const it of las){if(!D[it.t].fly)continue;const z=surfH(it.x,it.y)+.01;const c=P(it.x+.5,it.y+.5,z);
   g.fillStyle='rgba(10,12,18,.3)';g.beginPath();g.ellipse(c[0],c[1],24,12,0,0,7);g.fill()}
  let lights=[];if(showing)lights=aimLights();
- if(!order)computeOrder();const ph=beat.pos*Math.PI*2,pp=pal();
+ if(!order)computeOrder();bandSort();const ph=beat.pos*Math.PI*2,pp=pal();
  const drawPerson=(kind,m)=>{
   if(kind==='crowd'){const c=m,bounce=Math.max(0,Math.sin(ph/2+c.ph))*beat.kick;const ov=ovation(),up=ov||(c.hype+stats.score/100)>.9&&Math.sin(T*.5+c.ph)>-.3;
    const hold=c.role==='rail'&&!up;if(hold)bandTargets(c,c.s); // mains sur la lisse : pas de saut
    const o={...c,jump:hold?0:bounce*(.12+c.hype*.12),knee:hold?bounce*.8:0,arms:up?'up':'down',pose:up?'':c.pose,kick:beat.kick,wave:ov?Math.sin(T*13+c.ph*3):Math.sin(ph+c.ph)};
    if(!crowdDraw(c,o))person(c.x,c.y,c.z,o)}
   else if(kind==='crew'){const nod=m.phones?Math.max(0,Math.sin(beat.pos*Math.PI+m.ph))*.35:0;bandTargets(m,1);person(m.x,m.y,m.z,{...m,bang:nod,kick:beat.kick})}
-  else{const a=insAct(m),bang=m.role==='sing'?0:Math.max(0,Math.sin(beat.pos*Math.PI+m.ph))*(m.role==='drum'?.6:1)*a,sg=m.role==='sing',idle=sg&&INS.on&&INS.idle;bandTargets(m,1);
-   person(m.x,m.y,m.z,{...m,bang,knee:m.role==='drum'&&INS.on?INS.kick:beat.kick*a,wave:Math.sin(beat.pos*Math.PI*4)*(INS.on&&!sg?.2+.8*a:1),jump:sg&&!idle?beat.kick*.05:0,sing:sg&&!idle?(INS.on?INS.vox:.3+.7*Math.abs(Math.sin(T*5.3))):0,raise:!idle&&(sg||m.role==='dj')&&(INS.on&&sg?INS.vox>.7:beat.drop||beat.bar%4===3),arms:m.arms})}};
+  else{const a=insAct(m),en=bandEn(),bang=m.role==='sing'?0:Math.max(0,Math.sin(beat.pos*Math.PI+m.ph))*(m.role==='drum'?.3+.5*en:1)*a,sg=m.role==='sing',idle=sg&&INS.on&&INS.idle,away=m.hx!=null&&Math.hypot(m.x-m.hx,m.y-m.hy)>.15,wk=m.v>.08?Math.abs(Math.sin(m.walk*6.5))*.03:0;bandTargets(m,1);
+   person(m.x,m.y,m.z,{...m,mic:away?null:m.mic,bang,knee:m.role==='drum'&&INS.on?INS.kick:beat.kick*a,wave:Math.sin(beat.pos*Math.PI*4)*(INS.on&&!sg?.2+.8*a:1),jump:(sg&&!idle?beat.kick*.05:0)+wk,sing:sg&&!idle?(INS.on?INS.vox:.3+.7*Math.abs(Math.sin(T*5.3))):0,raise:!idle&&(sg||m.role==='dj')&&(INS.on&&sg?INS.vox>.7:beat.drop||beat.bar%4===3),arms:m.arms})}};
  const fadeT=frontTrussFade();
  const ltAfter=new Map();{const last=new Map();for(const o of order)if(o.mode==='hang'&&!isMoving(o)){const l=ltOf(o);if(l)last.set(l,o)}for(const[l,o] of last)ltAfter.set(o,l)}
  if(showing)for(const b of items)if(plateApart(b)){dropShadow(b);drawBarrier(b,true)}
@@ -3975,7 +4030,7 @@ function fpsTick(dt,cost){if(!fpsOn)return;fpsN++;fpsT+=dt;fpsW=Math.max(fpsW,dt
 function updFps(){$('mFps').textContent='Images/s : '+(fpsOn?'affichées':'masquées');$('fpsBox').classList.toggle('on',fpsOn)}
 function frame(now){const t0=fpsOn?performance.now():0,dt=Math.min(.05,(now-last)/1000);if(fpsOn)fpsTick((now-last)/1000,0);tuneLight((now-last)/1000);last=now;T+=dt;lsT+=dt*lsSpeed;cueStep();
  if(showing){updateBeat();hazeLevel=Math.min(1,hazeLevel+dt*.15*stats.haze);}
- ambStep();updSpec(dt);updDb(dt);spawnHaze(dt);updFX(dt);edgePan(dt);updHover();render();drawSpec();updPlaceBar();updSelBar();if($('mMusic').classList.contains('open')){if(song)drawSong();for(const k of ['kick','bass','vox','gtr','cymb']){const v=INS.on||LV.ok?INS[k]:0,e=$('vu'+k);e.style.setProperty('--v',Math.round(v*100)+'%');e.parentNode.classList.toggle('solo',INS.solo===(k==='kick'||k==='cymb'?'drum':k))}if(Math.floor(T*2)!==Math.floor((T-dt)*2))liveUI();for(const id of ['muSw','muSwT']){const w=$(id).children;for(let z=0;z<3;z++)w[z].style.background=AMB.ok&&AMB.pref?AMB.c[z]:'#1c2030'}}document.body.classList.toggle('clap',ovation());if(fpsOn)fpsCost+=performance.now()-t0;requestAnimationFrame(frame)}
+ ambStep();updSpec(dt);updDb(dt);spawnHaze(dt);updFX(dt);bandStep(dt);edgePan(dt);updHover();render();drawSpec();updPlaceBar();updSelBar();if($('mMusic').classList.contains('open')){if(song)drawSong();for(const k of ['kick','bass','vox','gtr','cymb']){const v=INS.on||LV.ok?INS[k]:0,e=$('vu'+k);e.style.setProperty('--v',Math.round(v*100)+'%');e.parentNode.classList.toggle('solo',INS.solo===(k==='kick'||k==='cymb'?'drum':k))}if(Math.floor(T*2)!==Math.floor((T-dt)*2))liveUI();for(const id of ['muSw','muSwT']){const w=$(id).children;for(let z=0;z<3;z++)w[z].style.background=AMB.ok&&AMB.pref?AMB.c[z]:'#1c2030'}}document.body.classList.toggle('clap',ovation());if(fpsOn)fpsCost+=performance.now()-t0;requestAnimationFrame(frame)}
 
 // ================= UI =================
 function thumb(t){const ca=camA;camA=0;setView();try{return thumb0(t)}finally{camA=ca;setView()}}
@@ -4055,7 +4110,7 @@ function verdict(){const s=stats.score;const n=Math.max(1,Math.min(5,Math.round(
 $('show').onclick=()=>{
  cancelMove();
  showing=!showing;document.body.classList.toggle('showing',showing);$('show').textContent=showing?'STOP':'SHOWTIME';
- if(showing){scene='auto';imagMode=envId==='tv'&&stats.vcams>0;$('padImag').style.display=stats.vcams?'':'none';deskKeys();for(const b of document.querySelectorAll('.pad'))b.classList.remove('on');$('padImag').classList.toggle('on',imagMode);sel=null;tool=null;ghost=null;cableStart=null;renderItems();showInfo();SC=stageCenter();buildShowPeople();order=null;hazeLevel=0;clearFX();fxBar();verdict();ytCam(1);showT0=T;startAudio();flashOn=false;if(!items.length)toast('La scène est vide… ajoute du matériel !');else if(!deskHelp&&!touch){deskHelp=true;setTimeout(()=>showing&&toast('Clavier : '+[...document.querySelectorAll('.fxp[data-key]')].filter(b=>!b.classList.contains('none')).map(b=>b.dataset.key).join(' ')+' effets · 1 à '+deskPads().length+' boutons du pupitre · 0 auto · Espace flash · Échap stop'),1800)}}
+ if(showing){scene='auto';imagMode=envId==='tv'&&stats.vcams>0;$('padImag').style.display=stats.vcams?'':'none';deskKeys();for(const b of document.querySelectorAll('.pad'))b.classList.remove('on');$('padImag').classList.toggle('on',imagMode);sel=null;tool=null;ghost=null;cableStart=null;renderItems();showInfo();SC=stageCenter();buildShowPeople();order=null;hazeLevel=0;clearFX();fxBar();verdict();ytCam(1);showT0=T;startAudio();flashOn=false;if(!items.length)toast('La scène est vide… ajoute du matériel !');else if(!deskHelp&&!touch){deskHelp=true;setTimeout(()=>showing&&toast('Clavier : '+[...document.querySelectorAll('.fxp[data-key]')].filter(b=>!b.classList.contains('none')).map(b=>b.dataset.key).join(' ')+' effets · 1 à '+deskPads().length+' boutons du pupitre · 0 auto · Espace flash'+(items.some(i=>i.t==='followspot')?' · F poursuite':'')+' · Échap stop'),1800)}}
  else{stopAudio();ytCam(0);LV.ov=0;LV.ok=false;order=null;crowd=[];band=[];crew=[];clearFX();scene='auto';renderItems()}
 };
 
@@ -4132,6 +4187,7 @@ function deskDown(e){const c=e.code,k=e.key;if(e.ctrlKey||e.metaKey||e.altKey)re
  if(c==='Space'){e.preventDefault();flashSet(true);return true}
  if(FXKEYS[c]){const q=FXKEYS[c];if(!e.repeat&&fxShown(q)){fxPress(q);fxBtn(q,true)}return true}
  if(k==='+'||c==='NumpadAdd'){speedSet(lsSpeed*1.25);return true}if(k==='-'||c==='NumpadSubtract'){speedSet(lsSpeed/1.25);return true}
+ if(c==='KeyF'){if(!e.repeat)folNext();return true}
  if(c==='Escape'){$('show').click();return true}
  return false}
 addEventListener('keyup',e=>{if(!showing)return;const c=e.code;if(c==='Space')flashSet(false);else if(FXKEYS[c]){const q=FXKEYS[c];if(document.querySelector(`.fxp[data-k="${q}"].on`)){fxUp(q);fxBtn(q,false)}}});
@@ -4161,8 +4217,8 @@ function cueUI(){$('padRec').classList.toggle('cueon',cue.mode==='rec');$('padPl
 function cueRecToggle(){if(!showing)return;if(cue.mode==='rec'){cueCommit();cue.mode='';cueUI();toast('Conduite enregistrée ('+cueGet().length+' repères) : '+$('padPlay').dataset.key+' pour la rejouer');return}
  if(cue.mode==='play')cueRelease();cue.mode='rec';cue.key=cueKey();const t=+cueNow().toFixed(3);cue.take=cueHead(t);cue.last=t;cueUI();toast('Enregistrement : joue ton show ('+$('padRec').dataset.key+' pour arrêter)')}
 function cueRelease(){flashOn=false;for(const q of Object.values(FXKEYS)){fxUp(q);fxBtn(q,false)}}
-function cueApply(x){const a=x[1];if(a==='sc'){scene=x[2];liveOn=x[3];imagMode=!!x[4]&&stats.vcams>0;if(scene==='strobe')climaxN++;padSet()}else if(a==='fx'){if(x[3]){fxPress(x[2]);fxBtn(x[2],true)}else{fxUp(x[2]);fxBtn(x[2],false)}}else if(a==='fl')flashOn=!!x[2];else if(a==='sp')lsSpeed=x[2]}
-function cueSeek(now){cueRelease();const e=cue.ev,st={};let i=0;for(;i<e.length&&e[i][0]<=now;i++)if(e[i][1]==='sc'||e[i][1]==='sp')st[e[i][1]]=e[i];for(const a in st)cueApply(st[a]);cue.i=i;cue.last=now} // on reprend l'état noté au moment où l'on arrive
+function cueApply(x){const a=x[1];if(a==='sc'){scene=x[2];liveOn=x[3];imagMode=!!x[4]&&stats.vcams>0;if(scene==='strobe')climaxN++;padSet()}else if(a==='fx'){if(x[3]){fxPress(x[2]);fxBtn(x[2],true)}else{fxUp(x[2]);fxBtn(x[2],false)}}else if(a==='fl')flashOn=!!x[2];else if(a==='sp')lsSpeed=x[2];else if(a==='fo')folSel=x[2]}
+function cueSeek(now){cueRelease();const e=cue.ev,st={};let i=0;for(;i<e.length&&e[i][0]<=now;i++)if(e[i][1]==='sc'||e[i][1]==='sp'||e[i][1]==='fo')st[e[i][1]]=e[i];for(const a in st)cueApply(st[a]);cue.i=i;cue.last=now} // on reprend l'état noté au moment où l'on arrive
 function cuePlayToggle(){if(!showing)return;if(cue.mode==='play'){cue.mode='';cueRelease();cueUI();toast('Conduite arrêtée : la main est à toi');return}
  if(cue.mode==='rec'){cueCommit();cue.mode=''}const e=cueGet();if(!e.length){cueUI();toast('Pas encore de conduite sur ce morceau : appuie sur '+$('padRec').dataset.key+' pour en enregistrer une');return}
  cue.mode='play';cue.key=cueKey();cue.ev=e;cueSeek(cueNow());cueUI();toast('Conduite rejouée ('+e.length+' repères)')}
