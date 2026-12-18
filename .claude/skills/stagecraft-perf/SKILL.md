@@ -9,6 +9,7 @@ description: Mesurer et améliorer la fluidité de Stagecraft Sandbox sur ordina
 ```bash
 python3 tools/tests/fluidite.py                         # rock + electro, 1280×800 et 1920×1080
 python3 tools/tests/fluidite.py --compare ancien.html   # ancienne version (git show HEAD~1:index.html > ancien.html)
+python3 tools/tests/fluidite.py --gros [--compare ancien.html]   # grosse scène : électro, public triplé, vrai Chrome, après 12 s
 ```
 - Le jeu ne vise que l'ordinateur (le téléphone a été abandonné). Le navigateur de test n'a pas de carte graphique : ses chiffres servent à **comparer**, pas à prédire la vraie machine.
 - Mesure le **show** (c'est lui qui rame), après 3 à 6 s : le public et la fumée se mettent en place.
@@ -24,6 +25,12 @@ Menu ☰ « Images/s » : compteur en haut à droite (`fpsTick`, `#fpsBox`, mém
 - Lyres petites à l'écran : 8 facettes au lieu de 16 (`solidTurn`).
 Avant : scène électro en show 18 images/s (49 ms de calcul) ; après : environ 30 (29 ms). v3.33.0 : lyres gardées en image à des angles arrondis (`fxDraw`, environ 85 % des lyres recopiées) et lueurs triées par zones (`ordNear`) : électro 1920×1080 de 28 à 32 images/s. v3.34.0 : salle en image (`venueDraw`), ponts estompés et PAR en cache, mur LED en une image (`ledImg`).
 Il reste surtout les faisceaux et lueurs (`drawBeams`, `lightFlush`) et les régies animées (`drawParts`).
+
+## Piège : beaucoup d'images séparées
+Chaque `drawImage` d'une image différente empêche la carte graphique de regrouper ses dessins. 750 spectateurs, chacun dans sa propre petite toile, coûtaient 16 ms par image côté carte graphique (v3.35.0 : planches partagées `crAtlas`, de 21 à 29 images/s). Pour beaucoup de petites images qui s'affichent ensemble, utilise une planche commune, remplie entre deux images.
+
+## Essai WebGL (v3.35.0, abandonné)
+Les faisceaux et les pastilles de lumière ont été dessinés en WebGL (silhouettes par tampon de profondeur, image identique). Gain : 2 %, dans le bruit, car le goulot était ailleurs (le public). Ne pas recommencer sans avoir d'abord mesuré, en retirant les pièces une à une, que la lumière est bien le goulot. PixiJS (réécriture complète) a été écarté pour la même raison.
 
 ## Piège : la carte graphique
 Le temps de calcul (`render()` mesuré seul) peut être bien plus court que l'image entière : le reste est le travail de la carte graphique, qui croît avec le **nombre** de dessins (formes, dégradés, changements de mode), pas avec le nombre de pixels (baisser `lightQ` n'a rien changé). Pour trouver les gros postes : compter les appels `fill`/`stroke`/`drawImage` d'une image par appelant (remplacer les méthodes de `CanvasRenderingContext2D.prototype` le temps d'un `render()`). Mesurer les images/s sans profileur, 8 s, vrai Chrome, plusieurs fois.

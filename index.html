@@ -265,7 +265,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.34.0';
+const VERSION='3.35.0';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -3587,22 +3587,34 @@ function lvMask(o,x){const e=lvMem.get(o);if(!e||e.f!==lvF)return false;if(!e.on
 // ===== PUBLIC EN CACHE =====
 // Le public (souvent 300 personnes) était redessiné trait par trait deux fois par image : un tiers du calcul du show.
 // Chaque spectateur garde quelques petites images de lui-même (bras, poing, applaudissement) ; le saut n'est qu'un décalage.
-// La clé contient l'échelle à l'écran et la position au quart de pixel : rien de flou. Une image par toile (une grande feuille
-// partagée était recopiée en entier à chaque ajout).
-let crBuilt=0,crN=0,crMem=new WeakMap(),crOn=true;
-function crowdDraw(c,o){if(!icOn||!crOn)return false;const M=g.getTransform(),a=M.a;if(M.b||M.c||Math.abs(M.d-a)>1e-6)return false;
+// La clé contient l'échelle à l'écran et la position au quart de pixel : rien de flou.
+// Planches (v3.35.0) : 1 500 petites images séparées par image (dessin + silhouettes) empêchaient la carte graphique de
+// regrouper ses dessins (16 ms par image avec 750 spectateurs). Une image neuve vit seule pendant une image, puis elle est
+// rangée sur une grande planche partagée AU DÉBUT de l'image suivante (crAtlas), avant tout dessin : écrire dans une planche
+// déjà utilisée dans l'image en cours la faisait recopier en entier.
+let crBuilt=0,crN=0,crMem=new WeakMap(),crOn=true;const CRP=2048,crPages=[],crPend=[];
+function crReset(){crN=0;crMem=new WeakMap();crPend.length=0;for(const p of crPages){p.x.clearRect(0,0,CRP,CRP);p.sx=p.sy=p.sh=0}}
+function crAtlas(){if(!crPend.length)return;
+ for(const e of crPend){if(!e.c)continue;const w=e.c.width,h=e.c.height;if(w>256||h>512)continue;let p=null;
+  for(const q of crPages){if(q.sx+w>CRP){q.sx=0;q.sy+=q.sh+1;q.sh=0}if(q.sy+h<=CRP){p=q;break}}
+  if(!p){if(crPages.length>=12){crReset();return}const c=document.createElement('canvas');c.width=c.height=CRP;p={c,x:c.getContext('2d'),sx:0,sy:0,sh:0};crPages.push(p)}
+  p.x.drawImage(e.c,p.sx,p.sy);Object.assign(e,{pg:p.c,px:p.sx,py:p.sy,w,h,c:null});p.sx+=w+1;p.sh=Math.max(p.sh,h)}
+ crPend.length=0}
+function crowdDraw(c,o){if(!icOn||!crOn)return false;const L=g.getTransform();if(L.b||L.c||Math.abs(L.d-L.a)>1e-6)return false;
+ // calque de lumière à une autre échelle (lightQ) : même image que l'écran, réduite, au lieu d'une deuxième série d'images
+ const M=icM&&!icM.b&&!icM.c&&Math.abs(icM.d-icM.a)<1e-6?icM:L,a=M.a,r=L.a/a;
  const up=o.arms==='up',ps=o.pose||'';let k;
  if(up){o.wave=Math.round((o.wave||0)*2)/2;k='u'+o.wave}else if(ps==='fist'){o.kick=Math.round((o.kick||0)*3)/3;k='f'+o.kick}else if(ps==='clap'){o.kick=(o.kick||0)>.5?1:0;k='c'+o.kick}else{o.wave=Math.round(o.wave||0);k='d'+o.wave}
  const[sx,sy]=P(c.x,c.y,c.z),Dx=a*sx+M.e,Dy=a*sy+M.f,ix=Math.floor(Dx),iy=Math.floor(Dy),qx=Math.round((Dx-ix)*4)/4,qy=Math.round((Dy-iy)*4)/4;
  const key=k+'|'+camA+'|'+a.toFixed(4)+'|'+qx+','+qy;let m=crMem.get(c);if(!m){m=new Map();crMem.set(c,m)}
  let e=m.get(key);
- if(!e){if(crBuilt>=40)return false;crBuilt++;if(m.size>12){crN-=m.size;m.clear()}if(++crN>5000){crN=1;crMem=new WeakMap();m=new Map();crMem.set(c,m)} // caméra qui bouge : les autres attendent l'image suivante, dessinés à l'ancienne
+ if(!e){if(crBuilt>=40)return false;crBuilt++;if(m.size>24){crN-=m.size;m.clear()}if(++crN>16000){crReset();crN=1;m=new Map();crMem.set(c,m)} // caméra qui bouge : les autres attendent l'image suivante, dessinés à l'ancienne
   const k2=(c.s||1)*a,ox=Math.ceil(15*k2)+1,oy=Math.ceil(70*k2)+1,w=ox+Math.ceil(15*k2)+1,h=oy+Math.ceil(7*k2)+1,cv2=document.createElement('canvas');cv2.width=w;cv2.height=h;
   const x=cv2.getContext('2d'),old=g;x.setTransform(a,0,0,a,ox+qx-a*sx,oy+qy-a*sy);x.lineJoin='round';
   g=x;try{person(c.x,c.y,c.z,{...o,jump:0})}finally{g=old}
-  e={c:cv2,ox,oy};m.set(key,e)}
- const jd=Math.round((o.jump||0)*ZH*a);g.setTransform(1,0,0,1,0,0);g.drawImage(e.c,ix-e.ox,iy-e.oy-jd);g.setTransform(M);return true}
-function render(){crBuilt=0;fxBuilt=0;
+  e={c:cv2,ox,oy};m.set(key,e);crPend.push(e)}
+ const jd=Math.round((o.jump||0)*ZH*a);if(M===L)g.setTransform(1,0,0,1,0,0);else g.setTransform(r,0,0,r,L.e-M.e*r,L.f-M.f*r);if(e.pg)g.drawImage(e.pg,e.px,e.py,e.w,e.h,ix-e.ox,iy-e.oy-jd,e.w,e.h);else g.drawImage(e.c,ix-e.ox,iy-e.oy-jd);g.setTransform(L);return true}
+function render(){crBuilt=0;fxBuilt=0;crAtlas();
  g=mg;const LW=cv.width,LH=cv.height;g.imageSmoothingEnabled=true;ID();g.globalAlpha=1;g.globalCompositeOperation='source-over';g.fillStyle='#0d1117';g.fillRect(0,0,LW,LH);
  W2();g.lineJoin='round';venueDraw();
  const las=items.filter(i=>D[i.t].la);
