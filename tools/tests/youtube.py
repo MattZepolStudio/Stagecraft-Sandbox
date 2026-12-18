@@ -22,6 +22,7 @@ with sync_playwright() as p:
     pg = b.new_page(viewport={'width': 412, 'height': 860}); er = []; pg.on('pageerror', lambda e: er.append(str(e)))
     pg.route('**/', lambda r: r.fulfill(body=PAGE, content_type='text/html; charset=utf-8') if 'localhost' in r.request.url else r.continue_())
     if not REEL: pg.route('**/iframe_api', lambda r: r.fulfill(body=FAUX, content_type='text/javascript'))
+    pg.add_init_script("window.__gdm=0;window.__gdmM=0;MediaDevices.prototype.getDisplayMedia=function(){__gdm++;if(__gdmM===1)return Promise.reject(new DOMException('non','NotAllowedError'));if(__gdmM===2){const c=document.createElement('canvas');c.width=640;c.height=360;const x=c.getContext('2d');const d=()=>{x.fillStyle='#e01818';x.fillRect(0,0,640,360);setTimeout(d,60)};d();const s=c.captureStream(15),ac=new AudioContext(),o=ac.createOscillator(),m=ac.createMediaStreamDestination();o.connect(m);o.start();s.addTrack(m.stream.getAudioTracks()[0]);return Promise.resolve(s)}return new Promise(()=>{})}")
     pg.goto(f'http://localhost:{sv.server_port}/'); pg.wait_for_timeout(500); ev = lambda c: pg.evaluate('c=>__ev(c)', c)
     shot = lambda n: OUT and pg.screenshot(path=f'{OUT}/y_{n}.png')
     def lien(u): pg.fill('#muUrl', u); pg.click('#muGo'); pg.wait_for_timeout(900); pg.wait_for_function('()=>__ev("!songBusy")', timeout=20000)
@@ -38,6 +39,7 @@ with sync_playwright() as p:
         ev('musOpen()'); lien('https://youtu.be/aaaaaaaaaaa'); pg.wait_for_timeout(4000); print('   vidéo inexistante :', pg.inner_text('#muMsg')); ok(not ev('!!song'), 'vidéo inexistante refusée')
     else:
         lien(f'https://youtu.be/{I}'); ok(ev("song&&song.yt") == I and ev('song.name') == 'Titre <b>test</b>', 'vidéo chargée, titre en texte simple'); shot('charge')
+        ok(ev('__gdm') >= 1 and ev('AMB.zone') == 'pip', f'lien ajouté : fenêtre de partage ouverte d’elle-même ({ev("__gdm")}), lecture du lecteur du jeu (PiP)')
         pg.click('#muPlay'); pg.wait_for_timeout(600); ok(ev('ytOn()&&!seqT'), 'écoute au montage')
         # le joueur tape : 128 BPM, premier temps à 0,30 s, appuis imprécis de ±18 ms
         TAP = "([bpm,n,j0])=>new Promise(r=>{const per=60/bpm,j=[12,-15,6,18,-9,3,-18,10,-4,15,-12,7],k0=Math.ceil((__p.getCurrentTime()+.4-.3)/per/4)*4;let i=0;const f=()=>{const c=.3+(k0+i)*per+j[(i+j0)%12]/1000,v=__p.getCurrentTime();if(v>=c){__ev('e=>songTap(e)')({timeStamp:performance.now()-(v-c)*1000});if(++i===n)return r()}setTimeout(f,1)};f()})"
@@ -63,6 +65,11 @@ with sync_playwright() as p:
         for nom, w, h in (('paysage', 915, 412), ('petit', 740, 360), ('bureau', 1280, 720)):
             pg.set_viewport_size({'width': w, 'height': h}); pg.wait_for_timeout(500); G = "(()=>{const a=document.getElementById('ytBox').getBoundingClientRect(),c=[...document.querySelectorAll('#hud,#show,#showHud,#mMusic.open .card')].filter(e=>{const b=e.getBoundingClientRect();return b.width&&b.left<a.right&&b.right>a.left&&b.top<a.bottom&&b.bottom>a.top}).map(e=>e.id||e.className);const o=[...document.querySelectorAll('#showHud button')].filter(e=>e.offsetWidth&&(e.getBoundingClientRect().right>innerWidth||e.getBoundingClientRect().left<0)).length;return [c,o,a.width,a.height]})()"
             a = pg.evaluate(G); shot(nom + '1'); pg.click('#bMusic'); pg.wait_for_timeout(300); c = pg.evaluate(G); shot(nom + '2'); pg.click('#muClose'); ok(not a[0] and not c[0] and not a[1], f'{nom} : rien ne couvre la vidéo {a} {c[0]}')
+        # partage refusé, puis accepté : la vidéo joue toujours ; une fois partagé, le son et l'image pilotent la scène
+        ev('musOpen();window.__gdmM=1'); lien(f'https://youtu.be/{I}'); pg.wait_for_function("()=>document.getElementById('toast').textContent.includes('Partage refusé')", timeout=5000); m = pg.inner_text('#toast'); ok('Partage refusé' in m and ev('song&&song.yt') == I and ev('!liveExt'), f'partage refusé : vidéo gardée, « {m} »')
+        ev('window.__gdmM=2'); lien(f'https://youtu.be/{I}'); pg.wait_for_function('()=>__ev("!!liveExt&&liveExt.kind===\'tab\'&&!!liveExt.v")', timeout=10000); ev('musUI()')
+        ok(ev('liveOn') and 'Onglet partagé' in pg.inner_text('#muInfo'), 'onglet partagé : mode Live, « ' + pg.inner_text('#muInfo') + ' »'); n = ev('__gdm'); lien(f'https://youtu.be/{I}'); ok(ev('__gdm') == n, 'déjà partagé : pas de nouvelle fenêtre'); shot('partage')
+        ev('liveStop()'); pg.click('#muClose')
         c = ev('ytCam0'); pg.click('#show'); pg.wait_for_timeout(500); ok(ev('!ytOn()&&!master') and ev('[cam.x,cam.y]') == c, 'STOP, et la vue d’avant revient')
     ok(not er, f'erreurs : {er}'); b.close()
 print('YOUTUBE OK' if not bad else 'ECHEC : ' + ' / '.join(bad)); sys.exit(bool(bad))

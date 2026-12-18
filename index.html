@@ -197,7 +197,7 @@ body.showing #showHud{display:flex}
 .small{font-size:12px;color:var(--dim)}
 .ver{font:600 13px Inter,system-ui,sans-serif;color:#ffd86a;vertical-align:middle;white-space:nowrap}
 /* ordinateur : panneau « Ma musique » sur deux colonnes (morceau | synchro live), tout visible sans défiler, à gauche du lecteur YouTube */
-@media (min-width:1000px){#mMusic .card{width:min(900px,calc(100vw - 360px));display:grid;grid-template-columns:1fr 1fr;column-gap:18px;align-items:start}#mMusic .card>*{grid-column:1}#mMusic #muLive{grid-column:2;grid-row:1/span 9;margin:0}#mMusic .card>.btns{margin-top:4px}#muVu i{height:64px}#muVu b{font-size:11px}#muSw i,#muSwT i{width:36px;height:22px}body.showing #mMusic{place-items:end start;padding:8px 8px 118px}body.showing #mMusic .card{width:min(900px,calc(100vw - 360px));max-height:calc(100vh - 130px)}}
+@media (min-width:1000px){#mMusic .card{width:min(900px,calc(100vw - 360px));display:grid;grid-template-columns:1fr 1fr;column-gap:18px;align-items:start}#mMusic .card>*{grid-column:1}#mMusic #muLive{grid-column:2;grid-row:1/span 9;margin:0}#mMusic .card>.btns{margin-top:4px}#muVu i{height:64px}#muVu b{font-size:11px}#muSw i,#muSwT i{width:36px;height:22px}body.showing #mMusic{place-items:end start;padding:8px 8px var(--hb,118px)}body.showing #mMusic .card{width:min(900px,calc(100vw - 360px));max-height:calc(100vh - var(--hb,118px) - 12px)}}
 </style>
 <div id="toast"></div>
 <div id="placeBar"><button id="pbRot" title="Tourner"><svg viewBox="0 0 24 24" fill="none" stroke="#1b1200" stroke-width="2.6"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M18 2v5h-5"/></svg></button><button id="pbOk">Poser ici</button><button id="pbNo" style="display:none">Annuler</button></div>
@@ -260,7 +260,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.29.2';
+const VERSION='3.29.3';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,GW=20,GH=24,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -3183,8 +3183,8 @@ function songTap(e){if(!song)return;const now=performance.now(),n=e&&e.timeStamp
 const tapBpm=()=>{const d=taps.slice(1).map((x,i)=>x.n-taps[i].n).sort((a,b)=>a-b);return 60000/d[d.length>>1]};
 const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 function musUI(){const s=song;$('muOn').style.display=s?'':'none';$('muHelp').style.display=s?'none':'';$('muPick').disabled=songBusy;$('muPick').textContent=songBusy?'Patiente…':s?'Autre musique':'Choisir un fichier';
- $('bMusic').classList.toggle('act',!!s||!!liveExt);liveUI();$('muWipe').style.display=s&&s.yt&&s.marks.length?'':'none';$('muAmbi').style.display=s&&s.vid?'':'none';$('muAmbiC').checked=AMB.pref;if(!s)return;$('muName').textContent=s.name;$('muBpm').textContent=s.yt&&!s.set?'Tempo à régler':Math.round(s.bpm)+' BPM';$('muPlay').style.display=showing?'none':'';$('muPlay').textContent=songSrc?'Arrêter':'Écouter';
- const k=s.yt?0:s.seg.filter(x=>x.on).length;$('muInfo').textContent=s.yt?(!s.set?(showing||songSrc?'Touche « Taper le rythme » sur chaque temps, au moins 8 fois, en commençant sur le premier temps d’une mesure.':'Lance l’écoute ou le show, puis tape le rythme sur la musique.'):s.marks.length?s.marks.length+(s.marks.length>1?' moments forts notés (en orange) : ils se rejoueront tout seuls.':' moment fort noté (en orange) : il se rejouera tout seul.'):'Pendant le show, touche « Fort » au début et à la fin des moments forts : le jeu s’en souvient.'):s.flat?'Ce morceau garde toujours le même niveau : les moments forts reviennent toutes les 8 mesures.':k+(k>1?' moments forts trouvés':' moment fort trouvé')+' (en orange). Touche la frise pour y aller.';drawSong()}
+ $('bMusic').classList.toggle('act',!!s||!!liveExt);liveUI();$('muWipe').style.display=s&&s.yt&&s.marks.length?'':'none';$('muAmbi').style.display=s&&s.vid?'':'none';$('muAmbiC').checked=AMB.pref;if(!s)return;$('muName').textContent=s.name;$('muBpm').textContent=s.yt&&liveExt&&liveExt.kind==='tab'?(LV.io.length>3?'≈ '+Math.round(60/LV.per)+' BPM':'À l’écoute'):s.yt&&!s.set?'Tempo à régler':Math.round(s.bpm)+' BPM';$('muPlay').style.display=showing?'none':'';$('muPlay').textContent=songSrc?'Arrêter':'Écouter';
+ const k=s.yt?0:s.seg.filter(x=>x.on).length;$('muInfo').textContent=s.yt&&liveExt&&liveExt.kind==='tab'?'Onglet partagé : les lumières, les effets et les couleurs suivent la vidéo toute seule.':s.yt?(!s.set?(showing||songSrc?'Touche « Taper le rythme » sur chaque temps, au moins 8 fois, en commençant sur le premier temps d’une mesure.':'Lance l’écoute ou le show, puis tape le rythme sur la musique.'):s.marks.length?s.marks.length+(s.marks.length>1?' moments forts notés (en orange) : ils se rejoueront tout seuls.':' moment fort noté (en orange) : il se rejouera tout seul.'):'Pendant le show, touche « Fort » au début et à la fin des moments forts : le jeu s’en souvient.'):s.flat?'Ce morceau garde toujours le même niveau : les moments forts reviennent toutes les 8 mesures.':k+(k>1?' moments forts trouvés':' moment fort trouvé')+' (en orange). Touche la frise pour y aller.';drawSong()}
 function drawSong(){const c=$('muLine'),s=song;if(!s||!c.offsetWidth)return;const d=Math.min(2,devicePixelRatio||1),w=c.offsetWidth,h=c.offsetHeight;if(c.width!==Math.round(w*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);
  if(s.yt){x.fillStyle='#3f6f9a';x.fillRect(0,h-12,w,12);x.fillStyle='#ff9b3f';const D0=s.dur||1,L=s.live==null?s.marks:[...s.marks,[s.live,ytNow()]];for(const[a,b] of L)x.fillRect(a/D0*w,6,Math.max(2,(b-a)/D0*w),h-6);x.fillStyle='#fff';x.fillRect(Math.min(1,ytNow()/D0)*w-1,0,2,h);return}
  const X=t=>Math.max(0,Math.min(1,t/s.dur))*w,at=k=>s.beats[Math.max(0,Math.min(s.beats.length-1,k+s.j0))];for(const g of s.seg)for(let b=g.b;b<g.b+g.n;b++){const a=X(at(b*4)),z=X(at(b*4+4)),v=Math.max(3,Math.min(1,s.en[b])*(h-6));x.fillStyle=g.on?'#ff9b3f':'#3f6f9a';x.fillRect(a,h-v,Math.max(1,z-a-.8),v)}
@@ -3248,7 +3248,9 @@ function ytCam(on){ // place la scène à côté de la vidéo pendant le show, p
  if(!on){if(ytCam0){cam.x=ytCam0[0];cam.y=ytCam0[1];ytCam0=null}return}
  if(ytCam0||!showing||!song||!song.yt)return;const a=$('ytBox').getBoundingClientRect(),h=$('showHud').getBoundingClientRect();if(!a.width||!h.width)return;
  const tall=VH>VW,X=tall?VW/2:a.left/2,Y=((tall?a.bottom:60)+h.top)/2,c=stageCenter(),p=P(c[0],c[1],1.5);ytCam0=[cam.x,cam.y];cam.x=X-p[0]*cam.z;cam.y=Y-p[1]*cam.z}
-$('muYt').onsubmit=e=>{e.preventDefault();$('muUrl').blur();ytLoad($('muUrl').value)};$('muWipe').onclick=()=>{if(song&&song.yt){song.marks=[];song.live=null;ytSave();musUI();toast('Moments forts effacés')}};
+$('muYt').onsubmit=e=>{e.preventDefault();$('muUrl').blur();const u=$('muUrl').value;
+ // lien YouTube : la fenêtre de partage s'ouvre tout de suite (le clic sur « Ajouter » l'autorise) ; on partage l'onglet du jeu, on lit son lecteur (PiP)
+ if(ytId(u)&&!songBusy&&!(liveExt&&liveExt.kind==='tab')&&navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia)liveTab(true);ytLoad(u)};$('muWipe').onclick=()=>{if(song&&song.yt){song.marks=[];song.live=null;ytSave();musUI();toast('Moments forts effacés')}};
 // ================= SYNCHRO LIVE : analyse du son en direct (musique jouée, micro, son de l'onglet) =================
 // Un analyseur (fftSize 2048) écoute tout ce qui passe ; quatre zones : sub/kick, médiums, aigus, et applaudissements.
 // `liveOn` (bouton Live du pupitre) : la lumière suit l'analyse. `liveExt` : micro ou onglet, qui remplace alors la musique du jeu.
@@ -3324,11 +3326,11 @@ function emitOvation(){if(!ovation()||!crowd.length)return;const rb=RB(),cx=(rb.
 async function liveMic(){const say=m=>{$('muMsg').textContent=m};if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){say('Ce navigateur ne donne pas accès au micro.');return}
  try{const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});liveUse(s,'mic')}
  catch(e){say(e&&e.name==='NotAllowedError'?'Accès au micro refusé. Autorise-le dans les réglages du site (cadenas à côté de l’adresse).':'Micro indisponible.')}}
-async function liveTab(){const say=m=>{$('muMsg').textContent=m};if(!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia)){say('Ce navigateur ne sait pas partager un onglet : utilise Chrome ou Edge.');return}
+async function liveTab(auto){const say=m=>{$('muMsg').textContent=m};if(auto===true){AMB.zone='pip';localStorage.setItem('stagecraft-ambz','pip')}else auto=false;if(!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia)){say('Ce navigateur ne sait pas partager un onglet : utilise Chrome ou Edge.');return}
  try{const s=await navigator.mediaDevices.getDisplayMedia({video:true,audio:{suppressLocalAudioPlayback:false},preferCurrentTab:true,selfBrowserSurface:'include',systemAudio:'include'});
   if(!s.getAudioTracks().length){s.getTracks().forEach(t=>t.stop());say('Aucun son partagé : choisis cet onglet et coche « Partager aussi l’audio ».');return}
   liveUse(s,'tab')} // la piste vidéo est gardée pour l'Ambilight
- catch(e){say(e&&e.name==='NotAllowedError'?'Partage annulé.':'Le partage du son de l’onglet est impossible ici.')}}
+ catch(e){if(auto&&e&&e.name==='NotAllowedError'){toast('Partage refusé : la vidéo joue, mais le jeu ne l’entend pas. Tape le rythme, ou clique sur « Capturer un onglet ».');return}say(e&&e.name==='NotAllowedError'?'Partage annulé.':'Le partage du son de l’onglet est impossible ici.')}}
 function liveUse(s,kind){liveStop(true);AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();const n=AC.createMediaStreamSource(s);n.connect(liveNode());
  liveExt={kind,s,n};if(kind==='tab'&&s.getVideoTracks().length){const v=document.createElement('video');v.muted=true;v.playsInline=true;v.className='ambV';v.srcObject=new MediaStream(s.getVideoTracks());document.body.appendChild(v);v.play().catch(()=>{});liveExt.v=v}s.getAudioTracks()[0].addEventListener('ended',()=>{if(liveExt&&liveExt.s===s){liveStop();toast('Synchro live arrêtée')}});liveOn=true;padLive();$('muMsg').textContent='';
  if(master&&showing&&!(song&&(song.buf||song.yt)))songRestart();musUI();toast(kind==='mic'?'Micro branché : la scène suit ce qu’il entend':'Son de l’onglet branché : la scène le suit')}
@@ -3369,7 +3371,9 @@ $('muAmbiC').onchange=$('muAmbiT').onchange=e=>{AMB.pref=e.target.checked;$('muA
 for(const b of document.querySelectorAll('#muZone .btn'))b.onclick=()=>{AMB.zone=b.dataset.z;localStorage.setItem('stagecraft-ambz',AMB.zone);AMB.prev=null;liveUI()};
 addEventListener('dragover',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files'))e.preventDefault()});
 addEventListener('drop',e=>{const f=e.dataTransfer&&e.dataTransfer.files[0];if(!f)return;e.preventDefault();if(!/^(audio|video)\/|\.(mp3|m4a|wav|ogg|flac|aac|opus|mp4|webm)$/i.test(f.type+' '+f.name)){toast('Dépose un fichier audio (MP3, M4A, WAV…)');return}musOpen();songLoad(f)});
-const musOpen=()=>{cancelMove();close('mMenu');open('mMusic');musUI()};$('mMus').onclick=musOpen;$('bMusic').onclick=musOpen;
+const musFit=()=>{const h=$('showHud');$('mMusic').style.setProperty('--hb',(h&&h.offsetHeight?h.offsetHeight+16:118)+'px')}; // le panneau se pose au-dessus du pupitre, quelle que soit sa hauteur
+addEventListener('resize',musFit);
+const musOpen=()=>{cancelMove();close('mMenu');musFit();open('mMusic');musUI()};$('mMus').onclick=musOpen;$('bMusic').onclick=musOpen;
 
 
 // ================= RENDU PRINCIPAL =================
