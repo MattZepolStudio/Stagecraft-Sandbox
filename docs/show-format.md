@@ -1,0 +1,163 @@
+# Format de show lumière Stagecraft (`show.json`, version 1)
+
+Ce document décrit le fichier qu'une IA (ou une personne) peut écrire pour piloter la lumière et les effets du jeu sur un morceau précis. Le jeu lit ce fichier, le vérifie (`showCheck`) et le joue tout seul, calé sur la musique.
+
+Exemple complet et valide : [`show-exemple.json`](show-exemple.json).
+
+## 1. Structure
+
+```json
+{
+  "format": "stagecraft-show",
+  "v": 1,
+  "n": "Nom du show",
+  "song": { "title": "Titre", "dur": 214.5, "bpm": 128, "first": 0.42 },
+  "cues": [ ],
+  "events": [ ]
+}
+```
+
+| Champ | Obligatoire | Sens |
+|---|---|---|
+| `format` | oui | toujours `"stagecraft-show"` |
+| `v` | conseillé | version du format : `1` |
+| `n` | non | nom du show |
+| `song.title` | non | titre du morceau |
+| `song.dur` | conseillé | durée du morceau en secondes |
+| `song.bpm` | si un événement utilise `b` | tempo, entre 40 et 250 |
+| `song.first` | non | instant du premier temps de la mesure 1, en secondes (0 par défaut) |
+| `cues` | non | effets propres à ce show (voir § 4) |
+| `events` | oui | la partition : liste d'événements (voir § 2) |
+
+## 2. Événements
+
+Chaque événement a **un temps** et **une action** `do`.
+
+**Temps**, au choix :
+- `"t": 48.2` : secondes depuis le début du morceau ;
+- `"b": "17.1"` : mesure 17, temps 1. Mesures et temps sont comptés à partir de 1, avec 4 temps par mesure. Un demi-temps s'écrit `"17.2.5"`. Il faut alors `song.bpm` (et de préférence `song.first`).
+
+L'ordre des événements dans la liste n'a pas d'importance : le jeu les trie.
+
+**Actions :**
+
+| `do` | Champs | Effet |
+|---|---|---|
+| `cue` | `id` (§ 3 ou § 4), `fade` facultatif (en temps, réservé) | lance cet effet et le garde jusqu'au prochain `cue`, `auto` ou `black` |
+| `auto` | — | rend la main au lightshow automatique, qui suit l'énergie de la musique |
+| `black` | — | noir complet (équivaut au cue `black`) |
+| `live` | `on` : 1 ou 0 | lumière qui suit le son en direct (Auto-DMX) |
+| `imag` | `on` : 1 ou 0 | caméras live sur le mur LED, s'il y a une régie vidéo |
+| `fx` | `id` : `flame`, `conf`, `co2`, `spark`, `fog` ; `len` (secondes) **ou** `on` (1 / 0) | flammes, confettis, CO2, étincelles, fumée. Avec `len`, l'effet s'arrête tout seul |
+| `flash` | `on` : 1 ou 0 | tout à fond (touche Espace) ; penser à remettre `on: 0` |
+| `speed` | `v` de 0,25 à 4 | vitesse des mouvements (1 = normal) |
+| `follow` | `who` : `sing`, `gtr`, `bass`, `keys`, `dj`, `drum`, `auto` | artiste suivi par la poursuite |
+
+Un effet spécial ne part que si l'objet est posé sur la scène (machine à flammes, canon à confettis…). Sinon, l'événement ne fait rien.
+
+## 3. Cues du jeu (IDs réservés)
+
+| `id` | Nom | Moments (tags) | Durée conseillée (mesures) |
+|---|---|---|---|
+| `balayage` | Balayage doux | calm | 8 |
+| `ciel` | Faisceaux dans la fumée | calm | 8 |
+| `centre` | Focus centre | calm, mid | 8 |
+| `vague` | Vague | mid | 4 |
+| `croise` | Croisements | mid | 4 |
+| `cercles` | Cercles décalés | mid | 4 |
+| `huit` | Huit pairs / impairs | mid, high | 4 |
+| `eventailOF` | Éventail qui respire | mid | 8 |
+| `verticale` | Vague verticale | mid, high | 4 |
+| `facefond` | Face et fond séparés | mid, high | 4 |
+| `ballyhoo` | Ballyhoo | high | 4 |
+| `escalier` | Escalier | high | 4 |
+| `ciseaux` | Ciseaux | high | 4 |
+| `prisme` | Rideau de beams au prisme | high, drop | 4 |
+| `public` | Éventail sur le public | drop | 4 |
+| `ballydrop` | Ballyhoo du drop | drop | 4 |
+| `montee` | Montée (accélère, clignote) | build | 2 |
+| `monteeV` | Montée verticale | build | 2 |
+| `warm` | Ambiance chaude | pad | — |
+| `electro` | Show électro (cyan / rouge) | pad | — |
+| `follow` | Poursuite seule | pad | — |
+| `strobe` | Strobe / Climax | pad | — |
+| `black` | Blackout | pad | — |
+
+## 4. Créer ses propres cues
+
+Un cue du show a un `id` qui commence par `u:`. Il est fait de **couches** (`L`). Chaque couche pilote un **groupe** de projecteurs. Une couche placée plus loin dans la liste remplace les précédentes pour les projecteurs de son groupe.
+
+```json
+{ "id": "u:facePulse", "n": "Pont face qui pulse", "tags": ["mid"], "hold": 4, "fade": 0, "lvl": 0.9,
+  "L": [
+    { "g": "movers", "pos": {"f": "wave", "ofs": 3.2}, "dim": {"f": "chase"}, "col": {"f": "grad", "c": ["#00e5ff", "#5e5ce6"]} },
+    { "g": "face", "dim": {"f": "pulse", "src": "kick", "lo": 0.3, "hi": 1.2}, "col": {"f": "fixed", "c": ["#ffffff"]} }
+  ] }
+```
+
+| Champ | Sens |
+|---|---|
+| `tags` | `calm`, `mid`, `high`, `build`, `drop` (indicatif) |
+| `hold` | durée en mesures quand le lightshow automatique le choisit |
+| `fade` | transition d'entrée, en temps (réservé ; les lyres glissent déjà d'une position à l'autre) |
+| `lvl` | niveau général de 0 à 1 (1 par défaut) |
+
+**Groupes `g` :**
+
+| `g` | Projecteurs |
+|---|---|
+| `movers` | toutes les lyres (spot, beam, wash) |
+| `beams`, `spots`, `washes` | un seul type de lyre |
+| `pars` | PAR accrochés |
+| `bars` | barres LED |
+| `face` | pont avant (côté public) |
+| `fond` | pont arrière |
+| `sol` | lyres posées au sol |
+| `blinders` | blinders et strobes (réservé, pas encore piloté) |
+| `lasers` | lasers (réservé, pas encore piloté) |
+
+Dans un groupe, les projecteurs sont rangés de gauche à droite. `u` = place dans le groupe, de 0 à 1.
+
+**Mouvement `pos`** : `{f, v, ofs, sym}`.
+- `f` (figure) : `sweep` balayage, `wave` vague, `cross` croisements, `focus` centre, `fanAud` éventail sur le public, `bally` ballyhoo, `fanOC` éventail qui s'ouvre, `circle` cercles, `eight` huit, `tilt` montée et descente, `sky` vers le ciel, `curtain` rideau, `stagger` escalier, `converge` convergence, `scissor` ciseaux.
+- `v` : vitesse (1 par défaut).
+- `ofs` : `"alt"` (pairs et impairs en opposition) ou un nombre (décalage réparti sur le groupe, 3,2 ≈ une vague).
+- `sym` : `"mirror"` (la moitié droite reflète la gauche).
+
+**Intensité `dim`** : `{f, lo, hi, v, w, src}`.
+- `f` : `static` fixe, `pulse` pulse sur la musique, `chase` chenillard, `alt` alternance, `cascade` cascade sur la mesure, `breathe` respiration, `strobe` stroboscope, `build` montée.
+- `lo` / `hi` : niveaux bas et haut (1 = normal, 0 = éteint).
+- `v` : vitesse.
+- `w` : finesse du chenillard.
+- `src` : `kick`, `bass`, `mid`, `high`, `none`.
+
+**Couleur `col`** : `{f, c, v, accent}`.
+- `f` : `pair` A/B en alternance, `fixed` une seule couleur, `run` couleurs qui courent, `split` gauche/droite, `grad` dégradé sur le groupe, `flow` dégradé qui glisse.
+- `c` : liste de couleurs `"#rrggbb"`. Sans `c`, c'est la palette du moment.
+- `v` : vitesse.
+- `accent` : `"white"` (éclat blanc sur le premier temps quand l'énergie est forte).
+
+**Faisceau `beam`** : `{zoom, breathe, prism}`.
+- `zoom` : ouverture, 1 = normale, 0,55 = serrée.
+- `breathe` : 1 = l'ouverture respire.
+- `prism` : 1 = chaque Beam se divise en 3.
+
+## 5. Conseils pour écrire un bon show
+
+- Un changement de cue sur un **début de phrase** (mesures 1, 5, 9, 17…), rarement plus d'une fois toutes les 4 mesures.
+- Couplets et intro : cues `calm`, `speed` 0,7 à 0,9. Refrains : `mid` ou `high`.
+- **Avant un drop** : `montee` ou `monteeV` 2 mesures avant, puis `black` sur le dernier temps (par ex. `"32.4"`). Au drop (`"33.1"`) : un cue `drop`, `flash` d'un temps, CO2 ou confettis.
+- Pont ou break : `warm` ou `centre`, fumée (`fog`).
+- Fin : un cue `calm` qui ralentit, puis `black` sur le dernier temps.
+- `follow` sur le soliste pendant un solo, puis retour à `sing`.
+
+## 6. Vérification
+
+Le jeu refuse un show qui contient une erreur et explique laquelle :
+- format ;
+- id inconnu ;
+- `b` sans `bpm` ;
+- groupe, figure, intensité ou couleur inconnus ;
+- cue `u:` en double.
+
+Il signale aussi, sans refuser, ce qui est seulement suspect : un événement après la fin du morceau, une vitesse ramenée entre 0,25 et 4.

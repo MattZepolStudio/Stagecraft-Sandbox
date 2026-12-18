@@ -267,7 +267,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.42.1';
+const VERSION='3.43.0';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -1796,10 +1796,10 @@ const pal=()=>SCENES[scene]||(ambOn()?[AMB.c[0],AMB.c[2]]:null)||ENV().pal||(moo
 const strobeOn=()=>((beat.pos*4)%1)<.3;
 const lightLevel=()=>flashOn?1:scene==='black'?0:scene==='strobe'?(strobeOn()?1:.08):1;
 function setScene(sc){setScene0(sc);cueRec(['sc',scene,liveOn,imagMode])}
-function setScene0(sc){if(sc==='live'){liveOn=!liveOn;scene='auto';for(const b of document.querySelectorAll('.pad'))if(b.dataset.s!=='imag')b.classList.remove('on');padLive();toast(liveOn?(LV.ok?'Auto-DMX live : la lumière suit le son':'Auto-DMX live : en attente de son (musique, micro…)'):'Lightshow automatique');return}
+function setScene0(sc){if(sc==='live'){liveOn=!liveOn;scene='auto';LXS.man=null;for(const b of document.querySelectorAll('.pad'))if(b.dataset.s!=='imag')b.classList.remove('on');padLive();toast(liveOn?(LV.ok?'Auto-DMX live : la lumière suit le son':'Auto-DMX live : en attente de son (musique, micro…)'):'Lightshow automatique');return}
  if(liveOn&&sc!=='imag'){liveOn=false;padLive()}
  if(sc==='imag'){if(!stats.vcams){toast('Aucune caméra reliée à une régie vidéo');return}imagMode=!imagMode;$('padImag').classList.toggle('on',imagMode);toast(imagMode?'Caméras live (IMAG) sur le mur LED':'Visuels graphiques sur le mur LED');return}
- scene=(sc===scene||!SCENES[sc])?'auto':sc;if(scene==='strobe')climaxN++;for(const b of document.querySelectorAll('.pad'))if(b.dataset.s!=='imag')b.classList.toggle('on',b.dataset.s===scene);toast(SCNAME[scene])}
+ scene=(sc===scene||!SCENES[sc])?'auto':sc;LXS.man=null;if(scene==='strobe')climaxN++;for(const b of document.querySelectorAll('.pad'))if(b.dataset.s!=='imag')b.classList.toggle('on',b.dataset.s===scene);toast(SCNAME[scene])}
 function soloTarget(){const d=(items.some(i=>i.t==='followspot')&&starOf())||band.find(m=>m.role==='drum')||band.find(m=>m.role==='sing')||band[0];return d?[d.x,d.y,d.z,d]:[SC[0],SC[1],surfH(Math.floor(SC[0]),Math.floor(SC[1])),null]}
 function sceneAim(it,i,cx,cy,hang,t){const s=scene==='auto'&&envId==='tv'?'studio':scene;
  if(s==='studio'){const m=band.length?band[i%band.length]:null;return m?[m.x+Math.sin(t*.3+i)*.15,m.y+.2+Math.cos(t*.25+i)*.1,m.z]:[SC[0],SC[1],null]}
@@ -3009,9 +3009,14 @@ const LXCUES=[
  {id:'public',n:'Éventail sur le public',tags:['drop'],hold:4,L:[{g:'movers',pos:{f:'fanAud',sym:'mirror'},dim:{f:'pulse'},col:{f:'pair',accent:'white'},beam:{zoom:.55,prism:1}}]},
  {id:'ballydrop',n:'Ballyhoo du drop',tags:['drop'],hold:4,L:[{g:'movers',pos:{f:'bally',v:1.5},dim:{f:'pulse',hi:1.3},col:{f:'split',accent:'white'},beam:{zoom:.6}}]},
  {id:'montee',n:'Montée',tags:['build'],hold:2,L:[{g:'movers',pos:{f:'converge',ofs:3.2},dim:{f:'build'},col:{f:'run'}},{g:'pars',dim:{f:'build'}},{g:'bars',dim:{f:'chase',v:2}}]},
- {id:'monteeV',n:'Montée verticale',tags:['build'],hold:2,L:[{g:'movers',pos:{f:'tilt',ofs:3.2},dim:{f:'build'},col:{f:'run'}},{g:'bars',dim:{f:'build'}}]}];
+ {id:'monteeV',n:'Montée verticale',tags:['build'],hold:2,L:[{g:'movers',pos:{f:'tilt',ofs:3.2},dim:{f:'build'},col:{f:'run'}},{g:'bars',dim:{f:'build'}}]},
+ // scènes des pads (tag pad : jamais choisies par le séquenceur) ; pour l'instant des alias de setScene, leur rendu reste dans sceneAim
+ {id:'warm',n:'Ambiance chaude',tags:['pad'],pad:1,L:[]},{id:'electro',n:'Show électro',tags:['pad'],pad:1,L:[]},{id:'follow',n:'Poursuite',tags:['pad'],pad:1,L:[]},
+ {id:'strobe',n:'Strobe / Climax',tags:['pad'],pad:1,L:[]},{id:'black',n:'Blackout',tags:['pad'],pad:1,L:[]}];
+const LXI=new Map(LXCUES.map(c=>[c.id,c])),LXU=new Map(); // LXI : cues du jeu par id ; LXU : cues « u:… » du show chargé
+const lxCue=id=>LXI.get(id)||LXU.get(id)||null;
 // Séquenceur : à chaque mesure, choisit un effet selon l'énergie et la phrase (montée avant le drop, noir d'un temps, drop) sans répéter les deux derniers
-const LXS={bar:-1,cue:null,hold:0,hist:[],lay:new Map(),u:new Map(),en:.5,bld:0,blk:false,lk:'',ph:0,es:.5,tl:0,dt:0},LXT=new WeakMap(); // ph : horloge des mouvements (intégrée, jamais temps × vitesse) ; LXT : cible lissée de chaque lyre
+const LXS={man:null,bar:-1,cue:null,hold:0,hist:[],lay:new Map(),u:new Map(),en:.5,bld:0,blk:false,lk:'',ph:0,es:.5,tl:0,dt:0},LXT=new WeakMap(); // ph : horloge des mouvements (intégrée, jamais temps × vitesse) ; LXT : cible lissée de chaque lyre
 const lsOn=()=>showing&&scene==='auto'&&envId!=='tv';
 function lxIn(G,l,y0,y1){const L=D[l.t].light;if(G.laser)return!!D[l.t].laser;if(!G.light||!G.light.includes(L))return false;
  if(G.mode&&(G.mode==='hang')!==(l.mode==='hang'))return false;if(G.row){const m=(y0+y1)/2;if(G.row==='front'?l.y<m:l.y>=m)return false}return true}
@@ -3020,7 +3025,9 @@ function lxAssign(lights){const S=LXS,c=S.cue;S.lay.clear();S.u.clear();if(!c)re
 // montée seulement si un drop est annoncé (beat.up), noir sur son dernier temps
 function lsStep(lights){const S=LXS,en=bandEn(),p=beat.p16,ph4=beat.pos%4,bld=!!beat.up&&!beat.drop&&p>=6&&p<8;S.en=en;S.bld=bld?(p-6+ph4/4)/2:0;S.blk=bld&&p===7&&ph4>=3.25;
  const dt=Math.min(.1,Math.max(0,T-S.tl));S.tl=T;S.dt=dt;S.es+=(en-S.es)*Math.min(1,dt*.7);S.ph+=dt*lsSpeed*(.45+.65*S.es)*(1+S.bld*1.2)*(beat.drop?1.15:1);
- const lk=lights.length+'|'+icVer;if(beat.bar===S.bar&&lk===S.lk)return;const nb=beat.bar!==S.bar;S.bar=beat.bar;S.lk=lk;
+ const lk=lights.length+'|'+icVer;
+ if(S.man){S.bld=0;S.blk=false;if(S.cue!==S.man||lk!==S.lk){S.cue=S.man;S.lk=lk;S.bar=beat.bar;lxAssign(lights)}return} // cue forcé (pupitre, conduite, show.json) : pas de séquenceur
+ if(beat.bar===S.bar&&lk===S.lk)return;const nb=beat.bar!==S.bar;S.bar=beat.bar;S.lk=lk;
  if(nb){const pick=tag=>{const L=LXCUES.filter(c=>c.tags.includes(tag)&&!S.hist.includes(c.id)),A=L.length?L:LXCUES.filter(c=>c.tags.includes(tag));return A[Math.floor(Math.random()*A.length)]},go=c=>{S.cue=c;S.hold=c.hold;S.hist.push(c.id);if(S.hist.length>2)S.hist.shift()};
   if(beat.drop&&p===8)go(pick('drop'));else if(bld&&p===6)go(pick('build'));else if(!bld&&--S.hold<=0||!S.cue)go(pick(en<.4?'calm':en>.68?'high':'mid'))}
  lxAssign(lights)}
@@ -3032,12 +3039,58 @@ function lsAim(it,cx,cy,hang,off){const ly=LXS.lay.get(it),ps=ly&&ly.pos;if(!ps)
  if(tz==null)tz=surfH(Math.floor(Math.max(0,Math.min(GW-1,tx))),Math.floor(Math.max(0,Math.min(GH-1,ty))));
  let m=LXT.get(it);if(!m){m=[tx,ty,tz];LXT.set(it,m)}const k=Math.min(1,LXS.dt*3.5); // la lyre glisse vers sa cible (changement d'effet sans saut)
  m[0]+=(tx-m[0])*k;m[1]+=(ty-m[1])*k;m[2]+=(tz-m[2])*k;LXO[0]=m[0];LXO[1]=m[1];LXO[2]=m[2];return LXO}
-function lsInt(it,i){if(LXS.blk)return 0;const ly=LXS.lay.get(it),d=ly&&ly.dim;if(!d)return null;return(LXDIM[d.f]||LXDIM.pulse)(d,LXS.u.get(it)??.5,i)}
-function lsCol(it,i,p){const ly=LXS.lay.get(it),d=ly&&ly.col;if(!d)return null;let c=(LXCOL[d.f]||LXCOL.pair)(d,LXS.u.get(it)??.5,i,p);
+function lsInt(it,i){if(LXS.blk)return 0;const ly=LXS.lay.get(it),d=ly&&ly.dim;if(!d)return null;return(LXDIM[d.f]||LXDIM.pulse)(d,LXS.u.get(it)??.5,i)*(LXS.cue.lvl??1)}
+function lsCol(it,i,p){const ly=LXS.lay.get(it),d=ly&&ly.col;if(!d)return null;let c=(LXCOL[d.f]||LXCOL.pair)(d,LXS.u.get(it)??.5,i,d.c&&d.c.length>1?d.c:p);
  if(d.accent==='white'&&LXS.en>.7&&beat.pos%4<.18&&!LXS.blk)c=mixHex(c,'#ffffff',.6);return c}
 function lsZoom(it){const ly=LXS.lay.get(it),b=ly&&ly.beam;if(!b)return 1;const z=b.zoom??1;return b.breathe?z*(.8+.3*Math.sin(beat.pos*Math.PI/2)):z}
 // prisme : un Beam se divise en trois faisceaux (sources virtuelles rattachées à l'appareil, _host)
 function lsPrism(lights){if(!lsOn())return lights;let out=null;lights.forEach((l,hi)=>{const ly=LXS.lay.get(l);if(!(ly&&ly.beam&&ly.beam.prism&&D[l.t].light==='beam'&&l._lensW&&l._pan!=null))return;out=out||lights.slice();for(const d of [-.13,.13]){const v=Object.create(l);v._pan=l._pan+d;v._host=l;v._pri=1;v._hi=hi;out.push(v)}});return out||lights}
+
+// ===== SHOW LUMIÈRE : format show.json (v1), cues forcés, validateur =====
+// Un show = {format:'stagecraft-show', v:1, n, song:{title,dur,bpm,first}, cues:[cues « u:… »], events:[{t secondes | b "mesure.temps", do, …}]}
+// Chaque action « do » est un geste du jeu ; la conduite enregistrée (stagecraft-cues) se traduit dans les deux sens. Spécification : docs/show-format.md
+const LXFMT={format:'stagecraft-show',v:1},LXTAGS=['calm','mid','high','build','drop','pad'],LXDO=['cue','auto','black','live','imag','fx','flash','speed','follow'];
+const folIdx=who=>who==='auto'?-1:band.findIndex(m=>(m.bass?'bass':m.role)===who);
+// force un cue (le séquenceur s'efface jusqu'au retour en automatique) ; un cue de pad passe par setScene
+function cueGo0(id){const c=lxCue(id);if(!c)return false;if(c.pad){if(scene!==id)setScene0(id);return true}
+ if(liveOn){liveOn=false;padLive()}scene='auto';padSet();LXS.man=c;return true}
+function cueGo(id){if(cueGo0(id))cueRec(['cu',id])}
+// temps d'un événement en secondes : t, ou b = "mesure.temps" (mesure et temps comptés à partir de 1, 4 temps par mesure)
+function showTime(ev,song){if(typeof ev.t==='number')return ev.t;const m=String(ev.b??'').match(/^(\d+)(?:\.(\d+(?:\.\d+)?))?$/);if(!m||!song||!(song.bpm>0))return null;
+ return(song.first||0)+((+m[1]-1)*4+(m[2]?+m[2]-1:0))*60/song.bpm}
+// vérifie un show (objet lu dans un .json) : messages en français, pour le joueur ou l'IA qui l'a écrit
+function showCheck(o){const err=[],warn=[],E=m=>{if(err.length<60)err.push(m)},W=m=>{if(warn.length<60)warn.push(m)};
+ if(!o||typeof o!=='object'||Array.isArray(o))return{ok:false,err:['Le fichier ne contient pas un objet JSON'],warn};
+ if(o.format!==LXFMT.format)E('« format » doit valoir "stagecraft-show"');if(o.v==null)W('« v » absent : version 1 supposée');else if(o.v>LXFMT.v)E('Version '+o.v+' plus récente que celle du jeu ('+LXFMT.v+')');
+ const sg=o.song||null;if(sg){if(sg.bpm!=null&&!(sg.bpm>=40&&sg.bpm<=250))E('song.bpm doit être entre 40 et 250');if(sg.dur!=null&&!(sg.dur>0))E('song.dur doit être une durée en secondes')}
+ const own=new Set();if(o.cues!=null&&!Array.isArray(o.cues))E('« cues » doit être une liste');
+ (Array.isArray(o.cues)?o.cues:[]).forEach((c,k)=>{const w='cue '+(k+1)+(c&&c.id?' ('+c.id+')':'')+' : ';if(!c||typeof c.id!=='string'||!c.id.startsWith('u:')){E(w+'son id doit commencer par « u: »');return}
+  if(own.has(c.id))E(w+'id en double');own.add(c.id);(c.tags||[]).forEach(g=>{if(!LXTAGS.includes(g))W(w+'tag « '+g+' » inconnu')});
+  if(!Array.isArray(c.L)||!c.L.length){E(w+'« L » doit être une liste de couches');return}
+  c.L.forEach((l,n)=>{const q=w+'couche '+(n+1)+' : ';if(!l||!LXG[l.g])E(q+'groupe « '+(l&&l.g)+' » inconnu');if(l&&l.pos&&!LXPOS[l.pos.f])E(q+'mouvement « '+l.pos.f+' » inconnu');
+   if(l&&l.dim&&!LXDIM[l.dim.f])E(q+'intensité « '+l.dim.f+' » inconnue');if(l&&l.col&&!LXCOL[l.col.f])E(q+'couleur « '+l.col.f+' » inconnue')})});
+ if(!Array.isArray(o.events)){E('« events » doit être une liste d\'événements');return{ok:!err.length,err,warn}}
+ o.events.forEach((e,k)=>{const w='événement '+(k+1)+(e&&e.b!=null?' (mesure '+e.b+')':e&&e.t!=null?' ('+e.t+' s)':'')+' : ';if(!e||!LXDO.includes(e.do)){E(w+'action « '+(e&&e.do)+' » inconnue');return}
+  if(e.t==null&&e.b==null)E(w+'il faut « t » (secondes) ou « b » ("mesure.temps")');else if(e.t!=null&&!(typeof e.t==='number'&&e.t>=0))E(w+'« t » doit être un nombre de secondes positif');
+  else if(e.t==null&&(!sg||!(sg.bpm>0)))E(w+'« b » demande song.bpm');else{const t=showTime(e,sg);if(t==null)E(w+'« b » doit s\'écrire "mesure.temps", par ex. "17.1"');else if(sg&&sg.dur>0&&t>sg.dur+1)W(w+'après la fin du morceau')}
+  if(e.do==='cue'&&!(LXI.has(e.id)||own.has(e.id)))E(w+'cue « '+e.id+' » inconnu');if(e.do==='fx'&&!FXBTN[e.id])E(w+'effet « '+e.id+' » inconnu (flame, conf, co2, spark, fog)');
+  if(e.do==='speed'&&!(e.v>=.25&&e.v<=4))W(w+'vitesse ramenée entre 0,25 et 4');if(e.do==='follow'&&e.who!=='auto'&&!FOLN[e.who])E(w+'artiste « '+e.who+' » inconnu (sing, gtr, bass, keys, dj, drum, auto)')});
+ return{ok:!err.length,err,warn}}
+// show → repères de la conduite [t, code, …] (les cues « u: » du show vont dans LXU)
+function cuesFromShow(o){LXU.clear();for(const c of o.cues||[])LXU.set(c.id,c);const sg=o.song,out=[];let sc='auto',lv=false,im=false;
+ for(const e of o.events){const t=showTime(e,sg);if(t==null)continue;const P=(...a)=>out.push([+t.toFixed(3),...a]),S=()=>P('sc',sc,lv,im);
+  if(e.do==='cue'){const c=lxCue(e.id);if(!c)continue;if(c.pad)sc=e.id;else{sc='auto';lv=false}P('cu',e.id)}
+  else if(e.do==='auto'||e.do==='black'){sc=e.do;lv=false;S()}else if(e.do==='live'){sc='auto';lv=!!e.on;S()}else if(e.do==='imag'){im=!!e.on;S()}
+  else if(e.do==='fx'){if(e.len>0){P('fx',e.id,1);out.push([+(t+e.len).toFixed(3),'fx',e.id,0])}else P('fx',e.id,e.on===0?0:1)}
+  else if(e.do==='flash')P('fl',e.on?1:0);else if(e.do==='speed')P('sp',Math.max(.25,Math.min(4,+e.v||1)));else if(e.do==='follow')P('fo',e.who)}
+ return out.sort((a,b)=>a[0]-b[0])}
+// repères de la conduite → show (pour l'export)
+function showFromCues(ev,meta){meta=meta||{};const events=[],used=new Set();let im=false;
+ for(const x of ev){const t=x[0],a=x[1],E=o=>events.push({t,...o});
+  if(a==='sc'){if(!!x[4]!==im){im=!!x[4];E({do:'imag',on:im?1:0})}if(x[3])E({do:'live',on:1});else if(x[2]==='auto'||x[2]==='black')E({do:x[2]});else E({do:'cue',id:x[2]})}
+  else if(a==='cu'){E({do:'cue',id:x[2]});if(String(x[2]).startsWith('u:'))used.add(x[2])}else if(a==='fx')E({do:'fx',id:x[2],on:x[3]?1:0});else if(a==='fl')E({do:'flash',on:x[2]?1:0});
+  else if(a==='sp')E({do:'speed',v:x[2]});else if(a==='fo'){const m=typeof x[2]==='string'?null:band[x[2]];E({do:'follow',who:typeof x[2]==='string'?x[2]:m?(m.bass?'bass':m.role):'auto'})}}
+ return{format:LXFMT.format,v:LXFMT.v,n:meta.n||'Show',...(meta.song?{song:meta.song}:{}),...(used.size?{cues:[...used].map(lxCue).filter(Boolean)}:{}),events}}
 
 function aimLights(){ // calcule la cible de chaque projecteur
  const md=moodOn(),lights=items.filter(i=>D[i.t].light);let used=new Map(),t=md?mood.t:lsT,pat=Math.floor(beat.bar/4)%4,pat6=md&&mood.e<.4?[0,1,3][Math.floor(beat.bar/4)%3]:Math.floor(beat.bar/2)%6,sp=md?1:beat.drop?1.8:1;if(ambOn()&&AMB.calm){pat6=0;sp*=.6} // vidéo calme : wash et balayages lents // calme : gestes simples, qui durent deux fois plus longtemps
@@ -4312,7 +4365,7 @@ const cueKey=()=>song?(song.yt?'yt:'+song.yt:'f:'+song.name+':'+Math.round(song.
 function cueAll(){try{return JSON.parse(localStorage.getItem('stagecraft-cues'))||{}}catch(e){return{}}}
 function cueGet(){const k=cueKey();if(!cue.memo||cue.memo.k!==k)cue.memo={k,e:(cueAll()[k]||{}).e||[]};return cue.memo.e}
 function cueRec(a){if(cue.mode==='rec'&&showing&&cue.take)cue.take.push([+cueNow().toFixed(3),...a])}
-const cueHead=t=>[[t,'sc',scene,liveOn,imagMode],[t,'sp',lsSpeed]];
+const cueHead=t=>[[t,'sc',scene,liveOn,imagMode],[t,'sp',lsSpeed],...(LXS.man?[[t,'cu',LXS.man.id]]:[])];
 function cueCommit(t1){const take=cue.take;cue.take=null;if(!take)return;t1=+(t1??cueNow()).toFixed(3);if(flashOn)take.push([t1,'fl',0]);for(const q of Object.values(FXKEYS))if(fxEnd[q==='conf'?'blower':q]===Infinity)take.push([t1,'fx',q,0]);
  const all=cueAll(),k=cue.key,t0=take[0][0],keep=((all[k]||{}).e||[]).filter(x=>x[0]<t0||x[0]>t1); // la prise remplace ce qui était noté sur le même passage
  all[k]={n:song?song.name:'Musique du jeu',e:[...keep,...take].sort((a,b)=>a[0]-b[0]).slice(-4000)};try{localStorage.setItem('stagecraft-cues',JSON.stringify(all))}catch(e){toast('Mémoire du navigateur pleine : conduite non gardée')}cue.memo=null}
@@ -4320,8 +4373,9 @@ function cueUI(){$('padRec').classList.toggle('cueon',cue.mode==='rec');$('padPl
 function cueRecToggle(){if(!showing)return;if(cue.mode==='rec'){cueCommit();cue.mode='';cueUI();toast('Conduite enregistrée ('+cueGet().length+' repères) : '+$('padPlay').dataset.key+' pour la rejouer');return}
  if(cue.mode==='play')cueRelease();cue.mode='rec';cue.key=cueKey();const t=+cueNow().toFixed(3);cue.take=cueHead(t);cue.last=t;cueUI();toast('Enregistrement : joue ton show ('+$('padRec').dataset.key+' pour arrêter)')}
 function cueRelease(){flashOn=false;for(const q of Object.values(FXKEYS)){fxUp(q);fxBtn(q,false)}}
-function cueApply(x){const a=x[1];if(a==='sc'){scene=x[2];liveOn=x[3];imagMode=!!x[4]&&stats.vcams>0;if(scene==='strobe')climaxN++;padSet()}else if(a==='fx'){if(x[3]){fxPress(x[2]);fxBtn(x[2],true)}else{fxUp(x[2]);fxBtn(x[2],false)}}else if(a==='fl')flashOn=!!x[2];else if(a==='sp')lsSpeed=x[2];else if(a==='fo')folSel=x[2]}
-function cueSeek(now){cueRelease();const e=cue.ev,st={};let i=0;for(;i<e.length&&e[i][0]<=now;i++)if(e[i][1]==='sc'||e[i][1]==='sp'||e[i][1]==='fo')st[e[i][1]]=e[i];for(const a in st)cueApply(st[a]);cue.i=i;cue.last=now} // on reprend l'état noté au moment où l'on arrive
+function cueApply(x){const a=x[1];if(a==='sc'){scene=x[2];liveOn=x[3];imagMode=!!x[4]&&stats.vcams>0;LXS.man=null;if(scene==='strobe')climaxN++;padSet()}else if(a==='fx'){if(x[3]){fxPress(x[2]);fxBtn(x[2],true)}else{fxUp(x[2]);fxBtn(x[2],false)}}else if(a==='fl')flashOn=!!x[2];else if(a==='sp')lsSpeed=x[2];else if(a==='fo')folSel=typeof x[2]==='string'?folIdx(x[2]):x[2];else if(a==='cu')cueGo0(x[2])}
+function cueSeek(now){cueRelease();const e=cue.ev,st={};let i=0;for(;i<e.length&&e[i][0]<=now;i++)if(e[i][1]==='sc'||e[i][1]==='sp'||e[i][1]==='fo'||e[i][1]==='cu')st[e[i][1]]=i;
+ if(st.cu<st.sc)delete st.cu;for(const k of Object.values(st).sort((a,b)=>a-b))cueApply(e[k]);cue.i=i;cue.last=now} // on reprend l'état noté au moment où l'on arrive
 function cuePlayToggle(){if(!showing)return;if(cue.mode==='play'){cue.mode='';cueRelease();cueUI();toast('Conduite arrêtée : la main est à toi');return}
  if(cue.mode==='rec'){cueCommit();cue.mode=''}const e=cueGet();if(!e.length){cueUI();toast('Pas encore de conduite sur ce morceau : appuie sur '+$('padRec').dataset.key+' pour en enregistrer une');return}
  cue.mode='play';cue.key=cueKey();cue.ev=e;cueSeek(cueNow());cueUI();toast('Conduite rejouée ('+e.length+' repères)')}
