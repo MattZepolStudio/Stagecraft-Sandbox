@@ -267,7 +267,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.42.0';
+const VERSION='3.42.1';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -951,7 +951,7 @@ function presetEstimate(id){const sv={items,cables,nid,sel,envId,envBudget,envKw
 // ================= RENDU DES OBJETS =================
 let T=0; // temps global
 let MASK=false; // true : on ne dessine que la silhouette d'un objet (couche de lumière)
-let beat={kick:0,bar:0,step:0,drop:false,pos:0,p16:0,dk:0}; // pos : temps écoulés ; p16 : place dans la phrase (8 = début du drop) ; dk : numéro du drop
+let beat={kick:0,bar:0,step:0,drop:false,pos:0,p16:0,dk:0,up:false}; // pos : temps écoulés ; p16 : place dans la phrase (8 = début du drop) ; dk : numéro du drop ; up : un drop connu arrive (montée)
 function lattice(x,y,z,w,d,h,axis,col){
  col=col||'#dce6f2';const p=(i,j,k)=>P(x+i*w,y+j*d,z+k*h);
  const faces={x:{back:[(u,v)=>p(u,0,v),(u,v)=>p(u,v,0)],front:[(u,v)=>p(u,1,v),(u,v)=>p(u,v,1)],len:w},
@@ -2992,42 +2992,46 @@ const LXCOL={
 // couche : g groupe ; pos {f figure, v vitesse, ofs décalage 'alt' (pairs/impairs) ou nombre (phase répartie sur le groupe), sym 'mirror'} ;
 // dim {f, lo, hi, v, w, src} ; col {f, c, v, accent 'white' = éclat blanc sur le premier temps} ; beam {zoom ouverture, breathe, prism}
 const LXCUES=[
- {id:'balayage',n:'Balayage doux',tags:['calm'],hold:4,L:[{g:'movers',pos:{f:'sweep',sym:'mirror'},dim:{f:'breathe'},col:{f:'grad'},beam:{zoom:1.15,breathe:1}}]},
- {id:'ciel',n:'Faisceaux dans la fumée',tags:['calm'],hold:4,L:[{g:'movers',pos:{f:'sky',sym:'mirror'},dim:{f:'breathe',lo:.15},col:{f:'pair'},beam:{zoom:.6}}]},
- {id:'centre',n:'Focus centre',tags:['calm','mid'],hold:4,L:[{g:'movers',pos:{f:'focus'},dim:{f:'pulse',src:'bass'},col:{f:'flow'}}]},
- {id:'vague',n:'Vague',tags:['mid'],hold:2,L:[{g:'movers',pos:{f:'wave',ofs:3.2},dim:{f:'chase'},col:{f:'run'}}]},
- {id:'croise',n:'Croisements',tags:['mid'],hold:2,L:[{g:'movers',pos:{f:'cross',sym:'mirror'},dim:{f:'alt'},col:{f:'split'}}]},
- {id:'cercles',n:'Cercles décalés',tags:['mid'],hold:2,L:[{g:'movers',pos:{f:'circle',ofs:3.2},dim:{f:'chase',v:1.5},col:{f:'run'}}]},
- {id:'huit',n:'Huit pairs / impairs',tags:['mid','high'],hold:2,L:[{g:'movers',pos:{f:'eight',ofs:'alt'},dim:{f:'alt'},col:{f:'split'}}]},
- {id:'eventailOF',n:'Éventail qui respire',tags:['mid'],hold:4,L:[{g:'movers',pos:{f:'fanOC',sym:'mirror'},dim:{f:'cascade'},col:{f:'grad'}}]},
- {id:'verticale',n:'Vague verticale',tags:['mid','high'],hold:2,L:[{g:'movers',pos:{f:'tilt',ofs:3.2},dim:{f:'chase'},col:{f:'flow',v:1.6}}]},
- {id:'facefond',n:'Face et fond séparés',tags:['mid','high'],hold:2,L:[{g:'movers',pos:{f:'tilt',ofs:3.2},dim:{f:'pulse'},col:{f:'pair'}},{g:'face',pos:{f:'sweep',sym:'mirror'},dim:{f:'chase'},col:{f:'run'}}]},
- {id:'ballyhoo',n:'Ballyhoo',tags:['high'],hold:2,L:[{g:'movers',pos:{f:'bally',v:1.3},dim:{f:'pulse'},col:{f:'flow',accent:'white'}}]},
- {id:'escalier',n:'Escalier',tags:['high'],hold:2,L:[{g:'movers',pos:{f:'stagger',ofs:3.2},dim:{f:'alt',v:2},col:{f:'run',accent:'white'}}]},
- {id:'ciseaux',n:'Ciseaux',tags:['high'],hold:2,L:[{g:'movers',pos:{f:'scissor'},dim:{f:'cascade'},col:{f:'split',accent:'white'},beam:{zoom:.6}}]},
- {id:'prisme',n:'Rideau de beams au prisme',tags:['high','drop'],hold:2,L:[{g:'movers',pos:{f:'curtain'},dim:{f:'pulse'},col:{f:'pair',accent:'white'}},{g:'beams',pos:{f:'curtain'},dim:{f:'pulse',hi:1.3},col:{f:'pair'},beam:{zoom:.55,prism:1}}]},
- {id:'public',n:'Éventail sur le public',tags:['drop'],hold:2,L:[{g:'movers',pos:{f:'fanAud',sym:'mirror'},dim:{f:'pulse'},col:{f:'pair',accent:'white'},beam:{zoom:.55,prism:1}}]},
- {id:'ballydrop',n:'Ballyhoo du drop',tags:['drop'],hold:2,L:[{g:'movers',pos:{f:'bally',v:1.5},dim:{f:'pulse',hi:1.3},col:{f:'split',accent:'white'},beam:{zoom:.6}}]},
+ {id:'balayage',n:'Balayage doux',tags:['calm'],hold:8,L:[{g:'movers',pos:{f:'sweep',sym:'mirror'},dim:{f:'breathe'},col:{f:'grad'},beam:{zoom:1.15,breathe:1}}]},
+ {id:'ciel',n:'Faisceaux dans la fumée',tags:['calm'],hold:8,L:[{g:'movers',pos:{f:'sky',sym:'mirror'},dim:{f:'breathe',lo:.15},col:{f:'pair'},beam:{zoom:.6}}]},
+ {id:'centre',n:'Focus centre',tags:['calm','mid'],hold:8,L:[{g:'movers',pos:{f:'focus'},dim:{f:'pulse',src:'bass'},col:{f:'flow'}}]},
+ {id:'vague',n:'Vague',tags:['mid'],hold:4,L:[{g:'movers',pos:{f:'wave',ofs:3.2},dim:{f:'chase'},col:{f:'run'}}]},
+ {id:'croise',n:'Croisements',tags:['mid'],hold:4,L:[{g:'movers',pos:{f:'cross',sym:'mirror'},dim:{f:'alt'},col:{f:'split'}}]},
+ {id:'cercles',n:'Cercles décalés',tags:['mid'],hold:4,L:[{g:'movers',pos:{f:'circle',ofs:3.2},dim:{f:'chase',v:1.5},col:{f:'run'}}]},
+ {id:'huit',n:'Huit pairs / impairs',tags:['mid','high'],hold:4,L:[{g:'movers',pos:{f:'eight',ofs:'alt'},dim:{f:'alt'},col:{f:'split'}}]},
+ {id:'eventailOF',n:'Éventail qui respire',tags:['mid'],hold:8,L:[{g:'movers',pos:{f:'fanOC',sym:'mirror'},dim:{f:'cascade'},col:{f:'grad'}}]},
+ {id:'verticale',n:'Vague verticale',tags:['mid','high'],hold:4,L:[{g:'movers',pos:{f:'tilt',ofs:3.2},dim:{f:'chase'},col:{f:'flow',v:1.6}}]},
+ {id:'facefond',n:'Face et fond séparés',tags:['mid','high'],hold:4,L:[{g:'movers',pos:{f:'tilt',ofs:3.2},dim:{f:'pulse'},col:{f:'pair'}},{g:'face',pos:{f:'sweep',sym:'mirror'},dim:{f:'chase'},col:{f:'run'}}]},
+ {id:'ballyhoo',n:'Ballyhoo',tags:['high'],hold:4,L:[{g:'movers',pos:{f:'bally',v:1.3},dim:{f:'pulse'},col:{f:'flow',accent:'white'}}]},
+ {id:'escalier',n:'Escalier',tags:['high'],hold:4,L:[{g:'movers',pos:{f:'stagger',ofs:3.2},dim:{f:'alt',v:2},col:{f:'run',accent:'white'}}]},
+ {id:'ciseaux',n:'Ciseaux',tags:['high'],hold:4,L:[{g:'movers',pos:{f:'scissor'},dim:{f:'cascade'},col:{f:'split',accent:'white'},beam:{zoom:.6}}]},
+ {id:'prisme',n:'Rideau de beams au prisme',tags:['high','drop'],hold:4,L:[{g:'movers',pos:{f:'curtain'},dim:{f:'pulse'},col:{f:'pair',accent:'white'}},{g:'beams',pos:{f:'curtain'},dim:{f:'pulse',hi:1.3},col:{f:'pair'},beam:{zoom:.55,prism:1}}]},
+ {id:'public',n:'Éventail sur le public',tags:['drop'],hold:4,L:[{g:'movers',pos:{f:'fanAud',sym:'mirror'},dim:{f:'pulse'},col:{f:'pair',accent:'white'},beam:{zoom:.55,prism:1}}]},
+ {id:'ballydrop',n:'Ballyhoo du drop',tags:['drop'],hold:4,L:[{g:'movers',pos:{f:'bally',v:1.5},dim:{f:'pulse',hi:1.3},col:{f:'split',accent:'white'},beam:{zoom:.6}}]},
  {id:'montee',n:'Montée',tags:['build'],hold:2,L:[{g:'movers',pos:{f:'converge',ofs:3.2},dim:{f:'build'},col:{f:'run'}},{g:'pars',dim:{f:'build'}},{g:'bars',dim:{f:'chase',v:2}}]},
  {id:'monteeV',n:'Montée verticale',tags:['build'],hold:2,L:[{g:'movers',pos:{f:'tilt',ofs:3.2},dim:{f:'build'},col:{f:'run'}},{g:'bars',dim:{f:'build'}}]}];
 // Séquenceur : à chaque mesure, choisit un effet selon l'énergie et la phrase (montée avant le drop, noir d'un temps, drop) sans répéter les deux derniers
-const LXS={bar:-1,cue:null,hold:0,hist:[],lay:new Map(),u:new Map(),en:.5,bld:0,blk:false,lk:''};
+const LXS={bar:-1,cue:null,hold:0,hist:[],lay:new Map(),u:new Map(),en:.5,bld:0,blk:false,lk:'',ph:0,es:.5,tl:0,dt:0},LXT=new WeakMap(); // ph : horloge des mouvements (intégrée, jamais temps × vitesse) ; LXT : cible lissée de chaque lyre
 const lsOn=()=>showing&&scene==='auto'&&envId!=='tv';
 function lxIn(G,l,y0,y1){const L=D[l.t].light;if(G.laser)return!!D[l.t].laser;if(!G.light||!G.light.includes(L))return false;
  if(G.mode&&(G.mode==='hang')!==(l.mode==='hang'))return false;if(G.row){const m=(y0+y1)/2;if(G.row==='front'?l.y<m:l.y>=m)return false}return true}
 function lxAssign(lights){const S=LXS,c=S.cue;S.lay.clear();S.u.clear();if(!c)return;const hy=lights.filter(l=>l.mode==='hang').map(l=>l.y),y0=Math.min(...hy),y1=Math.max(...hy);
  for(const ly of c.L){const G=LXG[ly.g];if(!G)continue;const m=lights.filter(l=>lxIn(G,l,y0,y1)).sort((a,b)=>a.x-b.x||a.y-b.y);m.forEach((l,j)=>{S.lay.set(l,ly);S.u.set(l,m.length>1?j/(m.length-1):.5)})}}
-function lsStep(lights){const S=LXS,en=bandEn(),p=beat.p16,ph4=beat.pos%4,bld=!beat.drop&&p>=6&&p<8;S.en=en;S.bld=bld?(p-6+ph4/4)/2:0;S.blk=p===7&&ph4>=3.25;
+// montée seulement si un drop est annoncé (beat.up), noir sur son dernier temps
+function lsStep(lights){const S=LXS,en=bandEn(),p=beat.p16,ph4=beat.pos%4,bld=!!beat.up&&!beat.drop&&p>=6&&p<8;S.en=en;S.bld=bld?(p-6+ph4/4)/2:0;S.blk=bld&&p===7&&ph4>=3.25;
+ const dt=Math.min(.1,Math.max(0,T-S.tl));S.tl=T;S.dt=dt;S.es+=(en-S.es)*Math.min(1,dt*.7);S.ph+=dt*lsSpeed*(.45+.65*S.es)*(1+S.bld*1.2)*(beat.drop?1.15:1);
  const lk=lights.length+'|'+icVer;if(beat.bar===S.bar&&lk===S.lk)return;const nb=beat.bar!==S.bar;S.bar=beat.bar;S.lk=lk;
  if(nb){const pick=tag=>{const L=LXCUES.filter(c=>c.tags.includes(tag)&&!S.hist.includes(c.id)),A=L.length?L:LXCUES.filter(c=>c.tags.includes(tag));return A[Math.floor(Math.random()*A.length)]},go=c=>{S.cue=c;S.hold=c.hold;S.hist.push(c.id);if(S.hist.length>2)S.hist.shift()};
   if(beat.drop&&p===8)go(pick('drop'));else if(bld&&p===6)go(pick('build'));else if(!bld&&--S.hold<=0||!S.cue)go(pick(en<.4?'calm':en>.68?'high':'mid'))}
  lxAssign(lights)}
 const LXO=[0,0,0]; // cible réutilisée (aucune allocation par image)
-function lsAim(it,cx,cy,hang,t,sp){const ly=LXS.lay.get(it),ps=ly&&ly.pos;if(!ps)return null;const u=LXS.u.get(it)??.5,F0=LXPOS[ps.f]||LXPOS.sweep,spd=(.7+.9*LXS.en)*(1+LXS.bld*2.2)*sp*(ps.v??1);
- let ph=t*spd;if(ps.ofs==='alt')ph+=(Math.round(u*99)%2)*Math.PI;else if(ps.ofs)ph-=u*ps.ofs;
+function lsAim(it,cx,cy,hang,off){const ly=LXS.lay.get(it),ps=ly&&ly.pos;if(!ps)return null;const u=LXS.u.get(it)??.5,F0=LXPOS[ps.f]||LXPOS.sweep;
+ let ph=(LXS.ph+off)*(ps.v??1);if(ps.ofs==='alt')ph+=(Math.round(u*99)%2)*Math.PI;else if(ps.ofs)ph-=u*ps.ofs;
  const q=F0(cx,cy,u,ph);let tx=q[0],ty=q[1],tz=q[2];if(ps.sym==='mirror'&&u>.5)tx=cx-(tx-cx); // miroir : la moitié droite du groupe reflète la gauche
  if(!hang){tx=cx+(tx-cx)*.8;ty=cy+1.5+(ty-cy-3)*.4;tz=TZ+3}
- LXO[0]=tx;LXO[1]=ty;LXO[2]=tz;return LXO}
+ if(tz==null)tz=surfH(Math.floor(Math.max(0,Math.min(GW-1,tx))),Math.floor(Math.max(0,Math.min(GH-1,ty))));
+ let m=LXT.get(it);if(!m){m=[tx,ty,tz];LXT.set(it,m)}const k=Math.min(1,LXS.dt*3.5); // la lyre glisse vers sa cible (changement d'effet sans saut)
+ m[0]+=(tx-m[0])*k;m[1]+=(ty-m[1])*k;m[2]+=(tz-m[2])*k;LXO[0]=m[0];LXO[1]=m[1];LXO[2]=m[2];return LXO}
 function lsInt(it,i){if(LXS.blk)return 0;const ly=LXS.lay.get(it),d=ly&&ly.dim;if(!d)return null;return(LXDIM[d.f]||LXDIM.pulse)(d,LXS.u.get(it)??.5,i)}
 function lsCol(it,i,p){const ly=LXS.lay.get(it),d=ly&&ly.col;if(!d)return null;let c=(LXCOL[d.f]||LXCOL.pair)(d,LXS.u.get(it)??.5,i,p);
  if(d.accent==='white'&&LXS.en>.7&&beat.pos%4<.18&&!LXS.blk)c=mixHex(c,'#ffffff',.6);return c}
@@ -3042,7 +3046,7 @@ function aimLights(){ // calcule la cible de chaque projecteur
   if(GLOWC[L]){it._src=GLOWC[L](it);it._lens=P(...it._src);return}
   if(L==='follow'||L==='sweep'||L==='profile'){const c=L==='follow'?followAim(it).o:[cx,cy,hang?it.z+.2:it.z+.3];it._src=c;it._lens=P(...c);it._tgt=L==='profile'?profileTarget(it,used):[cx+f[0]*3,cy+f[1]*3,0];it._aim=P(...it._tgt);return}
   if(L==='par'||L==='bar'||L==='strobe'){if(hang){tx=cx+f[0]*1.2;ty=cy+Math.max(1.5,f[1]*1.5);tz=surfH(Math.floor(tx),Math.floor(ty))}else if(L==='bar'){tx=cx+f[0]*.8;ty=cy+f[1]*.8;tz=it.z+4.5}else{tx=cx+f[0]*2;ty=cy+f[1]*2+1;tz=it.z+5}}
-  else if(lse&&!ambOn()&&(L==='spot'||L==='beam'||L==='wash')&&lsAim(it,cx,cy,hang,t+(liveOn&&LV.ok&&L==='beam'?LV.n*1.9:0),sp)){tx=Math.max(0,Math.min(GW,LXO[0]));ty=Math.max(0,Math.min(GH,LXO[1]));tz=LXO[2]??surfH(Math.floor(tx),Math.floor(ty))}
+  else if(lse&&!ambOn()&&(L==='spot'||L==='beam'||L==='wash')&&lsAim(it,cx,cy,hang,liveOn&&LV.ok&&L==='beam'?LV.n*1.9:0)){tx=Math.max(0,Math.min(GW,LXO[0]));ty=Math.max(0,Math.min(GH,LXO[1]));tz=LXO[2]??surfH(Math.floor(tx),Math.floor(ty))}
   else if(hang){const ph=t*sp+(liveOn&&LV.ok&&L==='beam'?LV.n*1.9:0)+(ambOn()?AMB.cut*2.3:0); // live : les beams changent de cible à chaque coup
    if(pat6===0){tx=cx+Math.sin(ph*.9)*3;ty=cy+3.5+Math.cos(ph*.45)*1.2} // balayage synchronisé
    else if(pat6===1){const w=ph*1.3-cx*.5;tx=cx+Math.sin(w)*2.6;ty=cy+3.2+Math.cos(w)*1.3} // vague gauche → droite
@@ -3369,7 +3373,7 @@ function beatCore(){
  if(song){updSongBeat();return}mood.on=false;
  let st;if(AC&&master){const now=AC.currentTime-songLat;let last=-1;for(const k of kicks)if(k<=now)last=k;beat.kick=last<0?0:Math.exp(-(now-last)*7);st=(now-(nextT-stepN*SD))/SD}
  else{const el=T-showT0;st=el/SD;beat.kick=Math.exp(-((el/SD)%4)*SD*7)}
- st=Math.max(0,st);beat.pos=st/4;st=Math.floor(st);beat.step=st%16;beat.bar=Math.floor(st/16);beat.drop=beat.bar%16>=8;beat.p16=beat.bar%16;beat.dk=beat.bar>>4;
+ st=Math.max(0,st);beat.pos=st/4;st=Math.floor(st);beat.step=st%16;beat.bar=Math.floor(st/16);beat.drop=beat.bar%16>=8;beat.p16=beat.bar%16;beat.up=!beat.drop&&beat.p16>=6;beat.dk=beat.bar>>4;
 }
 // ================= MA MUSIQUE (fichier du joueur) =================
 // Le fichier est décodé et analysé sur l'appareil, rien n'est envoyé. `song` : {name,buf,dur,gain,an,per,beats,ph,bars,seg,bpm}
@@ -3450,7 +3454,7 @@ function songAt(s,t){ // position dans le morceau → temps, mesure, passage
  const q=s.beats;let a=0,b=q.length-1;while(b-a>1){const m=a+b>>1;if(q[m]<=t)a=m;else b=m}
  const pos=a+Math.max(0,Math.min(.999,(t-q[a])/(q[a+1]-q[a])))-s.j0,bar=Math.floor(pos/4);let g=s.seg[0],i=0;for(let k=0;k<s.seg.length;k++)if(s.seg[k].b<=bar){g=s.seg[k];i=k}
  const n=bar-g.b,left=g.b+g.n-bar,nx=s.seg[i+1];
- return{pos,bar,drop:g.on,sec:i,p16:g.on?(n<8?8+n:n%32<2?8+n%32:12+n%4):nx&&left<=8?8-left:n%8}}
+ return{pos,bar,drop:g.on,sec:i,p16:g.on?(n<8?8+n:n%32<2?8+n%32:12+n%4):nx&&left<=8?8-left:n%8,up:!g.on&&!!nx&&left<=2&&left>0}}
 const songTime=()=>{if(!song)return 0;if(song.yt)return ytNow();const el=AC&&master&&songSrc?AC.currentTime-songLat-songT0:T-showT0;return Math.max(0,el)};
 function songPlay(off=0){songStop();const s=AC.createBufferSource(),gg=AC.createGain();s.buffer=song.buf;s.loop=true;gg.gain.value=song.gain;s.connect(gg);gg.connect(master);songT0=AC.currentTime+.08-off;s.start(AC.currentTime+.08,off);songSrc=s}
 function songStop(){if(songSrc&&songSrc!==YTSRC){try{songSrc.stop(AC.currentTime+(master?.02:.45))}catch(e){}}songSrc=null}
@@ -3458,7 +3462,7 @@ function updSongBeat(){if(song.yt){updYtBeat();return}const el=songTime(),t=el%s
  let a=0,b=K.length;while(a<b){const m=a+b>>1;if(K[m]<=t)a=m+1;else b=m}
  const fr=(q.pos%1)*60/song.bpm;beat.kick=Math.max(a?Math.exp(-(t-K[a-1])*7):0,.3*Math.exp(-fr*7)); // sans grosse caisse, une pulsation légère reste sur le temps
  {const p=q.pos+song.j0,k=Math.floor(p),a=song.lv[k]??0,z=song.lv[k+1]??a,g=song.seg[q.sec],i=Math.min(song.an.n-1,Math.round(t*SFR));updMood(a+(z-a)*(p-k),song.an.FL.map(f=>f[i]),moodPal(g.on,g.kind,q.bar-g.b))}
- beat.pos=q.pos;beat.bar=q.bar;beat.step=Math.floor(q.pos*4)%16;beat.drop=q.drop;beat.p16=q.p16;beat.dk=lp+'.'+q.sec+'.'+(q.bar-song.seg[q.sec].b>>5)}
+ beat.pos=q.pos;beat.bar=q.bar;beat.step=Math.floor(q.pos*4)%16;beat.drop=q.drop;beat.p16=q.p16;beat.up=!!q.up;beat.dk=lp+'.'+q.sec+'.'+(q.bar-song.seg[q.sec].b>>5)}
 async function songLoad(file){
  if(songBusy||!file)return;const say=m=>{$('muMsg').textContent=m};
  if(file.size>150e6){say('Fichier trop lourd (150 Mo maximum).');return}
@@ -3540,7 +3544,7 @@ function updYtBeat(){const s=song,t=ytNow(),per=60/s.bpm,o=((s.off%(per*4))+per*
  if(ytWant&&!run&&ytWarn&&performance.now()>ytWarn){ytWarn=0;if(ytState!==3)toast('Touche la vidéo pour la lancer')}else if(run)ytWarn=0;
  if(s.live!=null&&t<s.live-.5)s.live=null;const m=run&&ytMark(t),nx=s.marks.find(q=>q[0]>t);
  beat.pos=pos;beat.bar=bar;beat.step=Math.floor(pos*4)%16;beat.drop=!!m;beat.kick=run?Math.exp(-(pos%1)*per*7)*(m?1:s.set?.75:.35):0;
- if(m){const n=Math.max(0,bar-at(m[0]));beat.p16=n<8?8+n:n%32<2?8+n%32:12+n%4;beat.dk=ytLoop+'.'+m[0].toFixed(1)+'.'+(n>>5)}else{const l=nx?at(nx[0])-bar:99;beat.p16=l<=8&&l>0?8-l:bar%8}
+ if(m){const n=Math.max(0,bar-at(m[0]));beat.p16=n<8?8+n:n%32<2?8+n%32:12+n%4;beat.dk=ytLoop+'.'+m[0].toFixed(1)+'.'+(n>>5)}else{const l=nx?at(nx[0])-bar:99;beat.p16=l<=8&&l>0?8-l:bar%8}beat.up=!m&&!!nx&&at(nx[0])-bar<=2&&at(nx[0])-bar>0;
  // vidéo : pas d'analyse possible, l'énergie vient des moments forts notés, et monte avant d'y arriver
  {const l=nx?at(nx[0])-bar:99,e=m?1:!s.set?.6:l>0&&l<=4?.5+.12*(4-l+(pos/4%1)):.45,f=pos%1,h=x=>Math.exp(-x*per*6);ytEn+=(e-ytEn)*.06;updMood(ytEn,run?[h(f),Math.floor(pos)%2?h(f):0,h((f*2)%1)*.7]:[0,0,0],moodPal(!!m,m?0:Math.floor(bar/16)%2,m?bar-at(m[0]):bar))}
  document.querySelector('.fxp[data-k=drop]').classList.toggle('on',!!m)}
@@ -3617,7 +3621,7 @@ function liveStep(){const dt=Math.min(.1,Math.max(0,T-LV.t));LV.t=T;if(!liveAn||
 const liveDrives=()=>LV.ok&&(liveOn||!!liveExt);
 function liveApply(){if(!liveDrives())return;
  const clock=liveExt&&!(song&&(song.buf||song.yt&&song.set)); // micro ou onglet sans grille connue : le tempo vient des coups entendus
- if(clock){beat.pos=LV.pos;beat.step=Math.floor(LV.pos*4)%16;beat.bar=Math.floor(LV.pos/4);beat.drop=LV.drop;const n=beat.bar-LV.d0;beat.p16=LV.drop?(n<8?8+n:n%32<2?8+n%32:12+n%4):beat.bar%8;beat.dk='l'+LV.dk+'.'+(n>>5)}
+ if(clock){beat.pos=LV.pos;beat.step=Math.floor(LV.pos*4)%16;beat.bar=Math.floor(LV.pos/4);beat.drop=LV.drop;const n=beat.bar-LV.d0;beat.p16=LV.drop?(n<8?8+n:n%32<2?8+n%32:12+n%4):beat.bar%8;beat.up=false;beat.dk='l'+LV.dk+'.'+(n>>5)}
  beat.kick=LV.str*Math.exp(-(AC.currentTime-songLat-LV.lb)*7);
  updMood(LV.e,[beat.kick,LV.b[1],LV.b[2]],moodPal(LV.drop,LV.drop?LV.dk%2:Math.floor(beat.bar/16)%2,LV.drop?beat.bar-LV.d0:beat.bar))}
 const ovation=()=>showing&&LV.ov>T;
