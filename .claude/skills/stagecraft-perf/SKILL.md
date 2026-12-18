@@ -24,6 +24,7 @@ Menu ☰ « Images/s » : compteur en haut à droite (`fpsTick`, `#fpsBox`, mém
 - Public : quelques poses par spectateur (`crowdDraw`), le saut n'est qu'un décalage.
 - Lyres petites à l'écran : 8 facettes au lieu de 16 (`solidTurn`).
 Avant : scène électro en show 18 images/s (49 ms de calcul) ; après : environ 30 (29 ms). v3.33.0 : lyres gardées en image à des angles arrondis (`fxDraw`, environ 85 % des lyres recopiées) et lueurs triées par zones (`ordNear`) : électro 1920×1080 de 28 à 32 images/s. v3.34.0 : salle en image (`venueDraw`), ponts estompés et PAR en cache, mur LED en une image (`ledImg`).
+v3.35.1 : régies et pendrillons en image refaite 12 fois par seconde (`ICSLOW`, instants décalés par `it.id`), caméras et girafe 20 fois par seconde (`LVSLOW`, `JIBHZ`, dans `lvDraw` ; la girafe faisait un tiers des dessins de la scène TV), premier rang du public en cache (genoux en 5 crans). Un objet animé dont le mouvement supporte 12 images/s peut y aller ; ce qui suit le rythme de près (`beat.kick`) reste dans `ICANIM`.
 Il reste surtout les faisceaux et lueurs (`drawBeams`, `lightFlush`) et les régies animées (`drawParts`).
 
 ## Piège : beaucoup d'images séparées
