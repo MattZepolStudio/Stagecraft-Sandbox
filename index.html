@@ -278,7 +278,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.45.2';
+const VERSION='3.45.3';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -2960,7 +2960,7 @@ let SC=[10,7];
 // Groupes : sélection par propriétés (light = types, mode hang/floor, row front/back = pont face/fond)
 const LXG={
  movers:{n:'Lyres',light:['spot','beam','wash']},beams:{n:'Beams',light:['beam']},spots:{n:'Spots',light:['spot']},washes:{n:'Wash',light:['wash']},
- pars:{n:'PAR accrochés',light:['par'],mode:'hang'},bars:{n:'Barres LED',light:['bar']},
+ pars:{n:'PAR accrochés',light:['par'],mode:'hang'},bars:{n:'Barres LED',light:['bar']},rideaux:{n:'Lyres barres (rideau)',light:['sweep']},
  face:{n:'Pont face',light:['spot','beam','wash','par','bar'],mode:'hang',row:'front'},fond:{n:'Pont fond',light:['spot','beam','wash','par','bar'],mode:'hang',row:'back'},
  sol:{n:'Lyres au sol',light:['spot','beam','wash'],mode:'floor'},
  lasers:{n:'Lasers',laser:1},blinders:{n:'Blinders',light:['strobe'],t:['blinder']},strobes:{n:'Strobes',light:['strobe'],nt:['blinder']}}; // t / nt : modèles gardés / exclus
@@ -3039,7 +3039,7 @@ const LXCUES=[
 const LXI=new Map(LXCUES.map(c=>[c.id,c])),LXU=new Map(); // LXI : cues du jeu par id ; LXU : cues « u:… » du show chargé
 const lxCue=id=>LXI.get(id)||LXU.get(id)||null;
 // Séquenceur : à chaque mesure, choisit un effet selon l'énergie et la phrase (montée avant le drop, noir d'un temps, drop) sans répéter les deux derniers
-const LXS={man:null,bar:-1,cue:null,hold:0,hist:[],lay:new Map(),u:new Map(),en:.5,bld:0,blk:false,lk:'',ph:0,es:.5,tl:0,dt:0},LXT=new WeakMap(); // ph : horloge des mouvements (intégrée, jamais temps × vitesse) ; LXT : cible lissée de chaque lyre
+const LXS={man:null,mp:0,bar:-1,cue:null,hold:0,hist:[],lay:new Map(),u:new Map(),en:.5,bld:0,blk:false,lk:'',ph:0,es:.5,tl:0,dt:0},LXT=new WeakMap(); // ph : horloge des mouvements (intégrée, jamais temps × vitesse) ; LXT : cible lissée de chaque lyre
 const lsOn=()=>showing&&scene==='auto'&&envId!=='tv';
 function lxIn(G,l,y0,y1){const L=D[l.t].light;if(G.laser)return!!D[l.t].laser;if(!G.light||!G.light.includes(L))return false;
  if(G.t&&!G.t.includes(l.t)||G.nt&&G.nt.includes(l.t))return false;if(G.mode&&(G.mode==='hang')!==(l.mode==='hang'))return false;if(G.row){const m=(y0+y1)/2;if(G.row==='front'?l.y<m:l.y>=m)return false}return true}
@@ -3049,7 +3049,8 @@ function lxAssign(lights){const S=LXS,c=S.cue;S.lay.clear();S.u.clear();if(!c)re
 function lsStep(lights){const S=LXS,en=bandEn(),p=beat.p16,ph4=beat.pos%4,bld=!!beat.up&&!beat.drop&&p>=6&&p<8;S.en=en;S.bld=bld?(p-6+ph4/4)/2:0;S.blk=bld&&p===7&&ph4>=3.25;
  const dt=Math.min(.1,Math.max(0,T-S.tl));S.tl=T;S.dt=dt;S.es+=(en-S.es)*Math.min(1,dt*.7);S.ph+=dt*lsSpeed*(.45+.65*S.es)*(1+S.bld*1.2)*(beat.drop?1.15:1);
  const lk=lights.length+'|'+icVer;
- if(S.man){S.bld=0;S.blk=false;if(S.cue!==S.man||lk!==S.lk){S.cue=S.man;S.lk=lk;S.bar=beat.bar;lxAssign(lights)}return} // cue forcé (pupitre, conduite, show.json) : pas de séquenceur
+ if(S.man){const mc=S.man;S.bld=mc.tags&&mc.tags.includes('build')?Math.max(0,Math.min(1,(beat.pos-S.mp)/((mc.hold||2)*4))):0;S.blk=false; // montée imposée : progresse sur sa durée (hold mesures)
+ if(S.cue!==S.man||lk!==S.lk){S.cue=S.man;S.lk=lk;S.bar=beat.bar;lxAssign(lights)}return} // cue forcé (pupitre, conduite, show.json) : pas de séquenceur
  if(beat.bar===S.bar&&lk===S.lk)return;const nb=beat.bar!==S.bar;S.bar=beat.bar;S.lk=lk;
  if(nb){const pick=tag=>{const L=LXCUES.filter(c=>c.tags.includes(tag)&&!S.hist.includes(c.id)),A=L.length?L:LXCUES.filter(c=>c.tags.includes(tag));return A[Math.floor(Math.random()*A.length)]},go=c=>{S.cue=c;S.hold=c.hold;S.hist.push(c.id);if(S.hist.length>2)S.hist.shift()};
   if(beat.drop&&p===8)go(pick('drop'));else if(bld&&p===6)go(pick('build'));else if(!bld&&--S.hold<=0||!S.cue)go(pick(en<.4?'calm':en>.68?'high':'mid'))}
@@ -3072,14 +3073,15 @@ function lsPrism(lights){if(!lsOn())return lights;let out=null;lights.forEach((l
 // ===== SHOW LUMIÈRE : format show.json (v1), cues forcés, validateur =====
 // Un show = {format:'stagecraft-show', v:1, n, song:{title,dur,bpm,first}, cues:[cues « u:… »], events:[{t secondes | b "mesure.temps", do, …}]}
 // Chaque action « do » est un geste du jeu ; la conduite enregistrée (stagecraft-cues) se traduit dans les deux sens. Spécification : docs/show-format.md
+const lxBright=h=>{const v=parseInt(h.slice(1),16),r=v>>16&255,g=v>>8&255,b=v&255,m=Math.max(r,g,b,1)/255;return'#'+[r,g,b].map(x=>Math.round(x/m).toString(16).padStart(2,'0')).join('')}; // même teinte, à pleine luminosité
 const LXFMT={format:'stagecraft-show',v:1},LXTAGS=['calm','mid','high','build','drop','pad'],LXDO=['cue','auto','black','live','imag','fx','flash','speed','follow'];
 const folIdx=who=>who==='auto'?-1:band.findIndex(m=>(m.bass?'bass':m.role)===who);
 // force un cue (le séquenceur s'efface jusqu'au retour en automatique) ; un cue de pad passe par setScene
 function cueGo0(id){const c=lxCue(id);if(!c)return false;if(c.pad){if(scene!==id)setScene0(id);return true}
- if(liveOn){liveOn=false;padLive()}scene='auto';padSet();LXS.man=c;return true}
+ if(liveOn){liveOn=false;padLive()}scene='auto';padSet();LXS.man=c;LXS.mp=beat.pos;return true}
 function cueGo(id){if(cueGo0(id))cueRec(['cu',id])}
 // temps d'un événement en secondes : t, ou b = "mesure.temps" (mesure et temps comptés à partir de 1, 4 temps par mesure)
-function showTime(ev,song){if(typeof ev.t==='number')return ev.t;const m=String(ev.b??'').match(/^(\d+)(?:\.(\d+(?:\.\d+)?))?$/);if(!m||!song||!(song.bpm>0))return null;
+function showTime(ev,song,grid){if(typeof ev.t==='number')return ev.t;const m=String(ev.b??'').match(/^(\d+)(?:\.(\d+(?:\.\d+)?))?$/);if(m&&grid)return grid(+m[1],m[2]?+m[2]:1);if(!m||!song||!(song.bpm>0))return null;
  return(song.first||0)+((+m[1]-1)*4+(m[2]?+m[2]-1:0))*60/song.bpm}
 // vérifie un show (objet lu dans un .json) : messages en français, pour le joueur ou l'IA qui l'a écrit
 function showCheck(o){const err=[],warn=[],E=m=>{if(err.length<60)err.push(m)},W=m=>{if(warn.length<60)warn.push(m)};
@@ -3091,7 +3093,9 @@ function showCheck(o){const err=[],warn=[],E=m=>{if(err.length<60)err.push(m)},W
   if(own.has(c.id))E(w+'id en double');own.add(c.id);(c.tags||[]).forEach(g=>{if(!LXTAGS.includes(g))W(w+'tag « '+g+' » inconnu')});
   if(!Array.isArray(c.L)||!c.L.length){E(w+'« L » doit être une liste de couches');return}
   c.L.forEach((l,n)=>{const q=w+'couche '+(n+1)+' : ';if(!l||!LXG[l.g])E(q+'groupe « '+(l&&l.g)+' » inconnu');if(l&&l.pos&&!LXPOS[l.pos.f])E(q+'mouvement « '+l.pos.f+' » inconnu');
-   if(l&&l.dim&&!LXDIM[l.dim.f])E(q+'intensité « '+l.dim.f+' » inconnue');if(l&&l.col&&!LXCOL[l.col.f])E(q+'couleur « '+l.col.f+' » inconnue');if(l&&l.lz&&LXLZ[l.lz.f]==null)E(q+'figure laser « '+l.lz.f+' » inconnue')})});
+   if(l&&l.dim&&!LXDIM[l.dim.f])E(q+'intensité « '+l.dim.f+' » inconnue');if(l&&l.col&&!LXCOL[l.col.f])E(q+'couleur « '+l.col.f+' » inconnue');if(l&&l.lz&&LXLZ[l.lz.f]==null)E(q+'figure laser « '+l.lz.f+' » inconnue');
+   for(const h of (l&&l.col&&Array.isArray(l.col.c)?l.col.c:[])){if(!/^#[0-9a-f]{6}$/i.test(h)){E(q+'couleur « '+h+' » : écrire #rrggbb');continue}const v=parseInt(h.slice(1),16),lu=(.2126*(v>>16&255)+.7152*(v>>8&255)+.0722*(v&255))/255,mx=Math.max(v>>16&255,v>>8&255,v&255);
+    if(mx<170||lu<.12)W(q+'couleur '+h+' très sombre : faisceau peu visible, préfère une couleur vive (ex. '+lxBright(h)+')')}})});
  if(!Array.isArray(o.events)){E('« events » doit être une liste d\'événements');return{ok:!err.length,err,warn}}
  o.events.forEach((e,k)=>{const w='événement '+(k+1)+(e&&e.b!=null?' (mesure '+e.b+')':e&&e.t!=null?' ('+e.t+' s)':'')+' : ';if(!e||!LXDO.includes(e.do)){E(w+'action « '+(e&&e.do)+' » inconnue');return}
   if(e.t==null&&e.b==null)E(w+'il faut « t » (secondes) ou « b » ("mesure.temps")');else if(e.t!=null&&!(typeof e.t==='number'&&e.t>=0))E(w+'« t » doit être un nombre de secondes positif');
@@ -3099,9 +3103,12 @@ function showCheck(o){const err=[],warn=[],E=m=>{if(err.length<60)err.push(m)},W
   if(e.do==='cue'&&!(LXI.has(e.id)||own.has(e.id)))E(w+'cue « '+e.id+' » inconnu');if(e.do==='fx'&&!FXBTN[e.id])E(w+'effet « '+e.id+' » inconnu (flame, conf, co2, spark, fog)');
   if(e.do==='speed'&&!(e.v>=.25&&e.v<=4))W(w+'vitesse ramenée entre 0,25 et 4');if(e.do==='follow'&&e.who!=='auto'&&!FOLN[e.who])E(w+'artiste « '+e.who+' » inconnu (sing, gtr, bass, keys, dj, drum, auto)')});
  return{ok:!err.length,err,warn}}
+// grille du morceau chargé : mesure N, temps k → secondes, sur les temps détectés par le jeu (la mesure 0 est l'amorce)
+function songBarT(){const s=song;if(!s||s.yt||!s.beats||s.beats.length<8)return null;const q=s.beats,n=q.length,p0=(q[Math.min(n-1,8)]-q[0])/Math.min(n-1,8),p1=(q[n-1]-q[Math.max(0,n-9)])/Math.min(n-1,8);
+ return(bar,bt)=>{const x=(s.j0||0)+bar*4+(bt-1),i=Math.floor(x),f=x-i;if(i<0)return q[0]+x*p0;if(i>=n-1)return q[n-1]+(x-(n-1))*p1;return q[i]+(q[i+1]-q[i])*f}}
 // show → repères de la conduite [t, code, …] (les cues « u: » du show vont dans LXU)
-function cuesFromShow(o){LXU.clear();for(const c of o.cues||[])LXU.set(c.id,c);const sg=o.song,out=[];let sc='auto',lv=false,im=false;
- for(const e of o.events){const t=showTime(e,sg);if(t==null)continue;const P=(...a)=>out.push([+t.toFixed(3),...a]),S=()=>P('sc',sc,lv,im);
+function cuesFromShow(o){LXU.clear();for(const c of o.cues||[])LXU.set(c.id,c);const sg=o.song,out=[],gr=songBarT();let sc='auto',lv=false,im=false;
+ for(const e of o.events){const t=showTime(e,sg,gr);if(t==null)continue;const P=(...a)=>out.push([+t.toFixed(3),...a]),S=()=>P('sc',sc,lv,im);
   if(e.do==='cue'){const c=lxCue(e.id);if(!c)continue;if(c.pad)sc=e.id;else{sc='auto';lv=false}P('cu',e.id)}
   else if(e.do==='auto'||e.do==='black'){sc=e.do;lv=false;S()}else if(e.do==='live'){sc='auto';lv=!!e.on;S()}else if(e.do==='imag'){im=!!e.on;S()}
   else if(e.do==='fx'){if(e.len>0){P('fx',e.id,1);out.push([+(t+e.len).toFixed(3),'fx',e.id,0])}else P('fx',e.id,e.on===0?0:1)}
@@ -3150,6 +3157,9 @@ function rayHit(sw,tw,own,own2,thru){const dv=[tw[0]-sw[0],tw[1]-sw[1],tw[2]-sw[
   if(t0<=t1&&t0>.05&&t0<best){best=t0;bAx=ax;bO=e}}
  if(!bO)return{p:tw,t:Ld,ax:2,box:null,vis:true};const nrm=[0,0,0];nrm[bAx]=-Math.sign(u[bAx]);
  return{p:[sw[0]+u[0]*best,sw[1]+u[1]*best,sw[2]+u[2]*best],t:best,ax:bAx,box:bO,vis:nrm[0]*SX+nrm[1]*SY+1.067*nrm[2]>0}}
+// rayons du rideau : une couleur sombre (bleu profond) garde sa teinte (cœur moins blanchi, halo renforcé), sinon il ne reste qu'un fil blanc
+const SWL=new Map();function swLift(c){let q=SWL.get(c);if(q)return q;const n=parseInt(c.slice(1),16),l=(.2126*(n>>16&255)+.7152*(n>>8&255)+.0722*(n&255))/255,k=Math.max(0,Math.min(1,(.45-l)/.3));
+ q=[c,mixHex(c,'#ffffff',.55-.32*k),1+.8*k];if(SWL.size>300)SWL.clear();SWL.set(c,q);return q}
 function drawBeams(lights){lights=lsPrism(lights);const lse=lsOn()&&!ambOn();
  const p=pal(),k=beat.kick,hz=Math.min(1,.15+hazeLevel),amb=ambOn(),ax=amb?lights.map(l=>l._lens?l._lens[0]:0):[0],am=(Math.min(...ax)+Math.max(...ax))/2,aw=Math.max(1,(Math.max(...ax)-Math.min(...ax))/2);
  rayBoxes();
@@ -3200,7 +3210,7 @@ function drawBeams(lights){lights=lsPrism(lights);const lse=lsOn()&&!ambOn();
   const SWC=L==='sweep'&&fan.length>1?(()=>{const sp=Math.hypot(fan[1][0]-fan[0][0],fan[1][1]-fan[0][1]),multi=beat.drop||scene==='strobe'||flashOn,n=fan.length;
    return{sp,cols:fan.map((_,i)=>multi?mixHex(p[0],p[1],i/(n-1)):col)}})():null;
   const segSW=(u0,u1)=>()=>{if(len<2)return;const{sp,cols}=SWC,a=inten*hz,ga=g.globalAlpha,l2=len*len;g.save();g.transform(dx,dy,nx,ny,S[0],S[1]);
-   for(const[k,wk,al,core] of [[0,.36,.55,0],[1,.13,.95,1]]){g.globalAlpha=ga*Math.min(1,a*al);for(let i=0;i<fan.length;i++){const o=fan[i],ou=(o[0]*dx+o[1]*dy)/l2,ov=o[0]*nx+o[1]*ny;g.fillStyle=bGrad(core?mixHex(cols[i],'#ffffff',.55):cols[i],'long');g.beginPath();
+   for(const[k,wk,al,core] of [[0,.36,.55,0],[1,.13,.95,1]]){for(let i=0;i<fan.length;i++){const o=fan[i],ou=(o[0]*dx+o[1]*dy)/l2,ov=o[0]*nx+o[1]*ny,q=swLift(cols[i]);g.globalAlpha=ga*Math.min(1,a*al*(core?1:q[2]));g.fillStyle=bGrad(core?q[1]:cols[i],'long');g.beginPath();
     [[u0,1],[u1,1],[u1,-1],[u0,-1]].forEach(([u,d],m)=>{const e=1+u*.35,X=u+ou*e,Y=sp*wk*e*d+ov*e;m?g.lineTo(X,Y):g.moveTo(X,Y)});g.fill()}}g.restore()};
   const seg=SWC?segSW:bar?(u0,u1)=>()=>{if(Math.abs(ba.g[0]*ba.v[1]-ba.g[1]*ba.v[0])<.01)return;const ga=g.globalAlpha;g.save();g.transform(ba.g[0],ba.g[1],ba.v[0],ba.v[1],S[0],S[1]);g.fillStyle=bGrad(col,'bar');
     for(const[m,w] of [[1.22,.35],[1,.65]]){g.globalAlpha=ga*Math.min(1,inten*hz*w*1.5);g.beginPath();[[u0,1],[u1,1],[u1,-1],[u0,-1]].forEach(([u,d],n)=>{const h=(hl+(bh(u)-hl)*m)*d+u*ba.q;n?g.lineTo(u,h):g.moveTo(u,h)});g.fill()}g.restore()}

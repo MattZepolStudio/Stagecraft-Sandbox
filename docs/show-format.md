@@ -50,6 +50,8 @@ Chaque événement a **un temps** et **une action** `do`.
 
 L'ordre des événements dans la liste n'a pas d'importance : le jeu les trie.
 
+Quand le morceau est chargé dans le jeu, les temps `b` sont calés sur **le rythme que le jeu a mesuré** : « mesure 33 » tombe sur sa mesure 33, même si `bpm` ou `first` sont un peu faux. Sans morceau chargé, ils sont calculés avec `bpm` et `first`.
+
 **Actions :**
 
 | `do` | Champs | Effet |
@@ -128,6 +130,7 @@ Un cue du show a un `id` qui commence par `u:`. Il est fait de **couches** (`L`)
 | `beams`, `spots`, `washes` | un seul type de lyre |
 | `pars` | PAR accrochés |
 | `bars` | barres LED |
+| `rideaux` | lyres barres (rideau de 8 faisceaux) : couleur et intensité |
 | `face` | pont avant (côté public) |
 | `fond` | pont arrière |
 | `sol` | lyres posées au sol |
@@ -153,7 +156,7 @@ Dans un groupe, les projecteurs sont rangés de gauche à droite. `u` = place da
 
 **Couleur `col`** : `{f, c, v, accent}`.
 - `f` : `pair` A/B en alternance, `fixed` une seule couleur, `run` couleurs qui courent, `split` gauche/droite, `grad` dégradé sur le groupe, `flow` dégradé qui glisse.
-- `c` : liste de couleurs `"#rrggbb"`. Sans `c`, c'est la palette du moment.
+- `c` : liste de couleurs `"#rrggbb"`. Sans `c`, c'est la palette du moment. Choisis des couleurs **vives**, avec au moins une composante proche de `ff` (`#0050ff`, `#ff2d55`, `#7a3cff`, `#00e5ff`) : une couleur sombre comme `#2b5876` donne un faisceau terne, presque invisible. Pour une ambiance calme, baisse plutôt `lvl` ou `hi`.
 - `v` : vitesse.
 - `accent` : `"white"` (éclat blanc sur le premier temps quand l'énergie est forte).
 
@@ -166,6 +169,7 @@ Dans un groupe, les projecteurs sont rangés de gauche à droite. `u` = place da
 
 ## 5. Conseils pour écrire un bon show
 
+- Couleurs : vives et saturées, jamais sombres (voir `col`).
 - Un changement de cue sur un **début de phrase** (mesures 1, 5, 9, 17…), rarement plus d'une fois toutes les 4 mesures.
 - Couplets et intro : cues `calm`, `speed` 0,7 à 0,9. Refrains : `mid` ou `high`.
 - **Avant un drop** : `montee` ou `monteeV` 2 mesures avant, puis `black` sur le dernier temps (par ex. `"32.4"`). Au drop (`"33.1"`) : un cue `drop`, `flash` d'un temps, CO2 ou confettis.
