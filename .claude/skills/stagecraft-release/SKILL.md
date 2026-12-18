@@ -5,7 +5,7 @@ description: Publier une modification de Stagecraft Sandbox (version, cache PWA,
 
 # Publier une version de Stagecraft Sandbox
 
-Le jeu est servi par GitHub Pages (branche `main`) et installé en PWA sur le téléphone du propriétaire. Sans changement de cache, il continue de voir l'ancienne version.
+Le jeu est servi par GitHub Pages (branche `main`) et installé en PWA chez le propriétaire. Sans changement de cache, il continue de voir l'ancienne version.
 
 ## Checklist (dans l'ordre)
 
@@ -23,7 +23,7 @@ Le jeu est servi par GitHub Pages (branche `main`) et installé en PWA sur le t�
    - en Montage **et** en Showtime ;
    - sous **les 4 angles** de caméra (`--angle 0..3`) ;
    - en gros plan (zoom 6 à 12) si c'est un détail de dessin, et en vue large ;
-   - captures sur ordinateur (1280×800 et 1920×1080) ; si l'UI change, vérifier aussi que le téléphone (412×860 et 915×412) reste utilisable (`smoke.py`), sans planche de captures.
+   - captures sur ordinateur (1280×800 et 1920×1080), seulement sur ordinateur : le téléphone n'est plus suivi.
    Regarde vraiment les images avant de dire « corrigé ».
 4. **Commit** (identité du dépôt) :
    ```bash

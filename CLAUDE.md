@@ -9,7 +9,7 @@ Les skills détaillés sont dans `.claude/skills/` : `stagecraft-release`, `stag
 - **Un seul fichier de jeu : `index.html`** (≈ 2 400 lignes : HTML + CSS + JS, Canvas 2D). Aucune dépendance, aucun build. Polices Google (Pixelify Sans, Inter) chargées en ligne.
 - PWA : `manifest.webmanifest`, `sw.js` (cache versionné, réseau d'abord), icônes `icon-*.png`.
 - En ligne : https://mattzepolstudio.github.io/Stagecraft-Sandbox/ (GitHub Pages, branche `main`).
-- **Ordinateur d'abord** (décision du propriétaire, v3.29.0) : on développe et on vérifie sur navigateur d'ordinateur (1280×800 et 1920×1080). Le téléphone (Google Pixel 10 Pro, portrait et paysage) doit rester jouable : `smoke.py` et un relevé de fluidité, sans planche de captures. Le propriétaire et envoie des captures d'écran. Il ne code pas lui-même : **réponses en français**, claires et concises.
+- **Ordinateur seulement** (décision du propriétaire, v3.29.2) : le jeu se développe et se vérifie sur navigateur d'ordinateur (1280×800 et 1920×1080), en pleine netteté. Le téléphone est abandonné : le rendu allégé ne lui plaisait pas. On ne supprime pas le code tactile existant, mais on ne le teste plus et on ne l'améliore plus. Le propriétaire envoie des captures d'écran. Il ne code pas lui-même : **réponses en français**, claires et concises.
 
 ## 2. Lancer et tester
 
@@ -80,8 +80,8 @@ API de debug dans la page : `window.__sc = {buildExample, cam, P, put(t,x,y,r), 
 - **Chaque publication** : `const VERSION='x.y.z'` dans `index.html` **et** `const CACHE='stagecraft-vx.y.z'` dans `sw.js` (sinon le téléphone garde l'ancienne version). x.y.0 = fonctionnalité, x.y.z = correctif. Commit : `vX.Y.Z : résumé en français`. Voir le skill `stagecraft-release`.
 - Style graphique **vectoriel isométrique fin** : contour sombre ~1 px (`#0b0d10` / `#12161f`), ombres portées douces au sol, acier `#90a4ae`, anthracite `#263238`, alu `#cfd6de`, UI bleu-gris sombre + jaune doré `#ffcf3f`. **Pas de pixel art** (essayé en v2.0, refusé).
 - Nombres en `fr-FR` (`fmt()`), unités : `47 944 €`, `37,1 kW`, `1 840 kg`.
-- Ordinateur d'abord : captures en 1280×800 et 1920×1080. Téléphone : `smoke.py` (portrait 412×860, paysage 915×412) et fluidité, rien de cassé au toucher.
-- **Netteté** : `DPR` vient de `qCap()` (menu « Qualité » : `qMode` auto/high/eco, mémorisé dans `stagecraft-q`). En Auto sur écran tactile, `qTune` baisse ou remonte d'un cran dans `QSTEP` selon la fluidité. Tout cache dessiné à l'écran doit avoir `DPR` ou `cam.z*DPR` dans sa clé.
+- Ordinateur seulement : captures en 1280×800 et 1920×1080. Pas de vérification sur téléphone (le portrait et le paysage de `smoke.py` servent seulement à repérer une erreur de page).
+- **Netteté** : `DPR = min(2,5, devicePixelRatio)`, toujours la pleine netteté (une netteté réduite automatique a été essayée en v3.29.0, puis retirée). Tout cache dessiné à l'écran doit avoir `DPR` ou `cam.z*DPR` dans sa clé.
 
 ## 6. Leçons apprises — erreurs à ne pas refaire
 
@@ -98,8 +98,8 @@ API de debug dans la page : `window.__sc = {buildExample, cam, P, put(t,x,y,r), 
 11. **Presets** : chaque `put()` doit réussir (`presetBuild` non-dry logue `preset …` en console), `stats.warn` doit être vide, budget restant > 0, kW ≤ 70 % de la capacité. Utilise `tools/tests/presets.py`.
 12. **Accrocher** : jamais sur un pont posé sur une tour (règle dans `canPlace`). Line arrays : toujours avec un **moteur** (`hoist`) sur la case. Écrans lourds : ajouter des moteurs si la charge dépasse 50 %.
 13. **Patchs par script Python** : remplacer une ancre exacte en vérifiant `s.count(ancre)==1`. Attention à l'indentation de l'ancre et aux guillemets (chaînes `r"""…"""`). Un `assert` qui échoue n'écrit rien : relancer après correction.
-14. **Performance mobile** : pas de `createRadialGradient` par particule (sprite mis en cache, `puffSprite`). Flux vidéo rendus une fois par image (`renderFeeds`).
-15. **Toujours vérifier avec des captures** avant d'annoncer « corrigé » : edit + show, 4 angles, mobile portrait/paysage. Les retours de l'utilisateur sont visuels.
+14. **Performance** : pas de `createRadialGradient` par particule (sprite mis en cache, `puffSprite`). Flux vidéo rendus une fois par image (`renderFeeds`).
+15. **Toujours vérifier avec des captures** avant d'annoncer « corrigé » : edit + show, 4 angles, sur ordinateur (1280×800 et 1920×1080). Les retours de l'utilisateur sont visuels.
 16. Le cache du service worker garde l'ancienne version tant que `CACHE` n'a pas changé. Le numéro de version affiché sert à vérifier.
 17. **Personnages dans le tri** : pendant le show, `order` mélange objets et personnages (entrées `{_p,kind}`). Tout code qui parcourt `order` doit ignorer les entrées `_p`, et `order=null` au début et à la fin du show.
 18. **Cohérence des angles** : la vue (caméra k, objet r) doit être identique à (caméra 0, objet r+k). Sur une face, `u` va toujours de gauche à droite à l'écran (`FP`). Pour un cercle sur une face : `fcirc` ou `Rig.ci`, jamais une ellipse à plat.
