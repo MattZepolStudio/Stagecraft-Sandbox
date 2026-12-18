@@ -62,6 +62,11 @@ Un effet spécial ne part que si l'objet est posé sur la scène (machine à fla
 | `balayage` | Balayage doux | calm | 8 |
 | `ciel` | Faisceaux dans la fumée | calm | 8 |
 | `centre` | Focus centre | calm, mid | 8 |
+| `aube` | Aube qui se lève (lyres qui convergent et respirent) | calm | 8 |
+| `nappe` | Nappe laser (lasers en vague, lyres douces au centre) | calm, mid | 8 |
+| `contre` | Contre-jour qui frappe (pont fond sur la grosse caisse, blinders au premier temps) | mid | 4 |
+| `chenillard` | Chenillard gauche-droite (lyres, barres LED, lasers) | mid | 4 |
+| `balancier` | Balancier lasers et cercles | mid | 4 |
 | `vague` | Vague | mid | 4 |
 | `croise` | Croisements | mid | 4 |
 | `cercles` | Cercles décalés | mid | 4 |
@@ -69,14 +74,16 @@ Un effet spécial ne part que si l'objet est posé sur la scène (machine à fla
 | `eventailOF` | Éventail qui respire | mid | 8 |
 | `verticale` | Vague verticale | mid, high | 4 |
 | `facefond` | Face et fond séparés | mid, high | 4 |
+| `tempete` | Tempête de strobes (strobes, blinders, lasers en ciseaux) | high | 4 |
 | `ballyhoo` | Ballyhoo | high | 4 |
 | `escalier` | Escalier | high | 4 |
 | `ciseaux` | Ciseaux | high | 4 |
 | `prisme` | Rideau de beams au prisme | high, drop | 4 |
+| `impact` | Impact blinders (blinders et strobes sur la grosse caisse) | drop | 4 |
 | `public` | Éventail sur le public | drop | 4 |
 | `ballydrop` | Ballyhoo du drop | drop | 4 |
-| `montee` | Montée (accélère, clignote) | build | 2 |
-| `monteeV` | Montée verticale | build | 2 |
+| `montee` | Montée (accélère, clignote, strobes de plus en plus rapides) | build | 2 |
+| `monteeV` | Montée verticale (avec strobes) | build | 2 |
 | `warm` | Ambiance chaude | pad | — |
 | `electro` | Show électro (cyan / rouge) | pad | — |
 | `follow` | Poursuite seule | pad | — |
@@ -113,8 +120,9 @@ Un cue du show a un `id` qui commence par `u:`. Il est fait de **couches** (`L`)
 | `face` | pont avant (côté public) |
 | `fond` | pont arrière |
 | `sol` | lyres posées au sol |
-| `blinders` | blinders et strobes (réservé, pas encore piloté) |
-| `lasers` | lasers (réservé, pas encore piloté) |
+| `blinders` | blinders (4 lampes chaudes) |
+| `strobes` | stroboscopes |
+| `lasers` | lasers (avec `lz` pour la figure) |
 
 Dans un groupe, les projecteurs sont rangés de gauche à droite. `u` = place dans le groupe, de 0 à 1.
 
@@ -125,7 +133,8 @@ Dans un groupe, les projecteurs sont rangés de gauche à droite. `u` = place da
 - `sym` : `"mirror"` (la moitié droite reflète la gauche).
 
 **Intensité `dim`** : `{f, lo, hi, v, w, src}`.
-- `f` : `static` fixe, `pulse` pulse sur la musique, `chase` chenillard, `alt` alternance, `cascade` cascade sur la mesure, `breathe` respiration, `strobe` stroboscope, `build` montée.
+- `f` : `static` fixe, `pulse` pulse sur la musique, `chase` chenillard, `alt` alternance, `cascade` cascade sur la mesure, `breathe` respiration, `strobe` stroboscope, `build` montée, `hit` coup sur le premier temps de chaque mesure, `rush` flashs qui accélèrent pendant une montée.
+- `static` avec `hi: 0` éteint le groupe : utile pour couper lasers, strobes et blinders dans un passage calme.
 - `lo` / `hi` : niveaux bas et haut (1 = normal, 0 = éteint).
 - `v` : vitesse.
 - `w` : finesse du chenillard.
@@ -136,6 +145,8 @@ Dans un groupe, les projecteurs sont rangés de gauche à droite. `u` = place da
 - `c` : liste de couleurs `"#rrggbb"`. Sans `c`, c'est la palette du moment.
 - `v` : vitesse.
 - `accent` : `"white"` (éclat blanc sur le premier temps quand l'énergie est forte).
+
+**Figure laser `lz`** (couches du groupe `lasers`) : `{f}` avec `f` = `sway` balancement, `wave` vague, `scissor` ciseaux, `chase` chenillard. Sans `lz`, les lasers changent de figure tout seuls. Un cue sans couche `lasers`, `strobes` ou `blinders` laisse ces appareils en automatique.
 
 **Faisceau `beam`** : `{zoom, breathe, prism}`.
 - `zoom` : ouverture, 1 = normale, 0,55 = serrée.

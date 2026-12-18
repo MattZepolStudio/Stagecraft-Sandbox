@@ -267,7 +267,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.43.0';
+const VERSION='3.44.0';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -2815,13 +2815,13 @@ function drawFlameJet(it){const f=F[it.r],R=Rig(it.x+.5,it.y+.5,it.z,f),on=fxAct
 // fondu des faisceaux : dégradés gardés en mémoire par couleur et profil, de (0,0) à (1,0) ; dessinés dans le repère du faisceau, l'intensité passe par globalAlpha (aucun dégradé créé par image)
 const BPROF={fade:[[0,1],[.12,.9],[.5,.45],[.85,.12],[1,0]],long:[[0,1],[.15,.85],[.55,.42],[1,.12]],fol:[[0,1],[.45,.8],[.82,.58],[1,0]],lzH:[[0,1],[.8,.97],[1,.6]],lzF:[[0,1],[.8,.9],[1,0]],bar:[[0,1],[.12,.67],[.7,.2],[1,0]]},BGC=new Map();
 function bGrad(col,pr){const k=col+'|'+pr;let gr=BGC.get(k);if(!gr){if(BGC.size>600)BGC.clear();gr=g.createLinearGradient(0,0,1,0);for(const[t,a] of BPROF[pr])gr.addColorStop(t,rgba(col,a));BGC.set(k,gr)}return gr}
-function emitLasers(){if(!fxActive('laser')||(scene==='strobe'&&!strobeOn()))return;const p=pal(),hz=.34+.66*Math.min(1,hazeLevel),lo=scene==='follow'?.35:scene==='warm'?.7:1;
- for(const it of items){if(!D[it.t].laser)continue;const[,,,n,spr,len]=LASK[it.t],q=laserGeo(it),f=q.f,o=q.c,big=it.t==='laserxl',fig=big?Math.floor(beat.bar/4)%4:Math.floor(beat.bar/8)%2,S=P(...o);
+function emitLasers(){if(!fxActive('laser')||(scene==='strobe'&&!strobeOn()))return;const p=pal(),hz=.34+.66*Math.min(1,hazeLevel),lo=scene==='follow'?.35:scene==='warm'?.7:1,lze=lsOn()&&!ambOn();
+ for(const it of items){if(!D[it.t].laser)continue;const[,,,n,spr,len]=LASK[it.t],q=laserGeo(it),f=q.f,o=q.c,big=it.t==='laserxl',ly=lze?LXS.lay.get(it):null,lm=ly&&ly.dim?Math.min(1.2,lsInt(it,0)):1,fig=ly&&ly.lz?LXLZ[ly.lz.f]??0:big?Math.floor(beat.bar/4)%4:Math.floor(beat.bar/8)%2,S=P(...o);if(lm<.03)continue; // couche lasers du cue : figure, intensité, couleur
   const lim=q.hang?Math.max(-.2,Math.atan2(3.1-o[2],len)):it.z>=1?.5:.75,base=q.hang?lim+.12:lim+.14,op=.74+.26*Math.sin(T*.9+it.id),out=f[0]*SX+f[1]*SY<-.2;let lit=0;
   for(let i=0;i<n;i++){const u=i/(n-1)*2-1;let an=u*spr*op,te=base,a=.95;
    if(fig===0){an+=Math.sin(T*.6+it.id)*.12;te+=.1*Math.sin(T*.8)}else if(fig===1){an=u*spr;te+=.13*Math.sin(T*2.4+u*3.6)}else if(fig===2){an=u*spr+Math.sin(T*1.1)*.16;te+=(i%2?1:-1)*.11*Math.sin(T*1.5)}else{an=u*spr;a=(i+(beat.bar*16+beat.step>>1))%4===0?1.1:.22}
    te=Math.max(lim,te);const ca=Math.cos(an),sa=Math.sin(an),ct=Math.cos(te),d=[(f[0]*ca-f[1]*sa)*ct,(f[1]*ca+f[0]*sa)*ct,Math.sin(te)],end=mad(o,d,len),h=rayHit(o,end,it),tw=h.t<len?mad(o,d,h.t):end,E=P(...tw),dx=E[0]-S[0],dy=E[1]-S[1];
-   const col=scene==='electro'?(i%2?'#ff1744':'#00e5ff'):scene==='strobe'?(i%2?'#7dffb0':'#ffffff'):p[big?(i+fig)%2:it.id%2],c2=mixHex(col,'#ffffff',.5),I=a*hz*lo*(.75+.25*beat.kick),N=Math.max(1,Math.min(10,Math.ceil(h.t/1.3))),fin=h.t<len?.75:.05,al=t=>1+(fin-1)*t*t;
+   const col=(ly&&ly.col&&lsCol(it,i,p))||(scene==='electro'?(i%2?'#ff1744':'#00e5ff'):scene==='strobe'?(i%2?'#7dffb0':'#ffffff'):p[big?(i+fig)%2:it.id%2]),c2=mixHex(col,'#ffffff',.5),I=a*hz*lo*lm*(.75+.25*beat.kick),N=Math.max(1,Math.min(10,Math.ceil(h.t/1.3))),fin=h.t<len?.75:.05,al=t=>1+(fin-1)*t*t;
    const seg=(u0,u1)=>()=>{const ex=E[0]-S[0],ey=E[1]-S[1],l=Math.hypot(ex,ey);if(l<1)return;const ga=g.globalAlpha;g.save();g.transform(ex,ey,-ey/l,ex/l,S[0],S[1]);g.lineCap='butt';for(const[w,k,kc] of [[4.2,.2,col],[1.15,.95,c2]]){g.globalAlpha=ga*Math.min(1,I*k);g.strokeStyle=bGrad(kc,fin>.5?'lzH':'lzF');g.lineWidth=w;g.beginPath();g.moveTo(u0,0);g.lineTo(u1,0);g.stroke()}g.restore()};
    let run=0,cur=null,cb=null;const push=t=>{if(cur)(LB.q[0][cur.slot]||(LB.q[0][cur.slot]=[])).push(clipped(cur.clip,cb,seg(run,t)))};
    for(let k=0;k<N;k++){const u0=k/N,u1=(k+1)/N,A=mad(o,d,h.t*u0),B=mad(o,d,h.t*u1),bb=[S[0]+Math.min(dx*u0,dx*u1)-3,S[1]+Math.min(dy*u0,dy*u1)-3,S[0]+Math.max(dx*u0,dx*u1)+3,S[1]+Math.max(dy*u0,dy*u1)+3],sl=lightSlot([0,1,2].map(j=>Math.min(A[j],B[j])).concat([0,1,2].map(j=>Math.max(A[j],B[j]))),bb,it,out,[...o,...o]);lightPut(0,sl.slot,bb);
@@ -2952,7 +2952,7 @@ const LXG={
  pars:{n:'PAR accrochés',light:['par'],mode:'hang'},bars:{n:'Barres LED',light:['bar']},
  face:{n:'Pont face',light:['spot','beam','wash','par','bar'],mode:'hang',row:'front'},fond:{n:'Pont fond',light:['spot','beam','wash','par','bar'],mode:'hang',row:'back'},
  sol:{n:'Lyres au sol',light:['spot','beam','wash'],mode:'floor'},
- lasers:{n:'Lasers',laser:1},blinders:{n:'Blinders / strobes',light:['strobe']}}; // lasers et strobes : groupes prêts pour l'éditeur, pas encore pilotés ici
+ lasers:{n:'Lasers',laser:1},blinders:{n:'Blinders',light:['strobe'],t:['blinder']},strobes:{n:'Strobes',light:['strobe'],nt:['blinder']}}; // t / nt : modèles gardés / exclus
 // Mouvement : cible (x,y[,z]) d'une lyre en (cx,cy) ; u = place dans le groupe (0..1), ph = phase (temps × vitesse + décalage)
 const LXPOS={
  sweep:(cx,cy,u,ph)=>[cx+Math.sin(ph*.9)*3,cy+3.5+Math.cos(ph*.45)*1.2],
@@ -2981,7 +2981,11 @@ const LXDIM={
  cascade:(d,u)=>u<=((beat.pos%4)/4)*1.4?(d.hi??1.05):(d.lo??.12),
  breathe:(d,u)=>(d.lo??.05)+.5+((d.hi??1)-.55)*Math.sin(T*1.3*(d.v??1)+u*2.4),
  strobe:(d)=>Math.floor(T*(d.v??12))%2?(d.hi??1.2):0,
- build:(d)=>{const r=LXS.bld;return(.45+.8*r)*(r>.5&&Math.floor(beat.pos*4)%2?.35:1)}};
+ build:(d)=>{const r=LXS.bld;return(.45+.8*r)*(r>.5&&Math.floor(beat.pos*4)%2?.35:1)},
+ hit:(d)=>beat.pos%4<.22?(d.hi??1):(d.lo??0), // coup sur le premier temps de chaque mesure
+ rush:(d)=>{const r=LXS.bld;return r>0&&Math.floor(T*(3+17*r))%2?(d.hi??1):0}}; // strobe qui accélère pendant la montée
+// Figures des lasers (couche lz:{f}) : balancement, vague, ciseaux, chenillard
+const LXLZ={sway:0,wave:1,scissor:2,chase:3};
 // Couleur : p = palette du moment (2 couleurs), c = couleurs fixes de la couche ; les mélanges sont arrondis (6 crans) pour garder les dégradés en mémoire
 const lxMix=(a,b,t)=>mixHex(a,b,Math.round(Math.max(0,Math.min(1,t))*6)/6);
 const LXCOL={
@@ -2991,10 +2995,16 @@ const LXCOL={
 // Effets natifs (premiers presets) : tags = moments où le séquenceur peut les choisir (calm, mid, high, build, drop) ; hold = mesures
 // couche : g groupe ; pos {f figure, v vitesse, ofs décalage 'alt' (pairs/impairs) ou nombre (phase répartie sur le groupe), sym 'mirror'} ;
 // dim {f, lo, hi, v, w, src} ; col {f, c, v, accent 'white' = éclat blanc sur le premier temps} ; beam {zoom ouverture, breathe, prism}
+const LXOFF=[{g:'lasers',dim:{f:'static',hi:0}},{g:'strobes',dim:{f:'static',hi:0}},{g:'blinders',dim:{f:'static',hi:0}}]; // couches « éteint » des passages calmes
 const LXCUES=[
- {id:'balayage',n:'Balayage doux',tags:['calm'],hold:8,L:[{g:'movers',pos:{f:'sweep',sym:'mirror'},dim:{f:'breathe'},col:{f:'grad'},beam:{zoom:1.15,breathe:1}}]},
- {id:'ciel',n:'Faisceaux dans la fumée',tags:['calm'],hold:8,L:[{g:'movers',pos:{f:'sky',sym:'mirror'},dim:{f:'breathe',lo:.15},col:{f:'pair'},beam:{zoom:.6}}]},
- {id:'centre',n:'Focus centre',tags:['calm','mid'],hold:8,L:[{g:'movers',pos:{f:'focus'},dim:{f:'pulse',src:'bass'},col:{f:'flow'}}]},
+ {id:'balayage',n:'Balayage doux',tags:['calm'],hold:8,L:[{g:'movers',pos:{f:'sweep',sym:'mirror'},dim:{f:'breathe'},col:{f:'grad'},beam:{zoom:1.15,breathe:1}},...LXOFF]},
+ {id:'ciel',n:'Faisceaux dans la fumée',tags:['calm'],hold:8,L:[{g:'movers',pos:{f:'sky',sym:'mirror'},dim:{f:'breathe',lo:.15},col:{f:'pair'},beam:{zoom:.6}},...LXOFF]},
+ {id:'centre',n:'Focus centre',tags:['calm','mid'],hold:8,L:[{g:'movers',pos:{f:'focus'},dim:{f:'pulse',src:'bass'},col:{f:'flow'}},...LXOFF]},
+ {id:'aube',n:'Aube qui se lève',tags:['calm'],hold:8,lvl:.75,L:[{g:'movers',pos:{f:'converge',v:.4},dim:{f:'breathe',lo:.1,v:.6},col:{f:'grad'},beam:{zoom:1.1,breathe:1}},{g:'pars',dim:{f:'breathe',lo:.05,hi:.6}},...LXOFF]},
+ {id:'nappe',n:'Nappe laser',tags:['calm','mid'],hold:8,L:[...LXOFF,{g:'movers',pos:{f:'focus',v:.6},dim:{f:'static',hi:.35},col:{f:'flow',v:.5}},{g:'lasers',lz:{f:'wave'},dim:{f:'static',hi:.8},col:{f:'pair'}}]},
+ {id:'contre',n:'Contre-jour qui frappe',tags:['mid'],hold:4,L:[{g:'movers',pos:{f:'tilt',ofs:'alt'},dim:{f:'pulse',lo:.4},col:{f:'pair'}},{g:'fond',pos:{f:'tilt',ofs:'alt'},dim:{f:'pulse',src:'kick',lo:.15,hi:1.3},col:{f:'fixed',c:['#ffffff']}},{g:'face',pos:{f:'focus',v:.5},dim:{f:'static',hi:.3}},{g:'blinders',dim:{f:'hit',hi:.7}}]},
+ {id:'chenillard',n:'Chenillard gauche-droite',tags:['mid'],hold:4,L:[{g:'movers',pos:{f:'converge',v:.6},dim:{f:'chase',w:25},col:{f:'run'}},{g:'bars',dim:{f:'chase',v:2}},{g:'lasers',lz:{f:'chase'},dim:{f:'static',hi:.9}}]},
+ {id:'balancier',n:'Balancier lasers et cercles',tags:['mid'],hold:4,L:[{g:'movers',pos:{f:'circle',ofs:'alt',v:.7},dim:{f:'alt'},col:{f:'split'}},{g:'lasers',lz:{f:'sway'},dim:{f:'pulse',lo:.5}}]},
  {id:'vague',n:'Vague',tags:['mid'],hold:4,L:[{g:'movers',pos:{f:'wave',ofs:3.2},dim:{f:'chase'},col:{f:'run'}}]},
  {id:'croise',n:'Croisements',tags:['mid'],hold:4,L:[{g:'movers',pos:{f:'cross',sym:'mirror'},dim:{f:'alt'},col:{f:'split'}}]},
  {id:'cercles',n:'Cercles décalés',tags:['mid'],hold:4,L:[{g:'movers',pos:{f:'circle',ofs:3.2},dim:{f:'chase',v:1.5},col:{f:'run'}}]},
@@ -3002,14 +3012,16 @@ const LXCUES=[
  {id:'eventailOF',n:'Éventail qui respire',tags:['mid'],hold:8,L:[{g:'movers',pos:{f:'fanOC',sym:'mirror'},dim:{f:'cascade'},col:{f:'grad'}}]},
  {id:'verticale',n:'Vague verticale',tags:['mid','high'],hold:4,L:[{g:'movers',pos:{f:'tilt',ofs:3.2},dim:{f:'chase'},col:{f:'flow',v:1.6}}]},
  {id:'facefond',n:'Face et fond séparés',tags:['mid','high'],hold:4,L:[{g:'movers',pos:{f:'tilt',ofs:3.2},dim:{f:'pulse'},col:{f:'pair'}},{g:'face',pos:{f:'sweep',sym:'mirror'},dim:{f:'chase'},col:{f:'run'}}]},
+ {id:'tempete',n:'Tempête de strobes',tags:['high'],hold:4,L:[{g:'movers',pos:{f:'bally',v:1.2},dim:{f:'pulse',hi:1.3},col:{f:'flow',accent:'white'}},{g:'strobes',dim:{f:'strobe',v:12}},{g:'blinders',dim:{f:'hit'}},{g:'lasers',lz:{f:'scissor'},dim:{f:'pulse'}}]},
  {id:'ballyhoo',n:'Ballyhoo',tags:['high'],hold:4,L:[{g:'movers',pos:{f:'bally',v:1.3},dim:{f:'pulse'},col:{f:'flow',accent:'white'}}]},
  {id:'escalier',n:'Escalier',tags:['high'],hold:4,L:[{g:'movers',pos:{f:'stagger',ofs:3.2},dim:{f:'alt',v:2},col:{f:'run',accent:'white'}}]},
  {id:'ciseaux',n:'Ciseaux',tags:['high'],hold:4,L:[{g:'movers',pos:{f:'scissor'},dim:{f:'cascade'},col:{f:'split',accent:'white'},beam:{zoom:.6}}]},
  {id:'prisme',n:'Rideau de beams au prisme',tags:['high','drop'],hold:4,L:[{g:'movers',pos:{f:'curtain'},dim:{f:'pulse'},col:{f:'pair',accent:'white'}},{g:'beams',pos:{f:'curtain'},dim:{f:'pulse',hi:1.3},col:{f:'pair'},beam:{zoom:.55,prism:1}}]},
+ {id:'impact',n:'Impact blinders',tags:['drop'],hold:4,L:[{g:'movers',pos:{f:'fanAud',sym:'mirror'},dim:{f:'pulse',hi:1.3},col:{f:'pair',accent:'white'},beam:{zoom:.55}},{g:'blinders',dim:{f:'pulse',src:'kick',lo:0,hi:1}},{g:'strobes',dim:{f:'pulse',src:'kick',lo:0,hi:1}},{g:'lasers',lz:{f:'chase'},dim:{f:'pulse'}}]},
  {id:'public',n:'Éventail sur le public',tags:['drop'],hold:4,L:[{g:'movers',pos:{f:'fanAud',sym:'mirror'},dim:{f:'pulse'},col:{f:'pair',accent:'white'},beam:{zoom:.55,prism:1}}]},
  {id:'ballydrop',n:'Ballyhoo du drop',tags:['drop'],hold:4,L:[{g:'movers',pos:{f:'bally',v:1.5},dim:{f:'pulse',hi:1.3},col:{f:'split',accent:'white'},beam:{zoom:.6}}]},
- {id:'montee',n:'Montée',tags:['build'],hold:2,L:[{g:'movers',pos:{f:'converge',ofs:3.2},dim:{f:'build'},col:{f:'run'}},{g:'pars',dim:{f:'build'}},{g:'bars',dim:{f:'chase',v:2}}]},
- {id:'monteeV',n:'Montée verticale',tags:['build'],hold:2,L:[{g:'movers',pos:{f:'tilt',ofs:3.2},dim:{f:'build'},col:{f:'run'}},{g:'bars',dim:{f:'build'}}]},
+ {id:'montee',n:'Montée',tags:['build'],hold:2,L:[{g:'movers',pos:{f:'converge',ofs:3.2},dim:{f:'build'},col:{f:'run'}},{g:'pars',dim:{f:'build'}},{g:'bars',dim:{f:'chase',v:2}},{g:'strobes',dim:{f:'rush'}},{g:'lasers',lz:{f:'wave'},dim:{f:'build'}}]},
+ {id:'monteeV',n:'Montée verticale',tags:['build'],hold:2,L:[{g:'movers',pos:{f:'tilt',ofs:3.2},dim:{f:'build'},col:{f:'run'}},{g:'bars',dim:{f:'build'}},{g:'strobes',dim:{f:'rush'}},{g:'lasers',lz:{f:'wave'},dim:{f:'build'}}]},
  // scènes des pads (tag pad : jamais choisies par le séquenceur) ; pour l'instant des alias de setScene, leur rendu reste dans sceneAim
  {id:'warm',n:'Ambiance chaude',tags:['pad'],pad:1,L:[]},{id:'electro',n:'Show électro',tags:['pad'],pad:1,L:[]},{id:'follow',n:'Poursuite',tags:['pad'],pad:1,L:[]},
  {id:'strobe',n:'Strobe / Climax',tags:['pad'],pad:1,L:[]},{id:'black',n:'Blackout',tags:['pad'],pad:1,L:[]}];
@@ -3019,9 +3031,9 @@ const lxCue=id=>LXI.get(id)||LXU.get(id)||null;
 const LXS={man:null,bar:-1,cue:null,hold:0,hist:[],lay:new Map(),u:new Map(),en:.5,bld:0,blk:false,lk:'',ph:0,es:.5,tl:0,dt:0},LXT=new WeakMap(); // ph : horloge des mouvements (intégrée, jamais temps × vitesse) ; LXT : cible lissée de chaque lyre
 const lsOn=()=>showing&&scene==='auto'&&envId!=='tv';
 function lxIn(G,l,y0,y1){const L=D[l.t].light;if(G.laser)return!!D[l.t].laser;if(!G.light||!G.light.includes(L))return false;
- if(G.mode&&(G.mode==='hang')!==(l.mode==='hang'))return false;if(G.row){const m=(y0+y1)/2;if(G.row==='front'?l.y<m:l.y>=m)return false}return true}
+ if(G.t&&!G.t.includes(l.t)||G.nt&&G.nt.includes(l.t))return false;if(G.mode&&(G.mode==='hang')!==(l.mode==='hang'))return false;if(G.row){const m=(y0+y1)/2;if(G.row==='front'?l.y<m:l.y>=m)return false}return true}
 function lxAssign(lights){const S=LXS,c=S.cue;S.lay.clear();S.u.clear();if(!c)return;const hy=lights.filter(l=>l.mode==='hang').map(l=>l.y),y0=Math.min(...hy),y1=Math.max(...hy);
- for(const ly of c.L){const G=LXG[ly.g];if(!G)continue;const m=lights.filter(l=>lxIn(G,l,y0,y1)).sort((a,b)=>a.x-b.x||a.y-b.y);m.forEach((l,j)=>{S.lay.set(l,ly);S.u.set(l,m.length>1?j/(m.length-1):.5)})}}
+ for(const ly of c.L){const G=LXG[ly.g];if(!G)continue;const m=(G.laser?items.filter(o=>D[o.t].laser):lights).filter(l=>lxIn(G,l,y0,y1)).sort((a,b)=>a.x-b.x||a.y-b.y);m.forEach((l,j)=>{S.lay.set(l,ly);S.u.set(l,m.length>1?j/(m.length-1):.5)})}}
 // montée seulement si un drop est annoncé (beat.up), noir sur son dernier temps
 function lsStep(lights){const S=LXS,en=bandEn(),p=beat.p16,ph4=beat.pos%4,bld=!!beat.up&&!beat.drop&&p>=6&&p<8;S.en=en;S.bld=bld?(p-6+ph4/4)/2:0;S.blk=bld&&p===7&&ph4>=3.25;
  const dt=Math.min(.1,Math.max(0,T-S.tl));S.tl=T;S.dt=dt;S.es+=(en-S.es)*Math.min(1,dt*.7);S.ph+=dt*lsSpeed*(.45+.65*S.es)*(1+S.bld*1.2)*(beat.drop?1.15:1);
@@ -3068,7 +3080,7 @@ function showCheck(o){const err=[],warn=[],E=m=>{if(err.length<60)err.push(m)},W
   if(own.has(c.id))E(w+'id en double');own.add(c.id);(c.tags||[]).forEach(g=>{if(!LXTAGS.includes(g))W(w+'tag « '+g+' » inconnu')});
   if(!Array.isArray(c.L)||!c.L.length){E(w+'« L » doit être une liste de couches');return}
   c.L.forEach((l,n)=>{const q=w+'couche '+(n+1)+' : ';if(!l||!LXG[l.g])E(q+'groupe « '+(l&&l.g)+' » inconnu');if(l&&l.pos&&!LXPOS[l.pos.f])E(q+'mouvement « '+l.pos.f+' » inconnu');
-   if(l&&l.dim&&!LXDIM[l.dim.f])E(q+'intensité « '+l.dim.f+' » inconnue');if(l&&l.col&&!LXCOL[l.col.f])E(q+'couleur « '+l.col.f+' » inconnue')})});
+   if(l&&l.dim&&!LXDIM[l.dim.f])E(q+'intensité « '+l.dim.f+' » inconnue');if(l&&l.col&&!LXCOL[l.col.f])E(q+'couleur « '+l.col.f+' » inconnue');if(l&&l.lz&&LXLZ[l.lz.f]==null)E(q+'figure laser « '+l.lz.f+' » inconnue')})});
  if(!Array.isArray(o.events)){E('« events » doit être une liste d\'événements');return{ok:!err.length,err,warn}}
  o.events.forEach((e,k)=>{const w='événement '+(k+1)+(e&&e.b!=null?' (mesure '+e.b+')':e&&e.t!=null?' ('+e.t+' s)':'')+' : ';if(!e||!LXDO.includes(e.do)){E(w+'action « '+(e&&e.do)+' » inconnue');return}
   if(e.t==null&&e.b==null)E(w+'il faut « t » (secondes) ou « b » ("mesure.temps")');else if(e.t!=null&&!(typeof e.t==='number'&&e.t>=0))E(w+'« t » doit être un nombre de secondes positif');
@@ -3139,7 +3151,7 @@ function drawBeams(lights){lights=lsPrism(lights);const lse=lsOn()&&!ambOn();
   if(amb&&L!=='follow'&&L!=='profile'&&L!=='strobe'){const sx=((it._lens?it._lens[0]:am)-am)/aw;col=L==='wash'?AMB.c[1]:sx<-.34?AMB.c[0]:sx>.34?AMB.c[2]:AMB.c[1];if(L==='beam')col=mixHex(col,'#ffffff',.18);it._col=col}
   if(flashOn&&L!=='follow'){col=mixHex(col,'#ffffff',.75);it._col=col} // flash (Espace) : tout le parc en blanc, plein feu
   if(GLOW[L]){GLOW[L](it,col,lights);return}
-  if(L==='strobe'){const bl=it.t==='blinder',af=amb&&T-AMB.ft<.22,lv=flashOn?1:af?(bl?.85:1):bl?(ovation()&&scene!=='black'?.5+.25*Math.sin(T*2.5):scene==='strobe'?(strobeOn()?1:.25):beat.drop?.35+.65*k:beat.bar%4===3?k*.8:0):(scene==='strobe'?strobeOn():beat.drop&&beat.step%2===0&&k>.6)?1:0;if(lv<.03)return;
+  if(L==='strobe'){const bl=it.t==='blinder',af=amb&&T-AMB.ft<.22,lq=lse&&!flashOn&&!af?lsInt(it,i):null,lv=lq!=null?Math.min(1.2,lq):flashOn?1:af?(bl?.85:1):bl?(ovation()&&scene!=='black'?.5+.25*Math.sin(T*2.5):scene==='strobe'?(strobeOn()?1:.25):beat.drop?.35+.65*k:beat.bar%4===3?k*.8:0):(scene==='strobe'?strobeOn():beat.drop&&beat.step%2===0&&k>.6)?1:0;if(lv<.03)return;
    const S=P(...it._src),s0=it._src,G=strGeo(it),Rr=150*(bl?.8:1)*pw,wc=bl?'#ffcf8f':'#ffffff';
    emit(0,[...s0,...s0],[S[0]-Rr,S[1]-Rr*.73,S[0]+Rr,S[1]+Rr*.73],()=>{if(!bl){g.save();g.translate(S[0],S[1]);g.scale(1,.73);const gr=g.createRadialGradient(0,0,0,0,0,Rr);gr.addColorStop(0,rgba(wc,.5*lv));gr.addColorStop(.35,rgba(wc,.16*lv));gr.addColorStop(.7,rgba(wc,.04*lv));gr.addColorStop(1,rgba(wc,0));g.fillStyle=gr;g.fillRect(-Rr,-Rr,Rr*2,Rr*2);g.restore()}
     if(G.ff){if(bl)for(const[u,v] of LAMP4){fcirc(G.b,G.ff,u,v,.17,.177,rgba('#ffc170',.8*lv));fcirc(G.b,G.ff,u,v,.1,.104,rgba('#fff3d8',lv))}else fquad(G.b,G.ff,.04,.08,.96,.92,rgba('#f2f6ff',.75))}},it,!G.ff);return}
