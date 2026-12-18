@@ -119,7 +119,7 @@ Un cue du show a un `id` qui commence par `u:`. Il est fait de **couches** (`L`)
 |---|---|
 | `tags` | `calm`, `mid`, `high`, `build`, `drop` (indicatif) |
 | `hold` | durée en mesures quand le lightshow automatique le choisit |
-| `fade` | transition d'entrée, en temps (réservé ; les lyres glissent déjà d'une position à l'autre) |
+| `fade` | fondu d'entrée, en temps (couleurs et intensités passent de l'effet précédent à celui-ci). Sans `fade` : 2 temps, 0 au début d'un drop |
 | `lvl` | niveau général de 0 à 1 (1 par défaut) |
 
 **Groupes `g` :**
@@ -147,7 +147,7 @@ Dans un groupe, les projecteurs sont rangés de gauche à droite. `u` = place da
 - `sym` : `"mirror"` (la moitié droite reflète la gauche).
 
 **Intensité `dim`** : `{f, lo, hi, v, w, src}`.
-- `f` : `static` fixe, `pulse` pulse sur la musique, `chase` chenillard, `alt` alternance, `cascade` cascade sur la mesure, `breathe` respiration, `strobe` stroboscope, `build` montée, `hit` coup sur le premier temps de chaque mesure, `rush` flashs qui accélèrent pendant une montée.
+- `f` : `static` fixe, `pulse` pulse sur la musique, `chase` chenillard, `alt` alternance, `cascade` cascade sur la mesure, `breathe` respiration, `strobe` stroboscope, `build` montée, `hit` coup sur le premier temps de chaque mesure, `rush` flashs qui accélèrent pendant une montée, `soft` respire doucement avec la musique, `energy` allumé seulement dans les passages énergiques, `dropHit` un coup au début des drops seulement.
 - `static` avec `hi: 0` éteint le groupe : utile pour couper lasers, strobes et blinders dans un passage calme.
 - `lo` / `hi` : niveaux bas et haut (1 = normal, 0 = éteint).
 - `v` : vitesse.
@@ -170,8 +170,11 @@ Dans un groupe, les projecteurs sont rangés de gauche à droite. `u` = place da
 ## 5. Conseils pour écrire un bon show
 
 - Couleurs : vives et saturées, jamais sombres (voir `col`).
-- Un changement de cue sur un **début de phrase** (mesures 1, 5, 9, 17…), rarement plus d'une fois toutes les 4 mesures.
-- Couplets et intro : cues `calm`, `speed` 0,7 à 0,9. Refrains : `mid` ou `high`.
+- **Reste sobre** : un vrai éclairagiste laisse respirer. Un changement de cue par phrase de **8 mesures** (mesures 1, 9, 17…), 16 sur les couplets. Jamais deux changements à moins de 4 mesures, sauf montée et drop.
+- **Une ambiance par passage** : les couleurs `c` d'un cue colorent toute la scène (lyres, PAR, barres, mur LED). Garde les **mêmes deux couleurs** sur tout un couplet ou un refrain, et change-les seulement au passage suivant.
+- Les projecteurs qu'un cue ne pilote pas restent dans un état calme (couleur du passage, intensité qui suit la musique) : inutile de tout piloter.
+- Couplets et intro : cues `calm`, `speed` 0,7 à 0,9. Refrains : `mid` ou `high`, `speed` 1 à 1,1. Jamais plus de 1,1.
+- **Flash, CO2, confettis, flammes** : seulement sur les 2 ou 3 plus gros drops du morceau, pas à chaque refrain.
 - **Avant un drop** : `montee` ou `monteeV` 2 mesures avant, puis `black` sur le dernier temps (par ex. `"32.4"`). Au drop (`"33.1"`) : un cue `drop`, `flash` d'un temps, CO2 ou confettis.
 - Pont ou break : `warm` ou `centre`, fumée (`fog`).
 - Fin : un cue `calm` qui ralentit, puis `black` sur le dernier temps.

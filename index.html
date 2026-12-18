@@ -278,7 +278,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.45.3';
+const VERSION='3.46.0';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -1803,7 +1803,7 @@ function ledCell(u,v,i,j,cols,rows){ // v : 0 = bas
 const PALS=[['#ff2d55','#ff9f0a'],['#0a84ff','#5ac8fa'],['#bf5af2','#ff2d55'],['#30d158','#ffd60a'],['#ffffff','#64d2ff'],['#ff375f','#5e5ce6'],['#ff9f0a','#ffd60a']];
 let scene='auto';
 const SCENES={warm:['#ffb74d','#ffcf6e'],electro:['#00e5ff','#ff1744'],follow:['#ffffff','#fff3df'],strobe:['#ffffff','#e6eeff'],black:['#1b2028','#1b2028']},SCN=['warm','electro','follow','strobe','black'],SCNAME={warm:'Ambiance chaude',electro:'Show électro',follow:'Poursuite',strobe:'Strobe / Climax',black:'Blackout',auto:'Lightshow automatique'};
-const pal=()=>SCENES[scene]||(ambOn()?[AMB.c[0],AMB.c[2]]:null)||ENV().pal||(mood.on&&mood.pal)||PALS[Math.floor(beat.bar/2)%PALS.length];
+const pal=()=>SCENES[scene]||(ambOn()?[AMB.c[0],AMB.c[2]]:null)||ENV().pal||(lsOn()&&LXS.pc[0]?LXS.pc:null)||(mood.on&&mood.pal)||PALS[Math.floor(beat.bar/2)%PALS.length];
 const strobeOn=()=>((beat.pos*4)%1)<.3;
 const lightLevel=()=>flashOn?1:scene==='black'?0:scene==='strobe'?(strobeOn()?1:.08):1;
 function setScene(sc){setScene0(sc);cueRec(['sc',scene,liveOn,imagMode])}
@@ -2994,7 +2994,10 @@ const LXDIM={
  strobe:(d)=>Math.floor(T*(d.v??12))%2?(d.hi??1.2):0,
  build:(d)=>{const r=LXS.bld;return(.45+.8*r)*(r>.5&&Math.floor(beat.pos*4)%2?.35:1)},
  hit:(d)=>beat.pos%4<.22?(d.hi??1):(d.lo??0), // coup sur le premier temps de chaque mesure
- rush:(d)=>{const r=LXS.bld;return r>0&&Math.floor(T*(3+17*r))%2?(d.hi??1):0}}; // strobe qui accélère pendant la montée
+ rush:(d)=>{const r=LXS.bld;return r>0&&Math.floor(T*(3+17*r))%2?(d.hi??1):0},
+ soft:(d)=>(d.lo??.45)+((d.hi??.9)-(d.lo??.45))*(.55*LXS.es+.45*lxAud('bass')), // respire avec l'énergie et les basses
+ energy:(d)=>Math.max(0,Math.min(1,(LXS.es-(d.lo??.55))/.2))*(d.hi??1), // allumé seulement dans les passages énergiques
+ dropHit:(d)=>beat.drop&&(beat.p16===8||beat.p16===12)&&beat.pos%4<.3?(d.hi??1):0}; // un coup au début du drop, rien ailleurs // strobe qui accélère pendant la montée
 // Figures des lasers (couche lz:{f}) : balancement, vague, ciseaux, chenillard
 const LXLZ={sway:0,wave:1,scissor:2,chase:3};
 // Couleur : p = palette du moment (2 couleurs), c = couleurs fixes de la couche ; les mélanges sont arrondis (6 crans) pour garder les dégradés en mémoire
@@ -3006,6 +3009,9 @@ const LXCOL={
 // Effets natifs (premiers presets) : tags = moments où le séquenceur peut les choisir (calm, mid, high, build, drop) ; hold = mesures
 // couche : g groupe ; pos {f figure, v vitesse, ofs décalage 'alt' (pairs/impairs) ou nombre (phase répartie sur le groupe), sym 'mirror'} ;
 // dim {f, lo, hi, v, w, src} ; col {f, c, v, accent 'white' = éclat blanc sur le premier temps} ; beam {zoom ouverture, breathe, prism}
+// état de base : couches des projecteurs qu'aucune couche du cue ne pilote (couleur du passage, intensité qui respire, strobes et lasers seulement aux moments forts)
+const LXBASE={mv:{g:'base',pos:{f:'sweep',v:.4,sym:'mirror'},dim:{f:'soft',lo:.5,hi:.85},col:{f:'pair'}},wash:{g:'base',dim:{f:'soft'},col:{f:'fixed'}},sweep:{g:'base',dim:{f:'soft',lo:.4,hi:.8},col:{f:'pair'}},
+ strobe:{g:'base',dim:{f:'dropHit'}},blinder:{g:'base',dim:{f:'dropHit',hi:.9}},laser:{g:'base',dim:{f:'energy'},col:{f:'pair'}}};
 const LXOFF=[{g:'lasers',dim:{f:'static',hi:0}},{g:'strobes',dim:{f:'static',hi:0}},{g:'blinders',dim:{f:'static',hi:0}}]; // couches « éteint » des passages calmes
 const LXCUES=[
  {id:'balayage',n:'Balayage doux',tags:['calm'],hold:8,L:[{g:'movers',pos:{f:'sweep',sym:'mirror'},dim:{f:'breathe'},col:{f:'grad'},beam:{zoom:1.15,breathe:1}},...LXOFF]},
@@ -3039,22 +3045,30 @@ const LXCUES=[
 const LXI=new Map(LXCUES.map(c=>[c.id,c])),LXU=new Map(); // LXI : cues du jeu par id ; LXU : cues « u:… » du show chargé
 const lxCue=id=>LXI.get(id)||LXU.get(id)||null;
 // Séquenceur : à chaque mesure, choisit un effet selon l'énergie et la phrase (montée avant le drop, noir d'un temps, drop) sans répéter les deux derniers
-const LXS={man:null,mp:0,bar:-1,cue:null,hold:0,hist:[],lay:new Map(),u:new Map(),en:.5,bld:0,blk:false,lk:'',ph:0,es:.5,tl:0,dt:0},LXT=new WeakMap(); // ph : horloge des mouvements (intégrée, jamais temps × vitesse) ; LXT : cible lissée de chaque lyre
+const LXS={pl:new Map(),pu:new Map(),ac:null,pcue:null,fs:0,fd:0,fk:1,pa:['',''],pb:['',''],pc:['',''],ps:0,pd:0,pi:0,ap:null,pbar:-1,man:null,mp:0,bar:-1,cue:null,hold:0,hist:[],lay:new Map(),u:new Map(),en:.5,bld:0,blk:false,lk:'',ph:0,es:.5,tl:0,dt:0},LXT=new WeakMap(); // ph : horloge des mouvements (intégrée, jamais temps × vitesse) ; LXT : cible lissée de chaque lyre
 const lsOn=()=>showing&&scene==='auto'&&envId!=='tv';
 function lxIn(G,l,y0,y1){const L=D[l.t].light;if(G.laser)return!!D[l.t].laser;if(!G.light||!G.light.includes(L))return false;
  if(G.t&&!G.t.includes(l.t)||G.nt&&G.nt.includes(l.t))return false;if(G.mode&&(G.mode==='hang')!==(l.mode==='hang'))return false;if(G.row){const m=(y0+y1)/2;if(G.row==='front'?l.y<m:l.y>=m)return false}return true}
-function lxAssign(lights){const S=LXS,c=S.cue;S.lay.clear();S.u.clear();if(!c)return;const hy=lights.filter(l=>l.mode==='hang').map(l=>l.y),y0=Math.min(...hy),y1=Math.max(...hy);
- for(const ly of c.L){const G=LXG[ly.g];if(!G)continue;const m=(G.laser?items.filter(o=>D[o.t].laser):lights).filter(l=>lxIn(G,l,y0,y1)).sort((a,b)=>a.x-b.x||a.y-b.y);m.forEach((l,j)=>{S.lay.set(l,ly);S.u.set(l,m.length>1?j/(m.length-1):.5)})}}
+function lxAssign(lights){const S=LXS,c=S.cue;
+ if(c!==S.ac){const pl=S.pl,pu=S.pu;S.pl=S.lay;S.pu=S.u;S.lay=pl;S.u=pu;S.pcue=S.ac;S.ac=c;S.fs=beat.pos;S.fd=c&&c.fade!=null?c.fade:beat.drop&&beat.p16===8?0:2} // fondu : l'ancien cue reste lisible pendant fd temps
+ S.lay.clear();S.u.clear();if(!c)return;const hy=lights.filter(l=>l.mode==='hang').map(l=>l.y),y0=Math.min(...hy),y1=Math.max(...hy);
+ for(const ly of c.L){const G=LXG[ly.g];if(!G)continue;const m=(G.laser?items.filter(o=>D[o.t].laser):lights).filter(l=>lxIn(G,l,y0,y1)).sort((a,b)=>a.x-b.x||a.y-b.y);m.forEach((l,j)=>{S.lay.set(l,ly);S.u.set(l,m.length>1?j/(m.length-1):.5)})}
+ for(const l of [...lights,...items.filter(o=>D[o.t].laser)])if(!S.lay.has(l)){const L=D[l.t].light,b=D[l.t].laser?LXBASE.laser:L==='strobe'?(l.t==='blinder'?LXBASE.blinder:LXBASE.strobe):L==='spot'||L==='beam'||L==='wash'?LXBASE.mv:L==='sweep'?LXBASE.sweep:L==='par'||L==='bar'?LXBASE.wash:null;if(b){S.lay.set(l,b);S.u.set(l,.5)}}}
 // montée seulement si un drop est annoncé (beat.up), noir sur son dernier temps
 function lsStep(lights){const S=LXS,en=bandEn(),p=beat.p16,ph4=beat.pos%4,bld=!!beat.up&&!beat.drop&&p>=6&&p<8;S.en=en;S.bld=bld?(p-6+ph4/4)/2:0;S.blk=bld&&p===7&&ph4>=3.25;
- const dt=Math.min(.1,Math.max(0,T-S.tl));S.tl=T;S.dt=dt;S.es+=(en-S.es)*Math.min(1,dt*.7);S.ph+=dt*lsSpeed*(.45+.65*S.es)*(1+S.bld*1.2)*(beat.drop?1.15:1);
+ const dt=Math.min(.1,Math.max(0,T-S.tl));S.tl=T;S.dt=dt;S.es+=(en-S.es)*Math.min(1,dt*.7);S.ph+=dt*lsSpeed*(.32+.5*S.es)*(1+S.bld*1.2)*(beat.drop?1.15:1);S.fk=S.fd>0?Math.max(0,Math.min(1,(beat.pos-S.fs)/S.fd)):1;lxPal(S);
  const lk=lights.length+'|'+icVer;
  if(S.man){const mc=S.man;S.bld=mc.tags&&mc.tags.includes('build')?Math.max(0,Math.min(1,(beat.pos-S.mp)/((mc.hold||2)*4))):0;S.blk=false; // montée imposée : progresse sur sa durée (hold mesures)
  if(S.cue!==S.man||lk!==S.lk){S.cue=S.man;S.lk=lk;S.bar=beat.bar;lxAssign(lights)}return} // cue forcé (pupitre, conduite, show.json) : pas de séquenceur
  if(beat.bar===S.bar&&lk===S.lk)return;const nb=beat.bar!==S.bar;S.bar=beat.bar;S.lk=lk;
- if(nb){const pick=tag=>{const L=LXCUES.filter(c=>c.tags.includes(tag)&&!S.hist.includes(c.id)),A=L.length?L:LXCUES.filter(c=>c.tags.includes(tag));return A[Math.floor(Math.random()*A.length)]},go=c=>{S.cue=c;S.hold=c.hold;S.hist.push(c.id);if(S.hist.length>2)S.hist.shift()};
-  if(beat.drop&&p===8)go(pick('drop'));else if(bld&&p===6)go(pick('build'));else if(!bld&&--S.hold<=0||!S.cue)go(pick(en<.4?'calm':en>.68?'high':'mid'))}
+ if(nb){const pick=tag=>{const L=LXCUES.filter(c=>c.tags.includes(tag)&&!S.hist.includes(c.id)),A=L.length?L:LXCUES.filter(c=>c.tags.includes(tag));return A[Math.floor(Math.random()*A.length)]},go=c=>{S.cue=c;S.hold=c.tags.includes('build')?c.hold:Math.max(8,c.hold);S.hist.push(c.id);if(S.hist.length>2)S.hist.shift()};
+  if(beat.drop&&p===8)go(pick('drop'));else if(bld&&p===6)go(pick('build'));else if(!bld&&--S.hold<=0&&p%4===0||!S.cue)go(pick(en<.4?'calm':en>.68?'high':'mid'))}
  lxAssign(lights)}
+// palette du passage : les couleurs du cue (première couche avec c), sinon une palette choisie par phrase de 8 mesures ; fondu d'une mesure (sec au début d'un drop)
+function lxPal(S){if(beat.bar!==S.pbar){S.pbar=beat.bar;if(!S.ap||beat.p16%8===0){S.pi=(S.pi+1)%PALS.length;S.ap=mood.on&&mood.pal&&mood.pal[0]?[mood.pal[0],mood.pal[1]||mood.pal[0]]:PALS[S.pi]}}
+ let tg=null;const c=S.cue;if(c)for(const ly of c.L){const cc=ly.col&&ly.col.c;if(cc&&cc.length){tg=cc;break}}tg=tg||S.ap;const t0=tg[0],t1=tg[1]||tg[0];
+ if(t0!==S.pb[0]||t1!==S.pb[1]){S.pa[0]=S.pc[0]||t0;S.pa[1]=S.pc[1]||t1;S.pb[0]=t0;S.pb[1]=t1;S.ps=beat.pos;S.pd=c&&c.fade!=null?c.fade:beat.drop&&beat.p16===8?0:4}
+ const k=S.pd>0?Math.max(0,Math.min(1,(beat.pos-S.ps)/S.pd)):1;S.pc[0]=k>=1?S.pb[0]:lxMix(S.pa[0],S.pb[0],k);S.pc[1]=k>=1?S.pb[1]:lxMix(S.pa[1],S.pb[1],k)}
 const LXO=[0,0,0]; // cible réutilisée (aucune allocation par image)
 function lsAim(it,cx,cy,hang,off){const ly=LXS.lay.get(it),ps=ly&&ly.pos;if(!ps)return null;const u=LXS.u.get(it)??.5,F0=LXPOS[ps.f]||LXPOS.sweep;
  let ph=(LXS.ph+off)*(ps.v??1);if(ps.ofs==='alt')ph+=(Math.round(u*99)%2)*Math.PI;else if(ps.ofs)ph-=u*ps.ofs;
@@ -3063,8 +3077,11 @@ function lsAim(it,cx,cy,hang,off){const ly=LXS.lay.get(it),ps=ly&&ly.pos;if(!ps)
  if(tz==null)tz=surfH(Math.floor(Math.max(0,Math.min(GW-1,tx))),Math.floor(Math.max(0,Math.min(GH-1,ty))));
  let m=LXT.get(it);if(!m){m=[tx,ty,tz];LXT.set(it,m)}const k=Math.min(1,LXS.dt*3.5); // la lyre glisse vers sa cible (changement d'effet sans saut)
  m[0]+=(tx-m[0])*k;m[1]+=(ty-m[1])*k;m[2]+=(tz-m[2])*k;LXO[0]=m[0];LXO[1]=m[1];LXO[2]=m[2];return LXO}
-function lsInt(it,i){if(LXS.blk)return 0;const ly=LXS.lay.get(it),d=ly&&ly.dim;if(!d)return null;return(LXDIM[d.f]||LXDIM.pulse)(d,LXS.u.get(it)??.5,i)*(LXS.cue.lvl??1)}
-function lsCol(it,i,p){const ly=LXS.lay.get(it),d=ly&&ly.col;if(!d)return null;let c=(LXCOL[d.f]||LXCOL.pair)(d,LXS.u.get(it)??.5,i,d.c&&d.c.length>1?d.c:p);
+function lsI1(ly,u,i,c){const d=ly&&ly.dim;return d?(LXDIM[d.f]||LXDIM.pulse)(d,u??.5,i)*(ly.g==='base'?1:c&&c.lvl!=null?c.lvl:1):null}
+function lsInt(it,i){const S=LXS;if(S.blk)return 0;let v=lsI1(S.lay.get(it),S.u.get(it),i,S.cue);if(S.fk<1){const w=lsI1(S.pl.get(it),S.pu.get(it),i,S.pcue);if(w!=null)v=w+((v??1)-w)*S.fk}
+ return v==null?null:v*(.72+.28*S.es)} // fondu entre deux cues ; l'énergie du morceau module tout
+function lsC1(ly,u,i,p){const d=ly&&ly.col;return d?(LXCOL[d.f]||LXCOL.pair)(d,u??.5,i,d.c&&d.c.length>1?d.c:p):null}
+function lsCol(it,i,p){const S=LXS,ly=S.lay.get(it),d=ly&&ly.col;if(!d)return null;let c=lsC1(ly,S.u.get(it),i,p);if(S.fk<1){const w=lsC1(S.pl.get(it),S.pu.get(it),i,p);if(w&&w!==c)c=lxMix(w,c,S.fk)}
  if(d.accent==='white'&&LXS.en>.7&&beat.pos%4<.18&&!LXS.blk)c=mixHex(c,'#ffffff',.6);return c}
 function lsZoom(it){const ly=LXS.lay.get(it),b=ly&&ly.beam;if(!b)return 1;const z=b.zoom??1;return b.breathe?z*(.8+.3*Math.sin(beat.pos*Math.PI/2)):z}
 // prisme : un Beam se divise en trois faisceaux (sources virtuelles rattachées à l'appareil, _host)
@@ -4464,7 +4481,7 @@ function aiSong(){const s=song,f=v=>(Math.round(v*100)/100).toLocaleString('fr-F
 function aiEn(s){const e=s.en||[],L=[];for(let b=1;b<e.length;b+=16){let d='';for(let k=b;k<Math.min(e.length,b+16);k++)d+=Math.round(Math.max(0,Math.min(1,e[k]||0))*9);L.push('mesures '+b+' à '+(b+d.length-1)+' : '+d)}
  return L.length?'\nÉnergie de chaque mesure (0 = silence, 9 = maximum), mesurée par le jeu :\n'+L.join('\n'):''}
 async function aiCopy(){/* this = bouton cliqué (muAI ou docAI) */let spec='';try{spec=await docText()}catch(x){toast('Mode d’emploi introuvable (pas de connexion ?)');return}
- const txt='Écris un fichier show.json pour le jeu Stagecraft Sandbox (simulation de concert) qui accompagne ce morceau en lumière. Suis la section 0 de la spécification ci-dessous pour savoir quoi répondre.\n\n'+aiSong()+'\n\nSuis exactement la spécification ci-dessous (IDs, champs, unités) et ses conseils de composition : un changement d’effet par phrase de 4 ou 8 mesures, une montée 2 mesures avant chaque drop, un noir sur le dernier temps avant le drop, des effets calmes sur les couplets.\n\n----- SPÉCIFICATION -----\n\n'+spec;
+ const txt='Écris un fichier show.json pour le jeu Stagecraft Sandbox (simulation de concert) qui accompagne ce morceau en lumière. Suis la section 0 de la spécification ci-dessous pour savoir quoi répondre.\n\n'+aiSong()+'\n\nSuis exactement la spécification ci-dessous (IDs, champs, unités) et ses conseils de composition : reste sobre, comme un vrai éclairagiste. Un changement d’effet par phrase de 8 mesures (16 sur les couplets), deux couleurs vives par effet qui restent les mêmes sur tout un passage, des effets calmes sur les couplets, une montée 2 mesures avant chaque drop, un noir sur le dernier temps avant le drop. Flash, CO2, confettis et flammes seulement sur les 2 ou 3 plus gros drops. speed entre 0,7 et 1,1.\n\n----- SPÉCIFICATION -----\n\n'+spec;
  try{await navigator.clipboard.writeText(txt)}catch(x){const a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(y){}a.remove()}
  btnSay(this&&this.tagName?this:$('muAI'),'✓ Consigne copiée',0);
  toast(song?'Consigne copiée avec le tempo, les drops et l’énergie du morceau : colle-la dans ton IA, puis importe le show.json qu’elle te donne':'Consigne copiée, mais aucun morceau n’est chargé : joins le fichier audio dans ton IA, ou charge d’abord le morceau ici pour que la consigne contienne son tempo et ses drops')}
