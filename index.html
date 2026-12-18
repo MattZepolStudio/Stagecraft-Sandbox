@@ -278,7 +278,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.46.0';
+const VERSION='3.46.1';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -2680,8 +2680,8 @@ function drawSecurity(it){const f=F[it.r];if(!it._look){let sd=(it.id*9301+49297
  const lk=it._look,turn=showing?Math.sin(T*.5+lk.ph)*.6:0;
  person(it.x+.5,it.y+.5,it.z,{...lk,fx:f[0]+(-f[1])*turn*.3,fy:f[1]+f[0]*turn*.3,shirt:'#141518',jacket:'#141518',pants:'#16181d',vest:'#d7f52a',pose:'clasp',s:1.03,crew:0})}
 // ---- effets : étincelles froides & jets de CO2
-let sparks=[],co2p=[],fire=[],conf=[],confShot=new Set(),climaxN=0,hotLv=new WeakMap();
-const clearFX=()=>{sparks=[];co2p=[];fire=[];conf=[];confShot=new Set();fxRelease()};
+let sparks=[],co2p=[],fire=[],conf=[],confShot=new Set(),pyK=new Map(),climaxN=0,hotLv=new WeakMap();
+const clearFX=()=>{sparks=[];co2p=[];fire=[];conf=[];confShot=new Set();pyK.clear();fxRelease()};
 // déclenchement à la main (boutons du show) : `fxEnd[k]` = fin de l'effet, Infinity tant que le doigt reste posé. Marche aussi pendant le Blackout.
 const FXBTN={flame:['flame'],conf:['confetti','confettixl'],co2:['co2'],spark:['sparkular'],fog:['fog']};
 let fxEnd={},fxT0={},confTap=false;
@@ -2696,11 +2696,16 @@ for(const b of document.querySelectorAll('.fxp')){const k=b.dataset.k;if(k==='dr
  b.addEventListener('contextmenu',e=>e.preventDefault());b.addEventListener('click',e=>{if(!e.detail&&!e.pointerType){fxPress(k);fxUp(k)}})}
 addEventListener('blur',()=>{for(const k in FXBTN)fxUp(k);for(const b of document.querySelectorAll('.fxp'))b.classList.remove('on')});
 function fxActive(kind){if(fxMan(kind))return true;if(!showing||scene==='black')return false;if(scene==='strobe')return kind==='co2'?beat.step%8<3:kind==='flame'?beat.step%8<5:true;
- const b16=beat.p16;if(kind==='laser')return scene==='electro'||b16>=4;if(kind==='flame')return beat.drop&&b16%2===0&&beat.step%8<5;if(kind==='blower')return beat.drop&&b16<13;
- return kind==='spark'?(b16===8||b16===9||(beat.drop&&b16===15&&beat.step>=8)):(beat.drop&&b16%4===0&&beat.step<3)}
+ const b16=beat.p16;if(kind==='laser')return scene==='electro'||b16>=4;
+ // pyrotechnie automatique : rare et sur le temps fort, comme un vrai show. Une conduite rejouée (show importé) garde seule la main.
+ if(cue.mode==='play'||!beat.drop)return false;const k=pyIdx(),n=b16-8,big=k%2===0&&(!mood.on||mood.e>.55),one=beat.step<4;
+ // CO2 : premier temps de chaque drop ; flammes : premier temps des mesures 1 et 5 des gros drops ; étincelles : 2 premières mesures des gros drops ; souffleur : 4 mesures, mêmes drops que le canon
+ if(kind==='co2')return n===0&&one;if(kind==='flame')return big&&(n===0||n===4)&&one;if(kind==='spark')return big&&n>=0&&n<2;if(kind==='blower')return k%4===2&&n>=0&&n<4;return false}
+// numéro d'ordre du drop en cours dans le show (0 = premier drop)
+function pyIdx(){let k=pyK.get(beat.dk);if(k==null){k=pyK.size;pyK.set(beat.dk,k)}return k}
 function fogJet(){return fxMan('fog')||showing&&scene!=='black'&&(beat.bar%4===0||beat.drop&&beat.step<4||scene==='strobe'&&beat.step<8)}
 // tir unique des canons : une fois au début de chaque drop, une fois par appui sur Climax
-function confFire(){if(confTap){confTap=false;if(showing)return true}if(!showing||scene==='black')return false;const k=scene==='strobe'?'c'+climaxN:beat.p16===8?'d'+beat.dk:null;if(!k||confShot.has(k))return false;confShot.add(k);return true}
+function confFire(){if(confTap){confTap=false;if(showing)return true}if(!showing||scene==='black')return false;const k=scene==='strobe'?'c'+climaxN:beat.p16===8&&beat.drop&&cue.mode!=='play'&&pyIdx()%4===2?'d'+beat.dk:null;if(!k||confShot.has(k))return false;confShot.add(k);return true}
 const CONFC=['#ff4b6e','#ffcf3f','#37c8ff','#4cd36b','#ff8a3c','#f4f6fa','#b06bff'];
 function addConf(it,n,z0,v0,v1,tilt,spr){const f=F[it.r];for(let i=0;i<n;i++){const v=v0+Math.random()*(v1-v0),te=tilt+(Math.random()-.5)*spr,pa=(Math.random()-.5)*spr*2,h=Math.cos(te)*v;
  conf.push({x:it.x+.5+f[0]*.15,y:it.y+.5+f[1]*.15,z:it.z+z0,vx:(f[0]*Math.cos(pa)-f[1]*Math.sin(pa))*h,vy:(f[1]*Math.cos(pa)+f[0]*Math.sin(pa))*h,vz:Math.sin(te)*v,c:CONFC[Math.random()*7|0],a:Math.random()*6.3,w:3+Math.random()*6,fl:Math.random()*6.3,s:.035+Math.random()*.03,fall:.75+Math.random()*.7,gnd:0})}}
@@ -3580,7 +3585,7 @@ async function songLoad(file){
   const live=!!master;ytClose();vidFree(song&&song.vid);song=s;say('');if(live)songRestart();fxBar();toast('Musique prête : '+Math.round(s.bpm)+' BPM')}
  catch(err){console.warn('musique',err);say(err&&err.m||'Ce fichier ne peut pas être lu. Essaie un MP3, un M4A ou un WAV.')}
  songBusy=false;musUI()}
-function songRestart(){stopAudio();confShot=new Set();showT0=T;startAudio()}
+function songRestart(){stopAudio();confShot=new Set();pyK.clear();showT0=T;startAudio()}
 // réglages à l'oreille
 let taps=[],tapT=0;
 function songTempo(k){if(song&&song.yt){if(song.bpm*k>=45&&song.bpm*k<=240){song.bpm*=k;song.tp=[];ytSave();musUI()}return}if(!song||song.bpm*k<45||song.bpm*k>240)return;songGrid(song,songPeriod(song.an,song.per/k));musUI()}
@@ -3628,7 +3633,7 @@ function ytPlay(){songSrc=YTSRC;ytWant=true;ytWarn=performance.now()+4500;if(ytR
 function ytPause(){ytWant=false;ytEnd();if(ytReady&&song&&song.yt)try{ytP.pauseVideo()}catch(e){}}
 function ytClose(){ytEnd();ytWant=false;if(songSrc===YTSRC)songSrc=null;const p=ytP;ytP=null;ytReady=false;ytState=-1;ytLoop=0;if(p)try{p.destroy()}catch(e){}ytCam(0);$('ytBox').innerHTML='<div id="ytP"></div>';document.body.classList.remove('yt')}
 function ytMute(){if(ytReady)try{ytP[muted?'mute':'unMute']()}catch(e){}}
-function ytSeek(t){ytEnd();ytV=t;ytN=performance.now();confShot=new Set();if(ytReady){ytP.seekTo(t,true);if(!ytWant&&!showing){startAudio();musUI()}}}
+function ytSeek(t){ytEnd();ytV=t;ytN=performance.now();confShot=new Set();pyK.clear();if(ytReady){ytP.seekTo(t,true);if(!ytWant&&!showing){startAudio();musUI()}}}
 function ytNow(){ // temps de la vidéo, lissé entre deux lectures ; figé en pause, en chargement et pendant une publicité
  const n=performance.now();if(!ytReady)return ytV;const v=ytP.getCurrentTime()||0,est=ytV+(ytState===1?(n-ytN)/1000:0),e=v-est;ytV=Math.abs(e)>.25||ytState!==1?v:Math.max(ytV,est+e*.08);ytN=n;return ytV}
 // tempo : période et décalage qui expliquent le mieux TOUS les appuis faits sur cette vidéo. Chaque nouvelle série,
