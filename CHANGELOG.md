@@ -2,6 +2,7 @@
 
 Une ligne par version publiée (la plus récente en haut). Format des commits : `vX.Y.Z : résumé`.
 
+- **v3.53.0** : mode Répétition (bouton sous SHOWTIME) : le show tourne dans une salle vide pour programmer les lumières ; pendant le show, le même bouton fait entrer ou sortir le public sans tout arrêter
 - **v3.52.1** : un passage enregistré avec le bouton Enreg. dans un show généré compte comme une modification : Régénérer ou un autre style demande confirmation avant de l'effacer
 - **v3.52.0** : frise : glisser le bord d'un bloc pour changer son début ou sa fin, glisser son milieu pour le déplacer (effets, ambiance, flash, fumée, poursuite, pyrotechnie), aimantage léger sur les mesures pour les effets et l'ambiance, sur les temps pour le reste, étiquette « mesure · temps » pendant le geste, curseur qui indique ce qu'on attrape ; un simple clic ouvre toujours le menu
 - **v3.51.0** : pupitre avancé plus visuel : plan des projecteurs vu de dessus (un point par projecteur à sa couleur et à son intensité du moment, clic = choisir son groupe), pad de visée à glisser (fond, public, scène, vers le ciel), icônes du tracé de chaque mouvement, de la courbe de chaque intensité et de la répartition des couleurs, groupes côté gauche et côté droit ; pupitre et menu de la frise collés à droite, la scène se décale pour rester visible ; aperçu immédiat avec Valider / Annuler (la conduite attend pendant l'aperçu, Annuler revient au show prévu)
