@@ -95,6 +95,18 @@ Un effet spécial ne part que si l'objet est posé sur la scène (machine à fla
 | `impact` | Impact blinders (blinders et strobes sur la grosse caisse) | drop | 4 |
 | `public` | Éventail sur le public | drop | 4 |
 | `ballydrop` | Ballyhoo du drop | drop | 4 |
+| `pointes` | Pointes sur le temps (positions qui sautent à chaque temps, couleurs qui alternent) | high | 4 |
+| `tunnel` | Tunnel au-dessus du public (cercles, zoom qui claque) | high, drop | 4 |
+| `eclairs` | Éclairs (ballyhoo par sauts, lyres en obturateur, strobes et blinders) | drop | 4 |
+| `grandBalayage` | Grand balayage jusqu'au fond de la salle | mid | 8 |
+| `couronne` | Couronne dans le ciel | calm, mid | 8 |
+| `compas` | Compas gauche-centre-droite (mouvement libre) | mid, high | 4 |
+| `zigzag` | Zigzag (mouvement libre en vague) | high | 4 |
+| `explosion` | Explosion vers le public (serré au centre, puis éventail d'un coup) | drop | 4 |
+| `respiration` | Respiration (grand focus lent) | calm | 8 |
+| `sautVague` | Vague par à-coups | high | 4 |
+| `stroboLyres` | Lyres en strobe | drop | 4 |
+| `aurore` | Aurore balayée dans le ciel | calm, mid | 8 |
 | `montee` | Montée (accélère, clignote, strobes de plus en plus rapides) | build | 2 |
 | `monteeV` | Montée verticale (avec strobes) | build | 2 |
 | `warm` | Ambiance chaude | pad | — |
@@ -140,14 +152,20 @@ Un cue du show a un `id` qui commence par `u:`. Il est fait de **couches** (`L`)
 
 Dans un groupe, les projecteurs sont rangés de gauche à droite. `u` = place dans le groupe, de 0 à 1.
 
-**Mouvement `pos`** : `{f, v, ofs, sym}`.
+**Mouvement `pos`** : `{f, v, ofs, sym, amp, at, h, dir, step, pts, per, wide}`.
 - `f` (figure) : `sweep` balayage, `wave` vague, `cross` croisements, `focus` centre, `fanAud` éventail sur le public, `bally` ballyhoo, `fanOC` éventail qui s'ouvre, `circle` cercles, `eight` huit, `tilt` montée et descente, `sky` vers le ciel, `curtain` rideau, `stagger` escalier, `converge` convergence, `scissor` ciseaux.
 - `v` : vitesse (1 par défaut).
 - `ofs` : `"alt"` (pairs et impairs en opposition) ou un nombre (décalage réparti sur le groupe, 3,2 ≈ une vague).
 - `sym` : `"mirror"` (la moitié droite reflète la gauche).
+- `amp` : taille de la figure (1 = normale, 0,5 = serrée, 2 = immense).
+- `at` : où se joue la figure : `stage` scène, `front` devant la scène, `aud` milieu du public, `far` fond de la salle, `sky` dans le ciel, `floor` au sol, ou un point `[x, y]` (x de -1 gauche à 1 droite, y de 0 centre de la scène à 1 fond de la salle, 3e valeur facultative = hauteur en m).
+- `h` : hauteur du point visé, en m (0 = au sol, 4 = au-dessus des têtes).
+- `dir` : `-1` inverse le sens.
+- `step` : en temps (1 = chaque temps, 0,5 = chaque demi-temps). La figure avance **par sauts** sur le rythme au lieu de glisser : c'est ce qui fait « claquer » un refrain.
+- **Mouvement libre** `f: "path"` : `pts` = liste de points `[x, y]` ou `[x, y, hauteur]` (mêmes repères que `at`), parcourus un par `per` temps (1 par défaut) et en boucle ; avec `step`, ils sont sautés au lieu d'être glissés ; `ofs` décale les projecteurs dans la liste (`"alt"` = moitié opposée) ; `wide` garde l'écart entre projecteurs (0 = tous sur le même point, 0,4 par défaut, 1,5 = grand éventail). Exemple : `{"f":"path","pts":[[-0.7,0.4],[0,0.2],[0.7,0.4],[0,0.2]],"step":1}`.
 
 **Intensité `dim`** : `{f, lo, hi, v, w, src}`.
-- `f` : `static` fixe, `pulse` pulse sur la musique, `chase` chenillard, `alt` alternance, `cascade` cascade sur la mesure, `breathe` respiration, `strobe` stroboscope, `build` montée, `hit` coup sur le premier temps de chaque mesure, `rush` flashs qui accélèrent pendant une montée, `soft` respire doucement avec la musique, `energy` allumé seulement dans les passages énergiques, `dropHit` un coup au début des drops seulement.
+- `f` : `static` fixe, `pulse` pulse sur la musique, `chase` chenillard, `alt` alternance, `cascade` cascade sur la mesure, `breathe` respiration, `strobe` stroboscope, `build` montée, `hit` coup sur le premier temps de chaque mesure, `rush` flashs qui accélèrent pendant une montée, `soft` respire doucement avec la musique, `energy` allumé seulement dans les passages énergiques, `dropHit` un coup au début des drops seulement, `shutter` obturateur sur les doubles croches (`v` 0,5 = croches), `snap` éclat sur chaque temps qui retombe (`v` = tous les combien de temps).
 - `static` avec `hi: 0` éteint le groupe : utile pour couper lasers, strobes et blinders dans un passage calme.
 - `lo` / `hi` : niveaux bas et haut (1 = normal, 0 = éteint).
 - `v` : vitesse.
@@ -155,22 +173,26 @@ Dans un groupe, les projecteurs sont rangés de gauche à droite. `u` = place da
 - `src` : `kick`, `bass`, `mid`, `high`, `none`.
 
 **Couleur `col`** : `{f, c, v, accent}`.
-- `f` : `pair` A/B en alternance, `fixed` une seule couleur, `run` couleurs qui courent, `split` gauche/droite, `grad` dégradé sur le groupe, `flow` dégradé qui glisse.
+- `f` : `pair` A/B en alternance, `fixed` une seule couleur, `run` couleurs qui courent, `split` gauche/droite, `grad` dégradé sur le groupe, `flow` dégradé qui glisse, `step` couleur qui saute à chaque temps (`alt: 1` = projecteurs pairs et impairs en opposition), `pick` chaque projecteur prend une couleur de la liste, qui tourne à chaque mesure.
 - `c` : liste de couleurs `"#rrggbb"`. Sans `c`, c'est la palette du moment. Choisis des couleurs **vives**, avec au moins une composante proche de `ff` (`#0050ff`, `#ff2d55`, `#7a3cff`, `#00e5ff`) : une couleur sombre comme `#2b5876` donne un faisceau terne, presque invisible. Pour une ambiance calme, baisse plutôt `lvl` ou `hi`.
 - `v` : vitesse.
 - `accent` : `"white"` (éclat blanc sur le premier temps quand l'énergie est forte).
 
-**Figure laser `lz`** (couches du groupe `lasers`) : `{f}` avec `f` = `sway` balancement, `wave` vague, `scissor` ciseaux, `chase` chenillard. Sans `lz`, les lasers changent de figure tout seuls. Un cue sans couche `lasers`, `strobes` ou `blinders` laisse ces appareils en automatique.
+**Figure laser `lz`** (couches du groupe `lasers`) : `{f}` avec `f` = `sway` balancement, `wave` vague, `scissor` ciseaux, `chase` chenillard. Sans `lz`, les lasers changent de figure tout seuls. Les projecteurs qu'un cue ne pilote pas restent dans un état de base : lyres douces aux couleurs du passage, strobes et blinders au début des drops, lasers dans les passages forts.
 
-**Faisceau `beam`** : `{zoom, breathe, prism}`.
+**Faisceau `beam`** : `{zoom, breathe, prism, punch}`.
 - `zoom` : ouverture, 1 = normale, 0,55 = serrée.
 - `breathe` : 1 = l'ouverture respire.
 - `prism` : 1 = chaque Beam se divise en 3.
+- `punch` : 1 = le faisceau se serre d'un coup sur chaque grosse caisse.
 
 ## 5. Conseils pour écrire un bon show
 
 - Couleurs : vives et saturées, jamais sombres (voir `col`).
-- **Reste sobre** : un vrai éclairagiste laisse respirer. Un changement de cue par phrase de **8 mesures** (mesures 1, 9, 17…), 16 sur les couplets. Jamais deux changements à moins de 4 mesures, sauf montée et drop.
+- **Deux styles**, selon la consigne reçue :
+  - **Spectaculaire** (grand show de festival) : couplets retenus, puis refrains et drops qui claquent avec un changement de cue toutes les 4 mesures. Crée tes propres cues `u:` avec `path`, `step`, `at`, `amp`, `punch`, `col step` et `shutter`. Flash et pyrotechnie sur chaque drop.
+  - **Sobre** (règles ci-dessous).
+- **En style sobre, reste sobre** : un vrai éclairagiste laisse respirer. Un changement de cue par phrase de **8 mesures** (mesures 1, 9, 17…), 16 sur les couplets. Jamais deux changements à moins de 4 mesures, sauf montée et drop.
 - **Une ambiance par passage** : les couleurs `c` d'un cue colorent toute la scène (lyres, PAR, barres, mur LED). Garde les **mêmes deux couleurs** sur tout un couplet ou un refrain, et change-les seulement au passage suivant.
 - Les projecteurs qu'un cue ne pilote pas restent dans un état calme (couleur du passage, intensité qui suit la musique) : inutile de tout piloter.
 - Couplets et intro : cues `calm`, `speed` 0,7 à 0,9. Refrains : `mid` ou `high`, `speed` 1 à 1,1. Jamais plus de 1,1.
