@@ -148,6 +148,7 @@ Un cue du show a un `id` qui commence par `u:`. Il est fait de **couches** (`L`)
 | `sol` | lyres posées au sol |
 | `blinders` | blinders (4 lampes chaudes) |
 | `strobes` | stroboscopes |
+| `gauche` / `droite` | lyres, barres et PAR du côté gauche / droit de la scène |
 | `lasers` | lasers (avec `lz` pour la figure) |
 
 Dans un groupe, les projecteurs sont rangés de gauche à droite. `u` = place dans le groupe, de 0 à 1.
