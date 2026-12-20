@@ -282,7 +282,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.52.0';
+const VERSION='3.52.1';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -4465,7 +4465,7 @@ function cueRec(a){if(cue.mode==='rec'&&showing&&cue.take)cue.take.push([+cueNow
 const cueHead=t=>[[t,'sc',scene,liveOn,imagMode],[t,'sp',lsSpeed],...(LXS.man?[[t,'cu',LXS.man.id]]:[])];
 function cueCommit(t1){const take=cue.take;cue.take=null;if(!take)return;t1=+(t1??cueNow()).toFixed(3);if(flashOn)take.push([t1,'fl',0]);for(const q of Object.values(FXKEYS))if(fxEnd[q==='conf'?'blower':q]===Infinity)take.push([t1,'fx',q,0]);
  const all=cueAll(),k=cue.key,t0=take[0][0],keep=((all[k]||{}).e||[]).filter(x=>x[0]<t0||x[0]>t1); // la prise remplace ce qui était noté sur le même passage
- all[k]={...(all[k]||{}),n:song?song.name:'Musique du jeu',e:[...keep,...take].sort((a,b)=>a[0]-b[0]).slice(-4000)};try{localStorage.setItem('stagecraft-cues',JSON.stringify(all))}catch(e){toast('Mémoire du navigateur pleine : conduite non gardée')}cue.memo=null}
+ all[k]={...(all[k]||{}),...(all[k]&&all[k].gen?{ed:1}:{}),n:song?song.name:'Musique du jeu',e:[...keep,...take].sort((a,b)=>a[0]-b[0]).slice(-4000)};try{localStorage.setItem('stagecraft-cues',JSON.stringify(all))}catch(e){toast('Mémoire du navigateur pleine : conduite non gardée')}cue.memo=null}
 function cueUI(){$('padRec').classList.toggle('cueon',cue.mode==='rec');$('padPlay').classList.toggle('cueon',cue.mode==='play')}
 function cueRecToggle(){if(!showing)return;if(cue.mode==='rec'){cueCommit();cue.mode='';cueUI();toast('Conduite enregistrée ('+cueGet().length+' repères) : '+$('padPlay').dataset.key+' pour la rejouer');return}
  if(cue.mode==='play')cueRelease();cue.mode='rec';cue.key=cueKey();const t=+cueNow().toFixed(3);cue.take=cueHead(t);cue.last=t;cueUI();toast('Enregistrement : joue ton show ('+$('padRec').dataset.key+' pour arrêter)')}
