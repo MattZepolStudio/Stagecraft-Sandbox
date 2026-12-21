@@ -62,7 +62,7 @@ with sync_playwright() as p:
     pg.wait_for_timeout(300)
     if OUT: pg.screenshot(path=f'{OUT}/m_montage.png')
     pg.click('#muPlay'); pg.wait_for_timeout(1500); ok(ev('!!songSrc&&!!master&&songTime()>.8'), 'écoute au montage'); pg.click('#muPlay'); pg.wait_for_timeout(200); ok(ev('!songSrc&&!master'), 'écoute arrêtée')
-    n0 = ev('song.bpm'); pg.click('#muHalf'); n1 = ev('song.bpm'); pg.click('#muDbl'); n2 = ev('song.bpm'); ok(abs(n1 - n0 / 2) < 1 and abs(n2 - n0) < 1, f'tempo ÷2 / ×2 : {n0:.1f} {n1:.1f} {n2:.1f}')
+    n0 = ev('song.bpm'); ev("$('muFix').open=true"); pg.click('#muHalf'); n1 = ev('song.bpm'); pg.click('#muDbl'); n2 = ev('song.bpm'); ok(abs(n1 - n0 / 2) < 1 and abs(n2 - n0) < 1, f'tempo ÷2 / ×2 : {n0:.1f} {n1:.1f} {n2:.1f}')
     pg.click('#muClose'); pg.click('#show'); pg.wait_for_timeout(1500)
     q = ev('updateBeat(),({p:beat.pos,t:songTime()})'); d = (q['p'] - q['t'] * 124 / 60) % 1; ok(min(d, 1 - d) < .08, f"show : temps {q['p']:.2f} à {q['t']:.2f} s")
     ev("window.__L=[];{const a=sfxBang;sfxBang=n=>{__L.push(['canon',+(songTime()).toFixed(2),n]);a(n)};const z=sfxStart;sfxStart=(k,n)=>{__L.push([k,+(songTime()).toFixed(2)]);z(k,n)}}")

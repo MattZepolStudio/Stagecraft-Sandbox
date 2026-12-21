@@ -28,9 +28,8 @@ Décision du propriétaire (2026-12-18) : **seulement les tests liés au changem
 | Sélection, déplacement, `pickItem`, `startMove`/`fitMove`, `carried` | `deplacer.py` | 2–3 min |
 | Effets spéciaux, `SFX`/`SFXG`, `sfxBus`, boutons `.fxp` | `sons.py` ⏱ | 2 min |
 | « Ma musique » fichier : `songLoad`, `songFeatures`, `songGrid`, `mood`, panneau `#mMusic` | `musique.py` ⏱ | 6 min |
-| YouTube : `ytLoad`, `ytFit`, `#ytBox`, partage à l'ajout d'un lien | `youtube.py` | 1 min |
-| Synchro live : `lvBlock`, `INS`, worklet, `liveMic`/`liveTab`, ovation | `live.py` ⏱ | 4 min |
-| Ambilight : `AMB`, `ambStep`, `ambRect`, vidéo du fichier ou de l'onglet | `ambilight.py` ⏱ | 2 min |
+| Synchro live (analyse de la musique jouée) : `lvBlock`, `INS`, worklet, ovation | `live.py` ⏱ | 4 min |
+| Ambilight : `AMB`, `ambStep`, vidéo du fichier | `ambilight.py` ⏱ | 2 min |
 | Pupitre au clavier, conduite : `deskDown`, `cue*`, `#dmx`, `setScene`, `flashOn`, `lsSpeed` | `pupitre.py` ⏱ | 1–2 min |
 | Effet ou objet lourd, faisceaux, brume, particules, netteté | `fluidite.py` (skill `stagecraft-perf`) | 2 min |
 
