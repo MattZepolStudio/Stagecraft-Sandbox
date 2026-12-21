@@ -254,6 +254,7 @@ body.showing #showHud{display:flex}
 <tr><td><kbd>Ctrl</kbd> + <kbd>Z</kbd></td><td>Annuler</td></tr>
 <tr><td><kbd>Suppr</kbd></td><td>Supprimer le bloc choisi</td></tr>
 <tr><td><kbd>Ctrl</kbd> + <kbd>C</kbd> / <kbd>V</kbd></td><td>Copier / coller un bloc</td></tr>
+<tr><td><kbd>Tab</kbd></td><td>Basculer Bibliothèque / Réglages</td></tr>
 <tr><td><kbd>Entrée</kbd></td><td>Valider le bloc ou l’aperçu</td></tr>
 <tr><td><kbd>Maj</kbd> en glissant</td><td>Couper l’aimantage</td></tr>
 <tr><td><kbd>Ctrl</kbd> + clic</td><td>Ajouter / retirer un bloc de la sélection</td></tr>
@@ -330,7 +331,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.57.0';
+const VERSION='3.57.1';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -4480,7 +4481,7 @@ cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',e=>{
 cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){hovIt=null;hovAt=null;if(!moving){hover=null;ghost=null}}});
 cv.addEventListener('wheel',e=>{e.preventDefault();if(showing&&e.altKey){speedSet(lsSpeed*(e.deltaY<0?1.12:1/1.12));return}const nz=Math.max(.3,Math.min(3,cam.z*Math.exp(-e.deltaY*.0015)));cam.x=e.clientX-(e.clientX-cam.x)*nz/cam.z;cam.y=e.clientY-(e.clientY-cam.y)*nz/cam.z;cam.z=nz;if(hover&&!(drag&&drag.direct)){const[wx,wy]=toWorld(e.clientX,e.clientY);hover={wx,wy};computeGhost()}},{passive:false});
 addEventListener('keydown',e=>{if(document.querySelector('.modal.open'))return;const k=e.key.toLowerCase();
- if(studio&&!(e.target&&e.target.closest&&e.target.closest('input[type=text],textarea,select'))){if(k==='escape'&&$('tlHelpM').classList.contains('on')){e.preventDefault();tlHelpT(false);return}if(k==='escape'&&tlDesel()){e.preventDefault();return}if(k==='enter'){const ok=tlEd.pv&&$('tlM').querySelector('[data-a="ok"]');if(ok){e.preventDefault();ok.click();return}if(ADV.bt!=null){e.preventDefault();const d=ADV.bdirty;advBlockEnd();toast(d?'✓ Bloc validé':'Bloc fermé');return}}if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();tlUndo();return}if((e.ctrlKey||e.metaKey)&&k==='c'&&!(getSelection()+'')){e.preventDefault();tlCopy();return}if((e.ctrlKey||e.metaKey)&&k==='v'){e.preventDefault();tlPaste();return}if(k==='delete'||k==='backspace'){e.preventDefault();tlDelSel();return}}
+ if(studio&&!(e.target&&e.target.closest&&e.target.closest('input[type=text],textarea,select'))){if(k==='tab'&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!(e.target&&e.target.closest&&e.target.closest('input:not([type=range]):not([type=color]):not([type=checkbox]),textarea,select,[contenteditable]'))){e.preventDefault();ADV.tab=ADV.tab==='lib'?'set':'lib';if(ADV.on)advDraw();return}if(k==='escape'&&$('tlHelpM').classList.contains('on')){e.preventDefault();tlHelpT(false);return}if(k==='escape'&&tlDesel()){e.preventDefault();return}if(k==='enter'){const ok=tlEd.pv&&$('tlM').querySelector('[data-a="ok"]');if(ok){e.preventDefault();ok.click();return}if(ADV.bt!=null){e.preventDefault();const d=ADV.bdirty;advBlockEnd();toast(d?'✓ Bloc validé':'Bloc fermé');return}}if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();tlUndo();return}if((e.ctrlKey||e.metaKey)&&k==='c'&&!(getSelection()+'')){e.preventDefault();tlCopy();return}if((e.ctrlKey||e.metaKey)&&k==='v'){e.preventDefault();tlPaste();return}if(k==='delete'||k==='backspace'){e.preventDefault();tlDelSel();return}}
  if(showing&&deskDown(e))return;
  if(k==='q'||k==='arrowleft'){e.preventDefault();rotateCam(-1)}else if(k==='e'||k==='arrowright'){e.preventDefault();rotateCam(1)}else if(k==='r')rotate();else if(k==='delete'||k==='backspace'){e.preventDefault();deleteSel()}else if(k==='g')$('bGrid').click();
  else if(k==='escape'){if(popFam){closePop();return}if(moving){cancelMove();return}sel=null;dropTool()}else if(k==='m'&&sel&&!moving){$('sbMove').click()}else if(k==='z'&&(e.ctrlKey||e.metaKey)){e.preventDefault();undo()}
@@ -4972,18 +4973,20 @@ function advGroups(){const lights=items.filter(o=>D[o.t].light),hy=lights.filter
 function advLayer(g,mk){let l=ADV.L[g];if(!l&&mk){const lz=g==='lasers',st=g==='strobes'||g==='blinders';l={g,...(lz?{lz:{f:'sway'}}:st?{}:{pos:{f:'sweep'}}),dim:{f:'pulse'},...(st?{}:{col:{f:'pair',c:[ADV.A,ADV.B]}})};ADV.L[g]=l}return l}
 // ---- bloc de la piste Mouvement ouvert dans le pupitre : chaque réglage modifie l'effet de CE bloc (copie propre au bloc u:b-…), gardé dans la conduite ; la conduite attend (tlPrev) le temps de l'édition
 function advBlkIdx(){if(ADV.bt==null)return-1;return cueGet().findIndex(q=>q[1]==='cu'&&Math.abs(q[0]-ADV.bt)<.002)}
-function advEditBlock(t){if(tlLock.has(1)){tlLockMsg(1);return}if(tlEd.on)tlClose();const e=cueGet(),i=e.findIndex(q=>q[1]==='cu'&&Math.abs(q[0]-t)<.002);if(i<0)return;if(!(ADV.bt!=null&&Math.abs(ADV.bt-e[i][0])<.002))ADV.tab=/^u:b-/.test(e[i][2])?'set':'lib';ADV.bt=e[i][0];ADV.bid=e[i][2];ADV.bdirty=0;tlSel={r:1,t:ADV.bt};tlMore=[];ADV.L={};advLoad(ADV.bid);advBlkPrev(1);if(!ADV.on)advOpen(true);else advDraw()}
+function advEditBlock(t){if(tlLock.has(1)){tlLockMsg(1);return}if(tlEd.on)tlClose();const e=cueGet(),i=e.findIndex(q=>q[1]==='cu'&&Math.abs(q[0]-t)<.002);if(i<0)return;if(!(ADV.bt!=null&&Math.abs(ADV.bt-e[i][0])<.002))ADV.tab=/^u:b-/.test(e[i][2])?'set':'lib';ADV.bt=e[i][0];ADV.bid=e[i][2];ADV.bdirty=0;tlSel={r:1,t:ADV.bt};tlMore=[];ADV.L={};advLoad(ADV.bid);advB0();advBlkPrev(1);if(!ADV.on)advOpen(true);else advDraw()}
 // aperçu du bloc ouvert : en pause seulement, la tête de lecture vient au début du bloc s'il le faut ; en lecture, la conduite garde la main (show réel)
 function advBlkEnd(){const e=cueGet(),i=advBlkIdx();if(i<0)return ADV.bt;const j=e.findIndex((z,k)=>k>i&&(z[1]==='cu'||z[1]==='sc'));return j>=0?e[j][0]:song.dur}
 function advBlkPrev(go){if(ADV.bt==null||!song)return;if(tlPause==null){tlPrev=false;return}const now=cueNow();if(go&&(now<ADV.bt-.01||now>=advBlkEnd()))songSeek(ADV.bt+.01);tlPrev=true;cueRelease();cueGo0(ADV.bid);lsBlk(ADV.bt,advBlkEnd())}
 function advBlockEnd(quiet){if(ADV.bt==null)return;ADV.bt=null;ADV.bid=null;ADV.L={};if(tlSel&&tlSel.r===1)tlSel=null;tlPrev=false;const ev=cueGet();if(showing&&ev.length){cue.mode='play';cue.key=cueKey();cue.ev=ev;cueSeek(cueNow());cueUI()}if(!quiet&&ADV.on)advDraw()}
 function advBlockCue(){const base=lxCue(ADV.bid)||{n:'Mon effet',tags:['mid'],hold:4},id=String(ADV.bid||'').startsWith('u:b-')?ADV.bid:'u:b-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),
  c={id,n:String(base.n||'Mon effet').replace(/ \(.*\)$/,'').replace(/ ✎$/,'')+' ✎',tags:base.tags||['mid'],hold:base.hold||4,...(base.fade!=null?{fade:base.fade}:{}),L:JSON.parse(JSON.stringify(Object.values(ADV.L)))};LXU.set(id,c);ADV.bid=id;return c}
-function advBlockCommit(){const i=advBlkIdx();if(i<0)return;const c=advBlockCue();tlHistPush();const e=cueGet().slice();e[i]=[e[i][0],'cu',c.id,...e[i].slice(3)];tlPrev=false;tlSave(e);advBlkPrev(1);ADV.bdirty=1;const bd=$('adv').querySelector('[data-k="bend"]');if(bd){bd.classList.remove('hid');bd.title='Valider (Entrée)'}}
+// réglages du bloc tels qu'à l'ouverture : un clic qui ne change rien ne crée pas de copie (pas de crayon)
+function advB0(){ADV.b0=JSON.stringify(Object.values(ADV.L));ADV.b0id=ADV.bid}
+function advBlockCommit(){const i=advBlkIdx();if(i<0)return;if(ADV.b0id&&JSON.stringify(Object.values(ADV.L))===ADV.b0){const e=cueGet();ADV.bid=ADV.b0id;if(e[i][2]!==ADV.b0id){tlHistPush();const e2=e.slice();e2[i]=[e2[i][0],'cu',ADV.b0id,...e2[i].slice(3)];tlPrev=false;tlSave(e2)}advBlkPrev(1);return}const c=advBlockCue();tlHistPush();const e=cueGet().slice();e[i]=[e[i][0],'cu',c.id,...e[i].slice(3)];tlPrev=false;tlSave(e);advBlkPrev(1);ADV.bdirty=1;const bd=$('adv').querySelector('[data-k="bend"]');if(bd){bd.classList.remove('hid');bd.title='Valider (Entrée)'}}
 // poser ce qu'on vient de composer sur la frise, à la mesure de la tête de lecture
 // carte de la bibliothèque : tracé du mouvement principal (sinon courbe d'intensité)
 function advLibIc(c){const l=c.L.find(l=>l.pos&&LXPOS[l.pos.f]);if(l)return icFig(l.pos.f);const d=c.L.find(l=>l.dim&&l.dim.f);try{return d?icDim(d.dim.f):''}catch(e){return''}}
-function advLib(id,b){if(ADV.bt!=null){const i=advBlkIdx();if(i<0)return;const e=cueGet().slice(),pal=tlCol(lxCue(e[i][2]));const nid=pal&&!id.startsWith('u:')?tlPalId(id,pal):id;tlHistPush();e[i]=[e[i][0],'cu',nid,...e[i].slice(3)];tlPrev=false;tlSave(e);ADV.bid=nid;ADV.L={};advLoad(nid);ADV.bdirty=1;advBlkPrev(1);advDraw();return}
+function advLib(id,b){if(ADV.bt!=null){const i=advBlkIdx();if(i<0)return;const e=cueGet().slice(),pal=tlCol(lxCue(e[i][2]));const nid=pal&&!id.startsWith('u:')?tlPalId(id,pal):id;tlHistPush();e[i]=[e[i][0],'cu',nid,...e[i].slice(3)];tlPrev=false;tlSave(e);ADV.bid=nid;ADV.L={};advLoad(nid);advB0();ADV.bdirty=1;advBlkPrev(1);advDraw();return}
  if(!song||song.yt||!song.sec){cueGo(id);btnSay(b,'✓ Lancé',0);return}const t=+tlBar(cueNow()+.01).t.toFixed(3);tlHistPush();const e=cueGet().slice(),i=e.findIndex(q=>q[1]==='cu'&&Math.abs(q[0]-t)<.01);if(i>=0)e[i]=[e[i][0],'cu',id,...e[i].slice(3)];else e.push([t,'cu',id]);tlSave(e);advEditBlock(t);ADV.bdirty=1;advDraw()}
 function advPut(b){if(!song||song.yt||!song.sec){btnSay(b,'✗ Choisis d’abord une musique',1);return}if(!Object.keys(ADV.L).length){btnSay(b,'✗ Règle d’abord un groupe',1);return}
  const t=+tlBar(songTime()%song.dur).t.toFixed(3),id='u:b-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);LXU.set(id,{id,n:'Mon effet ✎',tags:['mid'],hold:4,L:JSON.parse(JSON.stringify(Object.values(ADV.L)))});
