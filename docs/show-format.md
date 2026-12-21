@@ -146,6 +146,7 @@ Un cue du show a un `id` qui commence par `u:`. Il est fait de **couches** (`L`)
 | `face` | pont avant (côté public) |
 | `fond` | pont arrière |
 | `sol` | lyres posées au sol |
+| `parsol` | PAR posés au sol (avant de la scène) |
 | `blinders` | blinders (4 lampes chaudes) |
 | `strobes` | stroboscopes |
 | `gauche` / `droite` | lyres, barres et PAR du côté gauche / droit de la scène |
@@ -166,7 +167,7 @@ Dans un groupe, les projecteurs sont rangés de gauche à droite. `u` = place da
 - **Mouvement libre** `f: "path"` : `pts` = liste de points `[x, y]` ou `[x, y, hauteur]` (mêmes repères que `at`), parcourus un par `per` temps (1 par défaut) et en boucle ; avec `step`, ils sont sautés au lieu d'être glissés ; `ofs` décale les projecteurs dans la liste (`"alt"` = moitié opposée) ; `wide` garde l'écart entre projecteurs (0 = tous sur le même point, 0,4 par défaut, 1,5 = grand éventail). Exemple : `{"f":"path","pts":[[-0.7,0.4],[0,0.2],[0.7,0.4],[0,0.2]],"step":1}`.
 
 **Intensité `dim`** : `{f, lo, hi, v, w, src}`.
-- `f` : `static` fixe, `pulse` pulse sur la musique, `chase` chenillard, `alt` alternance, `cascade` cascade sur la mesure, `breathe` respiration, `strobe` stroboscope, `build` montée, `hit` coup sur le premier temps de chaque mesure, `rush` flashs qui accélèrent pendant une montée, `soft` respire doucement avec la musique, `energy` allumé seulement dans les passages énergiques, `dropHit` un coup au début des drops seulement, `shutter` obturateur sur les doubles croches (`v` 0,5 = croches), `snap` éclat sur chaque temps qui retombe (`v` = tous les combien de temps).
+- `f` : `static` fixe, `pulse` pulse sur la musique, `chase` chenillard, `alt` alternance, `cascade` cascade sur la mesure, `breathe` respiration, `strobe` stroboscope, `build` montée, `hit` coup sur le premier temps de chaque mesure, `rush` flashs qui accélèrent pendant une montée, `soft` respire doucement avec la musique, `energy` allumé seulement dans les passages énergiques, `dropHit` un coup au début des drops seulement, `shutter` obturateur sur les doubles croches (`v` 0,5 = croches), `snap` éclat sur chaque temps qui retombe (`v` = tous les combien de temps). `flash` éclairs de strobe calés sur le tempo : `r` éclairs par temps (0,5 = 1/2, 1 = 1/4, 2 = 1/8, 4 = 1/16), `w` durée de l’éclair (0,1 sec à 0,7 long), `ofs: 'alt'` gauche et droite alternés, `acc: 1` de plus en plus vite jusqu’à la fin du bloc.
 - `static` avec `hi: 0` éteint le groupe : utile pour couper lasers, strobes et blinders dans un passage calme.
 - `lo` / `hi` : niveaux bas et haut (1 = normal, 0 = éteint).
 - `v` : vitesse.
