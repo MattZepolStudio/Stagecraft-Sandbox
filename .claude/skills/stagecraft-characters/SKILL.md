@@ -5,7 +5,15 @@ description: Créer ou corriger les personnages de Stagecraft Sandbox (musiciens
 
 # Personnages (`person(x,y,z,o)`)
 
-Silhouette vectorielle dessinée en coordonnées **locales écran** : `u` horizontal, `v` vertical (négatif vers le haut), unité ≈ 1 px à l'échelle 1 (`o.s` met à l'échelle). Repères : pieds `v=0`, hanches `-25`, épaules `-42`, tête `-48.5` (assis : `0 / -17 / -23.5`).
+Depuis la v3.60.0, tout le monde est dessiné par **`NP(g,cx,cy,s,o,K)`** (lire la leçon 38 de `CLAUDE.md`). `person` traduit un rôle en options `NP` ; `pubLook`/`pubPose` font de même pour le public ; `crewKit` pour ceux qui tiennent un gros appareil.
+
+Repère du corps : `u` = côté (u > 0 = **sa gauche**), `v` = hauteur vers le haut (pieds 0, hanches 25, épaules 41,6, tête 50), `d` = profondeur. Taille totale : 57 unités, 1 unité ≈ 1 px à l'échelle 1.
+
+**Bras** : `o.arms=[droit, gauche]`, chacun `{e, h, grip, z}` (coude et main dans le repère du corps) ou `{hs, grip, …}` (main visée à l'écran). `grip` : `fist open relax pocket mic wave fret none`. `z` négatif = derrière le buste, `.3` = par-dessus le vêtement. Main près du corps : toujours vérifier le profil et le dos.
+
+**Style voulu** : main = bloc simple avec pouce, bord de manche droit, semelle épaisse claire, pas de détail fin qui disparaît de loin (seuil `S*K`), hauteurs de bras variées.
+
+**Vérifier** : chaque rôle sous les 4 angles, en gros plan et de loin, plus une suite d'images pendant le show (saut de bras, coude qui se retourne).
 
 ## Options utiles de `o`
 `fx,fy` (direction du regard, monde), `role` (`sing, gtr, drum, keys, dj, tech, roadie`), `pose` (`fist, clap, clasp`), `arms:'up'`, `skin, hair, hs` (coiffure : `short long mohawk afro beanie pony buzz rocker capback`), `shirt, pants, jacket, vest, print`, `crew` (CREW + badge), `phones`, `boom`, `shades`, `beard`, `bang`, `wave`, `knee`, `jump`, `_k1/_k2` (cibles des mains, locales), `noArms`.
@@ -14,9 +22,9 @@ Silhouette vectorielle dessinée en coordonnées **locales écran** : `u` horizo
 
 1. **Côté de la main gauche** : `ql=P(x+fy, y-fx, z)` → `ls = signe(ql.x - sx)`. C'est le côté écran de **sa** main gauche. Guitare : le manche part vers `ls`, la main gauche (manche) part de l'épaule écran `ls>0 ? Rs : Ls`. Ne jamais utiliser `tn` (côté vers lequel il est tourné) pour la latéralité.
 2. **Batterie droitière** : charley et caisse claire à **gauche** du batteur, ride et tom basse à droite. La main droite croise vers la charley. Les cibles sont calculées dans `buildShowPeople` (`kit:{sn,hh,cr,tm}`), puis converties en local par `bandTargets`.
-3. **Pas de bras en X** : quand deux cibles de mains existent (`_k1/_k2`), trier par x écran : `if(kl[0]>kr[0])[kl,kr]=[kr,kl]` → l'épaule écran gauche prend la cible de gauche.
-4. **Coudes** : `arm(S,H,bend,{low:1})` laisse pendre le coude sous la main (micro, manche, console). Sans `low`, le coude part vers l'extérieur.
-5. **Personnage qui pivote en continu ou porte un objet 3D** (cadreurs épaule et trépied) : ne pas utiliser `person` (silhouette plate). `crewKit(cx,cy,z,f,x0,y0,f0,look,bob)` dessine **tout le corps en volume** (jambes, buste, tête, coiffures, casque) et fournit `part`, `B`, `cyl`, `limb`, `whole` (bras), `zoomLens`, `tally` ; `drawShoulder` et `drawBcam` y ajoutent caméra et bras dans le même repère (a = sa droite, b = devant, c = hauteur) : silhouettes par `hull2`, pièces à boîtes locales disjointes, tri par `drawParts(parts,va,vb)`. Un fil ou un arceau autour de la tête se dessine en deux fois (partie cachée avant la tête, partie visible après).
+3. **Pas de bras en X** : deux mains visées à l'écran (`_k1/_k2`) sont triées par x, l'épaule de gauche prend la cible de gauche (`pair` dans `person`).
+4. **Coudes** : `reach` place le coude vers le bas et l'extérieur ; `eo` l'impose, `sf` l'assouplit, `mn` empêche la main de se coller à l'épaule (avant-bras en moignon).
+5. **Personnage qui pivote ou tient un gros appareil** (cadreurs, girafe, poursuite) : `crewKit(cx,cy,z,f,x0,y0,f0,look,bob,ft)` trie les pièces du corps avec celles du matériel. Repère (a = sa droite, b = devant, c = hauteur en m). Fournit `part`, `B`, `cyl`, `limb`, `whole`/`up`/`fore` (bras `[épaule, coude, main]`), `grip` (main fermée), `zoomLens`, `tally`. Boîtes locales disjointes, puis `drawParts(R.parts,va,vb)`. `ft` : pieds qui font des pas.
    Pas de liseré lumineux (`rim`) sur les personnages : refusé par l'utilisateur en v3.10.6.
 6. **Placement relatif à un objet** : chanteur derrière son micro (`-f*0.52`), DJ collé à sa cabine (`-f*0.44`), technicien côté opérateur des régies (`b=-0.62`). Un recul trop grand paraît « à côté » en isométrique.
 7. **Musiciens dans le show** : `buildShowPeople` (groupe), `buildCrew` (techniciens), `drawSecurity` / `drawBcam` / `drawShoulder` (personnages intégrés à un objet). Le public évite les cases `obj` et `deck`, reste dans `RB()` (limites de salle), et seulement sur les côtés si `ENV().crowd==='sides'`.

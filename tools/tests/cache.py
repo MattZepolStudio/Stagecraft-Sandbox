@@ -21,7 +21,9 @@ PAGE = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read().replace('
 
 # image sans cache puis avec (plusieurs passes : le cache ne se remplit que par paquets, vue immobile)
 SAME = r"""([crowd,fx])=>{const grab=()=>mg.getImageData(0,0,cv.width,cv.height).data;crOn=crowd;fxOn=fx;
- icOn=false;render();const A=grab();icOn=true;for(let i=0;i<16;i++)render();const B=grab();crOn=true;fxOn=true;
+ // musiciens et techniciens : l'image gardée est calée au pixel (pvDraw), le dessin direct de référence l'est donc aussi (sinon on compte un décalage d'un demi-pixel)
+ const pv=pvDraw;if(!crowd)pvDraw=(k,p,d)=>{if(k==='crowd')return pv(k,p,d);const M=g.getTransform(),q=P(p.x,p.y,p.z),x=M.a*q[0]+M.e,y=M.a*q[1]+M.f;g.setTransform(M.a,M.b,M.c,M.d,M.e+Math.round(x)-x,M.f+Math.round(y)-y);d(k,p);g.setTransform(M)};
+ icOn=false;render();const A=grab();pvDraw=pv;icOn=true;for(let i=0;i<16||crowd&&crPend.length&&i<600;i++)render();const B=grab();crOn=true;fxOn=true;
  let n=0;for(let i=0;i<A.length;i+=4){const d=Math.max(Math.abs(A[i]-B[i]),Math.abs(A[i+1]-B[i+1]),Math.abs(A[i+2]-B[i+2]));if(d>40)n++}return n}"""
 # dessin de chaque objet en cache à plusieurs instants : il ne doit pas changer
 ANIM = r"""async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms));
