@@ -71,6 +71,30 @@ blitQuad(canvas,TL,TR,BL,grid);                // pour une image (écrans, flux 
 - **Plancher à part** : pendant le show, les planchers concernés par `plateApart` sont dessinés avant tout le reste (`drawBarrier(b,true)`), pour que les gens soient debout dessus.
 - **Masques de lumière** : en qualité basse (`lightQ` ≤ 0,5), les masques du public **et** des barrières sont ignorés ensemble. N'en garder qu'un fait apparaître une silhouette sombre sur les gens.
 
-## 8. Vérifier
+## 8. Fluidité : ranger le nouvel objet dans le bon cache
+
+Tout nouvel objet doit entrer dans **une** de ces lignes. Par défaut (rien à écrire) il est considéré comme fixe.
+
+| Le nouvel objet… | À faire |
+|---|---|
+| ne bouge jamais | rien : image gardée (`icDraw`), puis fondue dans un lot pendant le show |
+| a quelques états (voyant, membrane, hélice) | l'ajouter à `ICANIM` et lui donner un numéro d'état dans `anKey` : une image par état. Un caisson (`bass`), un laser (`laser`) ou un strobe (`light:'strobe'`) y est déjà : toute animation de plus doit changer son numéro |
+| s'anime lentement (écran, tissu) | `ICSLOW` (12 images/s) |
+| bouge et cache la lumière (caméra, agent) | `LIVE`, plus `LVSLOW` si 20 images/s suffisent |
+| s'anime sans arrêt | `ICANIM` seul : redessiné à chaque image, à éviter |
+
+- Le dessin reste dans `ext(it)` + 24 px, sinon il est coupé dans son image. S'il déborde, corrige `ext`.
+- Un oubli se voit : l'objet reste **figé**. `cache.py` donne son nom.
+
+**Nouveau projecteur**
+- Lyre, PAR ou découpe : une ligne dans `D` (`light`, `pw`, `sp`, `lm`) et une dans `FIX`. Le cache (`fxDraw`), le faisceau, les effets et le pupitre suivent. Un détail animé en plus (autre que couleur et angles) doit entrer dans la clé de `fxDraw`.
+- Barre : `BARK`. Strobe ou blinder : `STRK`.
+- Nouveau **type** de lumière : intensité de base dans `drawBeams` et `LVBASE`, ou lueur propre dans `GLOW` ; vérifie aussi qu'il appartient à un groupe `LXG`, sinon on ne peut pas le choisir au pupitre.
+- Lueur toujours par `emit(...)`, avec un rectangle écran **au plus juste** : trop grand, il oblige à découper des dizaines d'objets pour rien.
+- Couleur et fondu : `bGrad` (faisceau), `blot` (lueur ronde). Jamais de dégradé créé à chaque image pour chaque lampe.
+
+## 9. Vérifier
 
 `python3 tools/tests/shot.py --preset rock --at X,Y,Z --zoom 8 --angle 0..3 [--show]`. Regarde : contours, rien qui traverse, texte lisible et dans le plan, ombre au sol, miniature dans l'inventaire.
+
+Puis `python tools/tests/cache.py` (rien de figé, même image) et, pour un objet animé ou un projecteur, `python tools/tests/fps.py 2 rock ancien.html index.html` : le show ne doit pas perdre plus de 10 %.

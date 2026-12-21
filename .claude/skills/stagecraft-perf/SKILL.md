@@ -11,6 +11,7 @@ python3 tools/tests/fluidite.py                         # rock + electro, 1280×
 python3 tools/tests/fluidite.py --compare ancien.html   # ancienne version (git show HEAD~1:index.html > ancien.html)
 python3 tools/tests/fluidite.py --gros [--compare ancien.html]   # grosse scène : électro, public triplé, vrai Chrome, après 12 s
 ```
+- **Vrais FPS** (à donner au propriétaire) : `python tools/tests/fps.py 2 rock,fest ancien.html index.html`, vrai Chrome avec carte graphique, seul sur la machine. `fluidite.py` sans `--gros` ne sert qu'à comparer.
 - Le jeu ne vise que l'ordinateur (le téléphone a été abandonné). Le navigateur de test n'a pas de carte graphique : ses chiffres servent à **comparer**, pas à prédire la vraie machine.
 - Mesure le **show** (c'est lui qui rame), après 3 à 6 s : le public et la fumée se mettent en place.
 - Écart de moins de 5 % : du bruit. Refais la mesure avant de conclure.
@@ -37,6 +38,9 @@ Les faisceaux et les pastilles de lumière ont été dessinés en WebGL (silhoue
 Le temps de calcul (`render()` mesuré seul) peut être bien plus court que l'image entière : le reste est le travail de la carte graphique, qui croît avec le **nombre** de dessins (formes, dégradés, changements de mode), pas avec le nombre de pixels (baisser `lightQ` n'a rien changé). Pour trouver les gros postes : compter les appels `fill`/`stroke`/`drawImage` d'une image par appelant (remplacer les méthodes de `CanvasRenderingContext2D.prototype` le temps d'un `render()`). Mesurer les images/s sans profileur, 8 s, vrai Chrome, plusieurs fois.
 Mesurer avec le vrai navigateur (`headless=False`) : le navigateur de test sans carte graphique exagère le coût du public et sous-estime celui des lyres.
 
+## Depuis la v3.59.0
+Objets fixes fondus en lots, public par `crowdQuick`, états en image (`anDraw`) : voir la leçon 37 de CLAUDE.md. Vrai Chrome, 1920×1080, en show : rock 89, électro 82, festival 54, TV et club 120 (limite de l'écran). Reste au festival : la pose des 800 spectateurs. Saccade unique d'environ 200 ms au premier drop dans un navigateur neuf : compilation d'un effet par la carte graphique, gardée ensuite par Chrome.
+
 ## Trouver ce qui coûte
 - **Profil CPU global** (Chrome DevTools Protocol, `Profiler.start`, intervalle de 200 µs) et regarder le temps **propre** : `fill`, `stroke`, `drawImage` = peinture des pixels ; `(program)` = navigateur.
 - **Piège** : chronométrer une fonction (`performance.now()` autour) trompe. Le canevas peint en différé, donc le temps de peinture tombe au hasard dans la fonction qui le déclenche : la même fonction a mesuré 10 ms puis 42 ms par image. Pour isoler un coût, **retire la pièce** dans une copie et mesure l'image entière.
@@ -51,3 +55,5 @@ Mesurer avec le vrai navigateur (`headless=False`) : le navigateur de test sans 
 
 ## Avant de publier un objet ou un effet lourd
 `fluidite.py --compare` avec la version précédente : le show ne doit pas perdre plus de 10 %.
+
+Où ranger un nouvel objet ou projecteur (quel cache) : tableau de la section 8 du skill `stagecraft-iso-art`.

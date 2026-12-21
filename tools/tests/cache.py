@@ -9,8 +9,8 @@
    Les modèles absents des scènes prêtes sont posés dans la scène rock pour être vérifiés aussi.
 3. Un objet modifié sans rebuild() (rotation) est redessiné, pas recopié.
 
-Usage : python tools/tests/cache.py"""
-import functools, http.server, os, threading
+Usage : python tools/tests/cache.py [rock club electro tv fest]   (scènes au choix, toutes par défaut)"""
+import functools, http.server, os, sys, threading
 from playwright.sync_api import sync_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 class H(http.server.SimpleHTTPRequestHandler):
@@ -39,7 +39,7 @@ def ok(c, msg):
 with sync_playwright() as p:
     b = p.chromium.launch()
     seen = set(); er = []
-    for pr in ['rock', 'club', 'electro', 'tv', 'fest']:
+    for pr in sys.argv[1:] or ['rock', 'club', 'electro', 'tv', 'fest']:
         cx = b.new_context(viewport={'width': 1280, 'height': 720}); pg = cx.new_page()
         pg.on('pageerror', lambda e: er.append(str(e)))
         pg.route('**/', lambda r: r.fulfill(body=PAGE, content_type='text/html; charset=utf-8'))

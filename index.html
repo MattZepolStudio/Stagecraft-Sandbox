@@ -348,7 +348,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.58.0';
+const VERSION='3.59.0';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -1855,8 +1855,8 @@ const ledMem=new WeakMap();
 function ledImg(it,b,f,cols,rows){const TL=FP(b,f,0,1),TR=FP(b,f,1,1),BL=FP(b,f,0,0),M=g.getTransform(),s=Math.hypot(M.a,M.b);
  const W=cols*Math.max(2,Math.min(32,Math.ceil(Math.hypot(TR[0]-TL[0],TR[1]-TL[1])*s/cols))),H=rows*Math.max(2,Math.min(32,Math.ceil(Math.hypot(BL[0]-TL[0],BL[1]-TL[1])*s/rows)));
  let c=ledMem.get(it);if(!c){c=document.createElement('canvas');ledMem.set(it,c)}if(c.width!==W||c.height!==H){c.width=W;c.height=H}
- const x=c.getContext('2d');x.clearRect(0,0,W,H);x.fillStyle='#040509';x.fillRect(.01*W,.02*H,.98*W,.96*H);
- for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){const u=i/cols,v=j/rows,col=ledCell(u,v,i,j,cols,rows);if(col){x.fillStyle=col;x.fillRect((u+.004)*W,(1-v-1/rows+.01)*H,(1/cols-.008)*W,(1/rows-.02)*H)}}
+ const x=c.getContext('2d'),nw=c._t==null||c._w!==W||c._h!==H||scene==='strobe'||T<c._t||T-c._t>=.03;if(nw){c._t=T;c._w=W;c._h=H;x.clearRect(0,0,W,H);x.fillStyle='#040509';x.fillRect(.01*W,.02*H,.98*W,.96*H);
+ for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){const u=i/cols,v=j/rows,col=ledCell(u,v,i,j,cols,rows);if(col){x.fillStyle=col;x.fillRect((u+.004)*W,(1-v-1/rows+.01)*H,(1/cols-.008)*W,(1/rows-.02)*H)}}}
  g.save();g.transform((TR[0]-TL[0])/W,(TR[1]-TL[1])/W,(BL[0]-TL[0])/H,(BL[1]-TL[1])/H,TL[0],TL[1]);g.drawImage(c,0,0);g.restore()}
 function ledCell(u,v,i,j,cols,rows){ // v : 0 = bas
  if(scene==='black')return(i===cols-2&&j===1&&Math.sin(T*2)>0)?'#ff3b30':(Math.abs(u-.5)<.1&&Math.abs(v-.5)<.16&&(i+j)%2===0)?'#151a22':null;
@@ -2226,7 +2226,8 @@ function drawFeed(c,m,shot,label,pgm){const x=c.getContext('2d');x.setTransform(
  x.fillStyle='rgba(0,0,0,.1)';for(let y=0;y<FH;y+=3)x.fillRect(0,y,FW,1);
  x.font='700 10px Inter,system-ui,sans-serif';x.textBaseline='top';x.fillStyle='rgba(0,0,0,.55)';x.fillRect(5,5,x.measureText(label).width+8,14);x.fillStyle='#fff';x.fillText(label,9,7);
  if(pgm){x.fillStyle='#e0241b';x.beginPath();x.arc(FW-30,12,4,0,7);x.fill();x.fillStyle='#fff';x.fillText('LIVE',FW-24,7)}}
-function renderFeeds(){if(feedAt===T)return;feedAt=T;while(feedCv.length<4)feedCv.push(mkCv());const cut=cutNow();drawFeed(feedCv[0],cut.m,cut.shot,'PGM · CAM '+(cut.k%3+1),1);
+function renderFeeds(){if(feedAt<=T&&T-feedAt<.03&&feedCv.length===4)return; // une vraie caméra filme à 25-30 images/s
+ feedAt=T;while(feedCv.length<4)feedCv.push(mkCv());const cut=cutNow();drawFeed(feedCv[0],cut.m,cut.shot,'PGM · CAM '+(cut.k%3+1),1);
  for(let i=1;i<4;i++){const m=band.length?band[(i-1+Math.floor((T-showT0)/9))%band.length]:null;drawFeed(feedCv[i],m,i===2?'close':'mid','CAM '+i,0)}}
 function feedFor(i){if(!showing)return bars('');if(!stats.vcams)return bars('NO SIGNAL');renderFeeds();return feedCv[i]}
 // --- caméra broadcast sur trépied + cadreur en volume : mains sur les deux manches de panoramique, regard dans le viseur.
@@ -2630,10 +2631,10 @@ function spkMesh(R,q,u0,v0,u1,v1,w,h){const nu=Math.round(w*22),nv=Math.round(h*
  g.strokeStyle='rgba(120,132,148,.13)';g.lineWidth=.35;g.stroke()}
 function spkGrip(R,q,u0,v0,u1,v1){R.rq(q,u0,v0,u1,v1,'#050608','#4a525d',.6);R.rq(q,u0+(u1-u0)*.12,v0+(v1-v0)*.62,u1-(u1-u0)*.12,v1-(v1-v0)*.14,'#343a43')}
 function spkPlate(R,q,u0,v0,u1,v1){const U=u=>u0+(u1-u0)*u,V=v=>v0+(v1-v0)*v;R.rq(q,u0,v0,u1,v1,'#30353d','#59626e',.6);R.rq(q,U(.1),V(.62),U(.9),V(.88),'#15181c');for(let i=0;i<4;i++)R.rq(q,U(.14+i*.19),V(.2),U(.27+i*.19),V(.46),i<2?'#0b0d10':i===2?'#2f7fd8':'#8fa1b5');R.rq(q,U(.74),V(.7),U(.82),V(.8),showing?'#4cd36b':'#1d3b22')}
-const spkKick=()=>showing?Math.min(1,beat.kick*.8+SPEC[0]*.4):0;
+const spkKick=()=>spkQ!=null?spkQ:showing?Math.min(1,beat.kick*.8+SPEC[0]*.4):0;
 // ---- caissons de basses : simple 18" (cube), double 18" à double évent, infra à pavillon
 const SUBK={sub18:[.29,.29,.62],sub:[.47,.38,.74],subhorn:[.48,.48,1.02]};
-function drawSub(it){const[w,d,h]=SUBK[it.t],R=Rig(it.x+.5,it.y+.5,it.z,F[it.r]),ex=spkKick(),shk=showing?beat.kick*SPEC[0]:0,t=it.t;
+function drawSub(it){const[w,d,h]=SUBK[it.t],R=Rig(it.x+.5,it.y+.5,it.z,F[it.r]),ex=spkKick(),shk=showing&&spkQ==null?beat.kick*SPEC[0]:0,t=it.t;
  if(shk>.35){g.save();g.translate((Math.random()-.5)*shk*1.6,(Math.random()-.5)*shk)}
  for(const a of [-w+.06,w-.06])for(const b of [-d+.06,d-.06])R.box(a-.035,a+.035,b-.035,b+.035,0,.036,'#0b0c0e');
  R.box(-w,w,-d,d,.04,h,'#1e2127',{top:'#31363e',deco:v=>{const q=v.bp;
@@ -2847,7 +2848,7 @@ function drawHazer(it){const R=Rig(it.x+.5,it.y+.5,it.z,F[it.r]),AL='#aeb8c2',ri
  R.box(-.3,.3,-.24,.24,.031,.35,'#343c46',{top:'#4a545f',lw:.7,deco:v=>{
   for(const q of [v.am,v.ap,v.bp,v.bm])if(q)rim(q);
   if(v.top){for(const[a,b,c,d] of [[0,0,1,.045],[0,.955,1,1],[0,0,.04,1],[.96,0,1,1]])R.rq(v.top,a,b,c,d,'#c3ccd5','#4a525d',.3);spkGrip(R,v.top,.3,.42,.7,.6)}
-  if(v.bp){const q=v.bp;R.ci(q,.27,.5,.175,'#0b0d10','#8d98a3',.6);for(const k of [.13,.08])R.ci(q,.27,.5,k,null,'#59636f',.5);const c=R.S(q,.27,.5);for(let i=0;i<6;i++){const t=i*Math.PI/3+(showing&&!MASK?T*5:0);line(c,R.S(q,.27+Math.cos(t)*.16,.5+Math.sin(t)*.3),'#7c8794',.6)}R.ci(q,.27,.5,.035,'#8d98a3');
+  if(v.bp){const q=v.bp;R.ci(q,.27,.5,.175,'#0b0d10','#8d98a3',.6);for(const k of [.13,.08])R.ci(q,.27,.5,k,null,'#59636f',.5);const c=R.S(q,.27,.5);for(let i=0;i<6;i++){const t=i*Math.PI/3+(hzQ!=null?hzQ:showing&&!MASK?T*5:0);line(c,R.S(q,.27+Math.cos(t)*.16,.5+Math.sin(t)*.3),'#7c8794',.6)}R.ci(q,.27,.5,.035,'#8d98a3');
    R.rq(q,.54,.54,.91,.85,'#0b0d10','#59626e',.5);for(let i=0;i<3;i++)R.rq(q,.56,.58+i*.09,.89,.615+i*.09,'#7c8794');fxScreen(R,q,.54,.15,.82,.44);R.ci(q,.885,.3,.022,'#4cd36b','#0b0d10',.4)}
   for(const[q,k] of [[v.am,0],[v.ap,1]])if(q){const U=(a,b)=>k?[1-b,1-a]:[a,b],[g0,g1]=U(.36,.72),[l0,l1]=U(.14,.24);spkGrip(R,q,g0,.48,g1,.76);R.rq(q,l0,.2,l1,.8,'#0b0d10','#8d98a3',.4);R.rq(q,l0+.015,.23,l1-.015,.6,'#6fd0e6')}
   if(v.bm){fxBack(R,v.bm,.12,.22,.6,.72);R.ci(v.bm,.78,.5,.07,'#1b1e23','#8d98a3',.6);R.ci(v.bm,.78,.5,.035,'#59636f')}}});
@@ -2943,21 +2944,31 @@ const BOXY=new Set(['deck','deck1','deck22','lowdeck','riser','imag','ledwall','
 // index par zones de l'écran : une lueur ne consulte que les objets et les gens dont le rectangle touche le sien,
 // au lieu de toute la salle (le coût grandissait comme projecteurs × objets × public)
 const OGC=96;
-function ordGrid(O){const G=new Map(),c=v=>Math.floor(v/OGC);O.l.forEach(({b},j)=>{for(let x=c(b[0]-4);x<=c(b[2]+4);x++)for(let y=c(b[1]-4);y<=c(b[3]+4);y++){const k=x*8192+y;let a=G.get(k);if(!a)G.set(k,a=[]);a.push(j)}});O.g=G;O.s=new Uint32Array(O.l.length);O.st=0}
+function ordGrid(O){const n=O.l.length,E=O.E=new Float64Array(n*6),B=O.B=new Float64Array(n*4);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const c=v=>Math.floor(v/OGC);
+ O.bx=new Uint8Array(n);O.im=new Uint8Array(n);O.l.forEach(({e,b},j)=>{for(let k=0;k<6;k++)E[j*6+k]=e[k];B[j*4]=b[0]-4;B[j*4+1]=b[1]-4;B[j*4+2]=b[2]+4;B[j*4+3]=b[3]+4;const t=O.o[j].t;O.bx[j]=BOXY.has(t)?1:0;O.im[j]=t==='imag'?1:0;
+  x0=Math.min(x0,c(b[0]-4));y0=Math.min(y0,c(b[1]-4));x1=Math.max(x1,c(b[2]+4));y1=Math.max(y1,c(b[3]+4))});
+ const W=Math.max(0,x1-x0+1),H=Math.max(0,y1-y0+1),G=Array.from({length:W*H},()=>[]);O.l.forEach(({b},j)=>{for(let x=c(b[0]-4);x<=c(b[2]+4);x++)for(let y=c(b[1]-4);y<=c(b[3]+4);y++)G[(x-x0)*H+y-y0].push(j)});
+ O.g=G;O.gb=[x0,y0,x1,y1,H];O.s=new Uint32Array(n);O.st=0}
+// entrées dont le rectangle touche bb (sans ordre particulier)
 function ordNear(bb){const O=ordBox;if(O.qb===bb)return O.qo; // lightSlot puis lightPut demandent le même rectangle
- const G=O.g,S=O.s,st=++O.st,out=[],c=v=>Math.floor(v/OGC);if(st>4e9){S.fill(0);O.st=1}
- for(let x=c(bb[0]);x<=c(bb[2]);x++)for(let y=c(bb[1]);y<=c(bb[3]);y++){const a=G.get(x*8192+y);if(a)for(const j of a)if(S[j]!==O.st){S[j]=O.st;out.push(j)}}
- out.sort((p,q)=>p-q);O.qb=bb;O.qo=out;return out} // ordre de dessin conservé
-function lightSlot(a,bb,own,ownFront,src){const l=ordBox.l,fr=[];let last=-1;for(const j of ordNear(bb)){const{e,b}=l[j];if(b[0]-4>=bb[2]||b[2]+4<=bb[0]||b[1]-4>=bb[3]||b[3]+4<=bb[1])continue;
-  const o=order[j];let f,nu=false;if(own&&o===own)f=ownFront;else{const ab=behind(a,e),ba=behind(e,a);nu=ab&&ba;f=ab&&(!ba||(src&&e[2]>a[5]&&behind(src,e)&&!behind(e,src))); // le bord d'un cône venu de derrière ne déborde pas sur un objet suspendu
-    if(!f&&src&&o.t==='imag'&&Math.abs((src[0]-o.x-fw(o)/2)*F[o.r][0]+(src[1]-o.y-fd(o)/2)*F[o.r][1])<.8)f=true} // projecteur accroché à côté d'un écran : son cône ne bave pas sur l'image
-  if(f)fr.push(j);else if(!nu)last=j}
- const slot=fr.find(j=>j>last)??l.length,clip=fr.filter(j=>j<slot&&BOXY.has(order[j].t));return{slot,clip,key:slot+':'+clip.join()}}
+ const G=O.g,S=O.s,B=O.B,[gx0,gy0,gx1,gy1,H]=O.gb,out=[],b0=bb[0],b1=bb[1],b2=bb[2],b3=bb[3];if(++O.st>4e9){S.fill(0);O.st=1}const st=O.st;
+ const X0=Math.max(gx0,Math.floor(b0/OGC)),X1=Math.min(gx1,Math.floor(b2/OGC)),Y0=Math.max(gy0,Math.floor(b1/OGC)),Y1=Math.min(gy1,Math.floor(b3/OGC));
+ for(let x=X0;x<=X1;x++)for(let y=Y0;y<=Y1;y++){const a=G[(x-gx0)*H+y-gy0];for(let i=0;i<a.length;i++){const j=a[i];if(S[j]===st)continue;S[j]=st;const q=j*4;if(B[q]<b2&&B[q+2]>b0&&B[q+1]<b3&&B[q+3]>b1)out.push(j)}}
+ O.qb=bb;O.qo=out;return out}
+const lsFr=[],LSN=[];function lightSlot(a,bb,own,ownFront,src){const O=ordBox,near=ordNear(bb),E=O.E,px=SX>0,py=SY>0,a0=a[0],a1=a[1],a2=a[2],a3=a[3],a4=a[4],a5=a[5],z=1e-6;let last=-1,m=0;const oj=own?O.at.get(own):-1; // calcul en nombres bruts : des centaines d'appels par image
+ for(let i=0;i<near.length;i++){const j=near[i],q=j*6;let f,nu=false;if(j===oj)f=ownFront;else{const e0=E[q],e1=E[q+1],e2=E[q+2],e3=E[q+3],e4=E[q+4],e5=E[q+5],
+   ab=(px?a3<=e0+z:a0>=e3-z)||(py?a4<=e1+z:a1>=e4-z)||a5<=e2+z,ba=(px?e3<=a0+z:e0>=a3-z)||(py?e4<=a1+z:e1>=a4-z)||e5<=a2+z;nu=ab&&ba;
+   f=ab&&(!ba||(src&&e2>a5&&behind(src,O.l[j].e)&&!behind(O.l[j].e,src))); // le bord d'un cône venu de derrière ne déborde pas sur un objet suspendu
+   if(!f&&src&&O.im[j]){const o=O.o[j];if(Math.abs((src[0]-o.x-fw(o)/2)*F[o.r][0]+(src[1]-o.y-fd(o)/2)*F[o.r][1])<.8)f=true}} // projecteur accroché à côté d'un écran : son cône ne bave pas sur l'image
+  if(f)lsFr[m++]=j;else if(!nu&&j>last)last=j}
+ let slot=O.l.length,clip=LSN;for(let i=0;i<m;i++){const j=lsFr[i];if(j>last&&j<slot)slot=j}
+ for(let i=0;i<m;i++){const j=lsFr[i];if(j<slot&&O.bx[j]){if(clip===LSN)clip=[];clip.push(j)}}if(clip.length>1)clip.sort((p,q)=>p-q);
+ return{slot,clip,key:clip.length?slot+':'+clip.join():slot}}
 function boxHull(j){const q=ordBox.l[j];if(q.h)return q.h;const e=D[order[j].t]?.m==='deck'&&order[j].t!=='platform'?ext(order[j]):q.e,pt=[];for(const X of [e[0],e[3]])for(const Y of [e[1],e[4]])for(const Z of [e[2],e[5]])pt.push(P(X,Y,Z));return q.h=hull2(pt)}
 function clipped(clip,bb,fn){if(!clip.length)return fn;return()=>{g.save();for(const j of clip){g.beginPath();g.rect(bb[0]-60,bb[1]-60,bb[2]-bb[0]+120,bb[3]-bb[1]+120);boxHull(j).forEach((c,n)=>n?g.lineTo(c[0],c[1]):g.moveTo(c[0],c[1]));g.closePath();g.clip('evenodd')}fn();g.restore()}}
 const offView=b=>b[2]*cam.z+cam.x<0||b[0]*cam.z+cam.x>VW||b[3]*cam.z+cam.y<0||b[1]*cam.z+cam.y>VH;
-function lightPut(k,slot,bb,fn){if(offView(bb))return;const l=ordBox.l,m=LB.m[k];for(const j of ordNear(bb)){if(j<slot)continue;const b=l[j].b;if(b[0]-4<bb[2]&&b[2]+4>bb[0]&&b[1]-4<bb[3]&&b[3]+4>bb[1])m[j]=1}
- if(fn&&!offView(bb))(LB.q[k][slot]||(LB.q[k][slot]=[])).push(fn)}
+function lightPut(k,slot,bb,fn){if(offView(bb))return;const m=LB.m[k],near=ordNear(bb);for(let i=0;i<near.length;i++)if(near[i]>=slot)m[near[i]]=1;
+ if(fn)(LB.q[k][slot]||(LB.q[k][slot]=[])).push(fn)}
 function emit(k,a,bb,fn,own,ownFront){const q=lightSlot(a,bb,own,ownFront);lightPut(k,q.slot,bb,clipped(q.clip,bb,fn))}
 // silhouettes des objets fixes, gardées en mémoire ; les personnages et les têtes mobiles sont redessinés
 const LIVE=new Set(['platform','followspot','profile','sweepbar','security','shoulder','bcam','dolly','jib','jibxl',...Object.keys(D).filter(k=>['spot','beam','wash'].includes(D[k].light))]);let masks=new Map(),maskKey='';
@@ -2965,10 +2976,13 @@ function maskOf(it){const s=Math.min(5,Math.pow(1.25,Math.ceil(Math.log(cam.z*DP
  const L=layerOf(it),nb=L==='air'||L==='hang'?[[1,0],[-1,0],[0,1],[0,-1]].map(([i,j])=>at('air',it.x+i,it.y+j)?1:0).join('')+(at('obj',it.x,it.y)?.t||'')+(ltHost(it)?.r??'')+(isLamp(at('hang',it.x,it.y))?'l':''):it.t==='barrier'?(c=>!!at('cov',it.x,it.y)+(c?c.d1+'/'+c.d2+'/'+c.s:''))(barCorner(it)):it.t==='drape'?drapeFade(it)+','+drapeF(it):'';
  const key=[it.t,it.r,it.mode,nb].join();let c=masks.get(key);if(!c){const b=sbb(ext(it)),o=P(it.x,it.y,it.z),x0=b[0]-24,y0=b[1]-24,w=b[2]-b[0]+48,h=b[3]-b[1]+40,cv2=document.createElement('canvas');cv2.width=Math.ceil(w*s);cv2.height=Math.ceil(h*s);
   const x=cv2.getContext('2d');x.setTransform(s,0,0,s,-x0*s,-y0*s);drawInto(x,[it]);c={c:cv2,x:x0-o[0],y:y0-o[1],w:cv2.width/s,h:cv2.height/s};masks.set(key,c)}return c}
+// silhouette et place d'un objet fixe, gardées tant que la scène, l'angle et l'échelle ne changent pas
+const mkMem=new WeakMap();function mkOf(o){let q=mkMem.get(o);const v=icVer,z=cam.z*DPR;if(q&&q.v===v&&q.a===camA&&q.s===z&&q.ox===o.x&&q.oy===o.y&&q.oz===o.z&&q.r===o.r)return q;
+ const c=maskOf(o),p=P(o.x,o.y,o.z);q={v,a:camA,s:z,ox:o.x,oy:o.y,oz:o.z,r:o.r,c:c.c,x:p[0]+c.x,y:p[1]+c.y,w:c.w,h:c.h};mkMem.set(o,q);return q}
 function lightFlush(k,x,blend,drawPerson,fadeT){const old=g,{q,m,n}=LB;g=x;MASK=true;let any=false;const vw=[-cam.x/cam.z-12,-cam.y/cam.z-12,(VW-cam.x)/cam.z+12,(VH-cam.y)/cam.z+12];x.globalCompositeOperation=blend;x.globalAlpha=1;x.lineJoin='round';
  try{for(let j=0;j<=n;j++){const l=q[k][j];if(l){any=true;for(const f of l)f()}if(j===n||!any||!m[k][j])continue;const vb=ordBox.l[j].b;if(vb[2]<vw[0]||vb[0]>vw[2]||vb[3]<vw[1]||vb[1]>vw[3])continue; // hors de l'écran
   const o=order[j];if(lightQ<=.5&&(o.kind==='crowd'||o.t==='barrier'))continue; // qualité réduite : le public et ses barrières ensemble, sinon la grille se découpe sur les gens
-  x.globalCompositeOperation='destination-out';if(o._p){if(!pvMask(o._p,x))drawPerson(o.kind,o._p)}else{x.globalAlpha=fadeT.has(o)?.35:1;if(o._arm||LIVE.has(o.t)){if(!lvMask(o,x))drawOne(o)}else{const c=maskOf(o),p=P(o.x,o.y,o.z);x.drawImage(c.c,p[0]+c.x,p[1]+c.y,c.w,c.h)}x.globalAlpha=1}
+  x.globalCompositeOperation='destination-out';if(o._p){if(!pvMask(o._p,x))drawPerson(o.kind,o._p)}else{x.globalAlpha=fadeT.has(o)?.35:1;if(o._arm||LIVE.has(o.t)){if(!lvMask(o,x))drawOne(o)}else{const q=mkOf(o);x.drawImage(q.c,q.x,q.y,q.w,q.h)}x.globalAlpha=1}
   x.globalCompositeOperation=blend}}finally{g=old;MASK=false;x.globalCompositeOperation='source-over'}}
 function layerCtx(c,LW,LH,M){if(c.width!==LW||c.height!==LH){c.width=LW;c.height=LH}const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.clearRect(0,0,LW,LH);x.setTransform(M);return x}
 function drawLights(LW,LH,lights,drawPerson,fadeT){lightBegin();emitFrontLight();drawBeams(lights);emitLasers();emitLedGlow();emitFX();emitOvation();emitFire();emitConf();const M=g.getTransform(),FWd=LW,FHt=LH,M2=DOMMatrix.fromMatrix(M);LW=Math.round(LW*lightQ);LH=Math.round(LH*lightQ);const kx=LW/FWd,ky=LH/FHt;M2.a*=kx;M2.e*=kx;M2.d*=ky;M2.f*=ky;
@@ -3022,9 +3036,9 @@ function spawnHaze(dt){
 }
 let hazeCv=null;
 function drawHaze(){if(!haze.length)return;const img=puffSprite(),cv2=g.canvas;if(!hazeCv)hazeCv=document.createElement('canvas');if(hazeCv.width!==cv2.width||hazeCv.height!==cv2.height){hazeCv.width=cv2.width;hazeCv.height=cv2.height}
- const x=hazeCv.getContext('2d'),M=g.getTransform();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,hazeCv.width,hazeCv.height);x.setTransform(M);
+ const x=hazeCv.getContext('2d'),M=g.getTransform();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,hazeCv.width,hazeCv.height);const ma=M.a;
  for(const p of haze){const[sx,sy]=P(p.x,p.y,p.z);const lf=p.life/p.max,a=Math.min(1,lf*5)*(1-lf)*(p.fog?.9:.5);if(a<.01)continue;const R=p.r*TW*.55;
-  x.globalAlpha=a;x.save();x.translate(sx,sy);x.rotate(p.rot);x.scale(1,p.fog?.55:.7);x.drawImage(img,-R,-R,R*2,R*2);x.restore()}
+  const co=Math.cos(p.rot)*ma,si=Math.sin(p.rot)*ma,ky=p.fog?.55:.7;x.globalAlpha=a;x.setTransform(co,si,-si*ky,co*ky,sx*ma+M.e,sy*ma+M.f);x.drawImage(img,-R,-R,R*2,R*2)}
  x.globalAlpha=1;g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=(showing?.42:.3)*(isDay()?.45:1);g.drawImage(hazeCv,0,0);g.restore()}
 function stageCenter(){const ds=items.filter(i=>D[i.t].stage);if(!ds.length)return[GW/2,8];let sx=0,sy=0;for(const d of ds){sx+=d.x+fw(d)/2;sy+=d.y+fd(d)/2}return[sx/ds.length,sy/ds.length]}
 let SC=[10,7];
@@ -4054,7 +4068,9 @@ const icOk=t=>!(ICANIM.has(t)||LIVE.has(t)||D[t].light||D[t].laser||D[t].bass);
 // régies et pendrillons : leurs écrans s'animent (vumètres, spectre, voyants) ; leur image est refaite 12 fois par seconde au lieu de 60,
 // à des instants décalés d'une régie à l'autre (pas toutes dans la même image)
 const ICSLOW=new Set(['foh','mon','lightdesk','vidreg','drape']),ICHZ=12; // pendrillons : ondulation lente (5 s)
-function icBegin(){lvF++;icM=g.getTransform();icLast=icKey;icKey=[camA,icM.a,icM.d,Math.round(icM.e*100),Math.round(icM.f*100),showing?1:0,icVer,cv.width,cv.height].join('|');icN=0}
+// sT : revenir au repère M (en nombres : passer l'objet lui-même coûte 3 fois plus). gI : l'écran est au repère des pixels (suite d'images posées sans aller-retour)
+const sT=(x,M)=>x.setTransform(M.a,M.b,M.c,M.d,M.e,M.f);let gI=false;const toPx=()=>{if(!gI){g.setTransform(1,0,0,1,0,0);gI=true}},toW=()=>{if(gI){sT(g,icM);gI=false}};
+function icBegin(){gI=false;lvF++;{const m=g.getTransform();icM={a:m.a,b:m.b,c:m.c,d:m.d,e:m.e,f:m.f}}icLast=icKey;icKey=[camA,icM.a,icM.d,Math.round(icM.e*100),Math.round(icM.f*100),showing?1:0,icVer,cv.width,cv.height].join('|');icN=0}
 function icDraw(it,al=1){const sl=ICSLOW.has(it.t);if(!icOn||icKey!==icLast||!(sl||icOk(it.t)))return false; // vue qui bouge : dessin direct
  let e=icMem.get(it);const M=icM,a=M.a,ik=icKey+'|'+it.t+','+it.x+','+it.y+','+it.r+','+it.z+','+it.mode+','+al+(sl?'|'+Math.floor(T*ICHZ+(it.id||0)*.618):''); // al : transparence (pont estompé devant le public), appliquée pièce par pièce comme sans cache // l'objet lui-même aussi, au cas où il change sans rebuild()
  if(!e||e.k!==ik){const b=sbb(ext(it)),x0=Math.floor(a*(b[0]-24)+M.e),y0=Math.floor(a*(b[1]-24)+M.f),x1=Math.ceil(a*(b[2]+24)+M.e),y1=Math.ceil(a*(b[3]+16)+M.f);
@@ -4063,8 +4079,40 @@ function icDraw(it,al=1){const sl=ICSLOW.has(it.t);if(!icOn||icKey!==icLast||!(s
   const c=e&&e.c&&e.c.width===w&&e.c.height===h?e.c:document.createElement('canvas');if(c.width!==w||c.height!==h){c.width=w;c.height=h}
   const x=c.getContext('2d'),old=g;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,w,h);x.setTransform(a,0,0,a,M.e-x0,M.f-y0);x.lineJoin='round';x.lineCap='butt';x.globalAlpha=al;
   g=x;try{drawItem(it)}finally{g=old}e={k:ik,c,x:x0,y:y0};icMem.set(it,e)}
- if(e.c){g.setTransform(1,0,0,1,0,0);g.drawImage(e.c,e.x,e.y);g.setTransform(M)}return true}
-let icOn=true,fxOn=true,lvF=0;const LVSLOW=new Set(['bcam','dolly','shoulder']),LVHZ=20; // caméras : mouvement lent, 20 images/s suffisent
+ if(e.c){g.setTransform(1,0,0,1,0,0);g.drawImage(e.c,e.x,e.y);sT(g,M)}return true}
+// ===== LOTS D'OBJETS FIXES =====
+// Pendant le show, les objets fixes (150 à 300) sont fondus en quelques grandes images (ombre au sol comprise), au lieu d'une image chacun.
+// Un objet rejoint un lot dessiné plus tôt seulement si rien de ce qui le chevauche à l'écran n'est dessiné entre les deux : l'ordre visible ne change pas.
+// Un lot n'est fabriqué qu'après 4 images identiques (un musicien qui marche change l'ordre) ; en attendant, ses objets sont dessinés un par un.
+let btPlan=null,btO=null,btK='',btF='',btN=0,btOn=true;const btMem=new Map();
+const btOk=o=>!o._p&&!o._arm&&o.t!=='mic'&&icOk(o.t)&&!isMoving(o);
+function btMake(fadeT,skip){const M=icM,a=M.a,n=order.length,X0=new Float64Array(n),Y0=new Float64Array(n),X1=new Float64Array(n),Y1=new Float64Array(n),at=new Int32Array(n),of=new Array(n).fill(null),L=[],by=new Map();
+ for(let j=0;j<n;j++){const o=order[j],p=o._p,b=p?sbb(o.kind==='crowd'?[p.x-.4,p.y-.4,p.z,p.x+.4,p.y+.4,p.z+2.9]:[p.x-.9,p.y-.9,p.z,p.x+.9,p.y+.9,p.z+2.8]):o._arm?drawnBox(o._arm):sbb(ext(o)),m=p?6:26;
+  X0[j]=b[0]-m;Y0[j]=b[1]-m;X1[j]=b[2]+m;Y1[j]=b[3]+m;let lim=-1;for(let i=0;i<j;i++)if(X0[i]<X1[j]&&X1[i]>X0[j]&&Y0[i]<Y1[j]&&Y1[i]>Y0[j]&&at[i]>lim)lim=at[i];
+  at[j]=j;const e=btOk(o)&&!skip.has(o)?icMem.get(o):null;if(!e||!e.k.startsWith(icKey))continue;if(!e.c){of[j]=0;at[j]=-1;continue} // hors de l'écran
+  const w=e.c.width*e.c.height;let B=null;for(const q of L)if(q.pos>=lim){const u=(Math.max(q.x1,e.x+e.c.width)-Math.min(q.x0,e.x))*(Math.max(q.y1,e.y+e.c.height)-Math.min(q.y0,e.y));if(u<=Math.max(120000,4*(q.s+w))){B=q;break}}
+  if(!B){B={pos:j,l:[],s:0,x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};L.push(B)}
+  B.l.push(o);B.s+=w;B.x0=Math.min(B.x0,e.x);B.y0=Math.min(B.y0,e.y);B.x1=Math.max(B.x1,e.x+e.c.width);B.y1=Math.max(B.y1,e.y+e.c.height);at[j]=B.pos;of[j]=B}
+ const act=new Array(n).fill(undefined);for(const B of L){if(B.l.length<2)continue;B.k=B.l.map(o=>o.id+(fadeT.has(o)?'f':'')).join();for(let j=B.pos;j<n;j++)if(of[j]===B)act[j]=null;act[B.pos]=B}return act}
+function btBake(B,fadeT){const x0=Math.max(0,B.x0),y0=Math.max(0,B.y0),w=Math.min(cv.width,B.x1)-x0,h=Math.min(cv.height,B.y1)-y0,M=icM;if(w<1||h<1)return{c:null};
+ const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),old=g;x.lineJoin='round';g=x;
+ try{for(const o of B.l){x.setTransform(M.a,0,0,M.a,M.e-x0,M.f-y0);if(!plateApart(o))dropShadow(o);const e=icMem.get(o);x.setTransform(1,0,0,1,0,0);x.drawImage(e.c,e.x-x0,e.y-y0)}}finally{g=old}return{c,x:x0,y:y0}}
+// plan des lots pour cette image : act[j] = lot à poser, null = déjà dans un lot, undefined = dessin habituel ; null si la vue bouge
+function btBegin(fadeT,skip){if(!btOn||!icOn||!showing||icKey!==icLast){btO=null;btMem.clear();return null}
+ let f='';if(fadeT.size)for(const o of fadeT)f+=o.id+',';if(btK!==icKey){btK=icKey;btMem.clear();btO=null}
+ if(btO!==order||btF!==f){btO=order;btF=f;btN=0;btPlan=null;return null}if(++btN<4)return null;
+ if(!btPlan){btPlan=btMake(fadeT,skip);if(btMem.size>90)btMem.clear();for(const B of btPlan)if(B){let e=btMem.get(B.k);if(!e)btMem.set(B.k,e=btBake(B,fadeT));B.e=e}}return btPlan}
+let icOn=true,fxOn=true,lvF=0;const LVSLOW=new Set(['bcam','dolly','shoulder','security']),LVHZ=20; // caméras : mouvement lent, 20 images/s suffisent
+// ===== OBJETS À ÉTATS =====
+// Caissons (débattement des membranes), brume (hélice), lasers (voyant), strobes (corps fixe) : une image par état, gardée tant que la vue ne change pas.
+// Le tremblement d'un caisson n'est qu'un décalage de son image.
+let spkQ=null,hzQ=null;const anMem=new WeakMap();
+const anKey=it=>{const d=D[it.t];return d.bass?Math.round(spkKick()*16):it.t==='hazer'?Math.floor(T*5/(Math.PI/3)*12)%12:d.laser?(showing&&fxActive('laser')?1:0):d.light==='strobe'?0:-1};
+function anDraw(it){if(!icOn||icKey!==icLast)return false;const k=anKey(it);if(k<0)return false;const M=icM,a=M.a,ik=icKey+'|'+it.x+','+it.y+','+it.r+','+it.z+','+it.mode;let q=anMem.get(it);if(!q||q.k!==ik){q={k:ik,m:[]};anMem.set(it,q)}
+ let e=q.m[k];if(!e){const b=sbb(ext(it)),x0=Math.floor(a*(b[0]-24)+M.e),y0=Math.floor(a*(b[1]-24)+M.f),w=Math.ceil(a*(b[2]+24)+M.e)-x0,h=Math.ceil(a*(b[3]+16)+M.f)-y0;if(!(w>=1&&h>=1)||w*h>4e6)return false;
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),old=g;x.setTransform(a,0,0,a,M.e-x0,M.f-y0);x.lineJoin='round';x.lineCap='butt';
+  g=x;spkQ=D[it.t].bass?k/16:null;hzQ=k*Math.PI/36;try{drawItem(it)}finally{g=old;spkQ=hzQ=null}e=q.m[k]={c,x:x0,y:y0}}
+ const s=D[it.t].bass&&showing?beat.kick*SPEC[0]:0,sh=s>.35&&SUBK[it.t];g.setTransform(1,0,0,1,0,0);g.drawImage(e.c,e.x+(sh?Math.round((Math.random()-.5)*s*1.6*a):0),e.y+(sh?Math.round((Math.random()-.5)*s*a):0));sT(g,M);return true}
 // ===== SALLE EN CACHE =====
 // sol (une dalle par case), murs, inscriptions : une image de l'écran entier, refaite quand la vue ou la scène change.
 // Ce coût grandissait avec la surface de la salle. En électro pendant le show, les bandes des murs changent de couleur :
@@ -4110,7 +4158,7 @@ function fxDraw(it,e){const M=icM,a=M.a;if(M.b||M.c||Math.abs(M.d-a)>1e-6)return
   g=x;FXQ=st;FXG=G;try{drawFixture(it,cx,cy)}finally{g=old;FXQ=0;FXG=null}
   s={c,ox,oy};FXS.set(key,s);if(FXS.size>900)FXS.delete(FXS.keys().next().value)}
  Object.assign(e,{c:s.c,x:ix-s.ox,y:iy-s.oy,w:s.c.width,h:s.c.height,on:true});
- g.setTransform(1,0,0,1,0,0);g.drawImage(s.c,e.x,e.y);g.setTransform(M);
+ g.setTransform(1,0,0,1,0,0);g.drawImage(s.c,e.x,e.y);sT(g,M);
  if(!THUMB&&G.lit)lensGlow(it,G.kind);return true}
 // projecteur fixe (PAR, découpe) : même image que les lyres, sa couleur change pendant le show ; silhouette par maskOf
 function fxFix(it){if(!icOn||!fxOn||!FIX[it.t]||LIVE.has(it.t))return false;const M=icM,a=M.a,b=sbb(ext(it));
@@ -4122,14 +4170,14 @@ function lvDraw(it){const hs=it._arm||it;if(!icOn||!LIVE.has(hs.t))return false;
  if(x1<=0||y1<=0||x0>=cv.width||y0>=cv.height)return true;
  if(!it._arm&&D[it.t].light&&FIX[it.t]&&fxOn&&fxDraw(it,e))return true;
  const w=x1-x0,h=y1-y0;if(!(w>=1&&h>=1)||w*h>4e6){e.f=-1;return false}
- if((jb||pl||LVSLOW.has(it.t))&&icKey===icLast){const k=icKey+'|'+(pl?'':jb?Math.floor(T*JIBHZ):Math.floor(T*LVHZ+(it.id||0)*.618))+'|'+x0+','+y0+','+w+','+h; // girafe : au rythme de sa pose (jibPose) // caméra : image refaite 20 fois par seconde
-  if(e.k===k&&e.own){e.c=e.own;Object.assign(e,{x:x0,y:y0,w,h,on:true});g.setTransform(1,0,0,1,0,0);g.drawImage(e.own,0,0,w,h,x0,y0,w,h);g.setTransform(M);return true}e.k=k}else e.k='';
+ const fs=it.t==='followspot';if(fs)followAim(it); // visée à chaque image (le faisceau la suit), appareil et technicien redessinés 30 fois par seconde
+ if((jb||pl||fs||LVSLOW.has(it.t))&&icKey===icLast){const k=icKey+'|'+(pl?'':fs?Math.floor(T*30):jb?Math.floor(T*JIBHZ):Math.floor(T*LVHZ+(it.id||0)*.618))+'|'+x0+','+y0+','+w+','+h; // girafe : au rythme de sa pose (jibPose) // caméra : image refaite 20 fois par seconde
+  if(e.k===k&&e.own){e.c=e.own;Object.assign(e,{x:x0,y:y0,w,h,on:true});g.setTransform(1,0,0,1,0,0);g.drawImage(e.own,0,0,w,h,x0,y0,w,h);sT(g,M);return true}e.k=k}else e.k='';
  if(!e.own)e.own=document.createElement('canvas');const c=e.c=e.own;if(c.width<w||c.height<h){c.width=Math.max(c.width,w);c.height=Math.max(c.height,h)}
  const x=c.getContext('2d'),old=g;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,w,h);x.setTransform(a,0,0,a,M.e-x0,M.f-y0);x.lineJoin='round';x.lineCap='butt';x.globalAlpha=1;
  g=x;try{jb||pl?drawOne(it):drawItem(it)}finally{g=old}Object.assign(e,{x:x0,y:y0,w,h,on:true});
- g.setTransform(1,0,0,1,0,0);g.drawImage(c,0,0,w,h,x0,y0,w,h);g.setTransform(M);return true}
-function lvMask(o,x){const e=lvMem.get(o);if(!e||e.f!==lvF)return false;if(!e.on)return true;const L=x.getTransform(),M=icM,k=L.a/M.a,kd=L.d/M.d;
- x.setTransform(1,0,0,1,0,0);x.drawImage(e.c,0,0,e.w,e.h,(e.x-M.e)*k+L.e,(e.y-M.f)*kd+L.f,e.w*k,e.h*kd);x.setTransform(L);return true}
+ g.setTransform(1,0,0,1,0,0);g.drawImage(c,0,0,w,h,x0,y0,w,h);sT(g,M);return true}
+function lvMask(o,x){const e=lvMem.get(o);if(!e||e.f!==lvF)return false;if(!e.on)return true;const M=icM,a=M.a,d=M.d;x.drawImage(e.c,0,0,e.w,e.h,(e.x-M.e)/a,(e.y-M.f)/d,e.w/a,e.h/d);return true} // dans le repère de la scène : pas de changement de repère
 // ===== PUBLIC EN CACHE =====
 // Le public (souvent 300 personnes) était redessiné trait par trait deux fois par image : un tiers du calcul du show.
 // Chaque spectateur garde quelques petites images de lui-même (bras, poing, applaudissement) ; le saut n'est qu'un décalage.
@@ -4138,8 +4186,8 @@ function lvMask(o,x){const e=lvMem.get(o);if(!e||e.f!==lvF)return false;if(!e.on
 // regrouper ses dessins (16 ms par image avec 750 spectateurs). Une image neuve vit seule pendant une image, puis elle est
 // rangée sur une grande planche partagée AU DÉBUT de l'image suivante (crAtlas), avant tout dessin : écrire dans une planche
 // déjà utilisée dans l'image en cours la faisait recopier en entier.
-let crBuilt=0,crN=0,crMem=new WeakMap(),crSh=new Map(),crOn=true;const CRP=2048,crPages=[],crPend=[];
-function crReset(){crN=0;crMem=new WeakMap();crSh.clear();crPend.length=0;for(const p of crPages){p.x.clearRect(0,0,CRP,CRP);p.sx=p.sy=p.sh=0}}
+let crV=0,crS=0,crBuilt=0,crN=0,crMem=new WeakMap(),crSh=new Map(),crOn=true;const CRP=2048,crPages=[],crPend=[];
+function crReset(){crV++;crN=0;crMem=new WeakMap();crSh.clear();crPend.length=0;for(const p of crPages){p.x.clearRect(0,0,CRP,CRP);p.sx=p.sy=p.sh=0}}
 function crAtlas(){if(!crPend.length)return;
  for(const e of crPend){if(!e.c)continue;const w=e.c.width,h=e.c.height;if(w>256||h>512)continue;let p=null;
   for(const q of crPages){if(q.sx+w>CRP){q.sx=0;q.sy+=q.sh+1;q.sh=0}if(q.sy+h<=CRP){p=q;break}}
@@ -4162,22 +4210,32 @@ function crowdDraw(c,o){if(!icOn||!crOn)return false;const L=g.getTransform();if
   g=x;try{person(c.x,c.y,c.z,{...o,jump:0})}finally{g=old}
   e={c:cv2,ox,oy};m.set(key,e);crPend.push(e)}
  const jd=Math.round((o.jump||0)*ZH*a);if(M===L)g.setTransform(1,0,0,1,0,0);else g.setTransform(r,0,0,r,L.e-M.e*r,L.f-M.f*r);if(e.pg)g.drawImage(e.pg,e.px,e.py,e.w,e.h,ix-e.ox,iy-e.oy-jd,e.w,e.h);else g.drawImage(e.c,ix-e.ox,iy-e.oy-jd);g.setTransform(L);
+ if(pvCur===c&&M===icM&&icKey===icLast){let q=c._cq;if(!q||q.v!==crV)q=c._cq={v:crV,m:[]};q.m[crS]={E:e,x:ix-e.ox,y:iy-e.oy}}
  if(pvCur===c)pvMem.set(c,{f:lvF,i:e.pg||e.c,s:e.pg?[e.px,e.py,e.w,e.h]:[0,0,e.c.width,e.c.height],d:[ix-e.ox,iy-e.oy-jd]});return true}
 // ===== PERSONNES : UNE IMAGE PAR IMAGE =====
 // Chaque personne devant une lueur était redessinée une 2e fois (silhouette, lightFlush) : pose du public recalculée,
 // musiciens et techniciens retracés trait par trait. Leur image de l'écran (pose du public en cache, ou petite toile
 // refaite à chaque image pour les autres) sert maintenant de silhouette, comme lvMask pour les lyres.
+// chemin direct (v3.59.0) : pose déjà en planche et vue immobile, le spectateur n'est qu'une image à poser.
+// crS = numéro de la pose (mêmes crans que crowdDraw) ; c._cq = poses déjà placées à l'écran, valables pour la version crV.
+let crQ=null;function crBegin(){if(icKey!==icLast)crV++;const ph=beat.pos*Math.PI*2;crQ={ph,k:beat.kick,ov:ovation(),sc:stats.score/100}}
+function crowdQuick(c){const Q=crQ,bounce=Math.max(0,Math.sin(Q.ph/2+c.ph))*Q.k,up=Q.ov||(c.hype+Q.sc)>.9&&Math.sin(T*.5+c.ph)>-.3,hold=c.role==='rail'&&!up,ps=c.pose;
+ crS=hold?Math.round(bounce*4):up?20+Math.round((Q.ov?Math.sin(T*13+c.ph*3):Math.sin(Q.ph+c.ph))*2):ps==='fist'?30+Math.round(Q.k*3):ps==='clap'?(Q.k>.5?41:40):50+Math.round(Math.sin(Q.ph+c.ph));
+ const q=c._cq;if(!crOn||!q||q.v!==crV)return false;const e=q.m[crS];if(!e||!e.E.pg)return false;
+ const E=e.E,y=e.y-(hold?0:Math.round(bounce*(.12+c.hype*.12)*ZH*icM.a));toPx();g.drawImage(E.pg,E.px,E.py,E.w,E.h,e.x,y,E.w,E.h);c._pf=lvF;c._pe=E;c._px=e.x;c._py=y;return true}
 let pvCur=null;const micFist=[];const pvMem=new WeakMap();
 function pvDraw(kind,p,drawPerson){if(!icOn){drawPerson(kind,p);return}
- if(kind==='crowd'){pvCur=p;try{drawPerson(kind,p)}finally{pvCur=null}return}
+ if(kind==='crowd'){if(crowdQuick(p))return;toW();pvCur=p;try{drawPerson(kind,p)}finally{pvCur=null}return}toW();
  const M=icM,a=M.a,b=sbb([p.x-1.1,p.y-1.1,p.z,p.x+1.1,p.y+1.1,p.z+2.8]),x0=Math.floor(a*(b[0]-16)+M.e),y0=Math.floor(a*(b[1]-16)+M.f),x1=Math.ceil(a*(b[2]+16)+M.e),y1=Math.ceil(a*(b[3]+16)+M.f);
  if(x1<=0||y1<=0||x0>=cv.width||y0>=cv.height){pvMem.delete(p);return}const w=x1-x0,h=y1-y0;if(!(w>=1&&h>=1)||w*h>4e6){pvMem.delete(p);drawPerson(kind,p);return}
- let e=pvMem.get(p);const c=e&&e.own||document.createElement('canvas');if(c.width<w||c.height<h){c.width=Math.max(c.width,w);c.height=Math.max(c.height,h)}
+ let e=pvMem.get(p);const tk=kind==='crew'&&icKey===icLast?icKey+'|'+Math.floor(T*30+(p.ph||0))+'|'+p.x+','+p.y:''; // technicien : sur place, seule la tête bouge un peu, 30 images/s
+ if(tk&&e&&e.tk===tk){e.f=lvF;g.setTransform(1,0,0,1,0,0);g.drawImage(e.own,0,0,w,h,x0,y0,w,h);sT(g,M);return}
+ const c=e&&e.own||document.createElement('canvas');if(c.width<w||c.height<h){c.width=Math.max(c.width,w);c.height=Math.max(c.height,h)}
  const x=c.getContext('2d'),old=g;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,w,h);x.setTransform(a,0,0,a,M.e-x0,M.f-y0);x.lineJoin='round';x.lineCap='butt';
- g=x;try{drawPerson(kind,p)}finally{g=old}pvMem.set(p,{f:lvF,own:c,i:c,s:[0,0,w,h],d:[x0,y0]});
- g.setTransform(1,0,0,1,0,0);g.drawImage(c,0,0,w,h,x0,y0,w,h);g.setTransform(M)}
-function pvMask(p,x){const e=pvMem.get(p);if(!e||e.f!==lvF)return false;const L=x.getTransform(),M=icM,k=L.a/M.a,kd=L.d/M.d,[sx,sy,sw,sh]=e.s;
- x.setTransform(1,0,0,1,0,0);x.drawImage(e.i,sx,sy,sw,sh,(e.d[0]-M.e)*k+L.e,(e.d[1]-M.f)*kd+L.f,sw*k,sh*kd);x.setTransform(L);return true}
+ g=x;try{drawPerson(kind,p)}finally{g=old}pvMem.set(p,{f:lvF,tk,own:c,i:c,s:[0,0,w,h],d:[x0,y0]});
+ g.setTransform(1,0,0,1,0,0);g.drawImage(c,0,0,w,h,x0,y0,w,h);sT(g,M)}
+function pvMask(p,x){const M=icM,a=M.a,d=M.d;if(p._pf===lvF){const E=p._pe;x.drawImage(E.pg,E.px,E.py,E.w,E.h,(p._px-M.e)/a,(p._py-M.f)/d,E.w/a,E.h/d);return true}
+ const e=pvMem.get(p);if(!e||e.f!==lvF)return false;const[sx,sy,sw,sh]=e.s;x.drawImage(e.i,sx,sy,sw,sh,(e.d[0]-M.e)/a,(e.d[1]-M.f)/d,sw/a,sh/d);return true}
 // fond de l'écran : ciel bleu de jour en plein air, nuit bleutée la nuit, gris-bleu sombre en salle
 let skyK='',skyG=null;
 function skyFill(H){if(!ENV().out)return'#0d1117';const d=isDay(),k=d+'|'+H;if(k!==skyK){skyK=k;skyG=g.createLinearGradient(0,0,0,H);
@@ -4207,9 +4265,9 @@ function render(){crBuilt=0;fxBuilt=0;crAtlas();
  const ltAfter=new Map();{const last=new Map();for(const o of order)if(o.mode==='hang'&&!isMoving(o)){const l=ltOf(o);if(l)last.set(l,o)}for(const[l,o] of last)ltAfter.set(o,l)}
  if(showing)for(const b of items)if(plateApart(b)){dropShadow(b);drawBarrier(b,true)}
  for(const it of items)if(isJib(it)&&!isMoving(it))jibShade(it);
- icBegin();
- for(const oi of order){if(oi._p){pvDraw(oi.kind,oi._p,drawPerson);continue}if(showing&&oi.t==='mic')micFist.push(oi);if(oi._arm){if(!lvDraw(oi))drawOne(oi);continue}if(isMoving(oi))continue;if(!plateApart(oi))dropShadow(oi);if(fadeT.has(oi)){if(!icDraw(oi,.35)){g.globalAlpha=.35;drawItem(oi);g.globalAlpha=1}}else if(!icDraw(oi)&&!lvDraw(oi)&&!fxFix(oi))drawOne(oi);if(halos.length&&(oi.t==='riser'||D[oi.t].m==='deck'))paintHalos(halos,oi.x,oi.y,fw(oi),fd(oi),oi.z+D[oi.t].h);{const l=ltAfter.get(oi);if(l)ltTrussLines(l,'front')}if(micFist.length&&oi.t==='mic'){micFist.length=0;const m=band.find(b=>b.micIt===oi&&b._hand);if(m){const[hx,hy,k,sk]=m._hand;g.beginPath();g.arc(hx,hy,1.7*k,0,7);g.fillStyle=sk;g.fill();g.strokeStyle=OLP;g.lineWidth=.9*k;g.stroke()}}} // main du chanteur redessinée sur le micro de son pied : on voit qu'il le tient
- drawHaze();
+ icBegin();crBegin();const bt=btBegin(fadeT,ltAfter);
+ for(let oj=0;oj<order.length;oj++){const oi=order[oj];if(oi._p){pvDraw(oi.kind,oi._p,drawPerson);continue}if(bt){const B=bt[oj];if(B===null)continue;if(B){const e=B.e;if(e.c){toPx();g.drawImage(e.c,e.x,e.y)}continue}}toW();if(showing&&oi.t==='mic')micFist.push(oi);if(oi._arm){if(!lvDraw(oi))drawOne(oi);continue}if(isMoving(oi))continue;if(!plateApart(oi))dropShadow(oi);if(fadeT.has(oi)){if(!icDraw(oi,.35)){g.globalAlpha=.35;drawItem(oi);g.globalAlpha=1}}else if(!icDraw(oi)&&!lvDraw(oi)&&!fxFix(oi)&&!anDraw(oi))drawOne(oi);if(halos.length&&(oi.t==='riser'||D[oi.t].m==='deck'))paintHalos(halos,oi.x,oi.y,fw(oi),fd(oi),oi.z+D[oi.t].h);{const l=ltAfter.get(oi);if(l)ltTrussLines(l,'front')}if(micFist.length&&oi.t==='mic'){micFist.length=0;const m=band.find(b=>b.micIt===oi&&b._hand);if(m){const[hx,hy,k,sk]=m._hand;g.beginPath();g.arc(hx,hy,1.7*k,0,7);g.fillStyle=sk;g.fill();g.strokeStyle=OLP;g.lineWidth=.9*k;g.stroke()}}} // main du chanteur redessinée sur le micro de son pied : on voit qu'il le tient
+ toW();drawHaze();
  if(showing){drawLights(LW,LH,lights,drawPerson,fadeT);
   if(scene==='strobe'&&strobeOn()){ID();g.fillStyle='rgba(230,238,255,.13)';g.fillRect(0,0,LW,LH);W2()}
   if(studio)grpHL();
