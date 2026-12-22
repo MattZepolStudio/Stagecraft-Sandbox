@@ -348,7 +348,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.61.0';
+const VERSION='3.61.1';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -3092,7 +3092,7 @@ function emitLasers(){if(!fxActive('laser')||(scene==='strobe'&&!strobeOn()))ret
    push(1);lit=col;
    if(h.t<len&&h.vis)emit(0,[...tw,...tw],[E[0]-7,E[1]-7,E[0]+7,E[1]+7],()=>{const gr=g.createRadialGradient(E[0],E[1],0,E[0],E[1],7);gr.addColorStop(0,rgba(c2,.8*Math.min(1,I)));gr.addColorStop(1,rgba(col,0));g.fillStyle=gr;g.fillRect(E[0]-7,E[1]-7,14,14)},it)}
   const r=big?15:11;emit(0,[...o,...o],[S[0]-r,S[1]-r,S[0]+r,S[1]+r],()=>{const gr=g.createRadialGradient(S[0],S[1],0,S[0],S[1],r);gr.addColorStop(0,'rgba(255,255,255,.85)');gr.addColorStop(.3,rgba(lit,.55));gr.addColorStop(1,rgba(lit,0));g.fillStyle=gr;g.fillRect(S[0]-r,S[1]-r,r*2,r*2)},it,out)}}
-function drawCo2(l){g.globalCompositeOperation='source-over';const img=puffSprite(),lv=scene==='black'?(fxMan('co2')?.75:.08):scene==='follow'?.45:1;for(const p of l){const[sx,sy]=P(p.x,p.y,p.z),lf=p.life/p.max,a=Math.min(1,lf*10)*(1-lf)*(1-lf)*.2*lv,R=p.r*TW*.55;g.globalAlpha=a;g.save();g.translate(sx,sy);g.rotate(p.rot);g.drawImage(img,-R,-R,R*2,R*2);g.restore()}g.globalAlpha=1;g.globalCompositeOperation='lighter'}
+function drawCo2(l){g.globalCompositeOperation='source-over';const img=puffSprite(),lv=scene==='black'?(fxMan('co2')?.75:.08):scene==='follow'?.45:1;for(const p of l){const[sx,sy]=P(p.x,p.y,p.z),lf=p.life/p.max,a=Math.min(1,lf*10)*(1-lf)*(1-lf)*.2*lv,R=p.r*TW*.55;g.globalAlpha=a;g.save();g.translate(sx,sy);g.rotate(p.rot);g.drawImage(img,-R,-R,R*2,R*2);g.restore()}g.globalAlpha=1;g.globalCompositeOperation=LMIX}
 function drawSparks(it,l){g.save();g.lineCap='round';
  if(fxActive('spark')){const q=P(it.x+.5,it.y+.5,it.z+.48);const gr=g.createRadialGradient(q[0],q[1],0,q[0],q[1],22);gr.addColorStop(0,'rgba(255,214,120,.55)');gr.addColorStop(1,'rgba(255,170,60,0)');g.fillStyle=gr;g.beginPath();g.arc(q[0],q[1],22,0,7);g.fill()}
  for(const p of l){if(p.px===undefined)continue;const a=1-p.life/p.max,A=P(p.px,p.py,p.pz),B=P(p.x,p.y,p.z);g.strokeStyle=`rgba(255,${190+a*50|0},${90+a*80|0},${.9*a})`;g.lineWidth=1.5;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke();if(a>.6){g.fillStyle=`rgba(255,250,220,${a})`;g.fillRect(B[0]-.7,B[1]-.7,1.4,1.4)}}
@@ -3101,6 +3101,7 @@ function drawSparks(it,l){g.save();g.lineCap='round';
 // (calque 2 = confettis : opaques, posés après la lumière)
 // Deux calques suivent le même ordre de dessin que la scène : 0 = lumière (ajoutée), 1 = zones où le noir du show est levé.
 // Chaque lueur est déposée juste avant le premier objet placé DEVANT elle ; cet objet l'efface ensuite selon sa silhouette exacte.
+const LMIX='screen'; // mélange des lumières : « screen » sature en douceur et garde la couleur ; « lighter » (addition brute) brûlait en blanc dès que deux faisceaux se croisaient
 let lightQ=1,slowT=0; // finesse de la couche de lumière : baisse toute seule si l'appareil ne suit pas
 function tuneLight(dt){if(!showing){slowT=0;return}slowT=dt>.036?slowT+dt:Math.max(0,slowT-dt*2);if(slowT>1.5&&lightQ>.5){lightQ=lightQ>.75?.7:.5;slowT=0}}
 let shadeCv=null,LB=null,ordBox=null,lightCv=null,confCv=null;
@@ -3165,7 +3166,7 @@ function drawLights(LW,LH,lights,drawPerson,fadeT){lightBegin();emitFrontLight()
  if(!shadeCv)shadeCv=document.createElement('canvas');if(!lightCv)lightCv=document.createElement('canvas');
  let x=layerCtx(shadeCv,LW,LH,M2);lightFlush(1,x,'source-over',drawPerson,fadeT);
  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-out';x.fillStyle=`rgba(4,5,14,${isDay()?(scene==='black'?.14:.03):scene==='black'?.88:scene==='follow'?.72:.55-beat.kick*.05})`;x.fillRect(0,0,LW,LH);x.globalCompositeOperation='source-over';
- x=layerCtx(lightCv,LW,LH,M2);lightFlush(0,x,'lighter',drawPerson,fadeT);
+ x=layerCtx(lightCv,LW,LH,M2);lightFlush(0,x,LMIX,drawPerson,fadeT);
  ID();g.drawImage(shadeCv,0,0,FWd,FHt);g.globalCompositeOperation='lighter';g.globalAlpha=isDay()?.32:1;g.drawImage(lightCv,0,0,FWd,FHt);g.globalAlpha=1;g.globalCompositeOperation='source-over';
  if(conf.length){if(!confCv)confCv=document.createElement('canvas');x=layerCtx(confCv,LW,LH,M2);lightFlush(2,x,'source-over',drawPerson,fadeT);g.drawImage(confCv,0,0,FWd,FHt)}g.setTransform(M)}
 // tache de lumière posée à plat sur la surface touchée (sol, dessus de praticable ou face verticale), sans déborder dans le vide
