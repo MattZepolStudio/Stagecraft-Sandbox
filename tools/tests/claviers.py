@@ -42,7 +42,7 @@ async def souris(b, errs):
             await pg.mouse.up(); await pg.wait_for_timeout(80); m1 = await ev("midOf(items.find(i=>i.t==='keysep'))"); ok(abs(m1[0]-m0[0]+.5) < .3 and abs(m1[1]-m0[1]+1.25) < .3, f'angle {k} : déplacé {m0} -> {m1}')
             await pg.keyboard.press('Control+z'); await pg.wait_for_timeout(80); ok(await ev(SNAP) == s, f'angle {k} : Ctrl+Z')
         await ev("(()=>{sel=items.find(i=>i.t==='modped');return 0})()"); await pg.keyboard.press('Delete'); await pg.wait_for_timeout(60); ok(await ev('items.length') == n0+7, f'angle {k} : suppression')
-    ok(await ev("variants('keys').join()") == ','.join(KB) and await ev("variants('kmod').join()") == ','.join(MOD), 'sous-menus : 5 claviers, 3 modules'); await pg.context.close()
+    ok(await ev("variants('keys').join()") == ','.join(KB) and await ev("variants('kmod').join()") == ','.join(MOD[:2]), 'sous-menus : 5 claviers, 2 modules'); await pg.context.close()
 
 
 async def groupes(b, errs):

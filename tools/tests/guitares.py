@@ -88,4 +88,4 @@ async def main():
         b = await launch(p); await asyncio.gather(*[souris(b, errs, k) for k in range(4)], roles(b, errs), show(b, errs)); await b.close()
     ok(not errs, f'erreurs de page : {errs[:2] or "aucune"}'); print('guitares OK' if not bad else f'guitares : {len(bad)} problème(s)'); raise SystemExit(1 if bad else 0)
 
-asyncio.run(main())
+if __name__ == '__main__': asyncio.run(main())

@@ -358,7 +358,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.70.0';
+const VERSION='3.71.0';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -514,7 +514,10 @@ const D={
  keysorg:{n:'Orgue en bois',c:'deco',fam:'keys',kbd:1,w:1,d:1,h:1.12,cost:2600,kw:.3,kg:95,m:'surface',rot:1,desc:'Deux claviers en escalier, tirettes et pédalier. Tourne de 15° en 15°. La flèche indique l’avant, le musicien joue de l’autre côté.'},
  modstand:{n:'Module sur pied',c:'deco',fam:'kmod',w:1,d:1,h:1.3,cost:450,kw:.05,kg:6,m:'surface',rot:1,desc:'Boîtier à boutons et petit écran, à poser près d’un clavier. Tourne de 15° en 15° : la flèche indique l’arrière du boîtier.'},
  modrack:{n:'Rack de synthés',c:'deco',fam:'kmod',w:1,d:1,h:.94,cost:1100,kw:.2,kg:32,m:'surface',rot:1,desc:'Quatre appareils à voyants et une petite table de mixage dessus. Tourne de 15° en 15° : la flèche indique l’arrière.'},
- modped:{n:'Pédales d’effet',c:'deco',fam:'kmod',w:1,d:1,h:.15,cost:350,kw:.05,kg:5,m:'surface',rot:1,desc:'Cinq pédales sur une planche, au pied d’un clavier ou d’un guitariste : il vient y jouer pendant le show. La flèche indique l’avant.'},
+ modped:{n:'Pédalier',c:'deco',fam:'ped',ped:1,w:1,d:1,h:.15,cost:900,kw:.05,kg:8,m:'surface',rot:1,desc:'Six pédales et une wah-wah sur une planche. Le guitariste vient appuyer dessus pendant le show : pose-le devant lui, la flèche vers le public.'},
+ pedmini:{n:'Petit pédalier compact',c:'deco',fam:'ped',ped:1,w:1,d:1,h:.15,cost:450,kw:.03,kg:4,m:'surface',rot:1,desc:'Trois pédales et une wah-wah, pour un club ou un bassiste. La flèche va vers le public, le musicien se tient derrière.'},
+ pedbig:{n:'Grand pédalier de tournée',c:'deco',fam:'ped',ped:1,w:1,d:1,h:.18,cost:2800,kw:.15,kg:18,m:'surface',rot:1,desc:'Deux étages, douze pédales, une wah-wah et une rangée d’interrupteurs lumineux : pour les grosses scènes. La flèche va vers le public.'},
+ pedfx:{n:'Multi-effets à écran',c:'deco',fam:'ped',ped:1,w:1,d:1,h:.17,cost:1600,kw:.05,kg:6,m:'surface',rot:1,desc:'Tout en un : écran couleur, dix interrupteurs à anneau lumineux et pédale à bascule. La flèche va vers le public.'},
  ledpan:{n:'Panneau LED',c:'deco',fam:'led',led:[1,3.2],w:1,d:1,h:3.2,cost:1300,kw:0.8,m:'surface',rot:1,desc:'1 m de large. Colle-en plusieurs pour agrandir l’écran, ou espace-les (2 m au plus) pour faire des bandes verticales : l’image continue de l’un à l’autre.'},
  ledpanfly:{n:'Panneau LED suspendu',c:'deco',fam:'led',led:[1,2.4],w:1,d:1,h:2.75,cost:1200,kw:0.6,kg:55,m:'hang',rot:1,desc:'1 m de large, accroché sous un pont. Plusieurs panneaux sur la même ligne se partagent l’image.'},
  ledwall2:{n:'Petit mur LED',c:'deco',fam:'led',led:[2,3.2],w:2,d:1,h:3.2,cost:2600,kw:1.5,m:'surface',rot:1,desc:'2 × 3,2 m, posé sur ses pieds. Relié tout seul aux autres écrans de la même ligne.'},
@@ -540,7 +543,7 @@ const D={
  flightrack:{n:'Rack ouvert',c:'deco',fam:'flight',w:1,d:1,h:1.2,cost:450,m:'surface',rot:1,desc:'60 × 70 cm, appareils et voyants visibles. Rien ne se pose dessus. La flèche indique la façade.'},
 };
 // une famille = { nom de la carte, modèle montré au départ }. Nouvelle variante : une ligne dans D avec le même `fam` (ordre d'affichage = ordre dans D) ; sous-menu dès 2 modèles
-const FAMS={deck:{n:'Praticable',def:'deck'},tower:{n:'Tour alu',def:'tower'},totem:{n:'Totem',def:'totem2'},ring:{n:'Cercle suspendu',def:'ring4'},stairs:{n:'Escalier',def:'stairs'},ball:{n:'Boule à facettes',def:'mirrorball'},tube:{n:'Tube LED vertical',def:'ledtube'},spot:{n:'Lyre Spot',def:'spot'},beam:{n:'Lyre Beam',def:'beam'},wash:{n:'Lyre Wash',def:'wash'},par:{n:'PAR',def:'par'},bar:{n:'Barre LED',def:'ledbar'},strobe:{n:'Strobe & blinder',def:'strobe'},laser:{n:'Laser',def:'laser'},confetti:{n:'Confettis',def:'confetti'},linearray:{n:'Line array',def:'linearray'},spkstand:{n:'Enceinte sur pied',def:'spkstand'},sub:{n:'Caisson de basses',def:'sub'},wedge:{n:'Retour de scène',def:'wedge'},flight:{n:'Flight case',def:'flight'},dj:{n:'Cabine DJ',def:'djbooth'},led:{n:'Mur LED',def:'ledwall'},keys:{n:'Clavier',def:'keys'},kmod:{n:'Module & pédales',def:'modstand'},gtr:{n:'Guitare',def:'gtrstand'},bss:{n:'Basse',def:'bassstand'},amp:{n:'Ampli',def:'gtramp'}};
+const FAMS={deck:{n:'Praticable',def:'deck'},tower:{n:'Tour alu',def:'tower'},totem:{n:'Totem',def:'totem2'},ring:{n:'Cercle suspendu',def:'ring4'},stairs:{n:'Escalier',def:'stairs'},ball:{n:'Boule à facettes',def:'mirrorball'},tube:{n:'Tube LED vertical',def:'ledtube'},spot:{n:'Lyre Spot',def:'spot'},beam:{n:'Lyre Beam',def:'beam'},wash:{n:'Lyre Wash',def:'wash'},par:{n:'PAR',def:'par'},bar:{n:'Barre LED',def:'ledbar'},strobe:{n:'Strobe & blinder',def:'strobe'},laser:{n:'Laser',def:'laser'},confetti:{n:'Confettis',def:'confetti'},linearray:{n:'Line array',def:'linearray'},spkstand:{n:'Enceinte sur pied',def:'spkstand'},sub:{n:'Caisson de basses',def:'sub'},wedge:{n:'Retour de scène',def:'wedge'},flight:{n:'Flight case',def:'flight'},dj:{n:'Cabine DJ',def:'djbooth'},led:{n:'Mur LED',def:'ledwall'},keys:{n:'Clavier',def:'keys'},kmod:{n:'Module de clavier',def:'modstand'},ped:{n:'Pédales',def:'modped'},gtr:{n:'Guitare',def:'gtrstand'},bss:{n:'Basse',def:'bassstand'},amp:{n:'Ampli',def:'gtramp'}};
 const variants=f=>Object.keys(D).filter(k=>D[k].fam===f);
 for(const k in D){D[k].id=k;D[k].kw=D[k].kw||0;D[k].kg=D[k].kg||0}
 
@@ -661,7 +664,7 @@ const FREEK=new Set(['mic','flightmini','flight','flightlong','flightopen','flig
 var gridF=false;function fineMove(on){if(on===gridF)return;gridF=on;gridS=on?.25:GRS[gridI]||1}
 var ctrlK=false;const fineTool=()=>ctrlK&&!!tool&&!D[tool].tool&&!showing;function ctrlSet(on){if(on===ctrlK)return;ctrlK=on;if(showing||drag&&drag.paint)return;if(moving){if(on){fineMove(true);if(!drag)computeGhost()}}else if(tool&&!D[tool].tool||gridF){fineMove(fineTool());computeGhost()}}
 let gridS=1,wAn=180,frL=[],frSkip=false;
-const isWdg=t=>D[t].fam==='wedge',isFree=t=>FREEK.has(t)||isWdg(t)||!!D[t].kbd||D[t].fam==='kmod'||isGt(t),isKb=t=>!!D[t].kbd||D[t].fam==='kmod',isGt=t=>!!(D[t].ins||D[t].amp)||t==='gtrrack',isAng=t=>isWdg(t)||D[t].fam==='flight'||isKb(t)||isGt(t),frO=o=>o.an!=null||!!o.ox||!!o.oy,anOf=o=>o.an==null?o.r*90:o.an,rOf=a=>Math.round(a/90)%4;
+const isWdg=t=>D[t].fam==='wedge',isFree=t=>FREEK.has(t)||isWdg(t)||isKb(t)||isGt(t),isKb=t=>!!(D[t].kbd||D[t].ped)||D[t].fam==='kmod',isGt=t=>!!(D[t].ins||D[t].amp)||t==='gtrrack',isAng=t=>isWdg(t)||D[t].fam==='flight'||isKb(t)||isGt(t),frO=o=>o.an!=null||!!o.ox||!!o.oy,anOf=o=>o.an==null?o.r*90:o.an,rOf=a=>Math.round(a/90)%4;
 const nextAn=(a,fin)=>fin?(Math.round(a/15)*15+(fin<0?345:15))%360:(Math.floor(a/45+.001)+1)*45%360; // R : huitième de tour ; bouton Tourner, Maj + R et Ctrl + molette : 15° (fin = -1 : dans l'autre sens)
 const nextR=(r,fin)=>(r+(fin<0?3:1))%4;let rotU=null,rotUT=0,rotWh=false; // un coup de molette continu = un seul Annuler
 const rotUndo=it=>{const t=performance.now();if(!rotWh||rotU!==it||t-rotUT>900)pushUndo();rotU=rotWh?it:null;rotUT=t};
@@ -858,7 +861,7 @@ function computeOrder(){bsM.c=new WeakMap();
   {const ha=A._arm||A,hb=B._arm||B;if(ha===hb&&isJib(ha)){const ka=A._arm?A.k:-1,kb=B._arm?B.k:-1;return(ka<kb)===jibTo(ha)}} // tronçons d'une même girafe
   if(A.t==='lowtruss'&&B.mode==='hang'&&ltOf(B)===A)return true;if(B.t==='lowtruss'&&A.mode==='hang'&&ltOf(A)===B)return false;
   const fr=!pi&&!pj&&(frO(A)||frO(B)),ea=fr||pj&&!pi?TE[i]:E[i],eb=fr||pi&&!pj?TE[j]:E[j],ab=sep(ea,eb),ba=sep(eb,ea);
-  if(pi!==pj){const o=pi?B:A;if(o.t&&isKb(o.t)&&frO(o)){const q=obbSep(pBox(pi?A._p:B._p),obb(o));if(q)return(q<0)===pi}}
+  if(pi!==pj){const o=pi?B:A;if(o.t&&D[o.t].ped&&onPed(pi?A._p:B._p,o))return!pi;if(o.t&&isKb(o.t)&&frO(o)){const q=obbSep(pBox(pi?A._p:B._p),obb(o));if(q)return(q<0)===pi}}
   if(ab&&ba)return null;if(ab)return true;if(ba)return false; // deux axes contradictoires : aucun rayon de vue ne touche les deux
   if(pi||pj)return gk(ea)<gk(eb);
   if(fr&&!A._arm&&!B._arm){const q=obbSep(obbO(A),obbO(B));if(q)return q<0}
@@ -1029,7 +1032,7 @@ function presetRock(put,C){
  put('strobe',9,11);put('strobe',10,11);put('hoist',10,11);
  for(const y of [4,6,8,10]){put('par',2,y,3);put('par',17,y,1)}
  put('ledwall',7,4,0);put('drums',9,5,0);
- put('ampfull',5,5,0);put('amporange',6,5,0);put('bassamp',14,5,0);put('keys',13,7.5,0,0);put('keysyn',11.75,6.5,0,75);put('modstand',14.3,7.5,0,330);put('modped',7.5,7.4,0,0);
+ put('ampfull',5,5,0);put('amporange',6,5,0);put('bassamp',14,5,0);put('keys',13,7.5,0,0);put('keysyn',11.75,6.5,0,75);put('modstand',14.3,7.5,0,330);put('pedbig',5.3,7.4,0,0);
  for(const x of [6,9,13])put('mic',x,8,0);
  for(const x of [6,9,13])put('wedge',x,9,2);
  put('hazer',4,4,0);put('hazer',15,4,0);put('fog',11,9,0);
@@ -1053,7 +1056,7 @@ function presetClub(put,C){
  for(let y=8;y<=11;y++)for(let x=5;x<=13;x+=2)put('lowdeck',x,y);
  put('lowtruss',8,8,0);for(let x=8;x<=11;x++)put(x===9?'mirrorball':'par',x,8,0); // boule à facettes au milieu
  
- put('drums',9,9,0);put('ampdiam',6,9,0);put('bass410',13,9,0);put('gtrsemi',5,10,0,15);put('bassvio',14,10,0,345);
+ put('drums',9,9,0);put('ampdiam',6,9,0);put('bass410',13,9,0);put('gtrsemi',5,10,0,15);put('bassvio',14,10,0,345);put('pedmini',6.5,11.15,0,0);
  put('mic',7,10,0);put('mic',12,10,0);put('wedge',7,11,2);put('wedge',12,11,2);
  put('hazer',13,8,0);put('flight',5,8);put('flight',6,8);
  for(const[x,y] of [[4,11],[4,9],[15,11],[15,9]])put('spkstand',x,y,0);
@@ -1114,7 +1117,7 @@ function presetTV(put,C){
  const vr=put('vidreg',9,15,2),jb=put('jib',7,12,2);
  for(let y=10;y<=18;y++)put('ramp',12,y,1);
  const foh=put('foh',6,19,2),ld=put('lightdesk',13,19,2);
- put('gtraco',5,5,0,15);put('bassj',14,5,0,345);const mon=put('mon',17,6,1);
+ put('gtraco',5,5,0,15);put('bassj',14,5,0,345);put('pedfx',6.3,6.3,0,0);const mon=put('mon',17,6,1);
  const dis=put('distro',18,2,2),gen=put('generator',15,0,0);
  for(const[t,x,y,a] of [['long',1,1,0],['mini',1,1,20],['',0,4,0],['rack',0,5,270]])put('flight'+t,x,y,0,a);
  for(const k of [dl,c1,c2,jb])C(k,vr,'sdi');
@@ -1137,7 +1140,7 @@ function presetFest(put,C){
  put('strobexl',17,11);put('strobexl',18,11);put('blinder',12,11,0);put('blinder',23,11,0);
  for(const y of [4,6,8,10]){put('par',7,y,3);put('par',28,y,1)}
  for(const x of [10,14,18,22])put('ledwall',x,3,0);
- put('drums',17,5,0);put('ampfull',12,5,0);put('ampfull',13,5,0);put('bassdbl',23,5,0);put('keys2',21,7.5,0,0);put('keysorg',19.6,6.4,0,75);put('modrack',22.4,7.4,0,330);put('modped',14.5,7.4,0,0);
+ put('drums',17,5,0);put('ampfull',12,5,0);put('ampfull',13,5,0);put('bassdbl',23,5,0);put('keys2',21,7.5,0,0);put('keysorg',19.6,6.4,0,75);put('modrack',22.4,7.4,0,330);put('pedbig',12.3,7.4,0,0);
  for(const x of [13,17,22])put('mic',x,8,0);
  for(const x of [13,17,22])put('wedge2',x,9,2);
  put('gtrv',11,6,0,15);put('gtrsg',14,6,0,345);put('bass5',24,6,0,345);put('gtrrack',30,7,0,90);
@@ -1302,7 +1305,7 @@ function drawItem(it){if((it.ox||it.oy)&&ofD!==it){const a=P(0,0,0),b=P(it.ox||0
  case'mic':if(!drawSprite(micOut(it)?'micv':'mic',r,cx,cy,z))drawMicStand(cx,cy,z,r);break;
  case(d.ins?it.t:0):drawIns(it,insOut(it));break;
  case'gtrrack':drawRack(it);break;
- case(d.kbd||d.fam==='kmod'?it.t:0):drawKbd(it);break;
+ case(d.kbd||d.fam==='kmod'?it.t:0):drawKbd(it);break;case(d.ped?it.t:0):drawPed(it);break;
  case(d.led?it.t:0):drawLed(it);break;
  }
 }
@@ -1869,12 +1872,12 @@ function drawAmp(it){const{O,k,S,part,dk,ex,bx,rc,dot,knob,led,tubes,bb,wire,edg
 // Chaque pièce est un profil (b,c) étiré le long de a, trié dans le repère de l'objet (juste même tourné de 15°) : aucune ne chevauche sa voisine
 let kbF=null;// kbF : [profondeur, hauteur des mains], ne dessine que ce qui est devant des mains posées là (couvercle, panneau, étage du haut), voir deskFront
 // outils communs aux objets faits de profils étirés (claviers, modules, amplis, stands), dans le repère de l'objet
-function exRig(it){const hb=kbF&&kbF[0];const O='#0b0d10',k=it.t,f=dirOf(it),cx=it.x+fw(it)/2,cy=it.y+fd(it)/2,s=[-f[1],f[0]],parts=[],fin=THUMB?.9:cam.z*DPR,S=(a,b,c)=>P(cx+s[0]*a+f[0]*b,cy+s[1]*a+f[1]*b,it.z+c),part=(pts,draw,pc)=>{const q={mn:[0,1,2].map(k=>Math.min(...pts.map(q=>q[k]))-.001),mx:[0,1,2].map(k=>Math.max(...pts.map(q=>q[k]))+.001),draw};if(hb==null||pc||q.mn[1]>=hb&&q.mx[2]>kbF[1]-.06)parts.push(q)},wn=(a,b,c)=>[s[0]*a+f[0]*b,s[1]*a+f[1]*b,c],dk=(a,b)=>SX*(s[0]*a+f[0]*b)+SY*(s[1]*a+f[1]*b);
+function exRig(it){const hb=kbF&&kbF[0];const O='#0b0d10',k=it.t,LN=D[k].ped?.38:.7,f=dirOf(it),cx=it.x+fw(it)/2,cy=it.y+fd(it)/2,s=[-f[1],f[0]],parts=[],fin=THUMB?.9:cam.z*DPR,S=(a,b,c)=>P(cx+s[0]*a+f[0]*b,cy+s[1]*a+f[1]*b,it.z+c),part=(pts,draw,pc)=>{const q={mn:[0,1,2].map(k=>Math.min(...pts.map(q=>q[k]))-.001),mx:[0,1,2].map(k=>Math.max(...pts.map(q=>q[k]))+.001),draw};if(hb==null||pc||q.mn[1]>=hb&&q.mx[2]>kbF[1]-.06)parts.push(q)},wn=(a,b,c)=>[s[0]*a+f[0]*b,s[1]*a+f[1]*b,c],dk=(a,b)=>SX*(s[0]*a+f[0]*b)+SY*(s[1]*a+f[1]*b);
  const HI='rgba(255,255,255,.2)',WD='#7a4a28',lc=g.lineCap;
  // profil étiré de a0 à a1 ; dc[i](q,L,w,h) décore la face i : q(a,t) en mètres, t le long du segment ; cap décore les flancs
  const ex=(pf,a0,a1,col,dc={},cc,cap)=>{let ar=0;const n=pf.length;for(let i=0;i<n;i++){const p=pf[i],q=pf[(i+1)%n];ar+=p[0]*q[1]-q[0]*p[1]}const sg=ar>0?1:-1;
-  const jo=a1-a0<.1&&Math.abs(a0+a1)>.6;if(hb!=null&&jo&&dk(a0+a1,0)<=0)return;const cu=hb!=null&&!jo&&Math.min(...pf.map(p=>p[0]))<hb;part(pf.flatMap(p=>[[a0,...p],[a1,...p]]),()=>{if(!cu)for(const e of [-1,1]){const N=wn(e,0,0);if(vdot(N)>1e-3){const a=e<0?a0:a1;poly(pf.map(p=>S(a,...p)),MASK?'#000':lit(cc||col,N),O,.7);if(cap&&!MASK)cap(a,c=>lit(c,N))}}
-   for(let i=0;i<n;i++){const p=pf[i],q=pf[(i+1)%n],db=q[0]-p[0],dc2=q[1]-p[1],l=Math.hypot(db,dc2)||1,N=wn(0,dc2/l*sg,-db/l*sg);if(vdot(N)<=1e-3||cu&&Math.min(p[0],q[0])<hb)continue;poly([S(a0,...p),S(a1,...p),S(a1,...q),S(a0,...q)],MASK?'#000':lit(col,N),O,.7);
+  const jo=a1-a0<.1&&Math.abs(a0+a1)>.6;if(hb!=null&&jo&&dk(a0+a1,0)<=0)return;const cu=hb!=null&&!jo&&Math.min(...pf.map(p=>p[0]))<hb;part(pf.flatMap(p=>[[a0,...p],[a1,...p]]),()=>{if(!cu)for(const e of [-1,1]){const N=wn(e,0,0);if(vdot(N)>1e-3){const a=e<0?a0:a1;poly(pf.map(p=>S(a,...p)),MASK?'#000':lit(cc||col,N),O,LN);if(cap&&!MASK)cap(a,c=>lit(c,N))}}
+   for(let i=0;i<n;i++){const p=pf[i],q=pf[(i+1)%n],db=q[0]-p[0],dc2=q[1]-p[1],l=Math.hypot(db,dc2)||1,N=wn(0,dc2/l*sg,-db/l*sg);if(vdot(N)<=1e-3||cu&&Math.min(p[0],q[0])<hb)continue;poly([S(a0,...p),S(a1,...p),S(a1,...q),S(a0,...q)],MASK?'#000':lit(col,N),O,LN);
     if(!MASK&&dc[i])dc[i]((a,t,u=0)=>S(a,p[0]+db*t/l+dc2/l*sg*u,p[1]+dc2*t/l-db/l*sg*u),c=>lit(c,N),l)}},1)};
  const bx=(a0,a1,b0,b1,c0,c1,col,top,o)=>ex([[b0,c0],[b0,c1],[b1,c1],[b1,c0]],a0,a1,col,{1:top,...o}); // faces : 0 côté musicien, 1 dessus, 2 côté public
  const rc=(q,a0,t0,a1,t1,c,st,lw)=>poly([q(a0,t0),q(a1,t0),q(a1,t1),q(a0,t1)],c,st,lw);
@@ -1890,7 +1893,7 @@ function exRig(it){const hb=kbF&&kbF[0];const O='#0b0d10',k=it.t,f=dirOf(it),cx=
  const tubes=(L,box)=>part(box,()=>{g.lineCap='round';for(let[a,b,w,c='#464e59'] of [...L].sort((p,q)=>dk((p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2)-dk((q[0][0]+q[1][0])/2,(q[0][1]+q[1][1])/2))){const A=S(...a),B=S(...b);w*=.82;line(A,B,O,w+1.2);line(A,B,MASK?'#000':c,w);if(!MASK)line([A[0]-w*.18,A[1]-w*.18],[B[0]-w*.18,B[1]-w*.18],'rgba(255,255,255,.3)',w*.26)}g.lineCap=lc});
  const bb=(a0,a1,b0,b1,c0,c1)=>[[a0,b0,c0],[a1,b1,c1]];
  // câbles : fins, une courbe qui passe par tous ses points. loom = faisceau : sort des prises, se regroupe contre le pied, descend le long et finit en boucle au sol
- const wire=(p,col,w=.75)=>part(p,()=>{const Q=p.map(q=>S(...q));g.lineCap='round';for(const[c,l] of [[O,w+.7],[MASK?O:col,w]]){g.beginPath();g.moveTo(...Q[0]);for(let i=1;i<Q.length-1;i++){const a=Q[i],b=i===Q.length-2?Q[i+1]:[(Q[i][0]+Q[i+1][0])/2,(Q[i][1]+Q[i+1][1])/2];g.quadraticCurveTo(a[0],a[1],b[0],b[1])}g.strokeStyle=c;g.lineWidth=l;g.stroke()}g.lineCap=lc});
+ const wire=(p,col,w=.75)=>part(p,()=>{const Q=p.map(q=>S(...q));g.lineCap='round';for(const[c,l] of [[O,w+LN],[MASK?O:col,w]]){g.beginPath();g.moveTo(...Q[0]);for(let i=1;i<Q.length-1;i++){const a=Q[i],b=i===Q.length-2?Q[i+1]:[(Q[i][0]+Q[i+1][0])/2,(Q[i][1]+Q[i+1][1])/2];g.quadraticCurveTo(a[0],a[1],b[0],b[1])}g.strokeStyle=c;g.lineWidth=l;g.stroke()}g.lineCap=lc});
  const CG=['#39414c','#2e353f','#4a5461','#333b46'],loom=(A,b,z,pv,zm,fl,e=1)=>{A.forEach((a,i)=>{const o=i*.012;wire([[a,b,z],[a,b+.012,z-.05],[a+(pv-a)*.45,b+.02,z-.15-i*.025],[pv+o,b+.012,zm+.07],[pv+o,b+.012,zm],[pv+(fl-pv)*.6+o,b+.012,zm*.45],[fl+o,b+.02,.05],[fl+e*.06+o,b+.05+o,.012],[fl+e*(.2+i*.03),b+.1+o,.012],[fl+e*(.3+i*.03),b+.05,.012],[fl+e*(.22+i*.02),b+.015,.012]],CG[i%4]);
    part([[a-.012,b,z-.03],[a+.012,b+.004,z+.012]],()=>{const c=S(a,b,z),d=S(a,b,z-.03);line(c,d,O,1.9);line(c,d,MASK?O:'#aeb8c2',1.1)})});
   const n=(A.length-1)*.012;part([[pv-.02,b+.013,zm-.02],[pv+n+.02,b+.0135,zm+.02]],()=>{const c=S(pv-.012,b+.0135,zm),d=S(pv+n+.012,b+.0135,zm);line(c,d,O,2.6);line(c,d,MASK?O:'#59636f',1.5)})};
@@ -1963,11 +1966,61 @@ for(let i=0;i<3;i++){const o=i*.014,a=-.09+i*.075;wire([[a,.115,z+.24],[a*1.1,.1
   ex([[-.22,H+.004],[-.22,H+.05],[.2,H+.13],[.2,H+.004]],-.25,.25,'#4a525d',{1:(q,L,l)=>{rc(q,-.24,.01,.24,l-.01,L('#59636f'));for(let i=0;i<8;i++){const a=-.205+i*.052;for(let j=0;j<4;j++)knob(q,a,.2+j*.052,.014,['#23272e','#3fb4ff','#ffb02e','#e0435a'][j]);rc(q,a-.004,.03,a+.004,.155,'#0b0d10');const t=.05+.07*Math.abs(Math.sin(i*1.7));rc((x,y)=>q(x,y,.012),a-.013,t,a+.013,t+.025,i===7?'#e0435a':'#f2f4f7',O,.3)}edge(q,-.25,.25,l-.004)}});
   for(let i=0;i<4;i++){const a=-.17+i*.068,z=.58-(i%2)*.15;wire([[a,.243,z],[a,.262,z-.04],[a+.07,.268,z-.13-i*.01],[a+.136,.262,z-.18],[a+.136,.243,z-.15]],i===2?'#a8741f':CG[i])}wire([[.17,.243,.13],[.17,.262,.08],[.16,.27,.02],[.1,.29,.012],[.0,.3,.012],[-.08,.28,.012]],CG[0])}
 
- else{const w=.42; // pédales d'effet
-  ex([[-.17,.004],[-.17,.04],[.17,.04],[.17,.004]],-w,w,'#3a424d',{1:(q,L,l)=>{for(const t of [.1,.21])rc(q,-w+.02,t,w-.02,t+.022,'#14171b')}});
-  const C=['#d8a21d','#c0392b','#3a7d44','#2f6fb0','#e8ebee'];C.forEach((c,i)=>{const a=-.33+i*.165,b=i%2?-.02:-.06,h0=.036;ex([[b,h0],[b,h0+.045],[b+.15,h0+.065],[b+.15,h0+.0]].map(([x,y])=>[x,y+.008]),a-.052,a+.052,c,{1:q=>{for(const d of [-.025,.025])knob(q,a+d,.115,.013,'#17181b');dot(q,a,.035,.017,'#dfe5ea',O,.008);led(q,a,.075,'#ff4b3e',.006)}})});
-  for(let i=0;i<4;i++){const a=-.33+i*.165,b=(i%2?-.02:-.06)+.152,b2=(i%2?-.06:-.02)+.152;wire([[a+.02,b,.07],[a+.03,b+.03,.075],[a+.082,Math.max(b,b2)+.045,.055],[a+.135,b2+.03,.075],[a+.145,b2,.07]],'#4a5461',.7)}
-  wire([[.385,-.03,.07],[.43,-.03,.075],[.45,-.02,.02],[.47,.05,.012],[.44,.13,.012]],CG[2])}
+ drawParts(parts,dk(1,0),dk(0,1))}
+// ================= PÉDALES D'EFFET (v3.71.0) =================
+// PEDK : une entrée par modèle, en mètres dans le repère de l'objet (a : vers la droite du musicien, b : vers l'avant ; il se tient côté -b).
+// P : pédales [a, b, largeur, profondeur, couleur, type, étage] ; type 0 : deux boutons, 1 : trois, 2 : mini, 3 : large à deux interrupteurs, 4 : accordeur à écran. W : wah-wah [a, b, étage]. S : interrupteurs seuls [a, b, z]
+const PEDK={
+ modped:{P:[[-.385,-.09,.1,.15,'#e8ebee',4],[-.262,-.06,.115,.16,'#e07b28',1],[-.137,-.09,.1,.15,'#3a7d44',0],[.01,-.075,.15,.165,'#2f6fb0',3],[.156,-.085,.085,.145,'#d8a21d',2],[.262,-.08,.1,.155,'#b8303a',0]],W:[.39,-.14,0]},
+ pedmini:{P:[[-.225,-.07,.095,.15,'#23272e',4],[-.105,-.055,.11,.155,'#3fa7a0',0],[.02,-.07,.1,.15,'#c9453c',1]],W:[.165,-.13,0]},
+ pedbig:{P:[[-.45,-.15,.12,.15,'#d8a21d',1],[-.31,-.15,.11,.15,'#c0392b',0],[-.185,-.15,.1,.15,'#e8ebee',0],[-.03,-.15,.16,.15,'#6b4aa0',3],[.13,-.15,.11,.15,'#3a7d44',1],[.25,-.15,.09,.15,'#e78fb0',2],[-.46,.06,.1,.15,'#2b3038',4,1],[-.33,.06,.12,.16,'#2f6fb0',1,1],[-.16,.06,.17,.16,'#c9ced6',3,1],[.0,.06,.1,.15,'#e07b28',0,1],[.13,.06,.11,.15,'#3fa7a0',1,1],[.25,.06,.09,.15,'#8a5a36',2,1]],W:[.43,-.17,0],S:Array.from({length:8},(_,i)=>[-.44+i*.105,-.235,.07])},
+ pedfx:{P:[],W:[.335,-.13,-1],S:Array.from({length:10},(_,i)=>[-.36+(i%5)*.127,i<5?-.135:-.03,i<5?.068:.084])}};
+const PEDC=['#4cd36b','#3fb4ff','#ffb02e','#e0435a','#c77dff','#f2f4f7','#39e0c8','#ffcf3f'],PEDW=5;
+// ce que montre un pédalier : on = voyant allumé, w = bascule de la wah (0 talon, 4 pointe). Jamais dans l'objet (snap le garderait)
+const pedM=new WeakMap(),pedSt=it=>showing&&!THUMB&&pedM.get(it)||{on:1,w:1};
+// points où l'on appuie : [a, b, z] ; -1 = la wah-wah
+const pedTaps=t=>{const K=PEDK[t];return K.S?K.S:K.P.map(p=>[p[0],p[1]+.035,.095])},pedTap=(t,i)=>i<0?[PEDK[t].W[0],PEDK[t].W[1]+.13,.125]:pedTaps(t)[i];
+function pedAt(it,i,w=0){const q=pedTap(it.t,i),f=dirOf(it),c=midOf(it);return[c[0]-f[1]*q[0]+f[0]*q[1],c[1]+f[0]*q[0]+f[1]*q[1],(it.z||0)+q[2]+w]}
+function drawPed(it){const{O,k,parts,fin,S,part,dk,HI,ex,bx,rc,dot,knob,led,wire,CG,edge}=exRig(it),K=PEDK[k],st=pedSt(it);
+ const lamp=(q,a,t,c,on,r=.007)=>{if(on&&fin>.9)dot(q,a,t,r*2.3,rgba(c,.35),null,.003,10);dot(q,a,t,r*1.35,'#0b0d10',null,.003,8);dot(q,a,t,r,on?c:'#4a2020',null,.004,8);if(on)dot(q,a,t,r*.45,'#ffffff',null,.005,6)};
+ const sw=(q,a,t,r=.0155)=>{dot(q,a,t,r*1.25,'#0b0d10',null,.001,12);dot(q,a,t,r*1.15,'#8d98a5',null,.003,12);dot(q,a,t,r,'#e6ebf0',null,.012,12);if(fin>1.6)dot(q,a-r*.2,t+r*.2,r*.45,'#ffffff',null,.014,8)};
+ // boîtier : dessus en pente, joue plus sombre, liseré, étiquette, boutons, voyant, interrupteur au pied
+ const ped=(p,i)=>{const[a,b,w,d,c,ty,up]=p,z=up?.107:.047,x0=a-w/2,x1=a+w/2,lo=['#e8ebee','#c9ced6','#d8a21d','#e78fb0'].includes(c),tk=lo?'#23272e':'#f2f4f7',on=!K.S&&st.on===i||K.S&&(i*5+2)%7<3;
+  ex([[b,z],[b,z+.036],[b+.012,z+.042],[b+d-.01,z+.058],[b+d,z+.052],[b+d,z]],x0,x1,c,{2:(q,L,l)=>{if(fin>1)rc(q,x0+.006,.004,x1-.006,l-.004,L(c),lo?'rgba(20,24,30,.35)':'rgba(255,255,255,.28)',.35);
+   if(ty===4){rc(q,x0+.014,l*.5,x1-.014,l-.014,'#0a1a24',O,.4);if(fin>.9){for(let j=0;j<7;j++)rc(q,x0+.02+j*(w-.05)/6.4,l*.62,x0+.027+j*(w-.05)/6.4,l*(j===3?.84:.76),j===3?'#4cd36b':'#ff5a4f')}}
+   else if(ty===3){for(let j=0;j<4;j++)knob(q,x0+w*(.16+j*.227),l*.8,.0125,lo?'#23272e':'#f2f4f7',lo?'#fff':'#17181b')}
+   else{const n=ty===1?3:ty===2?1:2,kr=n===3?.0115:n===1?.018:.0145;for(let j=0;j<n;j++)knob(q,x0+w*(n===1?.5:n===2?.28+j*.44:.2+j*.3),l*(n===3&&j===1?.7:.8),kr,lo?'#23272e':'#17181b')}
+   if(fin>1.2&&ty!==4)rc(q,x0+w*.2,l*.5,x1-w*.2,l*.585,rgba(tk,.75)); // nom : simple trait
+   if(ty===3){for(const e of [-.25,.25]){sw(q,a+w*e,l*.2);lamp(q,a+w*e,l*.4,e<0?'#ff4b3e':'#3fb4ff',on||e<0)}}else{sw(q,a,l*.2);lamp(q,a,l*.41,ty===4?'#4cd36b':'#ff4b3e',on)}}});};
+ // wah-wah : semelle, axe, plateau caoutchouté qui bascule de st.w
+ const wah=(a,b,z,w)=>{const h=.05,L=.26,W2=w/2,th=.2-st.w*.1,m=[b+L/2,z+.082],c=Math.cos(th),s=Math.sin(th),G=(t,u)=>[m[0]+t*c-u*s,m[1]+t*s+u*c],H=L/2-.006;
+  ex([[b,z],[b,z+.022],[b+.02,z+.03],[b+L-.02,z+.036],[b+L,z+.028],[b+L,z]],a-W2,a+W2,'#2b3038',{2:(q,LL,l)=>edge(q,a-W2,a+W2,l-.004)});
+  bx(a-W2+.02,a+W2-.02,b+L/2-.03,b+L/2+.03,z+.037,z+.055,'#8d98a5');
+  ex([G(-H,-.007),G(-H,.006),G(H,.006),G(H,-.007)],a-W2+.004,a+W2-.004,'#c3ccd5',{1:(q,LL,l)=>{rc(q,a-W2+.013,.012,a+W2-.013,l-.012,LL('#1a1c20'),O,.4);if(fin>.7)for(let i=1;i<10;i++)line(q(a-W2+.018,.012+i*(l-.024)/10,.002),q(a+W2-.018,.012+i*(l-.024)/10,.002),'rgba(150,160,172,.55)',fin>2?.5:.35)}})};
+ const rails=(w0,w1,b0,b1,z0,z1,n)=>bx(w0,w1,b0,b1,z0,z1,'#4a525d',(q,L,l)=>{for(let i=0;i<n;i++){const t=l*(i+.5)/n;rc(q,w0+.012,t-l*.13/n,w1-.012,t+l*.13/n,'#14171b')}edge(q,w0,w1,.003)});
+ // câbles : fiche au dos de la pédale, puis une boucle ouverte posée derrière
+ const plug=(a,b,z,l=.014)=>bx(a-.008,a+.008,b+.001,b+l,z-.007,z+.007,'#8d98a5');
+ // câble de sortie : de la fiche au sol, une boucle souple, puis il repasse sous la planche (aucun bout visible)
+ const tail=(a,z,y,L,D,c,w)=>{plug(a,y,z,.02);const p=[[a,y+.021,z],[a,y+.04,z-.003],[a+.004,y+.06,.014],[a+.02,y+D,.011],[a+L*.35,y+D*1.12,.011],[a+L*.75,y+D*.95,.011],[a+L,y+D*.5,.011],[a+L,y+.01,.008],[a+L*.99,y-.05,.006]],Q=p.map(q=>S(...q)),
+  go=n=>{g.lineCap='butt';g.lineJoin='round';for(const[k,l] of [[O,w+.38],[MASK?O:c,w]]){g.beginPath();g.moveTo(...Q[0]);for(let i=1;i<=n;i++)g.quadraticCurveTo(Q[i][0],Q[i][1],(Q[i][0]+Q[i+1][0])/2,(Q[i][1]+Q[i+1][1])/2);g.strokeStyle=k;g.lineWidth=l;g.stroke()}};
+  go(7);part(p.slice(0,4),()=>go(3))}; // en entier d'abord (la planche cache la fin), puis la partie qui monte à la fiche
+ const patch=(L,B)=>{for(let i=0;i<L.length-1;i++){const p=L[i],q=L[i+1],z=p[6]?.107:.047,x0=p[0]+p[2]*.22,x1=q[0]-q[2]*.22,b0=p[1]+p[3],b1=q[1]+q[3],y=z+.022;plug(x0,b0,y);plug(x1,b1,y);wire([[x0,b0+.015,y],[x0+.002,B,z+.01],[(x0+x1)/2,B+.012,z+.006],[x1-.002,B,z+.01],[x1,b1+.015,y]],'#59636f',.22)}};
+ if(k==='pedfx'){const w0=-.43,w1=.262,A=PEDC;
+  ex([[-.19,.004],[-.19,.05],[.15,.1],[.19,.094],[.19,.004]],w0,w1,'#343b45',{0:(q,L,l)=>rc(q,w0+.01,.008,w1-.01,.016,L('#ffb02e')),1:(q,L,l)=>{const t=b=>(b+.19)*l/.34;rc(q,w0+.012,.01,w1-.012,l-.008,L('#23282f'),'rgba(255,255,255,.14)',.4);
+   K.S.forEach(([a,b],i)=>{const y=t(b),on=i===st.on||i===7;if(fin>.8)rc(q,a-.036,y+.027,a+.036,y+.042,'#0a1a24',O,.3);if(fin>1.4)rc(q,a-.03,y+.031,a+.01+((i*7)%5)*.004,y+.038,rgba(A[i%8],.9));dot(q,a,y,.0265,on?rgba(A[i%8],.35):'#0b0d10',null,.001,14);dot(q,a,y,.022,on?A[i%8]:rgba(A[i%8],.32),O,.003,14);dot(q,a,y,.0145,'#dfe5ea',O,.013,12)});
+   const y0=t(.035),y1=t(.143);rc(q,-.235,y0,.075,y1,'#0b0d10',O,.5);rc(q,-.228,y0+.006,.068,y1-.006,'#0e2738');
+   if(fin>.7){const X=i=>-.213+i*.0545;for(let i=0;i<5;i++){rc(q,X(i),y0+.034,X(i)+.036,y0+.07,A[(i+st.on)%8],'rgba(0,0,0,.5)',.3);if(i<4)line(q(X(i)+.036,y0+.052),q(X(i+1),y0+.052),'#8fd0ff',.5)}rc(q,-.213,y0+.014,-.08,y0+.024,'#f2f4f7');rc(q,.0,y0+.014,.05,y0+.024,'#ffcf3f');rc(q,-.213,y1-.022,-.12,y1-.014,'rgba(143,208,255,.8)')}
+   for(const[a,b] of [[-.375,.06],[-.31,.06],[-.375,.115],[-.31,.115],[.13,.06],[.195,.06],[.13,.115]])knob(q,a,t(b),.016,'#59636f');knob(q,.2,t(.115),.021,'#c3ccd5','#17181b')}});
+  bx(.268,.402,-.19,.19,.004,.03,'#343b45',(q,L,l)=>rc(q,.276,.008,.394,l-.008,L('#23282f')));wah(.335,-.13,.031,.112);
+  tail(-.34,.055,.19,.3,.13,'#59636f',.4);tail(-.27,.055,.19,.17,.085,'#6b7684',.4)}
+ else{const X=[...K.P.map(p=>[p[0]-p[2]/2,p[0]+p[2]/2]),[K.W[0]-.06,K.W[0]+.06]],w0=Math.min(...X.map(x=>x[0]))-.018,w1=Math.max(...X.map(x=>x[1]))+.018;
+  if(k==='pedbig'){rails(w0,w1,-.28,.028,.004,.045,3);bx(w0,.32,.03,.25,.004,.105,'#4a525d',(q,L,l)=>{for(const t of [.3,.7])rc(q,w0+.012,l*t-.02,.308,l*t+.02,'#14171b');edge(q,w0,.32,.003)},{0:(q,L,l)=>rc(q,w0+.01,.06,.31,.085,L('#14171b'))});rails(.322,w1,.03,.25,.004,.045,2);
+   bx(w0+.012,.34,-.27,-.2,.047,.068,'#1f2329',(q,L,l)=>{edge(q,w0+.012,.34,.003);K.S.forEach(([a],i)=>{const on=i===st.on||i===5;dot(q,a,l*.5,.0235,on?rgba(PEDC[i],.35):'#0b0d10',null,.001,14);dot(q,a,l*.5,.0195,on?PEDC[i]:rgba(PEDC[i],.3),O,.003,14);dot(q,a,l*.5,.013,'#dfe5ea',O,.013,12)})},{0:(q,L,l)=>rc(q,w0+.02,.006,.332,.011,L('#ffb02e'))});
+   patch(K.P.slice(6),.236)}
+  else{rails(w0,w1,-.17,.17,.004,.045,3);patch(K.P,.1);
+   bx(w0+.03,w0+.16,.115,.16,.047,.08,'#23272e',(q)=>{for(let i=0;i<4;i++)led(q,w0+.05+i*.024,.022,i?'#4cd36b':'#ffb02e',.005)})}
+  K.P.forEach(ped);wah(K.W[0],K.W[1],.047,.112);
+  const big=k==='pedbig',e=w0+.095,y=big?.25:.16,z=big?.05:.062;tail(e,z,y,big?.3:k==='pedmini'?.2:.26,big?.12:.1,'#59636f',.42)}
  drawParts(parts,dk(1,0),dk(0,1))}
 // ================= SPRITES SVG HAUTE PRÉCISION (instruments) =================
 // Géométrie calculée en projection isométrique canonique, émise en SVG, chargée via new Image() et dessinée avec drawImage.
@@ -2294,12 +2347,13 @@ function shoe(A,to,k){const h=o.boots?1.3:0,q=(a,w,v)=>[A[0]+(a*to[0]+w*R[0])*S,
  if(!(o.air>2)){const c=q(1.3,0,-.1);g.fillStyle='rgba(4,6,12,.42)';g.beginPath();g.ellipse(c[0]+.5*S,c[1],(3.2+Math.abs(to[0])*2)*S,(1.6+Math.abs(to[1])*1.6)*S,0,0,7);g.fill()}
  fin(hull([...ring(-2.5,5.1,2.15,0),...ring(-2.5,5.1,2.15,1.5)]),o.boots?'#cdb793':'#f7f9fb',{sd:.13,hi:0,line:.5});
  fin(hull([...ring(-2.3,4.8,1.95,1.7),...ring(-2.1,3.9,1.75,3),...ring(-1.9,1.7,1.6,5.4+h)]),o.shoes||'#cfd6de',{sd:.24,line:.42})}
-function leg(k){const w=o.fem?.92:1,J=o.seat?[[k*4.4,25.2,7],[k*4.9,15.8,8.2]]:null,h=P(k*2.6,26.5,0),B=o.kn||0,U=v=>v/(1-B/25),x=o.wx||0,kq=o.kneel||0,tk=o.tk||0,fu=k>0&&o.fup||0,mm=(a,b,t)=>a.map((q,i)=>q+(b[i]-q)*t); // U : hauteur réelle quand le bassin descend
+function leg(k){const w=o.fem?.92:1,J=o.seat?[[k*4.4,25.2,7],[k*4.9,15.8,8.2]]:null,h=P(k*2.6,26.5,0),B=o.kn||0,U=v=>v/(1-B/25),x=o.wx||0,kq=o.kneel||0,tk=o.tk||0,fs=o.fs&&o.fs[0]===k?o.fs:null,fu=k>0&&!o.fs&&o.fup||0,mm=(a,b,t)=>a.map((q,i)=>q+(b[i]-q)*t); // U : hauteur réelle quand le bassin descend
  let kb=[k*(3.2+x*.55+B*.12),14.2,.9+(B>1.5?(B-1.5)*.9:0)],ab=[k*(3.4+(o.wide||0)+x),B>1.5?U(4.3):4.3,0];
  if(kq){kb=mm(kb,[k*4.2,U(2.6),5.6],kq);ab=mm(ab,[k*3.6,U(4.3),-6],kq)}if(tk){kb=mm(kb,[k*5.4,17,5],tk);ab=mm(ab,[k*4.4,11,-4.5],tk)}if(fu){kb=mm(kb,[k*4.6,20.5,7],fu);ab=mm(ab,[k*4.2,14.5,8.5],fu)}
  const kn=J?P(...J[0]):P(...kb),an=J?P(...J[1]):P(...ab),A=[h,kn,an],c=o.pants;
  if(o.ft){const e=o.ft(k);an[0]=e[0];an[1]=e[1];kn[0]=h[0]*.46+e[0]*.54+F[0]*1.3*S;kn[1]=h[1]*.46+e[1]*.54+F[1]*1.3*S} // pieds plantés au sol pendant que le corps pivote (cadreurs)
  if(o.wd){const t=((o.wp+(k>0?.5:0))%1+1)%1,e=t<.5?0:(r=>r*r*(3-2*r))((t-.5)*2),u=t<.5?1-4*t:-1+2*e,li=t<.5?0:Math.sin(e*Math.PI)*(2.4+5*(o.run||0));an[0]+=o.wd[0]*u;an[1]+=o.wd[1]*u-li*S;kn[0]+=o.wd[0]*u*.55;kn[1]+=o.wd[1]*u*.55-li*.7*S} // marche : pied planté, puis levé et reposé devant
+ if(fs){const q=fs[3],e=[CX+(fs[1]-Math.sin(o.a)*2.1)*S,CY+(fs[2]-Math.cos(o.a)*1.1-4.3)*S];an[0]+=(e[0]-an[0])*q;an[1]+=(e[1]-an[1])*q;const l=Math.hypot(an[0]-h[0],an[1]-h[1])/S,b=Math.sqrt(Math.max(0,121-l*l/4))*.85*q;kn[0]=(h[0]+an[0])/2+F[0]*b*S+R[0]*k*.7*S;kn[1]=(h[1]+an[1])/2+F[1]*b*.8*S-b*.25*S} // pied avancé sur une pédale : genou plié vers l'avant
  const fa=o.fa??o.a,to=[Math.sin(fa)*.9+k*.12*Math.cos(fa),.5*Math.cos(fa)];if(kq>.5&&!o.dress){const S2=()=>{if(Math.cos(o.a)<0)fin(tube([kn,an],[2.25*w,1.75]),c,{sd:.26});shoe(an,to.map(q=>q*.45),k);if(Math.cos(o.a)>=0)fin(tube([kn,an],[2.25*w,1.75]),c,{sd:.26})},T2=()=>fin(tube([h,kn],[3.15*w,2.4*w]),c,{sd:.26});if(Math.cos(o.a)>=0){S2();T2()}else{T2();S2()}return} // à genoux : tibia au sol, cuisse par-dessus de face
  shoe(an,to,k);
  if(o.dress||o.short){fin(tube(A,[2.4*w,1.75*w,1.15]),o.tights||o.skin,{sd:.26});if(!o.dress)fin(tube(cut(A,0,.42),[3.1,2.8,2.7].slice(0,2)),c,{sd:.26});return}
@@ -2407,7 +2461,7 @@ function init(G,cx,cy,s,O,k0){g=G;K=k0;S=s*(O.k||1);CX=cx;CY=cy;o=O;R=[Math.cos(
 function draw(G,cx,cy,s,O,k0=1){init(G,cx,cy,s,O,k0);
  g.save();g.lineCap='round';
  const A=[-1,1].filter(k=>o.arms[k<0?0:1]).map(k=>{const d=o.arms[k<0?0:1];return{k,z:d.z===.3&&(dep(k,0)<-.7||d.grip==='pocket'&&(o.hoodie||o.jacket)&&Math.cos(o.a)<0&&dep(k,0)<.7)?-1:d.z===-1&&!d.hs&&dep(k,0)>.7?.3:d.z??dep(k*6,d.h[2]*1.4)}}).concat(o.ex||[]).sort((a,b)=>a.z-b.z),up=q=>{const d=q.k&&o.arms[q.k<0?0:1];return d&&(d.top||d.h&&d.h[1]>50)},go=q=>q.fn?q.fn(TL()):arm(q.k);
- const low=()=>{shade(cx,cy+(o.air||0)*S);for(const k of(dep(1,0)>0?[-1,1]:[1,-1]))leg(k)};
+ const low=()=>{shade(cx,cy+(o.air||0)*S);const kf=o.fs?(Math.cos(o.a)>0?o.fs[0]:-o.fs[0]):dep(1,0)>0?1:-1;leg(-kf);leg(kf)};
  // musicien ou technicien sur place : ombre, jambes et chaussures gardées en image (même cadre que l'image de la personne, voir pvDraw)
  const lc=!o.wd&&o.lc;if(o.bust);else if(lc){const kk=(o.kn||0).toFixed(2)+'|'+o.a.toFixed(2);let c=lc.get(kk);if(!c){const w=lc.w,h=lc.h,M=g.getTransform(),old=g;c=document.createElement('canvas');c.width=w;c.height=h;g=c.getContext('2d');g.setTransform(M);g.lineCap='round';low();g=old;if(lc.size>12)lc.clear();lc.set(kk,c)}g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(c,0,0);g.restore()}else low();
  const Ra=R,hd=p=>{R=Rt;head(p);R=Ra};hd(0);for(const q of A)if(q.z<0)go(q);R=Rt;torso();R=Ra;for(const k of[-1,1])if(o.arms[k<0?0:1]?.up)A.push({z:.6,fn:()=>upArm(k)});A.sort((a,b)=>a.z-b.z);const late=A.filter(q=>q.z>=0);
@@ -2465,6 +2519,12 @@ const BASL=[-.7,-.7,.7,-.7,-.7,.7,-.7,.2],BASF=[18,14.5,20,16];
 function bassPlay(V,am){const e=beat.pos*2,n=Math.floor(e),k=q=>q*q*(3-2*q),t=e-n,at8=i=>BASL[(i%8+8)%8],b=beat.pos/8,i=Math.floor(b),x=k(Math.max(0,(b-i-.95)/.05)),F=j=>BASF[(j%4+4)%4],st=at8(n)+(at8(n+1)-at8(n))*k(Math.max(0,(t-.5)*2)),a=.25+.75*am,
   c=k(Math.min(1,t/.35)),sd=(n&1?1:-1)*(2*c-1),pk=Math.sin(Math.min(1,t/.6)*Math.PI),wr=V.g(-1.6+sd*.3*a,-1.5+st*.5-pk*.55*a,V.t+.8); // sd : bascule d'un doigt à l'autre, pk : le petit coup
  return{fr:F(i)+(F(i+1)-F(i))*x+(st>.3?-.6:0),pr:Math.exp(-t*6)*.3*a,wr,dir(E){const d=[wr[0]-E[0],wr[1]-E[1]],r=.3+sd*.13*a,q=Math.cos(r),z=Math.sin(r);return[d[0]*q-d[1]*z,d[0]*z+d[1]*q]}}}
+// pied du musicien sur son pédalier : [jambe, point du monde] ; m.ped = {it, i (-1 : wah), leg}. Le pied se lève un peu avant chaque appui ; sur la wah il suit la bascule
+function pedFoot(m){const q=m.ped;if(!q||m.pz.p<.02)return null;const t=m.act?beat.pos-m.act.b:9,l=q.i<0?-Math.cos(beat.pos*Math.PI*2)*.018:m.act&&m.act.k==='pedale'?.05*Math.max(0,Math.sin(((t+.0)%2-1)*Math.PI)):.0,p=pedAt(q.it,q.i,l+.12*(1-m.pz.p));return[q.leg,...p]}
+function pedSet(it,i){const o=pedSt(it);pedM.set(it,{on:o.on===i?-1:i,w:o.w})}
+function pedWah(it){const o=pedSt(it),w=Math.round(2-2*Math.cos(beat.pos*Math.PI*2));if(w!==o.w)pedM.set(it,{on:o.on,w})}
+// place du musicien pour appuyer sur i : derrière la planche, le point d'appui devant sa jambe
+function pedPlace(it,i){const q=pedTap(it.t,i),f=dirOf(it),c=midOf(it),b=-obb(it).b-.2,leg=i<0||q[0]>.05?-1:1,a=q[0]+leg*.075;return{it,i,leg,p:[c[0]-f[1]*a+f[0]*b,c[1]+f[0]*a+f[1]*b]}}
 // sangle : une seule bande, du bouton de la corne à celui du bas de caisse, par l'épaule gauche et le dos. Chaque point suit la surface du buste ; n = sa direction vers l'extérieur, pour savoir s'il est devant ou derrière le buste
 const TRW=[[24,5],[31.5,5],[35,5.5],[40.2,6.8],[43.8,6.4],[45.5,5]];
 function gtrStrap(V,a,at,s,near){const G=V.G,up=G.sh.filter(p=>p[1]<-1.5),hn=up.reduce((m,p)=>p[0]>m[0]?p:m),lo=G.tb||G.sh.filter(p=>Math.abs(p[1])<=2).reduce((m,p)=>p[0]<m[0]?p:m),H=V.b(hn[0]-.7,hn[1]+.6,0),B=V.b(lo[0]+.3,lo[1],0),ca=Math.cos(a),sa=Math.sin(a),L=[],
@@ -2482,7 +2542,7 @@ function person(x,y,z,o){let a=pubA({x,y,z,fx:o.fx??0,fy:o.fy??1});const[sx,sy]=
  const desk=ro==='tech'||ro==='keys'||ro==='dj';const gx=desk&&o.s==null&&Math.min(Math.abs(o.fx||0),Math.abs(o.fy||0))<.02;if(gx)a=Math.sign(a)*(f?Math.PI/4:Math.PI*.75); // debout à un meuble : corps exactement dans l'axe de la grille
  const M=g.getTransform(),K=Math.hypot(M.a,M.b),scr=k=>(f?k:-k),kAt=d=>scr(d<0?-1:1); // bras (u) situé du côté d'écran d
  const q={a,iso:gx,skin:o.skin,hair:o.hair,hs:HSN[o.hs]||o.hs||'short',hat:o.hat||'#8a1c24',top:o.shirt,jacket:o.jacket,pants:o.pants||'#262f45',fem:o.fem,beard:o.beard&&!o.fem,shades:o.shades,phones:o.phones,crew:o.crew,vest:o.vest,leather:o.jacket&&!o.vest,boots:!o.sneak,shoes:o.sneak?'#8fa0b5':'#3a342f',jean:!o.crew&&!o.vest,torn:o.torn,smile:o.smile,seat,kn,nod:bang,fwd:bang*.05+(ro==='tech'?.09:desk?.05:0),wd:o.wd,wp:o.wp,lc:pvLeg,bust:o.bust,wide:ro==='gtr'?1.7:ro==='sing'?.9:.2,ex:[],tilt:0};
- if(mv){q.fwd+=mv.f;q.lean=mv.l*(f?1:-1);q.wx=mv.w;q.kneel=mv.k;q.tk=mv.tk;q.fup=mv.p;q.air=mv.air/s;q.run=mv.run;q.nod=bang+mv.hb*(.3+.7*Math.max(0,Math.cos(beat.pos*Math.PI*2)));if(mv.tu||mv.k>.02||mv.w>.05||mv.b>.05||mv.p>.02||mv.tk||mv.air>1||Math.abs(mv.l)>.002)q.lc=null}
+ if(mv){q.fwd+=mv.f;q.lean=mv.l*(f?1:-1);q.wx=mv.w;q.kneel=mv.k;q.tk=mv.tk;q.fup=mv.p;if(mv.fs&&mv.p>.02){const e=P(mv.fs[1],mv.fs[2],mv.fs[3]);q.fs=[mv.fs[0],(e[0]-sx)/s,(e[1]-by)/s,Math.min(1,mv.p*1.05)]}q.air=mv.air/s;q.run=mv.run;q.nod=bang+mv.hb*(.3+.7*Math.max(0,Math.cos(beat.pos*Math.PI*2)));if(mv.tu||mv.k>.02||mv.w>.05||mv.b>.05||mv.p>.02||mv.tk||mv.air>1||Math.abs(mv.l)>.002)q.lc=null}
  const two=(l,r2)=>[r2,l],zf=f?3:-1; // [sa droite, sa gauche]
  const hsAt=(p,e)=>({hs:p,el:e||'low',grip:'fist',z:zf}),pair=(d1,d2)=>{const t=[d1||[-5,-29],d2||[5,-29]].sort((p,r)=>p[0]-r[0]),A=[];A[kAt(-1)<0?0:1]=hsAt(t[0]);A[kAt(1)<0?0:1]=hsAt(t[1]);return A};
  if(o.arms==='up')q.arms=[L.up(-1,.8+w*.1,.2,'open'),L.up(1,.8-w*.1,.2,'open')];
@@ -2635,10 +2695,10 @@ const BG=.25,BR=.2;
 function bandEn(){if(bandSil>1)return 0;if(INS.on)return Math.min(1,.3+.7*Math.max(INS.kick,INS.cymb,INS.gtr,INS.vox));if(mood.on)return mood.e;return beat.drop?1:.5}
 // plan du plateau à la hauteur z : ok = case libre, cp = zone d'un seul tenant
 function bandGrid(z){let x0=99,y0=99,x1=0,y1=0;const lv=(x,y)=>(at('deck',x,y)||at('riser',x,y))&&Math.abs(surfH(x,y)-z)<.06;for(let y=0;y<GH;y++)for(let x=0;x<GW;x++)if(lv(x,y)){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x+1);y1=Math.max(y1,y+1)}if(x1<=x0)return null;
- const w=Math.round((x1-x0)/BG),h=Math.round((y1-y0)/BG),ok=new Uint8Array(w*h),cp=new Int16Array(w*h),obs=[];
- for(const i of items){const l=layerOf(i);if(l!=='obj'&&l!=='stk'&&l!=='tot'&&l!=='hoist'||i.mode==='hang')continue;const e=tightExt(i);if(e[5]>z+.05&&e[2]<z+1.7&&i.t!=='modped')obs.push(e)}
+ const w=Math.round((x1-x0)/BG),h=Math.round((y1-y0)/BG),ok=new Uint8Array(w*h),cp=new Int16Array(w*h),obs=[],pds=[];
+ for(const i of items){const l=layerOf(i);if(l!=='obj'&&l!=='stk'&&l!=='tot'&&l!=='hoist'||i.mode==='hang')continue;const e=tightExt(i);if(e[5]>z+.05&&e[2]<z+1.7)D[i.t].ped?pds.push(obb(i)):obs.push(e)}
  for(const o of band)if(o.role==='drum'||o.role==='keys'||o.role==='dj')for(const[a,b] of o.kbs?o.kbs.map(k=>k.p):[[o.x,o.y]])obs.push([a-.35,b-.35,0,a+.35,b+.35,9]);
- for(let k=0;k<w*h;k++){const x=x0+(k%w+.5)*BG,y=y0+((k/w|0)+.5)*BG;ok[k]=[[-BR,-BR],[BR,-BR],[-BR,BR],[BR,BR]].every(([a,b])=>lv(Math.floor(x+a),Math.floor(y+b)))&&!obs.some(e=>x>e[0]-BR&&x<e[3]+BR&&y>e[1]-BR&&y<e[4]+BR)?1:0}
+ for(let k=0;k<w*h;k++){const x=x0+(k%w+.5)*BG,y=y0+((k/w|0)+.5)*BG;ok[k]=[[-BR,-BR],[BR,-BR],[-BR,BR],[BR,BR]].every(([a,b])=>lv(Math.floor(x+a),Math.floor(y+b)))&&!obs.some(e=>x>e[0]-BR&&x<e[3]+BR&&y>e[1]-BR&&y<e[4]+BR)&&!pds.some(o=>{const X=x-o.c[0],Y=y-o.c[1];return Math.abs(X*o.u[0]+Y*o.u[1])<o.a+.2&&Math.abs(X*o.f[0]+Y*o.f[1])<o.b+.2})?1:0} // pédaliers : leur vrai rectangle, même tournés
  let n=0;for(let k=0;k<w*h;k++)if(ok[k]&&!cp[k]){n++;const q=[k];cp[k]=n;while(q.length){const c=q.pop(),cx=c%w;for(const d of [cx?c-1:-1,cx<w-1?c+1:-1,c-w,c+w])if(d>=0&&d<w*h&&ok[d]&&!cp[d]){cp[d]=n;q.push(d)}}}
  return{x0,y0,w,h,ok,cp}}
 const bgC=(G,x,y)=>{const a=Math.floor((x-G.x0)/BG),b=Math.floor((y-G.y0)/BG);return a<0||b<0||a>=G.w||b>=G.h?-1:b*G.w+a},bgP=(G,k)=>[G.x0+(k%G.w+.5)*BG,G.y0+((k/G.w|0)+.5)*BG];
@@ -2652,23 +2712,30 @@ function bandPath(m,to,avoid){const G=m.g,w=G.w,s0=bgC(G,m.x,m.y),a=s0>=0&&G.cp[
  const clear=(k,l)=>{const p=bgP(G,k),r=bgP(G,l),n=Math.ceil(Math.hypot(r[0]-p[0],r[1]-p[1])/.1);for(let i=1;i<n;i++)if(!free(bgC(G,p[0]+(r[0]-p[0])*i/n,p[1]+(r[1]-p[1])*i/n)))return false;return true};
  const O=[];for(let i=0;i<L.length-1;){let j=L.length-1;while(j>i+1&&!clear(L[i],L[j]))j--;O.push(bgP(G,L[j]));i=j} // tronçons droits les plus longs possibles
  if(s0!==a)O.unshift(bgP(G,a));if(!O.length)O.push(bgP(G,b));return O}
-function bandPrep(){folSel=-1;bandSil=0;bandLP=-1;bandBar=-1;bandTb='';bandN=0;bandSolo=null;const Gz=new Map();
- for(const m of band)Object.assign(m,{hx:m.x,hy:m.y,f0:[m.fx,m.fy],hd:Math.atan2(m.fy,m.fx),path:[],v:0,walk:0,wph:0,ki:0,kt:1,kl:4,_kb:-1,run:0,home:true,g:null,wait:0,stay:1+Math.floor(Math.random()*2),look:null,off:0,act:null,then:null,pz:{w:0,b:0,k:0,f:0,n:0,p:0,mc:0,l:0,hb:0,up:0},J:0,tk:0,spin:0,gz:-1,_solo:false,lead:false});
+function bandPrep(){folSel=-1;bandSil=0;bandLP=-1;bandBar=-1;bandTb='';bandN=0;bandSolo=null;for(const i of items)pedM.delete(i);const Gz=new Map();
+ for(const m of band)Object.assign(m,{hx:m.x,hy:m.y,f0:[m.fx,m.fy],hd:Math.atan2(m.fy,m.fx),path:[],v:0,walk:0,wph:0,ki:0,kt:1,kl:4,_kb:-1,run:0,home:true,g:null,wait:0,stay:1+Math.floor(Math.random()*2),look:null,off:0,act:null,then:null,pz:{w:0,b:0,k:0,f:0,n:0,p:0,mc:0,l:0,hb:0,up:0},J:0,tk:0,spin:0,gz:-1,_solo:false,lead:false,ped:null,pedN:undefined,_op:false});
  const sg=band.filter(m=>m.role==='sing').sort((a,b)=>Math.hypot(a.x-SC[0],a.y-SC[1])-Math.hypot(b.x-SC[0],b.y-SC[1]))[0];if(sg)sg.lead=true;
- for(const m of band){if(m.role!=='sing'&&m.role!=='gtr')continue;if(!Gz.has(m.z))Gz.set(m.z,bandGrid(m.z));const G=Gz.get(m.z);if(!G)continue;const k=bgNear(G,m.x,m.y,0,1.2);if(k<0)continue;let n=0;for(const c of G.cp)if(c===G.cp[k])n++;if(n<14)continue; // moins d'un mètre carré : il reste à sa place
+ for(const m of band){if(m.role!=='sing'&&m.role!=='gtr')continue;if(!Gz.has(m.z))Gz.set(m.z,bandGrid(m.z));const G=Gz.get(m.z);if(!G)continue;let k=bgNear(G,m.x,m.y,0,1.2);if(k<0)continue;
+  if(m.role==='gtr'){const o=items.find(i=>D[i.t].ped&&i.mode!=='hang'&&Math.abs(i.z-m.z)<.06&&obbHit({c:[m.x,m.y],f:[0,1],u:[1,0],a:.16,b:.16},obb(i)));if(o){const p=pedPlace(o,0).p,q=bgNear(G,...p,0,.35);if(q>=0)k=q;[m.x,m.y]=[m.hx,m.hy]=q>=0?p:bgP(G,k)}} // sa place tombe sur un pédalier : juste derrière
+  let n=0;for(const c of G.cp)if(c===G.cp[k])n++;if(n<14)continue; // moins d'un mètre carré : il reste à sa place
   m.g=G;m.c=G.cp[k];const f=m.f0,cl=new Map();for(let i=0;i<G.cp.length;i++)if(G.cp[i]===m.c){const p=bgP(G,i),a=Math.round((-p[0]*f[1]+p[1]*f[0])/BG),b=p[0]*f[0]+p[1]*f[1];let e=cl.get(a);if(!e)cl.set(a,e=[]);e.push([b,p])}
   for(const e of cl.values())e.sort((p,q)=>q[0]-p[0]);const A=[...cl.keys()].sort((a,b)=>a-b),mid=(A[0]+A[A.length-1])/2,hf=Math.max(1,(A[A.length-1]-A[0])/2);m.cl=cl;m.A=[mid,hf,A];m.u0=(Math.round((-m.hx*f[1]+m.hy*f[0])/BG)-mid)/hf;
-  m.pd=items.filter(i=>i.t==='modped'&&Math.abs(i.z-m.z)<.06&&dirOf(i)[0]*f[0]+dirOf(i)[1]*f[1]>.3).map(i=>{const c=midOf(i),q=dirOf(i);return[c[0]-q[0]*.34,c[1]-q[1]*.34]}).filter(p=>{const k=bgC(G,...p);return k>=0&&G.cp[k]===m.c});
+  m.pd=m.role==='gtr'?items.filter(i=>D[i.t].ped&&i.mode!=='hang'&&Math.abs(i.z-m.z)<.06&&dirOf(i)[0]*f[0]+dirOf(i)[1]*f[1]>.3):[];
   m.wd3=items.filter(i=>D[i.t].fam==='wedge'&&Math.abs(i.z-m.z)<.06&&dirOf(i)[0]*f[0]+dirOf(i)[1]*f[1]<-.5).map(midOf).map(p=>[p[0]-f[0]*.58,p[1]-f[1]*.58]).filter(p=>{const k=bgC(G,...p);return k>=0&&G.cp[k]===m.c})}} // retours qui regardent le groupe : un pied dessus
 // point du plateau : u = -1 (un bout de la scène) à 1 (l'autre), v = 0 au bord du public à 1 au fond
 function bandAt(m,u,v){const[mid,hf,A]=m.A,a=mid+Math.max(-1,Math.min(1,u))*hf;let k=A[0];for(const q of A)if(Math.abs(q-a)<Math.abs(k-a))k=q;const L=m.cl.get(k),b=L[0][0]-Math.max(0,v)*4;return L.reduce((p,q)=>Math.abs(q[0]-b)<Math.abs(p[0]-b)?q:p)[1]}
 const bandU=m=>{const f=m.f0,p=bandAim(m);return((-p[0]*f[1]+p[1]*f[0])/BG-m.A[0])/m.A[1]};
-function bandGo(m,to,o={}){if(!m.g||!to)return false;const k=bgNear(m.g,to[0],to[1],m.c,o.R||1.6,p=>band.some(q=>{if(q===m)return false;const t=bandAim(q);return Math.hypot(p[0]-t[0],p[1]-t[1])<(o.gap||.85)||!q.home&&q.g&&Math.hypot(p[0]-q.hx,p[1]-q.hy)<.6}));if(k<0)return false;const P2=bgP(m.g,k);if(Math.hypot(P2[0]-m.x,P2[1]-m.y)<.3)return false;const L=bandPath(m,P2);if(!L)return false;
- m.path=L;m.run=o.run||0;m.home=false;m.act=null;m.gz=-1;m.look=o.look||null;m.then=o.then||null;m.stay=o.stay??2;m.wait=0;m.off=o.off||0;m._try=0;return true}
-function bandHome(m,run=0){m._solo=false;if(m.home||!m.g)return;const L=bandPath(m,[m.hx,m.hy])||[];L.push([m.hx,m.hy]);m.path=L;m.run=run;m.home=true;m.act=null;m.gz=-1;m.look=null;m.then=null;m.stay=1+Math.floor(Math.random()*2);m.wait=0;m.off=0;m._try=0}
+// vient se placer derrière un pédalier libre et appuie : k = 'pedale' (un interrupteur) ou 'wah'. D = distance maximale
+function bandPed(m,k,run=0,D0=9){const L=(m.pd||[]).filter(i=>!band.some(o=>o!==m&&(o.ped&&o.ped.it===i||o.pedN&&o.pedN.it===i))).map(it=>[it,Math.hypot(midOf(it)[0]-m.x,midOf(it)[1]-m.y)]).filter(q=>q[1]<D0).sort((a,b)=>a[1]-b[1]);
+ for(const[it] of L){const f=dirOf(it),T=k==='wah'?[-1]:pedTaps(it.t).map((_,i)=>i).sort(()=>Math.random()-.5);for(const i of T.slice(0,4)){const q=pedPlace(it,i);if(Math.hypot(q.p[0]-m.x,q.p[1]-m.y)<.06){if(m.path.length||m.pz.p>.1)return false;m.ped=q;bandAct(m,k);return true}
+   const a=Math.atan2(f[1],f[0])-Math.atan2(m.f0[1],m.f0[0]);if(bandGo(m,q.p,{run,R:.3,gap:.7,at:1,then:k,stay:1,off:Math.atan2(Math.sin(a),Math.cos(a))})){m.pedN=q;return true}}}
+ return false}
+function bandGo(m,to,o={}){if(!m.g||!to)return false;const k=bgNear(m.g,to[0],to[1],m.c,o.R||1.6,p=>band.some(q=>{if(q===m)return false;const t=bandAim(q);return Math.hypot(p[0]-t[0],p[1]-t[1])<(o.gap||.85)||!q.home&&q.g&&Math.hypot(p[0]-q.hx,p[1]-q.hy)<.6}));if(k<0)return false;const P2=bgP(m.g,k);if(!o.at&&Math.hypot(P2[0]-m.x,P2[1]-m.y)<.3)return false;const L=bandPath(m,P2);if(!L)return false;if(o.at)L.push([...to]);
+ m.path=L;m.run=o.run||0;m.home=false;m.act=null;m.gz=-1;m.look=o.look||null;m.then=o.then||null;m.stay=o.stay??2;m.wait=0;m.off=o.off||0;m._try=0;m.pedN=null;return true}
+function bandHome(m,run=0){m._solo=false;if(m.home||!m.g)return;const L=bandPath(m,[m.hx,m.hy])||[];L.push([m.hx,m.hy]);m.path=L;m.run=run;m.home=true;m.act=null;m.gz=-1;m.look=null;m.then=null;m.stay=1+Math.floor(Math.random()*2);m.wait=0;m.off=0;m._try=0;m.pedN=null}
 // figures sur place : durée en temps
-const ACTS={saut:2,pogo:4,large:8,manche:8,moulin:4,poing:4,tour:2,genoux:8,pied:8,tasse:16,pointe:4,vague:8,micro:4,cambre:4,coeur:4};
-function bandAct(m,k,n){if(m.path.length)return;m.act={k,b:beat.pos,n:n||ACTS[k]};if(k==='tour')m.act.s=Math.random()<.5?-1:1}
+const ACTS={saut:2,pogo:4,large:8,manche:8,moulin:4,poing:4,tour:2,genoux:8,pied:8,pedale:6,wah:16,tasse:16,pointe:4,vague:8,micro:4,cambre:4,coeur:4};
+function bandAct(m,k,n){if(m.path.length)return;if((k==='pedale'||k==='wah')&&!(m.ped&&Math.hypot(m.ped.p[0]-m.x,m.ped.p[1]-m.y)<.08))k='manche';if(m.ped)m.ped.k=-1;m.act={k,b:beat.pos,n:n||ACTS[k]};if(k==='tour')m.act.s=Math.random()<.5?-1:1}
 const bandPick=L=>{let t=0;for(const q of L)t+=q[1];t*=Math.random();for(const q of L)if((t-=q[1])<=0)return q[0];return L[0][0]};
 function bandIdle(m,en){const hi=en>.6||beat.drop,lo=en<.4;m.off=(Math.random()-.5)*.7;let k;
  if(m.role==='sing')k=bandPick(m.home?[['',hi?1:3],['pointe',2],['vague',hi?2:1],['coeur',hi?0:1]]:hi?[['saut',2],['pogo',2],['micro',2.5],['pointe',2],['vague',2],['tour',1],['cambre',.8]]:lo?[['',2],['cambre',1],['coeur',1.5]]:[['',1],['pointe',2],['vague',1.5],['micro',1],['cambre',1],['coeur',.7]]);
@@ -2679,26 +2746,27 @@ function bandFree(m,en){const hi=en>.6||beat.drop,lo=en<.4;if(m.path.length||m.a
  if(m.wait<=m.stay){if(!m.act)bandIdle(m,en);return}
  if(m.role==='sing'&&!m.lead&&!(hi&&m.home&&J()<.4)){if(!m.home)bandHome(m);else bandIdle(m,en);return} // choristes : une petite sortie dans les passages forts, puis retour au micro
  const duo=o=>{const d=[m.x-o.x,m.y-o.y],l=Math.hypot(...d)||1,sd=[-m.f0[1],m.f0[0]],q=Math.sign(d[0]*sd[0]+d[1]*sd[1])||1;const r=bandGo(m,[o.x+sd[0]*q*.8,o.y+sd[1]*q*.8],{run,gap:.7,R:.5,look:o,stay:1+Math.floor(J()*2)});if(r&&!o.home)o.look=m;return r};
- const front=(a,v,o)=>bandGo(m,bandAt(m,a,v),{run,stay:hi?1+Math.floor(J()*2):2+Math.floor(J()*2),off:-a*.35,...o}),wed=()=>{const Q=(m.role==='gtr'&&m.pd||[]).filter(p=>Math.hypot(p[0]-m.x,p[1]-m.y)>.4);if(Q.length&&J()<.6)return bandGo(m,rnd(Q),{run,R:.4,then:'manche',stay:3});const L=(m.wd3||[]).filter(p=>Math.hypot(p[0]-m.x,p[1]-m.y)>.4);return!!L.length&&bandGo(m,L[Math.floor(J()*L.length)],{run,R:.3,then:'pied',stay:2})},drm=()=>dr&&bandGo(m,[dr.x+m.f0[0]*1.9+(J()-.5)*2.4*m.f0[1],dr.y+m.f0[1]*1.9+(J()-.5)*2.4*m.f0[0]],{run,look:dr,stay:1});
+ const front=(a,v,o)=>bandGo(m,bandAt(m,a,v),{run,stay:hi?1+Math.floor(J()*2):2+Math.floor(J()*2),off:-a*.35,...o}),wed=()=>{if(m.pd.length&&J()<.85&&bandPed(m,!m.bass&&J()<(hi?.5:.25)?'wah':'pedale',run))return true;const L=(m.wd3||[]).filter(p=>Math.hypot(p[0]-m.x,p[1]-m.y)>.4);return!!L.length&&bandGo(m,L[Math.floor(J()*L.length)],{run,R:.3,then:'pied',stay:2})},drm=()=>dr&&bandGo(m,[dr.x+m.f0[0]*1.9+(J()-.5)*2.4*m.f0[1],dr.y+m.f0[1]*1.9+(J()-.5)*2.4*m.f0[0]],{run,look:dr,stay:1});
  if(m.role==='sing'&&m.lead){const o=oth.filter(o=>o.role==='gtr'),sd=-(Math.sign(u)||(J()<.5?-1:1));let r=false;
   switch(bandPick(lo?[['h',3],['a',2]]:hi?[['h',.6],['t',4],['d',1.6],['w',1.4],['b',.5]]:[['h',2],['a',3],['t',1],['d',1.3],['w',.8],['b',.5]])){case'a':r=front(sd*(.15+J()*.4),J()*.2);break;case't':r=front(sd*(.55+J()*.45),J()*.12);break;case'd':r=o.length&&duo(rnd(o));break;case'w':r=wed();break;case'b':r=drm();break;case'h':if(!m.home){bandHome(m);r=true}}
   if(!r&&!front(sd*(.2+J()*.7),J()*.3))bandIdle(m,en);return}
  if(m.role==='sing'){front(m.u0+(J()-.5)*.35,J()*.15,{stay:1});return}
  const own=Math.abs(m.u0)>.08?Math.sign(m.u0):m.ph>3?1:-1,ld=oth.filter(o=>o.lead&&!o.home||o.role==='gtr');let r=false;
- switch(bandPick(lo?[['h',4],['s',1]]:hi?[['h',.5],['a',3],['x',m.bass?.8:2],['d',2],['w',m.bass?.5:1.4],['b',m.bass?1.6:.8]]:[['h',1.6],['a',2.6],['x',.6],['d',1.3],['w',.7],['b',m.bass?1.6:.7]])){case'a':r=front(own*(.15+J()*.8),J()*.35);break;case'x':r=front(-own*(.2+J()*.7),J()*.2);break;case's':r=front(m.u0+(J()-.5)*.3,.4+J()*.4);break;case'd':r=ld.length&&duo(rnd(ld));break;case'w':r=wed();break;case'b':r=drm();break;case'h':if(!m.home){bandHome(m);r=true}}
+ switch(bandPick(lo?[['h',4],['s',1]]:hi?[['h',.5],['a',3],['x',m.bass?.8:2],['d',2],['w',(m.bass?.5:1.4)+(m.pd.length?2.4:0)],['b',m.bass?1.6:.8]]:[['h',1.6],['a',2.6],['x',.6],['d',1.3],['w',.7+(m.pd.length?2.6:0)],['b',m.bass?1.6:.7]])){case'a':r=front(own*(.15+J()*.8),J()*.35);break;case'x':r=front(-own*(.2+J()*.7),J()*.2);break;case's':r=front(m.u0+(J()-.5)*.3,.4+J()*.4);break;case'd':r=ld.length&&duo(rnd(ld));break;case'w':r=wed();break;case'b':r=drm();break;case'h':if(!m.home){bandHome(m);r=true}}
  if(!r&&!lo&&!front(own*(.2+J()*.6),J()*.5))bandIdle(m,en)}
 // tableau du groupe, à chaque mesure
 function bandPlan(en,sil){const mob=band.filter(m=>m.g);if(!mob.length)return;const ld=mob.find(m=>m.lead),G=mob.filter(m=>m.role==='gtr'),was=bandTb,lv=soloM();
  if(sil||scene==='black'){bandTb='fin';bandSolo=null;for(const m of mob)bandHome(m);return}
  if(beat.up){ // montée : tout le monde autour du batteur, ou en ligne au bord ; on se ramasse, puis on saute ensemble sur le drop
   if(was!=='monte'){bandTb='monte';bandN++;bandSolo=null;const dr=band.find(o=>o.role==='drum'),T=[...G].concat(ld||[]);T.sort((a,b)=>bandU(a)-bandU(b));
-   T.forEach((m,i)=>{m._solo=false;const a=T.length>1?i/(T.length-1)*2-1:0;const sd=[-m.f0[1],m.f0[0]];if(bandN%2&&dr&&bandGo(m,[dr.x+m.f0[0]*2+sd[0]*a*1.3,dr.y+m.f0[1]*2+sd[1]*a*1.3],{run:.6,look:dr,then:'tasse',R:2}))return;if(!bandGo(m,bandAt(m,a*.6,0),{run:.8,then:'tasse'}))bandAct(m,'tasse')})}
+   T.forEach((m,i)=>{m._solo=false;if(m.role==='gtr'&&Math.random()<.6&&bandPed(m,'pedale',.7,4.5))return; // il enclenche un effet juste avant le drop
+    const a=T.length>1?i/(T.length-1)*2-1:0;const sd=[-m.f0[1],m.f0[0]];if(bandN%2&&dr&&bandGo(m,[dr.x+m.f0[0]*2+sd[0]*a*1.3,dr.y+m.f0[1]*2+sd[1]*a*1.3],{run:.6,look:dr,then:'tasse',R:2}))return;if(!bandGo(m,bandAt(m,a*.6,0),{run:.8,then:'tasse'}))bandAct(m,'tasse')})}
   else for(const m of G.concat(ld||[]))if(!m.path.length&&!m.act)bandAct(m,'tasse');return}
  if(was==='monte'){bandTb='saut';for(const m of mob){if(m.home&&m.role==='sing')continue;m.path=[];m.look=null;m.off=0;bandAct(m,'saut');m.wait=9;m.stay=0}return}
  // solo entendu (synchro live), ou un guitariste mis en avant de temps en temps dans les passages forts
  const pick=lv&&G.includes(lv)?lv:null;if(bandSolo&&(--bandSolo.n<=0||pick&&pick!==bandSolo.m)){bandSolo.m._solo=false;bandSolo.m.act=null;bandSolo.m.wait=9;bandSolo=null}
- if(!bandSolo&&(pick||!INS.on&&en>.55&&beat.bar%8===4&&G.length&&Math.random()<.75)){const m=pick||rnd(G.filter(g=>!g.bass).length?G.filter(g=>!g.bass):G);bandSolo={m,n:4};m._solo=true;const w=(m.wd3||[]).filter(p=>Math.abs(p[0]-m.x)+Math.abs(p[1]-m.y)<5),th=bandPick([['genoux',2.4],['manche',1],['pied',w.length?1.4:0]]);
-  if(!(th==='pied'?bandGo(m,rnd(w),{run:1,R:.3,then:th}):bandGo(m,bandAt(m,(Math.random()-.5)*.5,.04),{run:1,then:th})))bandAct(m,th==='pied'?'manche':th);
+ if(!bandSolo&&(pick||!INS.on&&en>.55&&beat.bar%8===4&&G.length&&Math.random()<.75)){const m=pick||rnd(G.filter(g=>!g.bass).length?G.filter(g=>!g.bass):G);bandSolo={m,n:4};m._solo=true;const w=(m.wd3||[]).filter(p=>Math.abs(p[0]-m.x)+Math.abs(p[1]-m.y)<5),th=bandPick([['genoux',2.4],['manche',1],['pied',w.length?1.4:0],['wah',m.pd.length&&!m.bass?3:0]]);
+  if(!(th==='wah'?bandPed(m,'wah',1):th==='pied'?bandGo(m,rnd(w),{run:1,R:.3,then:th}):bandGo(m,bandAt(m,(Math.random()-.5)*.5,.04),{run:1,then:th})))bandAct(m,th==='pied'||th==='wah'?'manche':th);
   if(ld&&!ld.home&&ld!==m){const u=bandU(m);bandGo(ld,bandAt(ld,u+(bandU(ld)>u?.45:-.45),.25),{run:.4,look:m,stay:3,then:'pointe'})}}
  bandTb='libre';for(const m of mob)if(!(bandSolo&&bandSolo.m===m)){if(was==='saut'&&m.role!=='sing')m.wait=9;bandFree(m,en)}else if(!m.path.length&&!m.act)bandAct(m,'manche')}
 // pose du moment : m.pz suit en douceur ce que demande la figure ; saut et tour sont calés sur le temps
@@ -2715,6 +2783,8 @@ function bandPose(m,en,dt){const z=m.pz,A=m.act,t=A?beat.pos-A.b:0;if(A&&(t<0||t
   case'tour':{const e=Math.min(1,t/1.7);m.spin=m.act.s*6.2832*e*e*(3-2*e);W.b=.6;break}
   case'genoux':if(m.act.n-t>.8)W.k=1;W.f=-.13;W.n=.24;break;
   case'pied':if(m.act.n-t>.5)W.p=1;W.f=.03;W.hb=.15;W.n=.08;break;
+  case'pedale':if(m.act.n-t>.6){W.p=1;W.w=.6;W.b=.7;W.hb=.12;if(t>=.7&&m.ped&&m.ped.k!==Math.floor(t)&&t%2<1){m.ped.k=Math.floor(t);pedSet(m.ped.it,m.ped.i)}}break;
+  case'wah':if(m.act.n-t>.6){W.p=1;W.w=.8;W.b=1;W.n=.18;W.f=-.05;if(m.ped)pedWah(m.ped.it)}break;
   case'tasse':W.b=Math.min(5.5,1.5+t*.7);W.w=3;W.f=.12;if(m.role==='sing')m.gz=2;break;
   case'pointe':m.gz=4;W.w=1;break;case'vague':m.gz=5;W.l=Math.sin(beat.pos*Math.PI/2)*.03;break;case'coeur':m.gz=2;W.f=-.02;break;
   case'micro':m.gz=6;W.mc=m.act.n-t>.5?1:0;W.w=1.6;W.b=.8;break;case'cambre':W.f=-.14;W.b=1.6;W.w=1.8;m.gz=0;break}}
@@ -2722,14 +2792,15 @@ function bandPose(m,en,dt){const z=m.pz,A=m.act,t=A?beat.pos-A.b:0;if(A&&(t<0||t
 function bandStep(dt){if(!showing||!band.length)return;if(beat.pos===bandLP)bandSil+=dt;else bandSil=0;bandLP=beat.pos;
  const en=bandEn(),sil=bandSil>1;if(bandBar!==beat.bar){bandBar=beat.bar;bandPlan(en,sil)}else if(sil&&bandTb!=='fin')bandPlan(en,sil);
  for(const m of band){if(m.kbs)kbStep(m,dt,en,sil);if(!m.g)continue;const q=m.path[0];
-  if(!q||m.pz.k>.12){if(!q&&m.v>0){m.v=0;if(m.then){bandAct(m,m.then);m.then=null}}m.v=0}
+  if(q&&m.pedN!==undefined&&m.pz.p<=.06){m.ped=m.pedN;m.pedN=undefined}
+  if(!q||m.pz.k>.12||m.ped&&m.pedN!==undefined){if(!q&&m.v>0){m.v=0;if(m.then){bandAct(m,m.then);m.then=null}}m.v=0}
   else{let rest=0,px=m.x,py=m.y;for(const r of m.path){rest+=Math.hypot(r[0]-px,r[1]-py);px=r[0];py=r[1]}
    const dx=q[0]-m.x,dy=q[1]-m.y,d=Math.hypot(dx,dy);if(d<(m.path.length>1?.1:.012)){if(m.path.length===1){m.x=q[0];m.y=q[1]}m.path.shift()}
-   else{m.v=Math.min(1+1.5*m.run,m.v+dt*(2+3*m.run),Math.sqrt(4.6*rest)+.06);const st=Math.min(d,m.v*dt),nx=m.x+dx/d*st,ny=m.y+dy/d*st,ob=(m._blk||0)<3&&band.find(o=>o!==m&&Math.hypot(nx-o.x,ny-o.y)<.52&&Math.hypot(nx-o.x,ny-o.y)<Math.hypot(m.x-o.x,m.y-o.y));
-    if(ob){m.v=0;m._blk=(m._blk||0)+dt; // quelqu'un sur le chemin : il attend un instant, le contourne, et s'arrête là s'il n'y a pas la place
+   else{m.v=Math.min(1+1.5*m.run,m.v+dt*(2+3*m.run),Math.sqrt(4.6*rest)+.06);const st=Math.min(d,m.v*dt),nx=m.x+dx/d*st,ny=m.y+dy/d*st,ob=(m._blk||0)<3&&!(m._gh>0)&&band.find(o=>o!==m&&Math.hypot(nx-o.x,ny-o.y)<.52&&Math.hypot(nx-o.x,ny-o.y)<Math.hypot(m.x-o.x,m.y-o.y));
+    if(ob){m.v=0;m._stk=(m._stk||0)+dt;if(m._stk>3){m._stk=0;m._gh=.8}m._blk=(m._blk||0)+dt; // quelqu'un sur le chemin : il attend un instant, le contourne, et s'arrête là s'il n'y a pas la place
      if(m._blk>.35&&!(m._try>2)){m._try=(m._try||0)+1;const to=m.home?[m.hx,m.hy]:m.path[m.path.length-1],L=bandPath(m,to,band.filter(o=>o!==m&&!o.path.length||o===ob));if(L){if(m.home)L.push(to);m.path=L;m._blk=0}}else if(m._blk>1.4&&!m.home){m.path=[];m._blk=0;bandGo(m,[m.x,m.y],{R:2,stay:1})}}
-    else{if(!(m._try>2))m._blk=0;m.x=nx;m.y=ny;m.walk+=st;m.wph+=st/(.6+.36*m.v)}}}
-  bandPose(m,en,dt);
+    else{if(!(m._try>2))m._blk=0;m._gh=Math.max(0,(m._gh||0)-st);m._stk=Math.max(0,(m._stk||0)-st*2);m.x=nx;m.y=ny;m.walk+=st;m.wph+=st/(.6+.36*m.v)}}}
+  bandPose(m,en,dt);const op=!!m.ped&&(m.pz.p>.02||!!m.act&&(m.act.k==='pedale'||m.act.k==='wah'));if(op!==m._op){m._op=op;m._ox=null} // pied posé ou retiré : ordre de dessin à refaire
   // vers où il regarde : sa marche quand elle est longue, sinon le public, ou à moitié vers son partenaire
   const h0=Math.atan2(m.f0[1],m.f0[0]),wr=a=>Math.atan2(Math.sin(a),Math.cos(a)),r=m.path[0];let h=h0+(m.home&&!r?0:m.off);
   if(r&&m.v>.25&&(m.path.length>1||Math.hypot(r[0]-m.x,r[1]-m.y)>.55))h=Math.atan2(r[1]-m.y,r[0]-m.x);else if(m.look&&!r){const a=Math.atan2(m.look.y-m.y,m.look.x-m.x);h=h0+wr(a-h0)*(m.look.role==='drum'?1:.62)}
@@ -2752,17 +2823,18 @@ function kbStep(m,dt,en,sil){const n=m.kbs.length;if(m._kb!==beat.bar){m._kb=bea
   if(m.kt>=1){m.v=0;m.path=[];m.x=k.p[0];m.y=k.p[1];m.fx=k.f[0];m.fy=k.f[1];m.hd=h1;m.deskIt=k.it}return}
  const q=1-Math.exp(-dt*9),up=i=>k.h2&&!sil&&(b8===7?false:i===(Math.floor(beat.bar/8)%4===3?0:1));for(let i=0;i<2;i++){const w=(up(i)?k.h2:k.h)[i];for(let j=0;j<3;j++)m.kb[i][j]+=(w[j]-m.kb[i][j])*q}}
 // place des musiciens dans l'ordre de dessin : mêmes règles que computeOrder, contre les entrées qui se chevauchent à l'écran
+const onPed=(p,o)=>p.ped&&p.ped.it===o&&(p.pz.p>.02||p.act&&(p.act.k==='pedale'||p.act.k==='wah'))||obbHit({c:[p.x,p.y],f:[0,1],u:[1,0],a:.06,b:.06},obb(o)); // pied posé sur un pédalier, ou corps au-dessus : dessiné après lui
 const pBox=p=>({c:[p.x,p.y],f:[0,1],u:[1,0],a:.14,b:.14}); // personnage vu du dessus, contre un clavier tourné
 const bsSep=(a,b)=>(SX>0?a[3]<=b[0]+1e-6:a[0]>=b[3]-1e-6)||(SY>0?a[4]<=b[1]+1e-6:a[1]>=b[4]-1e-6)||a[5]<=b[2]+1e-6,bsGk=e=>SX*(e[0]+e[3])/2+SY*(e[1]+e[4])/2;
 function bsMeta(q){let M=bsM.c.get(q);if(M)return M;
  if(q._p){const p=q._p;M={p:1,e:[p.x-.14,p.y-.14,p.z,p.x+.14,p.y+.14,p.z+(p.role==='drum'?1.1:1.75)],s:sbb([p.x-.35,p.y-.35,p.z,p.x+.35,p.y+.35,p.z+2.1])};if(q.kind==='band')return M}
- else{const E=ext(q),l=q._arm?null:layerOf(q);M={o:q.t&&isKb(q.t)&&frO(q)?obb(q):null,e:E,te:tightExt(q),flat:l==='deck'||l==='riser'||l==='cov',s:sbb(E)}}
+ else{const E=ext(q),l=q._arm?null:layerOf(q);M={pd:q.t&&!!D[q.t].ped,o:q.t&&isKb(q.t)&&frO(q)?obb(q):null,e:E,te:tightExt(q),flat:l==='deck'||l==='riser'||l==='cov',s:sbb(E)}}
  bsM.c.set(q,M);return M}
 function bandSort(){if(!order||!showing||!band.some(m=>m.path&&(m._ox==null||Math.abs(m.x-m._ox)+Math.abs(m.y-m._oy)>.05)))return;
  const rest=order.filter(o=>!(o._p&&o.kind==='band')),mine=order.filter(o=>o._p&&o.kind==='band');
  for(const be of mine){const m=be._p,me=bsMeta(be),e=me.e,s2=me.s;m._ox=m.x;m._oy=m.y;let lo=-1,hi=rest.length;
   for(let i=0;i<rest.length;i++){const M=bsMeta(rest[i]),s1=M.s;if(s1[2]<=s2[0]||s2[2]<=s1[0]||s1[3]<=s2[1]||s2[3]<=s1[1])continue;
-   let r;if(M.p)r=bsGk(e)<bsGk(M.e);else if(M.flat&&e[2]>=M.e[5]-1e-6)r=false;else if(M.o&&obbSep(pBox(m),M.o))r=obbSep(pBox(m),M.o)<0;else{const ab=bsSep(e,M.te),ba=bsSep(M.te,e);r=ab&&ba?null:ab?true:ba?false:bsGk(e)<bsGk(M.te)}
+   let r;if(M.pd&&onPed(m,rest[i]))r=false;else if(M.p)r=bsGk(e)<bsGk(M.e);else if(M.flat&&e[2]>=M.e[5]-1e-6)r=false;else if(M.o&&obbSep(pBox(m),M.o))r=obbSep(pBox(m),M.o)<0;else{const ab=bsSep(e,M.te),ba=bsSep(M.te,e);r=ab&&ba?null:ab?true:ba?false:bsGk(e)<bsGk(M.te)}
    if(r===false)lo=i;else if(r===true&&i<hi)hi=i}
   rest.splice(lo+1,0,be)}
  order=rest}
@@ -4344,7 +4416,7 @@ const bmOf=new WeakMap(); // musicien visé par chaque découpe : jamais rangé 
 function profileTarget(it,used){const f=F[it.r],cx=it.x+.5,cy=it.y+.5;let bm=null,bs=1e9;for(const m of band){const dx=m.x-cx,dy=m.y-cy,d=Math.hypot(dx,dy)||1,q=(dx*f[0]+dy*f[1])/d;if(q<.45||d>9)continue;const s=d*.12+(1-q)*2+(used.get(m)||0)*3;if(s<bs){bs=s;bm=m}}
  it._mus=!!bm;bmOf.set(it,bm);if(bm){used.set(bm,(used.get(bm)||0)+1);return[bm.x,bm.y,bm.z+(it.mode==='hang'?.6:1)]}if(it.mode!=='hang')return[cx+f[0]*3,cy+f[1]*3,it.z+3.2];const tx=cx+f[0]*2.6,ty=cy+f[1]*2.6;return[tx,ty,surfH(Math.floor(tx),Math.floor(ty))]}
 const OVERLOW=o=>!(o.t==='imag'||D[o.t].led||D[o.t].fly); // la poursuite passe au-dessus des barrières, des enceintes et des gens
-const STAGEY=o=>o.t==='mic'||o.t==='drums'||D[o.t].kbd||D[o.t].fam==='kmod'||D[o.t].fam==='wedge'; // ce que tient ou entoure l'artiste n'arrête pas la lumière qui le vise
+const STAGEY=o=>o.t==='mic'||o.t==='drums'||D[o.t].kbd||D[o.t].fam==='kmod'||D[o.t].ped||D[o.t].fam==='wedge'; // ce que tient ou entoure l'artiste n'arrête pas la lumière qui le vise
 // tache à bord net, pleine ou en forme de motif (gobo)
 // tache de la poursuite : ovale allongé dans le sens de la lumière, un peu derrière l'artiste, bords doux
 const FOLC=[[1.16,.05],[1.06,.07],[.95,.09],[.8,.09],[.62,.07],[.42,.05]]; // faisceau de la poursuite : discret (v3.61.2), six épaisseurs pour un bord fondu sans marches
@@ -4866,7 +4938,7 @@ function dropShadow(it){if(frO(it)&&ofD!==it){const sf=['mic','spkstand'].includ
   if(!flush){ax=Math.max(ax,it.x);ay=Math.max(ay,it.y);bx=Math.min(bx,it.x+fw(it));by=Math.min(by,it.y+fd(it))}}
  poly([P(ax,ay,z),P(bx,ay,z),P(bx,by,z),P(ax,by,z)],`rgba(10,12,18,${it.t==='barrier'?.16:.28})`)}
 // emprise au sol des objets plus petits que leur case : [largeur, profondeur] à r=0
-const SHW={gtramp:[.82,.88],ampfull:[.82,.88],ampcombo:[.68,.86],ampsilver:[.82,.88],amporange:[.82,.88],ampdiam:[.76,.86],bassamp:[.7,.88],bass410:[.7,.88],bassdbl:[1.38,.88],gtrrack:[1.04,.58],keys:[1.52,.42],keys2:[1.48,.7],keysyn:[.88,.5],keysep:[1.42,.56],keysorg:[1.27,.64],modstand:[.5,.5],modrack:[.58,.5],modped:[.84,.36],ledtube:[.3,.3],ledtubemini:[.3,.3],profile:[.4,.4],sweepbar:[.94,.2],matrix:[.92,.34],uvbar:[.9,.2],laser:[.36,.28],laserxl:[.5,.38],confetti:[.42,.36],confettixl:[.5,.56],flame:[.46,.46],column:[.56,.6],satstand:[.7,.62],groundstack:[.92,.94],imag:[1.88,.12],linearray:[.9,.7],lamini:[.76,.56],laarena:[.9,.94],riser:[1.94,1.94],stairs:[.8,1],tower:[.5,.5],...Object.fromEntries(Object.keys(D).filter(k=>D[k].tot).map(k=>[k,[.58,.58]])),barrier:[.98,.96],amprack:[.72,.6],sub:[.94,.76],sub18:[.6,.6],subhorn:[.96,.96],wedgemini:[.58,.48],wedge:[.84,.64],wedge2:[.94,.74],foh:[1.94,.62],mon:[1.9,.66],lightdesk:[.9,.6],ledbar:[.9,.2],ledbarmini:[.5,.2],ledbarpix:[.96,.26],strobe:[.6,.3],strobexl:[.92,.3],blinder:[.54,.24],hazer:[.6,.48],fog:[.4,.62],sparkular:[.44,.4],co2:[.6,.4],distro:[.76,.6],generator:[1.88,.84],gtramp:[.82,.5],bassamp:[.8,.5],ledpan:[1,.72],ledpanfly:[1,.28],ledwall2:[2,.72],ledwall:[4,.72],ledwallxl:[4,.72],ledfly:[4,.28],vidreg:[1.94,.6],djmini:[1.5,.6],djbooth:[1.94,.6],djxl:[3.9,.7],djmain:[5.6,1.96],flightmini:[.6,.4],flight:[.8,.8],flightlong:[1.2,.6],flightopen:[1.2,.6],flightrack:[.6,.7]};
+const SHW={gtramp:[.82,.88],ampfull:[.82,.88],ampcombo:[.68,.86],ampsilver:[.82,.88],amporange:[.82,.88],ampdiam:[.76,.86],bassamp:[.7,.88],bass410:[.7,.88],bassdbl:[1.38,.88],gtrrack:[1.04,.58],keys:[1.52,.42],keys2:[1.48,.7],keysyn:[.88,.5],keysep:[1.42,.56],keysorg:[1.27,.64],modstand:[.5,.5],modrack:[.58,.5],modped:[.92,.36],pedmini:[.54,.36],pedbig:[1.04,.56],pedfx:[.86,.4],ledtube:[.3,.3],ledtubemini:[.3,.3],profile:[.4,.4],sweepbar:[.94,.2],matrix:[.92,.34],uvbar:[.9,.2],laser:[.36,.28],laserxl:[.5,.38],confetti:[.42,.36],confettixl:[.5,.56],flame:[.46,.46],column:[.56,.6],satstand:[.7,.62],groundstack:[.92,.94],imag:[1.88,.12],linearray:[.9,.7],lamini:[.76,.56],laarena:[.9,.94],riser:[1.94,1.94],stairs:[.8,1],tower:[.5,.5],...Object.fromEntries(Object.keys(D).filter(k=>D[k].tot).map(k=>[k,[.58,.58]])),barrier:[.98,.96],amprack:[.72,.6],sub:[.94,.76],sub18:[.6,.6],subhorn:[.96,.96],wedgemini:[.58,.48],wedge:[.84,.64],wedge2:[.94,.74],foh:[1.94,.62],mon:[1.9,.66],lightdesk:[.9,.6],ledbar:[.9,.2],ledbarmini:[.5,.2],ledbarpix:[.96,.26],strobe:[.6,.3],strobexl:[.92,.3],blinder:[.54,.24],hazer:[.6,.48],fog:[.4,.62],sparkular:[.44,.4],co2:[.6,.4],distro:[.76,.6],generator:[1.88,.84],gtramp:[.82,.5],bassamp:[.8,.5],ledpan:[1,.72],ledpanfly:[1,.28],ledwall2:[2,.72],ledwall:[4,.72],ledwallxl:[4,.72],ledfly:[4,.28],vidreg:[1.94,.6],djmini:[1.5,.6],djbooth:[1.94,.6],djxl:[3.9,.7],djmain:[5.6,1.96],flightmini:[.6,.4],flight:[.8,.8],flightlong:[1.2,.6],flightopen:[1.2,.6],flightrack:[.6,.7]};
 // halos chauds / froids des projecteurs accrochés (montage) : peints sur la surface qu'ils éclairent (sol, dessus de praticable), donc jamais par-dessus les objets
 const haloCv={};function haloSprite(col){if(haloCv[col])return haloCv[col];const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),gr=x.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,`rgba(${col},.12)`);gr.addColorStop(1,`rgba(${col},0)`);x.fillStyle=gr;x.fillRect(0,0,128,128);return haloCv[col]=c}
 function lightHalos(){const out=[];for(const it of items){const L=D[it.t].light;if(!L||it.mode!=='hang'||['strobe','bar','ball','matrix','uv'].includes(L))continue;const f=F[it.r];out.push({x:it.x+.5+f[0]*.9,y:it.y+.5+f[1]*.9,c:(L==='spot'||L==='par'||L==='profile')?'255,183,77':'79,195,247'})}return out}
@@ -4882,7 +4954,7 @@ const W2=()=>g.setTransform(cam.z*DPR,0,0,cam.z*DPR,cam.x*DPR,cam.y*DPR),ID=()=>
 // Pas de cache pour ce qui s'anime (ICANIM, projecteurs, lasers, subs, LIVE) : tools/tests/cache.py vérifie la liste.
 let icVer=0,icKey='',icLast='',icN=0,icM=null,icMem=new WeakMap();
 const ICANIM=new Set(['mic','foh','mon','lightdesk','vidreg','djmini','djbooth','djxl','djmain','ledpan','ledpanfly','ledwall2','ledwall','ledwallxl','ledfly','imag','mirrorball','mirrorballxl','hazer','drape','bcam','dolly','shoulder','matrix','ledtube','ledtubemini','uvbar','lowtruss','flame','sparkular']);
-const icOk=t=>!(ICANIM.has(t)||LIVE.has(t)||D[t].light&&!D[t].tot&&!D[t].ring||D[t].laser||D[t].bass);
+const icOk=t=>!(ICANIM.has(t)||LIVE.has(t)||D[t].light&&!D[t].tot&&!D[t].ring||D[t].laser||D[t].bass||D[t].ped);
 // régies et pendrillons : leurs écrans s'animent (vumètres, spectre, voyants) ; leur image est refaite 12 fois par seconde au lieu de 60,
 // à des instants décalés d'une régie à l'autre (pas toutes dans la même image)
 const ICSLOW=new Set(['foh','mon','lightdesk','vidreg','drape','djmini','djbooth','djxl','djmain']),ICHZ=12; // pendrillons : ondulation lente (5 s)
@@ -4936,7 +5008,7 @@ let icOn=true,fxOn=true,lvF=0;const LVSLOW=new Set(['bcam','dolly','shoulder','s
 // Le tremblement d'un caisson n'est qu'un décalage de son image.
 let spkQ=null,hzQ=null;const anMem=new WeakMap();
 const micOut=it=>showing&&!THUMB&&band.some(m=>m.micIt===it&&m.hx!=null&&(m.path&&m.path.length>0||Math.hypot(m.x-m.hx,m.y-m.hy)>.15)); // micro de ce pied parti dans la main du chanteur
-const anKey=it=>{const d=D[it.t];return it.t==='mic'?(micOut(it)?1:0):d.bass?Math.round(spkKick()*16):it.t==='hazer'?Math.floor(T*5/(Math.PI/3)*12)%12:d.laser?(showing&&fxActive('laser')?1:0):it.t==='flame'?(fxActive('flame')?1:0):it.t==='sparkular'?(fxActive('spark')?1:0):d.light==='strobe'?0:-1};
+const anKey=it=>{const d=D[it.t];return it.t==='mic'?(micOut(it)?1:0):d.bass?Math.round(spkKick()*16):it.t==='hazer'?Math.floor(T*5/(Math.PI/3)*12)%12:d.laser?(showing&&fxActive('laser')?1:0):it.t==='flame'?(fxActive('flame')?1:0):it.t==='sparkular'?(fxActive('spark')?1:0):d.light==='strobe'?0:d.ped?pedKey(it):-1},pedKey=it=>{const o=pedSt(it);return(o.on+1)*PEDW+o.w};
 function anDraw(it){if(!icOn||icKey!==icLast)return false;const k=anKey(it);if(k<0)return false;const M=icM,a=M.a,ik=icKey+'|'+it.x+','+it.y+','+it.r+','+it.z+','+it.mode;let q=anMem.get(it);if(!q||q.k!==ik){q={k:ik,m:[]};anMem.set(it,q)}
  let e=q.m[k];if(!e){const b=vbb(it),x0=Math.floor(a*(b[0]-24)+M.e),y0=Math.floor(a*(b[1]-24)+M.f),w=Math.ceil(a*(b[2]+24)+M.e)-x0,h=Math.ceil(a*(b[3]+16)+M.f)-y0;if(!(w>=1&&h>=1)||w*h>4e6)return false;
   const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),old=g;x.setTransform(a,0,0,a,M.e-x0,M.f-y0);x.lineJoin='round';x.lineCap='butt';
@@ -5099,7 +5171,7 @@ function render(){fxBuilt=0;crAtlas();
   else if(kind==='crew'){bandTargets(m,1);person(m.x,m.y,m.z,{...m,bang:.18+.18*Math.tanh(3*Math.sin(T*.3+m.ph))})}
   else{const a=insAct(m),en=bandEn(),gv=.5+.5*Math.cos((beat.pos-(m.ph%1)*.08)*Math.PI*2),bang=m.role==='sing'?0:gv*gv*(m.role==='drum'?.12+.2*en:.25+.35*en)*a,sg=m.role==='sing',idle=sg&&INS.on&&INS.idle,away=m.hx!=null&&Math.hypot(m.x-m.hx,m.y-m.hy)>.15,wk=m.v>.08?Math.abs(Math.sin((m.wph||0)*6.2832))*(.02+.03*Math.max(0,m.v-1)):0;let wd=null;if(m.v>.05&&m.path&&m.path[0]){const q=m.path[0],dx=q[0]-m.x,dy=q[1]-m.y,d=Math.hypot(dx,dy)||1,A=(.15+.09*m.v)*Math.min(1,m.v/.4),p0=P(m.x,m.y,m.z),p1=P(m.x+dx/d*A,m.y+dy/d*A,m.z);wd=[p1[0]-p0[0],p1[1]-p0[1]]}bandTargets(m,1);
    const dg=m.role==='dj'?djGest():m.role==='keys'&&en>.55&&!(m.kt<1)?[-1,0,-1,1,-1,-1,0,-1][beat.bar%8]:sg&&m.gz>=0?m.gz:-1;if(dg>=0&&!(m._rz>.02))m._ge=dg;const up=m.role==='dj'||m.role==='keys'||dg>=0?dg>=0&&dg===m._ge:sg&&m._ge>3?false:sg&&m.v>.4?false:!idle&&sg&&(INS.on&&sg?INS.vox>.7:beat.drop?beat.bar%4<2:beat.bar%4===3);if(sg&&up&&dg<0&&!(m._rz>.02))m._ge=((m._ge??Math.floor(m.ph))+1)%3;else if(sg&&dg<0&&m._ge>3&&!(m._rz>.02))m._ge=0;m._rz=Math.max(0,Math.min(1,(m._rz||0)+(up?1:-1)*Math.max(0,Math.min(.1,T-(m._rt??T)))*2.4));m._rt=T;
-   if(sg)m._hand=null;person(m.x,m.y,m.z,{...m,hk:m,wd,act:m.act&&m.act.k,wp:m.wph||0,mv:m.g?{...m.pz,tk:m.tk,tu:m.tu,air:m.J*ZH,run:m.v>1.2?Math.min(1,m.v-1.2):0}:null,mic:away||m.path&&m.path.length?null:m.mic,bang,knee:gv*.7*a,wave:Math.sin(beat.pos*Math.PI*4)*(INS.on&&!sg?.2+.8*a:1),pl:INS.on?a:1,jump:(sg&&!idle?(1-gv)*.025:m.role==='dj'&&m._ge===2?(1-gv)*.05*m._rz:0)+wk+(m.J||0),sing:sg&&!idle?(INS.on?INS.vox:.3+.7*Math.abs(Math.sin(T*5.3))):0,raise:m._rz*m._rz*(3-2*m._rz),gest:m._ge||0,arms:m.arms})}};
+   if(sg)m._hand=null;person(m.x,m.y,m.z,{...m,hk:m,wd,act:m.act&&m.act.k,wp:m.wph||0,mv:m.g?{...m.pz,fs:pedFoot(m),tk:m.tk,tu:m.tu,air:m.J*ZH,run:m.v>1.2?Math.min(1,m.v-1.2):0}:null,mic:away||m.path&&m.path.length?null:m.mic,bang,knee:gv*.7*a,wave:Math.sin(beat.pos*Math.PI*4)*(INS.on&&!sg?.2+.8*a:1),pl:INS.on?a:1,jump:(sg&&!idle?(1-gv)*.025:m.role==='dj'&&m._ge===2?(1-gv)*.05*m._rz:0)+wk+(m.J||0),sing:sg&&!idle?(INS.on?INS.vox:.3+.7*Math.abs(Math.sin(T*5.3))):0,raise:m._rz*m._rz*(3-2*m._rz),gest:m._ge||0,arms:m.arms})}};
  const fadeT=frontTrussFade();
  const ltAfter=new Map();{const last=new Map();for(const o of order)if(o.mode==='hang'&&!isMoving(o)){const l=ltOf(o);if(l)last.set(l,o)}for(const[l,o] of last)ltAfter.set(o,l)}
  if(showing)for(const b of items)if(plateApart(b)){dropShadow(b);drawBarrier(b,true)}
