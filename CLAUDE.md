@@ -27,6 +27,7 @@ python3 tools/tests/flight.py      # flight cases : pose, angle, empilage, dépl
 python3 tools/tests/dj.py          # cabines DJ : pose, rotation, déplacement, annuler, sauvegarde, place du DJ, façade éteinte au blackout, 4 angles
 python3 tools/tests/led.py         # murs LED : 6 modèles, écrans reliés, visuels, bouton Écran, blackout, conduite
 python3 tools/tests/ecrans.py      # piste Écrans : blocs à la souris, panneau, groupes, vidéos, show généré, export, hauteur des pistes
+python3 tools/tests/claviers.py    # claviers et modules : pose au quart de case, angle, regroupement en un seul musicien, anciennes sauvegardes, show (changement de clavier, une main par étage)
 python3 tools/tests/tours.py       # pose d'un pont sur une tour, tours de levage, moteurs refusés en plein air, anciens festivals remboursés, alertes
 python3 tools/tests/sons.py        # volume des effets sous la musique + boutons de déclenchement
 python3 tools/tests/musique.py     # « Ma musique » : tempo, premier temps, moments forts sur 13 morceaux synthétisés
@@ -192,6 +193,8 @@ API de debug dans la page : `window.__sc = {buildExample, cam, P, put(t,x,y,r), 
 48. **Écrans LED suspendus** (v3.68.0) : une fixation par mètre (`ledCells`, `ledMount`) ; les colliers sont dessinés avec la case de pont (`pinAt` : projecteur ou écran suspendu), comme ceux des lyres. Une tige qui s'arrête entre les deux tubes du pont ne touche rien : toute accroche part d'un collier sur un tube (à ±0,2 m de l'axe).
 
 49. **Poser un pont alu** (v3.68.1) : avec l'outil `truss`, toute la silhouette d'une tour sans pont compte (`towUnder` : pied, mât, tête), l'aperçu va à son sommet. Glisser = `trussDrag` : une ligne **droite** du départ à la case ou à la tour visée, refaite pendant tout le geste (`drag.add` = morceaux posés par ce geste, retirés puis reposés) ; poser case par case en suivant la souris donnait un pont en escalier. Repères dans `towerSlots`. L'annulation n'est gardée que si `drag.add` (ou `drag.painted`) n'est pas vide.
+
+50. **Claviers et modules** (v3.69.0, familles `keys` et `kmod`) : teste `D[t].kbd` ou `isKb(t)`, jamais `t==='keys'`. Une case, vraie taille dans `SHW`, `an` toujours posé. Dessin `drawKbd` (profils étirés, triés dans le repère de l'objet). Cotes de jeu dans `KBK` : recul court, car le bras est limité à 22 (demande du propriétaire : pas de bras trop longs). `kbGroups` = un musicien par groupe (places à moins de 1,4 m, passage libre), `kbStep` = changement de clavier à la mesure ; sur deux étages, une main par étage (demande du propriétaire). `m.kb[0]` = sa main gauche, `m.kb[1]` = sa main droite : ne jamais les réattribuer selon l'ordre à l'écran. Mains vues du public : `deskFront` les repose une par une, puis recopie ce qui est devant (`kbF` : couvercle, panneau, étage du haut) ; toujours par `drawItem`, qui applique `ox,oy`. Bras : celui du fond d'abord (sinon ils semblent croisés) ; de dos, la main glisse le long des touches plutôt que de pousser le bras hors du clavier. Prises des câbles (`loom`) : contre la face arrière réelle. Vérifier par des gros plans des 5 modèles, à 0° et 30°, sous les 4 angles.
 
 ## 7. Où ajouter quoi
 
