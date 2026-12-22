@@ -42,6 +42,10 @@ Règles demandées par l'utilisateur, à conserver :
 
 Un nouveau type de pupitre doit être ajouté à la liste `desks`, sinon son enclos se remplit de public.
 
+## Ajouter une figure de musicien (v3.61.0)
+1. Durée en temps dans `ACTS`. 2. Un `case` dans `bandPose` : `W.w` écart des pieds, `b` genoux pliés, `k` à genoux, `f` buste penché, `n` manche, `p` pied sur le retour, `up` bras droit levé, `mc` micro tendu, `m.J` saut, `m.spin` tour, `m.gz` geste du chanteur (`SINGG`). 3. Son poids dans `bandIdle` (ou `bandPlan` pour tout le groupe).
+Vérifier de face, de dos et de profil, avec le micro en main (bras devant la poitrine, jamais caché par la manche).
+
 ## Vérifier
 Public et barrières : en Showtime, sous les 4 angles, tester la scène avec des angles de barrières, une régie entièrement fermée, une régie ouverte à l'arrière, et une régie où une caméra remplace une barrière.
 

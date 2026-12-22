@@ -348,7 +348,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.60.0';
+const VERSION='3.61.0';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -1161,7 +1161,7 @@ function drawItem(it){
   const hb=ob(.8,.5,.26,1);box(...hb,'#1f1f23');
   if(ff){fquad(hb,ff,.05,.36,.95,.64,'#9aa3ad');for(let i=0;i<9;i++){const q=FP(hb,ff,.14+i*.09,.5);g.fillStyle='#14161a';g.beginPath();g.arc(q[0],q[1],.55,0,7);g.fill()}}
   else{fquad(hb,bkf,.1,.25,.9,.75,'#141417')}break}
- case'mic':if(!drawSprite('mic',r,cx,cy,z))drawMicStand(cx,cy,z,r);break;
+ case'mic':if(!drawSprite(micOut(it)?'micv':'mic',r,cx,cy,z))drawMicStand(cx,cy,z,r);break;
  case'gtrstand':if(!drawSprite('gtr',r,cx,cy,z))drawInstrStand(cx,cy,z,r,0);break;
  case'bassstand':if(!drawSprite('bass',r,cx,cy,z))drawInstrStand(cx,cy,z,r,1);break;
  case'keys':if(!drawSprite('keys',r,cx,cy,z))drawKeys(x,y,z,w,dd,r);break;
@@ -1620,13 +1620,14 @@ function buildKit(A,back,mu=-1){const s=back?-1:1,W=(u,v,z)=>A.T(s*u*mu,s*v,z);c
  add(.62,.22,1.3,()=>{tripod(.62,.22,0,1.1);cym(.62,.22,1.1,.24)});
  parts.sort((a,b)=>a.d-b.d);for(const p of parts)p.fn()}
 // ---------- micro sur pied ----------
-function buildMic(A,back){const s=back?-1:1,W=(u,v,z)=>A.T(s*u,s*v,z);
+function buildMic(A,back,vide){const s=back?-1:1,W=(u,v,z)=>A.T(s*u,s*v,z);
  const top=W(0,0,1.08),hub=W(0,0,.2);
  for(const a of [.6,2.7,4.8]){A.line(hub,W(Math.cos(a)*.22,Math.sin(a)*.22,0),'#16171a',1.1);A.ell(W(Math.cos(a)*.22,Math.sin(a)*.22,0),.8,.5,'#0c0d0f')}
  A.line(W(0,0,.04),top,'#6f7a85',.9);A.line([hub[0]+.25,hub[1]],[top[0]+.25,top[1]],'#eef2f6',.35);A.ell(hub,1.1,.7,'#16171a');
  const L=.36,end=W(0,-L*.70,1.08+L*.70);A.line(top,end,'#6f7a85',.8);A.line([top[0]+.2,top[1]-.2],[end[0]+.2,end[1]-.2],'#eef2f6',.3);A.ell(top,.9,.6,'#15161a');
  const dir=[end[0]-top[0],end[1]-top[1]],dl=Math.hypot(...dir),ux=dir[0]/dl,uy=dir[1]/dl,clip=[end[0],end[1]];
  A.poly([[clip[0]-1.1*uy-.7*ux,clip[1]+1.1*ux-.7*uy],[clip[0]+1.1*uy-.7*ux,clip[1]-1.1*ux-.7*uy],[clip[0]+1.1*uy+1.3*ux,clip[1]-1.1*ux+1.3*uy],[clip[0]-1.1*uy+1.3*ux,clip[1]+1.1*ux+1.3*uy]],'#121315','#000',.3);
+ if(vide)return; // le chanteur est parti avec le micro : il ne reste que la pince
  const hb=[clip[0]+ux*2,clip[1]+uy*2],he=[clip[0]+ux*6.3,clip[1]+uy*6.3];A.line(hb,he,'#2a2c31',1.8);
  // câble souple : sort du micro, longe la perche puis tombe au sol en boucle
  const c0=[clip[0]-ux*1.5,clip[1]-uy*1.5],fl=W(.12,-.18,0),fl2=W(.28,-.3,0);
@@ -1697,7 +1698,7 @@ function buildKeys(A,back,mu=-1){const s=back?-1:1,W=(u,v,z)=>A.T(s*u*mu,s*v,z),
   for(let i=0;i<8;i++){const q=P2(.2+i*.075,.55);A.ell(q,1,.6,'#0b0b0d','#4d525a',.25)}
   for(let i=0;i<6;i++){const q=P2(-.7+i*.07,.5);A.poly([[q[0]-1,q[1]-.6],[q[0]+1,q[1]-.6],[q[0]+1,q[1]+.6],[q[0]-1,q[1]+.6]],i===2?'#ff5a4f':'#5b616b')}};
  if(s>0){keysTop();panel()}else{panel();keysTop()}}
-for(const b of [0,1]){const t=b?'B':'F';svgSprite('kit'+t,A=>buildKit(A,b));svgSprite('kit'+t+'M',A=>buildKit(A,b,1));svgSprite('mic'+t,A=>buildMic(A,b),7);for(const[m,mu] of [['',1],['M',-1]]){svgSprite('gtr'+t+m,A=>buildGuitar(A,b,0,mu),7);svgSprite('bass'+t+m,A=>buildGuitar(A,b,1,mu),7);svgSprite('keys'+t+m,A=>buildKeys(A,b,-mu),5)}}
+for(const b of [0,1]){const t=b?'B':'F';svgSprite('kit'+t,A=>buildKit(A,b));svgSprite('kit'+t+'M',A=>buildKit(A,b,1));svgSprite('mic'+t,A=>buildMic(A,b),7);svgSprite('micv'+t,A=>buildMic(A,b,1),7);for(const[m,mu] of [['',1],['M',-1]]){svgSprite('gtr'+t+m,A=>buildGuitar(A,b,0,mu),7);svgSprite('bass'+t+m,A=>buildGuitar(A,b,1,mu),7);svgSprite('keys'+t+m,A=>buildKeys(A,b,-mu),5)}}
 const ltOf=it=>{const o=at('obj',it.x,it.y);return o&&o.t==='lowtruss'&&it.mode==='hang'?o:null};
 // ---------- projecteurs en volume : solides orientés, ombrés selon leurs vraies faces ----------
 const vdot=n=>n[0]*SX+n[1]*SY+n[2]*1.067,mad=(o,...q)=>{const r=[...o];for(let i=0;i<q.length;i+=2)for(let k=0;k<3;k++)r[k]+=q[i][k]*q[i+1];return r};
@@ -1945,13 +1946,17 @@ function hand(W,D,kind,skin,sd){if(kind==='none')return;if(kind==='mic')return m
 const hull=q=>{q.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const h=l=>{const o=[];for(const p of l){while(o.length>1&&(o[o.length-1][0]-o[o.length-2][0])*(p[1]-o[o.length-2][1])-(o[o.length-1][1]-o[o.length-2][1])*(p[0]-o[o.length-2][0])<=0)o.pop();o.push(p)}o.pop();return o};const a=[...h(q),...h(q.slice().reverse())],p=new Path2D();a.forEach((c,i)=>i?p.lineTo(...c):p.moveTo(...c));p.closePath();return p};
 // chaussure en volume : semelle claire (0 a 1,5) puis dessus (1,5 a la cheville)
 function shoe(A,to,k){const h=o.boots?1.3:0,q=(a,w,v)=>[A[0]+(a*to[0]+w*R[0])*S,A[1]+(a*to[1]*1.1+w*R[1]*1.2+4.3-v)*S],ring=(a0,a1,wd,v)=>{const l=[],m=(a0+a1)/2,r=(a1-a0)/2;const n=S*K<1.7?8:14;for(let i=0;i<n;i++){const t=i/n*6.283,c=Math.cos(t),z=Math.sin(t);l.push(q(m+r*Math.sign(c)*Math.abs(c)**.8,wd*Math.sign(z)*Math.abs(z)**.7,v))}return l};
- const c=q(1.3,0,-.1);g.fillStyle='rgba(4,6,12,.42)';g.beginPath();g.ellipse(c[0]+.5*S,c[1],(3.2+Math.abs(to[0])*2)*S,(1.6+Math.abs(to[1])*1.6)*S,0,0,7);g.fill();
+ if(!(o.air>2)){const c=q(1.3,0,-.1);g.fillStyle='rgba(4,6,12,.42)';g.beginPath();g.ellipse(c[0]+.5*S,c[1],(3.2+Math.abs(to[0])*2)*S,(1.6+Math.abs(to[1])*1.6)*S,0,0,7);g.fill()}
  fin(hull([...ring(-2.5,5.1,2.15,0),...ring(-2.5,5.1,2.15,1.5)]),o.boots?'#cdb793':'#f7f9fb',{sd:.13,hi:0,line:.5});
  fin(hull([...ring(-2.3,4.8,1.95,1.7),...ring(-2.1,3.9,1.75,3),...ring(-1.9,1.7,1.6,5.4+h)]),o.shoes||'#cfd6de',{sd:.24,line:.42})}
-function leg(k){const w=o.fem?.92:1,J=o.seat?[[k*4.4,25.2,7],[k*4.9,15.8,8.2]]:null,h=P(k*2.6,26.5,0),kn=J?P(...J[0]):P(k*3.2,14.2,.9),an=J?P(...J[1]):P(k*3.4+(o.wide||0)*k,4.3,0),A=[h,kn,an],c=o.pants;
+function leg(k){const w=o.fem?.92:1,J=o.seat?[[k*4.4,25.2,7],[k*4.9,15.8,8.2]]:null,h=P(k*2.6,26.5,0),B=o.kn||0,U=v=>v/(1-B/25),x=o.wx||0,kq=o.kneel||0,tk=o.tk||0,fu=k>0&&o.fup||0,mm=(a,b,t)=>a.map((q,i)=>q+(b[i]-q)*t); // U : hauteur réelle quand le bassin descend
+ let kb=[k*(3.2+x*.55+B*.12),14.2,.9+(B>1.5?(B-1.5)*.9:0)],ab=[k*(3.4+(o.wide||0)+x),B>1.5?U(4.3):4.3,0];
+ if(kq){kb=mm(kb,[k*4.2,U(2.6),5.6],kq);ab=mm(ab,[k*3.6,U(4.3),-6],kq)}if(tk){kb=mm(kb,[k*5.4,17,5],tk);ab=mm(ab,[k*4.4,11,-4.5],tk)}if(fu){kb=mm(kb,[k*4.6,20.5,7],fu);ab=mm(ab,[k*4.2,14.5,8.5],fu)}
+ const kn=J?P(...J[0]):P(...kb),an=J?P(...J[1]):P(...ab),A=[h,kn,an],c=o.pants;
  if(o.ft){const e=o.ft(k);an[0]=e[0];an[1]=e[1];kn[0]=h[0]*.46+e[0]*.54+F[0]*1.3*S;kn[1]=h[1]*.46+e[1]*.54+F[1]*1.3*S} // pieds plantés au sol pendant que le corps pivote (cadreurs)
- if(o.wd){const t=((o.wp+(k>0?.5:0))%1+1)%1,e=t<.5?0:(r=>r*r*(3-2*r))((t-.5)*2),u=t<.5?1-4*t:-1+2*e,li=t<.5?0:Math.sin(e*Math.PI)*2.4;an[0]+=o.wd[0]*u;an[1]+=o.wd[1]*u-li*S;kn[0]+=o.wd[0]*u*.55;kn[1]+=o.wd[1]*u*.55-li*.7*S} // marche : pied planté, puis levé et reposé devant
- const fa=o.fa??o.a,to=[Math.sin(fa)*.9+k*.12*Math.cos(fa),.5*Math.cos(fa)];shoe(an,to,k);
+ if(o.wd){const t=((o.wp+(k>0?.5:0))%1+1)%1,e=t<.5?0:(r=>r*r*(3-2*r))((t-.5)*2),u=t<.5?1-4*t:-1+2*e,li=t<.5?0:Math.sin(e*Math.PI)*(2.4+5*(o.run||0));an[0]+=o.wd[0]*u;an[1]+=o.wd[1]*u-li*S;kn[0]+=o.wd[0]*u*.55;kn[1]+=o.wd[1]*u*.55-li*.7*S} // marche : pied planté, puis levé et reposé devant
+ const fa=o.fa??o.a,to=[Math.sin(fa)*.9+k*.12*Math.cos(fa),.5*Math.cos(fa)];if(kq>.5&&!o.dress){const S2=()=>{if(Math.cos(o.a)<0)fin(tube([kn,an],[2.25*w,1.75]),c,{sd:.26});shoe(an,to.map(q=>q*.45),k);if(Math.cos(o.a)>=0)fin(tube([kn,an],[2.25*w,1.75]),c,{sd:.26})},T2=()=>fin(tube([h,kn],[3.15*w,2.4*w]),c,{sd:.26});if(Math.cos(o.a)>=0){S2();T2()}else{T2();S2()}return} // à genoux : tibia au sol, cuisse par-dessus de face
+ shoe(an,to,k);
  if(o.dress||o.short){fin(tube(A,[2.4*w,1.75*w,1.15]),o.tights||o.skin,{sd:.26});if(!o.dress)fin(tube(cut(A,0,.42),[3.1,2.8,2.7].slice(0,2)),c,{sd:.26});return}
  const slim=o.wideLeg?1.35:1;fin(tube(A,[3.15*w,2.25*w*slim,1.85*slim],1),c,{sd:.26,clipDraw(){const d=dk(c,.32),l=lt(c,.14);
   st([kn[0]-2*S,kn[1]-.8*S],[kn[0]+.8*S,kn[1]+.3*S],d,.35,[kn[0]-.6*S,kn[1]+.6*S]);
@@ -1968,6 +1973,7 @@ function arm(k){let d=o.arms[k<0?0:1];if(!d)return;if(d.z===-1&&!d.hs&&dep(k,0)<
  if(d.grip==='fist'&&d.z===.3&&Math.cos(o.a)<0)d={...d,h:[d.h[0]*1.18,d.h[1],d.h[2]]}; // poing sur la hanche vu de dos : au bord du corps
  const A=d.hs?reach(k,d):[P(k*(o.fem?5.1:5.8),41.6,0),P(...d.e),P(...d.h)],w=o.fem?.86:1,c=slv(),long=o.jacket||o.hoodie,f=Math.cos(o.a)>0,D=d.dir||[A[2][0]-A[1][0],A[2][1]-A[1][1]],pk=d.grip==='pocket',hs=f?-k:k;
  if(d.phone)phone(d,A);
+ if(d.grip==='mic'&&f){const c2=long?c:o.skin,W1=long?[2.5,2.2]:[1.95*w,1.6*w];if(long||!o.tank)fin(tube(cut(A,0,.5),long?W1:[2.45*w,2.2*w],1,1),c,{sd:.28});else fin(tube(cut(A,0,.5),W1,1,1),o.skin,{sd:.26,line:.5});fin(tube(cut(A,.36,long?.8:1),long?[2.1,2.05,1.75]:[1.6*w,1.5*w,1.1],1,2),c2,{sd:.26,line:long?LW:.5});hand(A[2],D,'mic',o.skin,hs);return} // micro devant la bouche : bras, avant-bras, puis la main par-dessus (sinon la manche la cache)
  if(long){if(!pk)hand(A[2],D,d.grip||'fist',o.skin,hs);const B=cut(A,0,pk?1:d.grip==='mic'?.74:.95);fin(tube(B,[2.5,2.05,1.75],1,1),c,{sd:.28,clipDraw(){const b=B[1],t=dk(c,.34);st([b[0]-1.6*S,b[1]-.3*S],[b[0]+1.3*S,b[1]+.4*S],t,.34,[b[0],b[1]+.8*S]);if(!pk){if(o.hoodie)hem(B,3,.75,dk(c,.2),1.5);else hem(B,3,1.35,dk(c,.36),.34)}}})}
  else{if(!pk)hand(A[2],D,d.grip||'fist',o.skin,hs);const B=pk?cut(A,0,.95):A;fin(tube(B,[1.95*w,1.5*w,1.1],1,2),o.skin,{sd:.26,line:.5,clipDraw(){if(o.watch&&k>0)hem(A,3,1.6,o.watch,1.1)}});
   if(!o.tank){const C=cut(A,0,.4);fin(tube(C,[2.45*w,2.45*w],1,1),c,{sd:.26,clipDraw(){hem(C,3,.95,dk(c,.3),.32)}})}}
@@ -2054,7 +2060,7 @@ function init(G,cx,cy,s,O,k0){g=G;K=k0;S=s*(O.k||1);CX=cx;CY=cy;o=O;R=[Math.cos(
 function draw(G,cx,cy,s,O,k0=1){init(G,cx,cy,s,O,k0);
  g.save();g.lineCap='round';
  const A=[-1,1].filter(k=>o.arms[k<0?0:1]).map(k=>{const d=o.arms[k<0?0:1];return{k,z:d.z===.3&&(dep(k,0)<-.7||d.grip==='pocket'&&(o.hoodie||o.jacket)&&Math.cos(o.a)<0&&dep(k,0)<.7)?-1:d.z===-1&&!d.hs&&dep(k,0)>.7?.3:d.z??dep(k*6,d.h[2]*1.4)}}).concat(o.ex||[]).sort((a,b)=>a.z-b.z),up=q=>{const d=q.k&&o.arms[q.k<0?0:1];return d&&(d.top||d.h&&d.h[1]>50)},go=q=>q.fn?q.fn(TL()):arm(q.k);
- const low=()=>{shade(cx,cy);for(const k of(dep(1,0)>0?[-1,1]:[1,-1]))leg(k)};
+ const low=()=>{shade(cx,cy+(o.air||0)*S);for(const k of(dep(1,0)>0?[-1,1]:[1,-1]))leg(k)};
  // musicien ou technicien sur place : ombre, jambes et chaussures gardées en image (même cadre que l'image de la personne, voir pvDraw)
  const lc=!o.wd&&o.lc;if(o.bust);else if(lc){const kk=(o.kn||0).toFixed(2)+'|'+o.a.toFixed(2);let c=lc.get(kk);if(!c){const w=lc.w,h=lc.h,M=g.getTransform(),old=g;c=document.createElement('canvas');c.width=w;c.height=h;g=c.getContext('2d');g.setTransform(M);g.lineCap='round';low();g=old;if(lc.size>12)lc.clear();lc.set(kk,c)}g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(c,0,0);g.restore()}else low();
  const Ra=R,hd=p=>{R=Rt;head(p);R=Ra};hd(0);for(const q of A)if(q.z<0)go(q);R=Rt;torso();R=Ra;const late=A.filter(q=>q.z>=0);
@@ -2098,19 +2104,22 @@ const crKick=c=>c.ph>3.6&&(Math.floor(beat.pos)+(c.ph>5?1:0))&1?beat.kick*.3:bea
 // person : traduit rôle, instrument et cibles des mains en pose pour NP. Une main visée sur un objet réel (fût, touche, pied de micro) est un point d'écran (hs) : coude par NP.
 // Bras u>0 = SA GAUCHE, bras u<0 = SA DROITE, quel que soit l'angle : jamais le côté de l'écran pour la latéralité.
 const HSN={rocker:'rock',capback:'capb'};
-const SINGG=[{e:[12.4,34.6,.4],h:[21,39.6,1],grip:'open'},{e:[13.2,35.4,0],h:[20.2,44.6,.4],grip:'fist'},{e:[10.6,33,1.6],h:[1.6,36.4,5],grip:'relax'},{e:[8.8,33,-.6],h:[8.4,24,2]}]; // gestes de la main libre du chanteur ; le dernier : bras au repos
+const SINGG=[{e:[12.4,34.6,.4],h:[21,39.6,1],grip:'open'},{e:[13.2,35.4,0],h:[20.2,44.6,.4],grip:'fist'},{e:[10.6,33,1.6],h:[1.6,36.4,5],grip:'relax'},{e:[8.8,33,-.6],h:[8.4,24,2]},{e:[13,40.5,3.5],h:[18.5,47.5,9],grip:'open'},{e:[13.2,45,.6],h:[14.6,55.4,1],grip:'open'},{e:[13,42.6,0],h:[7.4,49.4,.4],grip:'relax'}]; // 4 : tendue vers le public, 5 : balancée en l'air, 6 : à l'oreille (micro tendu au public). // gestes de la main libre du chanteur ; le dernier : bras au repos
 // geste du DJ pour la mesure en cours, -1 : les deux mains sur les platines. Drop : deux bras en l'air, puis poing et balancement ; montée : main levée ; calme : écoute au casque
 function djGest(){const p=beat.p16,b=beat.bar%8;if(beat.drop)return p<10?2:p<11?-1:p<13?0:p<15?1:-1;if(beat.up)return p>=7&&beat.pos%4>=2?2:1;return b===1||b===2?3:b===4?0:-1}
-function person(x,y,z,o){let a=pubA({x,y,z,fx:o.fx??0,fy:o.fy??1});const[sx,sy]=P(x,y,z),s=o.s||1,f=Math.cos(a)>0,ro=o.role,seat=ro==='drum',by=sy-(o.jump||0)*ZH,kn=seat?0:Math.round(Math.max(0,o.knee||0)*5)*.3,bang=o.bang||0,w=o.wave||0,L=PUBB;
+function person(x,y,z,o){let a=pubA({x,y,z,fx:o.fx??0,fy:o.fy??1});const[sx,sy]=P(x,y,z),s=o.s||1,f=Math.cos(a)>0,ro=o.role,seat=ro==='drum',by=sy-(o.jump||0)*ZH,mv=o.mv,kn=seat?0:Math.round(Math.max(0,o.knee||0)*5)*.3*(mv?1-mv.k:1)+(mv?mv.b*(1-mv.k)+11.5*mv.k:0),bang=o.bang||0,w=o.wave||0,L=PUBB;
  const desk=ro==='tech'||ro==='keys'||ro==='dj';if(desk&&o.s==null)a=Math.sign(a)*(f?Math.PI/4:Math.PI*.75); // debout à un meuble : corps exactement dans l'axe de la grille
  const M=g.getTransform(),K=Math.hypot(M.a,M.b),scr=k=>(f?k:-k),kAt=d=>scr(d<0?-1:1); // bras (u) situé du côté d'écran d
  const q={a,iso:desk&&o.s==null,skin:o.skin,hair:o.hair,hs:HSN[o.hs]||o.hs||'short',hat:o.hat||'#8a1c24',top:o.shirt,jacket:o.jacket,pants:o.pants||'#262f45',fem:o.fem,beard:o.beard&&!o.fem,shades:o.shades,phones:o.phones,crew:o.crew,vest:o.vest,leather:o.jacket&&!o.vest,boots:!o.sneak,shoes:o.sneak?'#8fa0b5':'#3a342f',jean:!o.crew&&!o.vest,torn:o.torn,smile:o.smile,seat,kn,nod:bang,fwd:bang*.05+(ro==='tech'?.09:desk?.05:0),wd:o.wd,wp:o.wp,lc:pvLeg,bust:o.bust,wide:ro==='gtr'?1.7:ro==='sing'?.9:.2,ex:[],tilt:0};
+ if(mv){q.fwd+=mv.f;q.lean=mv.l*(f?1:-1);q.wx=mv.w;q.kneel=mv.k;q.tk=mv.tk;q.fup=mv.p;q.air=mv.air/s;q.run=mv.run;q.nod=bang+mv.hb*(.3+.7*Math.max(0,Math.cos(beat.pos*Math.PI*2)));if(mv.tu||mv.k>.02||mv.w>.05||mv.b>.05||mv.p>.02||mv.tk||mv.air>1||Math.abs(mv.l)>.002)q.lc=null}
  const two=(l,r2)=>[r2,l],zf=f?3:-1; // [sa droite, sa gauche]
  const hsAt=(p,e)=>({hs:p,el:e||'low',grip:'fist',z:zf}),pair=(d1,d2)=>{const t=[d1||[-5,-29],d2||[5,-29]].sort((p,r)=>p[0]-r[0]),A=[];A[kAt(-1)<0?0:1]=hsAt(t[0]);A[kAt(1)<0?0:1]=hsAt(t[1]);return A};
  if(o.arms==='up')q.arms=[L.up(-1,.8+w*.1,.2,'open'),L.up(1,.8-w*.1,.2,'open')];
- else if(ro==='gtr'){const ns=scr(1),hy=-25+kn,C=[-ns*1.6,hy-3.5],n=[ns*.8776,-.4794],m=[.4794,ns*.8776],k=o.bass?1.12:1,W=(u,v)=>[C[0]+(n[0]*u+m[0]*v)*k,C[1]+(n[1]*u+m[1]*v)*k];
-  const fr=W(o.bass?17:14+Math.sin(T*1.3)*1.5,-.2),sm=W(-1.4,.4+w*1.8);
+ else if(ro==='gtr'){const ns=scr(1),hy=-25+kn,C=[-ns*1.6,hy-3.5],th=.5+(mv?mv.n:0),n=[ns*Math.cos(th),-Math.sin(th)],m=[Math.sin(th),ns*Math.cos(th)],k=o.bass?1.12:1,W=(u,v)=>[C[0]+(n[0]*u+m[0]*v)*k,C[1]+(n[1]*u+m[1]*v)*k];
+  const fr=W(o.bass?17:14+Math.sin(T*(1.3+(mv&&mv.n>.1?3:0)))*1.5,-.2),sm=W(-1.4,.4+w*1.8);
   q.arms=two({hs:fr,el:'low',eo:[scr(1)*3.2,9.6],grip:'none',z:f?1:-2},{hs:sm,el:'low',grip:'fist',z:f?3:-2});
+  if(mv&&mv.up>.02){const A=q.arms[0],r=mv.up*mv.up*(3-2*mv.up),mo=o.act==='moulin',ph=beat.pos%1*6.2832,x0=mo?-6.5-(Math.sin(ph)>0?14:5)*Math.sin(ph):-12,y0=mo?41-14*Math.cos(ph):54+4*Math.cos(ph),c=Math.cos(a),z=Math.sin(a),v=y0-kn; // bras droit levé : moulinet (la main repasse sur les cordes à chaque temps) ou poing
+   A.hs=[A.hs[0]+(x0*c+3*z-A.hs[0])*r,A.hs[1]+(-(v+.36*x0*z-1.5*c)-A.hs[1])*r];A.sf=.3;if(v>46&&r>.4){A.z=4;A.top=1}}
   q.ex.push({z:f?2:-3,fn:t=>{const p=t.P(4.2,43.4,1.6),e=W(5,-5.2);t.st(p,[sx+e[0]*s,by+e[1]*s],'#17161a',1.9);t.st(p,[sx+e[0]*s,by+e[1]*s],'#3a332c',1.2);guitarDraw(sx,by,s,W,m,n,o.bass,o.guitar);
    t.hand([sx+fr[0]*s,by+(fr[1]+.9)*s],[n[0]*-.25,-1],'fret',o.skin,1)}});
   if(!f)q.ex.push({z:.5,fn:t=>{const p=t.P(4.2,43.6,-1.6),e=t.P(-4.8,27.5,-1.6);t.st(p,e,'#17161a',1.9);t.st(p,e,'#3a332c',1.2)}})}
@@ -2124,17 +2133,21 @@ function person(x,y,z,o){let a=pubA({x,y,z,fx:o.fx??0,fy:o.fy??1});const[sx,sy]=
   q.arms=pair([t[0][0]+mv[0][0],t[0][1]+mv[0][1]],[t[1][0]+mv[1][0],t[1][1]+mv[1][1]]);if(desk)for(const A of q.arms){A.m=ro==='tech'?25:26;A.sf=.45;if(ro!=='tech'&&!f)A.mn=13}
   if(ro!=='tech'&&o.hk)q.over=fn=>{o.hk._over=fn}; // de face, la table et le clavier sont dessinés après leur musicien : ses mains sont reposées dessus (deskHands)
   // gestes du DJ (o.gest, choisi par djGest) : 0 poing qui pompe sur le temps, 1 main ouverte qui balance, 2 deux bras en l'air, 3 main sur le casque. r : la main quitte la table et y revient en douceur
-  if(ro==='dj'&&o.raise>0){const r=o.raise,G=o.gest||0,c=Math.cos(a),z=Math.sin(a),p=beat.pos*Math.PI,bt=.5+.5*Math.cos(p*2),sw=Math.sin(p),nr=kAt(-(Math.sign(z)||1)*(f?1:-1));
+  if((ro==='dj'||ro==='keys')&&o.raise>0){const r=o.raise,G=o.gest||0,c=Math.cos(a),z=Math.sin(a),p=beat.pos*Math.PI,bt=.5+.5*Math.cos(p*2),sw=Math.sin(p),nr=kAt(-(Math.sign(z)||1)*(f?1:-1));
    for(const k of G===2?[-1,1]:[G===1?-nr:nr]){const A=q.arms[k<0?0:1],u=G===0?k*(12.5-2.5*bt):G===1?k*12+sw*4.5:G===2?k*13+sw*2.5:k*9.6,v=G===0?51.5+9.5*bt:G===1?59.5-Math.abs(sw):G===2?56+4*bt:48.6,x=u*c+(G===3?.8*z:0),y=-v-.5*u*z;
     A.hs=[A.hs[0]+(x-A.hs[0])*r,A.hs[1]+(y-A.hs[1])*r];A.sf=.45+(G===3?.5:.25)*r;A.m=26-4.5*r;A.mn=G===3?0:A.mn;if(r>.25)A.free=1;if(r>.4){A.z=4;A.top=1;A.grip=G===1||G===2?'open':'fist'}}
    if(G===3)q.tilt=.1*r*scr(nr)}}
  else if(o.pose==='clasp')q.arms=[-1,1].map(k=>({e:[k*9,33,1.4],h:[k*1.7,26.8+k*.3,4.6],grip:'fist',z:f?2+k:-1}));
  else if(ro==='roadie'){q.arms=[-1,1].map(k=>({e:[k*8.8,34,2.6],h:[-k*2.6,36.4+k*.7,5],grip:'relax',z:f?2+k:-1}))}
- else if(ro==='sing'){const tn=Math.sin(a)>=0?1:-1,m=o.mic?P(...o.mic):null,k=kAt(tn),i=k<0?0:1,op=o.sing>.25;q.sing=op?o.sing:0;q.shut=o.raise>.5&&o.gest===2;q.arms=[L.dn(-1),L.dn(1)];
+ else if(ro==='sing'){const tn=Math.sin(a)>=0?1:-1,m=o.mic?P(...o.mic):null,k=m?kAt(tn):o.hk&&o.hk._mk||-kAt(tn),i=k<0?0:1,op=o.sing>.25;if(m&&o.hk)o.hk._mk=-k; // pied de micro : main du côté où il regarde ; micro en main : l'autre, l'avant-bras passe devant la poitrine
+  q.sing=op?o.sing:0;q.shut=o.raise>.5&&o.gest===2;q.arms=[L.dn(-1),L.dn(1)];
   // main libre : geste qui monte et redescend en douceur (r), jamais le bras tendu à la verticale. 0 : ouverte vers le public, 1 : poing levé, coude bien ouvert (avant-bras replié contre la manche : bras « désarticulé »), 2 : sur le cœur
-  const r=o.raise||0,G=SINGG[o.gest||0],R0=SINGG[3],mx3=(p,q2)=>[-k*(p[0]+(q2[0]-p[0])*r),p[1]+(q2[1]-p[1])*r,p[2]+(q2[2]-p[2])*r],ot={e:mx3(R0.e,G.e),h:mx3(R0.h,G.h),grip:r>.45?G.grip:'relax',z:f?(o.gest===2&&r>.3?3:1):r>.5&&o.gest!==2?.5:-1};ot.h[1]+=w*(.5+(o.gest===1?r*.9:0));q.arms[1-i]=ot;
+  const r=o.raise||0,G=SINGG[o.gest||0],R0=SINGG[3],mx3=(p,q2)=>[-k*(p[0]+(q2[0]-p[0])*r),p[1]+(q2[1]-p[1])*r,p[2]+(q2[2]-p[2])*r],ot={e:mx3(R0.e,G.e),h:mx3(R0.h,G.h),grip:r>.45?G.grip:'relax',z:f?(o.gest===2&&r>.3?3:1):r>.5&&o.gest!==2?.5:-1};ot.h[1]+=o.gest>3?0:w*(.5+(o.gest===1?r*.9:0));if(o.gest===5)ot.h[0]+=-k*Math.sin(beat.pos*Math.PI)*3.4*r;if(o.gest===4){const v=Math.sin(beat.pos*Math.PI/2)*4*r;ot.h[0]+=v;ot.e[0]+=v*.4}if(mv&&mv.run){const v=Math.sin((o.wp||0)*6.2832)*mv.run*(1-r);ot.h[2]+=v*8;ot.h[1]+=5*mv.run*(1-r);ot.e[2]-=2.5*mv.run*(1-r);ot.z=ot.h[2]>3&&f||!f&&ot.h[2]<0?1:-1}q.arms[1-i]=ot;
   if(m){const h=[(m[0]-sx)/s+tn*.7,(m[1]-by)/s+1.9];q.arms[i]={hs:h,eo:[tn*2.6,9.4],grip:'fist',z:zf,fin:t=>{if(o.hk)o.hk._hand={W:t.H,D:[-tn*.5,-1],s,K,skin:o.skin,k:tn}}}}
-  else{q.mouth=[.1,47.4,4.6];q.arms[i]={e:[k*11,34.6,2],h:[k*2.3,41,6],grip:'mic',z:f?5:-1}}}
+  else{const c=mv?mv.mc:0,X=(a,b)=>a+(b-a)*c;q.mouth=[X(.1,k*32),X(47.4,55),X(4.6,5)];if(c>.3)q.sing=0;
+   // micro en main : la main se place à l'écran sous la bouche, coude bas et ouvert (sinon, de trois quarts, la manche la cache) ; c : bras tendu vers le public
+   const ca=Math.cos(a),sa=Math.sin(a),S=(u,v,d)=>[u*ca+(d+q.fwd*Math.max(0,v-25))*sa,-(v-kn+.36*u*sa-.5*(d+q.fwd*Math.max(0,v-25))*ca)],sh=S(k*(o.fem?5.1:5.8),41.6,0),mo=S(.1,47.4,4.6),sk=scr(k),H0=f?[mo[0]+sk*1.7,mo[1]+6]:S(k*2.3,41,6),E0=f?[sk*3.4,9.8]:(e=>[e[0]-sh[0],e[1]-sh[1]])(S(k*11,34.6,2)),H1=S(k*19,49,1.5),E1=(e=>[e[0]-sh[0],e[1]-sh[1]])(S(k*12.6,42,.6));
+   q.arms[i]={hs:[X(H0[0],H1[0]),X(H0[1],H1[1])],eo:[X(E0[0],E1[0]),X(E0[1],E1[1])],grip:'mic',z:f?5:-1}}}
  else q.arms=[L.dn(-1),L.dn(1)];
  if(o.radio&&f)q.ex.push({z:.2,fn:t=>{const p=t.P(-5.6,28,1.6);t.fin(t.curve([[p[0]-1.5*s,p[1]-2.4*s],[p[0]+1.5*s,p[1]-2.4*s],[p[0]+1.5*s,p[1]+2.6*s],[p[0]-1.5*s,p[1]+2.6*s]]),'#2a2e35',{line:.4});t.st([p[0]+.8*s,p[1]-2*s],[p[0]+.8*s,p[1]-5*s],'#15171b',.6)}});
  NP(g,sx,by,s,q,o.lod?Math.min(K,o.lod/s):K)}
@@ -2249,39 +2262,112 @@ function bandTargets(m,s){const[sx,sy]=P(m.x,m.y,m.z);const L=w=>{const q=P(...w
  if(m.role==='drum'&&m.kit){const ac=INS.on?.3+.7*Math.max(INS.cymb,INS.kick):1;m._dl=drumHand(m,L,1,ac,m._dl);m._dr=drumHand(m,L,0,ac,m._dr)} // live : l'ampleur des frappes suit la batterie entendue
  if(m.kb){m._k1=L(m.kb[0]);m._k2=L(m.kb[1])}}
 
-// ---- musiciens qui bougent pendant le show (v3.41.0) : postes sûrs calculés au début du show (sur le plateau, chemin sans matériel),
-// marche adoucie (accélère puis ralentit), décisions à chaque mesure selon l'énergie de la musique ; place dans l'ordre de dessin recalculée par bandSort
-let bandSil=0,bandLP=-1,folSel=-1;
+// ---- musiciens qui bougent pendant le show (v3.41.0, refait en v3.61.0) : plan du plateau par cases de 25 cm avec la vraie emprise du matériel (tightExt),
+// chemin entre les obstacles, corps tourné vers sa marche, course quand la musique monte. Décisions à chaque mesure : bandPlan choisit un tableau pour le groupe
+// (montée, saut du drop, solo, libre), bandFree une place pour chacun, ACTS une figure sur place. Ordre de dessin recalculé par bandSort
+let bandSil=0,bandLP=-1,folSel=-1,bandBar=-1,bandTb='',bandN=0,bandSolo=null;
+const BG=.25,BR=.2;
 function bandEn(){if(bandSil>1)return 0;if(INS.on)return Math.min(1,.3+.7*Math.max(INS.kick,INS.cymb,INS.gtr,INS.vox));if(mood.on)return mood.e;return beat.drop?1:.5}
-function bandOk(x,y,m){for(const[dx,dy] of [[0,0],[-.26,-.26],[.26,-.26],[-.26,.26],[.26,.26]]){const px=x+dx,py=y+dy,cx=Math.floor(px),cy=Math.floor(py);
-  if(cx<0||cy<0||cx>=GW||cy>=GH||!(at('deck',cx,cy)||at('riser',cx,cy))||Math.abs(surfH(cx,cy)-m.z)>.06)return false;
-  if(Math.hypot(px-m.hx,py-m.hy)>.45&&(at('obj',cx,cy)||at('hoist',cx,cy)))return false}
- return band.every(o=>o===m||(o.role!=='drum'&&o.role!=='keys'&&o.role!=='dj')||Math.hypot(x-o.x,y-o.y)>.95)}
-function bandPath(m,a,b){const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.15);for(let i=1;i<=n;i++){const t=i/n;if(!bandOk(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,m))return false}return true}
-function bandPrep(){folSel=-1;bandSil=0;bandLP=-1;for(const m of band){m.hx=m.x;m.hy=m.y;m.path=[];m.v=0;m.walk=0;m.st=[];m.cur=null;m._bar=-1;m._away=0;m._solo=false}
- const sgs=band.filter(m=>m.role==='sing'),sg=sgs.sort((a,b)=>Math.hypot(a.x-SC[0],a.y-SC[1])-Math.hypot(b.x-SC[0],b.y-SC[1]))[0]; // seul le chanteur principal (le plus près du centre) quitte son micro
- for(const m of band){if(m.role==='sing'?m!==sg:m.role!=='gtr')continue;const f=[m.fx,m.fy],sd=[-f[1],f[0]],H=[m.hx,m.hy],Q=(a,b)=>[H[0]+sd[0]*a+f[0]*b,H[1]+sd[1]*a+f[1]*b];
-  const C=m.role==='sing'?[[[-1.1,0],[-1.1,1]],[[1.1,0],[1.1,1]],[[-1.1,0],[-1.1,1.4]],[[1.1,0],[1.1,1.4]],[null,[-1.7,.35]],[null,[1.7,.35]],[null,[-2.5,.25]],[null,[2.5,.25]],[null,[-1.2,0]],[null,[1.2,0]],[null,[-1.9,-.1]],[null,[1.9,-.1]],[null,[-2.7,-.2]],[null,[2.7,-.2]],[null,[-1.3,-.6]],[null,[1.3,-.6]]]
-   :[[null,[-.7,0]],[null,[.7,0]],[null,[-1.1,.2]],[null,[1.1,.2]],[null,[0,.6]],[null,[-.5,.6]],[null,[.5,.6]]];
-  for(const[v,p] of C){const P2=Q(...p),V=v?Q(...v):null;if(V?bandPath(m,H,V)&&bandPath(m,V,P2):bandPath(m,H,P2))m.st.push({p:P2,v:V,fwd:p[1]>=.9})}
-  if(m.role==='gtr'&&sg){const dx=sg.hx-m.hx,dy=sg.hy-m.hy,d=Math.hypot(dx,dy);for(const r of [1.05,1.5])if(d>r+.3){const P2=[sg.hx-dx/d*r+f[0]*.25,sg.hy-dy/d*r+f[1]*.25];if(bandPath(m,H,P2)){m.st.push({p:P2,v:null,near:1});break}}}}}
-function bandGo(m,ok){const tg=o=>o.cur?o.cur.p:[o.hx??o.x,o.hy??o.y],L=m.st.filter(q=>ok(q)&&band.every(o=>o===m||Math.hypot(q.p[0]-o.x,q.p[1]-o.y)>.85&&Math.hypot(q.p[0]-tg(o)[0],q.p[1]-tg(o)[1])>.85));
- if(!L.length)return false;const q=rnd(L);m.cur=q;m.path=q.v?[q.v,q.p]:[q.p];m._away=0;m._stay=2+Math.floor(Math.random()*3);return true}
-function bandHome(m){if(!m.cur)return;m.path=m.cur.v?[m.cur.v,[m.hx,m.hy]]:[[m.hx,m.hy]];m.cur=null;m._solo=false;m._away=0}
-function bandDecide(m,en,sil){if(sil||scene==='black'){bandHome(m);return}m._away++;if(m.path.length)return;
- if(m.role==='sing'){if(!m.cur){if(m._away>=3&&Math.random()<(beat.drop||en>.72?.55:.18))bandGo(m,q=>beat.drop&&m.st.some(q=>q.fwd)?q.fwd:true)}else if(m._away>=m._stay||en<.45&&!beat.drop)bandHome(m);return}
- const solo=soloM()===m||scene==='strobe'||beat.drop&&Math.random()<.3; // guitares : petits pas en rythme, rapprochement du chanteur sur les solos et les climax
- if(m.cur){if(m._away>=m._stay||m.cur.near&&!solo)bandHome(m);return}
- if(m._away>=2&&Math.random()<(solo?.7:.3)&&(solo&&bandGo(m,q=>!!q.near)||bandGo(m,q=>!q.near))&&solo)m._solo=true}
+// plan du plateau à la hauteur z : ok = case libre, cp = zone d'un seul tenant
+function bandGrid(z){let x0=99,y0=99,x1=0,y1=0;const lv=(x,y)=>(at('deck',x,y)||at('riser',x,y))&&Math.abs(surfH(x,y)-z)<.06;for(let y=0;y<GH;y++)for(let x=0;x<GW;x++)if(lv(x,y)){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x+1);y1=Math.max(y1,y+1)}if(x1<=x0)return null;
+ const w=Math.round((x1-x0)/BG),h=Math.round((y1-y0)/BG),ok=new Uint8Array(w*h),cp=new Int16Array(w*h),obs=[];
+ for(const i of items){const l=layerOf(i);if(l!=='obj'&&l!=='hoist'||i.mode==='hang')continue;const e=tightExt(i);if(e[5]>z+.05&&e[2]<z+1.7)obs.push(e)}
+ for(const o of band)if(o.role==='drum'||o.role==='keys'||o.role==='dj')obs.push([o.x-.35,o.y-.35,0,o.x+.35,o.y+.35,9]);
+ for(let k=0;k<w*h;k++){const x=x0+(k%w+.5)*BG,y=y0+((k/w|0)+.5)*BG;ok[k]=[[-BR,-BR],[BR,-BR],[-BR,BR],[BR,BR]].every(([a,b])=>lv(Math.floor(x+a),Math.floor(y+b)))&&!obs.some(e=>x>e[0]-BR&&x<e[3]+BR&&y>e[1]-BR&&y<e[4]+BR)?1:0}
+ let n=0;for(let k=0;k<w*h;k++)if(ok[k]&&!cp[k]){n++;const q=[k];cp[k]=n;while(q.length){const c=q.pop(),cx=c%w;for(const d of [cx?c-1:-1,cx<w-1?c+1:-1,c-w,c+w])if(d>=0&&d<w*h&&ok[d]&&!cp[d]){cp[d]=n;q.push(d)}}}
+ return{x0,y0,w,h,ok,cp}}
+const bgC=(G,x,y)=>{const a=Math.floor((x-G.x0)/BG),b=Math.floor((y-G.y0)/BG);return a<0||b<0||a>=G.w||b>=G.h?-1:b*G.w+a},bgP=(G,k)=>[G.x0+(k%G.w+.5)*BG,G.y0+((k/G.w|0)+.5)*BG];
+// tout le plateau peut servir ? c = zone, sinon null ; near : case libre la plus proche (12 cases = 3 m au plus)
+function bgNear(G,x,y,c,R=1.6,bad){let best=-1,bd=R*R;const n=Math.ceil(R/BG),a0=Math.floor((x-G.x0)/BG),b0=Math.floor((y-G.y0)/BG);for(let b=Math.max(0,b0-n);b<=Math.min(G.h-1,b0+n);b++)for(let a=Math.max(0,a0-n);a<=Math.min(G.w-1,a0+n);a++){const k=b*G.w+a;if(!G.ok[k]||c&&G.cp[k]!==c)continue;const p=bgP(G,k),d=(p[0]-x)**2+(p[1]-y)**2;if(d<bd&&!(bad&&bad(p))){bd=d;best=k}}return best}
+const bandAim=o=>o.path&&o.path.length?o.path[o.path.length-1]:[o.x,o.y];
+function bandPath(m,to,avoid){const G=m.g,w=G.w,s0=bgC(G,m.x,m.y),a=s0>=0&&G.cp[s0]===m.c?s0:bgNear(G,m.x,m.y,m.c,1.2),b0=bgC(G,...to),b=b0>=0&&G.cp[b0]===m.c?b0:bgNear(G,...to,m.c,1.2);if(a<0||b<0)return null;
+ const free=k=>G.cp[k]===m.c&&(!avoid||!avoid.some(o=>{const p=bgP(G,k);return Math.hypot(p[0]-o.x,p[1]-o.y)<.6})),pv=new Int32Array(w*G.h).fill(-2),q=[a];pv[a]=-1;
+ for(let i=0;i<q.length&&pv[b]===-2;i++){const c=q[i],x=c%w,y=c/w|0;for(const[dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const X=x+dx,Y=y+dy,k=Y*w+X;if(X<0||Y<0||X>=w||Y>=G.h||pv[k]!==-2||!free(k)||dx&&dy&&!(free(y*w+X)&&free(Y*w+x)))continue;pv[k]=c;q.push(k)}}
+ if(pv[b]===-2)return null;const L=[];for(let k=b;k>=0;k=pv[k])L.push(k);L.reverse();
+ const clear=(k,l)=>{const p=bgP(G,k),r=bgP(G,l),n=Math.ceil(Math.hypot(r[0]-p[0],r[1]-p[1])/.1);for(let i=1;i<n;i++)if(!free(bgC(G,p[0]+(r[0]-p[0])*i/n,p[1]+(r[1]-p[1])*i/n)))return false;return true};
+ const O=[];for(let i=0;i<L.length-1;){let j=L.length-1;while(j>i+1&&!clear(L[i],L[j]))j--;O.push(bgP(G,L[j]));i=j} // tronçons droits les plus longs possibles
+ if(s0!==a)O.unshift(bgP(G,a));if(!O.length)O.push(bgP(G,b));return O}
+function bandPrep(){folSel=-1;bandSil=0;bandLP=-1;bandBar=-1;bandTb='';bandN=0;bandSolo=null;const Gz=new Map();
+ for(const m of band)Object.assign(m,{hx:m.x,hy:m.y,f0:[m.fx,m.fy],hd:Math.atan2(m.fy,m.fx),path:[],v:0,walk:0,wph:0,run:0,home:true,g:null,wait:0,stay:1+Math.floor(Math.random()*2),look:null,off:0,act:null,then:null,pz:{w:0,b:0,k:0,f:0,n:0,p:0,mc:0,l:0,hb:0,up:0},J:0,tk:0,spin:0,gz:-1,_solo:false,lead:false});
+ const sg=band.filter(m=>m.role==='sing').sort((a,b)=>Math.hypot(a.x-SC[0],a.y-SC[1])-Math.hypot(b.x-SC[0],b.y-SC[1]))[0];if(sg)sg.lead=true;
+ for(const m of band){if(m.role!=='sing'&&m.role!=='gtr')continue;if(!Gz.has(m.z))Gz.set(m.z,bandGrid(m.z));const G=Gz.get(m.z);if(!G)continue;const k=bgNear(G,m.x,m.y,0,1.2);if(k<0)continue;let n=0;for(const c of G.cp)if(c===G.cp[k])n++;if(n<14)continue; // moins d'un mètre carré : il reste à sa place
+  m.g=G;m.c=G.cp[k];const f=m.f0,cl=new Map();for(let i=0;i<G.cp.length;i++)if(G.cp[i]===m.c){const p=bgP(G,i),a=Math.round((-p[0]*f[1]+p[1]*f[0])/BG),b=p[0]*f[0]+p[1]*f[1];let e=cl.get(a);if(!e)cl.set(a,e=[]);e.push([b,p])}
+  for(const e of cl.values())e.sort((p,q)=>q[0]-p[0]);const A=[...cl.keys()].sort((a,b)=>a-b),mid=(A[0]+A[A.length-1])/2,hf=Math.max(1,(A[A.length-1]-A[0])/2);m.cl=cl;m.A=[mid,hf,A];m.u0=(Math.round((-m.hx*f[1]+m.hy*f[0])/BG)-mid)/hf;
+  m.wd3=items.filter(i=>D[i.t].fam==='wedge'&&Math.abs(i.z-m.z)<.06&&F[i.r][0]*f[0]+F[i.r][1]*f[1]<-.5).map(i=>[i.x+.5-f[0]*.58,i.y+.5-f[1]*.58]).filter(p=>{const k=bgC(G,...p);return k>=0&&G.cp[k]===m.c})}} // retours qui regardent le groupe : un pied dessus
+// point du plateau : u = -1 (un bout de la scène) à 1 (l'autre), v = 0 au bord du public à 1 au fond
+function bandAt(m,u,v){const[mid,hf,A]=m.A,a=mid+Math.max(-1,Math.min(1,u))*hf;let k=A[0];for(const q of A)if(Math.abs(q-a)<Math.abs(k-a))k=q;const L=m.cl.get(k),b=L[0][0]-Math.max(0,v)*4;return L.reduce((p,q)=>Math.abs(q[0]-b)<Math.abs(p[0]-b)?q:p)[1]}
+const bandU=m=>{const f=m.f0,p=bandAim(m);return((-p[0]*f[1]+p[1]*f[0])/BG-m.A[0])/m.A[1]};
+function bandGo(m,to,o={}){if(!m.g||!to)return false;const k=bgNear(m.g,to[0],to[1],m.c,o.R||1.6,p=>band.some(q=>{if(q===m)return false;const t=bandAim(q);return Math.hypot(p[0]-t[0],p[1]-t[1])<(o.gap||.85)||!q.home&&q.g&&Math.hypot(p[0]-q.hx,p[1]-q.hy)<.6}));if(k<0)return false;const P2=bgP(m.g,k);if(Math.hypot(P2[0]-m.x,P2[1]-m.y)<.3)return false;const L=bandPath(m,P2);if(!L)return false;
+ m.path=L;m.run=o.run||0;m.home=false;m.act=null;m.gz=-1;m.look=o.look||null;m.then=o.then||null;m.stay=o.stay??2;m.wait=0;m.off=o.off||0;m._try=0;return true}
+function bandHome(m,run=0){m._solo=false;if(m.home||!m.g)return;const L=bandPath(m,[m.hx,m.hy])||[];L.push([m.hx,m.hy]);m.path=L;m.run=run;m.home=true;m.act=null;m.gz=-1;m.look=null;m.then=null;m.stay=1+Math.floor(Math.random()*2);m.wait=0;m.off=0;m._try=0}
+// figures sur place : durée en temps
+const ACTS={saut:2,pogo:4,large:8,manche:8,moulin:4,poing:4,tour:2,genoux:8,pied:8,tasse:16,pointe:4,vague:8,micro:4,cambre:4,coeur:4};
+function bandAct(m,k,n){if(m.path.length)return;m.act={k,b:beat.pos,n:n||ACTS[k]};if(k==='tour')m.act.s=Math.random()<.5?-1:1}
+const bandPick=L=>{let t=0;for(const q of L)t+=q[1];t*=Math.random();for(const q of L)if((t-=q[1])<=0)return q[0];return L[0][0]};
+function bandIdle(m,en){const hi=en>.6||beat.drop,lo=en<.4;m.off=(Math.random()-.5)*.7;let k;
+ if(m.role==='sing')k=bandPick(m.home?[['',hi?1:3],['pointe',2],['vague',hi?2:1],['coeur',hi?0:1]]:hi?[['saut',2],['pogo',2],['micro',2.5],['pointe',2],['vague',2],['tour',1],['cambre',.8]]:lo?[['',2],['cambre',1],['coeur',1.5]]:[['',1],['pointe',2],['vague',1.5],['micro',1],['cambre',1],['coeur',.7]]);
+ else k=bandPick(hi?[['saut',2],['pogo',2],['large',2.5],['moulin',m.bass?0:1.6],['tour',1],['poing',1.4],['manche',1]]:lo?[['',3],['manche',1]]:[['',1.2],['large',1.6],['manche',1.6],['tour',.5],['poing',.5]]);
+ if(k)bandAct(m,k)}
+// place suivante d'un musicien laissé libre
+function bandFree(m,en){const hi=en>.6||beat.drop,lo=en<.4;if(m.path.length||m.act&&m.wait<1)return;if(!m.home&&band.some(o=>o!==m&&o.g&&Math.hypot(o.x-m.x,o.y-m.y)<.6)&&bandGo(m,[m.x,m.y],{R:2,stay:1}))return;m.wait++;const J=Math.random,run=hi?1:0,oth=band.filter(o=>o!==m&&o.g&&!o.path.length),dr=band.find(o=>o.role==='drum'),u=bandU(m);
+ if(m.wait<=m.stay){if(!m.act)bandIdle(m,en);return}
+ if(m.role==='sing'&&!m.lead&&!(hi&&m.home&&J()<.4)){if(!m.home)bandHome(m);else bandIdle(m,en);return} // choristes : une petite sortie dans les passages forts, puis retour au micro
+ const duo=o=>{const d=[m.x-o.x,m.y-o.y],l=Math.hypot(...d)||1,sd=[-m.f0[1],m.f0[0]],q=Math.sign(d[0]*sd[0]+d[1]*sd[1])||1;const r=bandGo(m,[o.x+sd[0]*q*.8,o.y+sd[1]*q*.8],{run,gap:.7,R:.5,look:o,stay:1+Math.floor(J()*2)});if(r&&!o.home)o.look=m;return r};
+ const front=(a,v,o)=>bandGo(m,bandAt(m,a,v),{run,stay:hi?1+Math.floor(J()*2):2+Math.floor(J()*2),off:-a*.35,...o}),wed=()=>{const L=(m.wd3||[]).filter(p=>Math.hypot(p[0]-m.x,p[1]-m.y)>.4);return!!L.length&&bandGo(m,L[Math.floor(J()*L.length)],{run,R:.3,then:'pied',stay:2})},drm=()=>dr&&bandGo(m,[dr.x+m.f0[0]*1.9+(J()-.5)*2.4*m.f0[1],dr.y+m.f0[1]*1.9+(J()-.5)*2.4*m.f0[0]],{run,look:dr,stay:1});
+ if(m.role==='sing'&&m.lead){const o=oth.filter(o=>o.role==='gtr'),sd=-(Math.sign(u)||(J()<.5?-1:1));let r=false;
+  switch(bandPick(lo?[['h',3],['a',2]]:hi?[['h',.6],['t',4],['d',1.6],['w',1.4],['b',.5]]:[['h',2],['a',3],['t',1],['d',1.3],['w',.8],['b',.5]])){case'a':r=front(sd*(.15+J()*.4),J()*.2);break;case't':r=front(sd*(.55+J()*.45),J()*.12);break;case'd':r=o.length&&duo(rnd(o));break;case'w':r=wed();break;case'b':r=drm();break;case'h':if(!m.home){bandHome(m);r=true}}
+  if(!r&&!front(sd*(.2+J()*.7),J()*.3))bandIdle(m,en);return}
+ if(m.role==='sing'){front(m.u0+(J()-.5)*.35,J()*.15,{stay:1});return}
+ const own=Math.abs(m.u0)>.08?Math.sign(m.u0):m.ph>3?1:-1,ld=oth.filter(o=>o.lead&&!o.home||o.role==='gtr');let r=false;
+ switch(bandPick(lo?[['h',4],['s',1]]:hi?[['h',.5],['a',3],['x',m.bass?.8:2],['d',2],['w',m.bass?.5:1.4],['b',m.bass?1.6:.8]]:[['h',1.6],['a',2.6],['x',.6],['d',1.3],['w',.7],['b',m.bass?1.6:.7]])){case'a':r=front(own*(.15+J()*.8),J()*.35);break;case'x':r=front(-own*(.2+J()*.7),J()*.2);break;case's':r=front(m.u0+(J()-.5)*.3,.4+J()*.4);break;case'd':r=ld.length&&duo(rnd(ld));break;case'w':r=wed();break;case'b':r=drm();break;case'h':if(!m.home){bandHome(m);r=true}}
+ if(!r&&!lo&&!front(own*(.2+J()*.6),J()*.5))bandIdle(m,en)}
+// tableau du groupe, à chaque mesure
+function bandPlan(en,sil){const mob=band.filter(m=>m.g);if(!mob.length)return;const ld=mob.find(m=>m.lead),G=mob.filter(m=>m.role==='gtr'),was=bandTb,lv=soloM();
+ if(sil||scene==='black'){bandTb='fin';bandSolo=null;for(const m of mob)bandHome(m);return}
+ if(beat.up){ // montée : tout le monde autour du batteur, ou en ligne au bord ; on se ramasse, puis on saute ensemble sur le drop
+  if(was!=='monte'){bandTb='monte';bandN++;bandSolo=null;const dr=band.find(o=>o.role==='drum'),T=[...G].concat(ld||[]);T.sort((a,b)=>bandU(a)-bandU(b));
+   T.forEach((m,i)=>{m._solo=false;const a=T.length>1?i/(T.length-1)*2-1:0;const sd=[-m.f0[1],m.f0[0]];if(bandN%2&&dr&&bandGo(m,[dr.x+m.f0[0]*2+sd[0]*a*1.3,dr.y+m.f0[1]*2+sd[1]*a*1.3],{run:.6,look:dr,then:'tasse',R:2}))return;if(!bandGo(m,bandAt(m,a*.6,0),{run:.8,then:'tasse'}))bandAct(m,'tasse')})}
+  else for(const m of G.concat(ld||[]))if(!m.path.length&&!m.act)bandAct(m,'tasse');return}
+ if(was==='monte'){bandTb='saut';for(const m of mob){if(m.home&&m.role==='sing')continue;m.path=[];m.look=null;m.off=0;bandAct(m,'saut');m.wait=9;m.stay=0}return}
+ // solo entendu (synchro live), ou un guitariste mis en avant de temps en temps dans les passages forts
+ const pick=lv&&G.includes(lv)?lv:null;if(bandSolo&&(--bandSolo.n<=0||pick&&pick!==bandSolo.m)){bandSolo.m._solo=false;bandSolo.m.act=null;bandSolo.m.wait=9;bandSolo=null}
+ if(!bandSolo&&(pick||!INS.on&&en>.55&&beat.bar%8===4&&G.length&&Math.random()<.75)){const m=pick||rnd(G.filter(g=>!g.bass).length?G.filter(g=>!g.bass):G);bandSolo={m,n:4};m._solo=true;const w=(m.wd3||[]).filter(p=>Math.abs(p[0]-m.x)+Math.abs(p[1]-m.y)<5),th=bandPick([['genoux',2.4],['manche',1],['pied',w.length?1.4:0]]);
+  if(!(th==='pied'?bandGo(m,rnd(w),{run:1,R:.3,then:th}):bandGo(m,bandAt(m,(Math.random()-.5)*.5,.04),{run:1,then:th})))bandAct(m,th==='pied'?'manche':th);
+  if(ld&&!ld.home&&ld!==m){const u=bandU(m);bandGo(ld,bandAt(ld,u+(bandU(ld)>u?.45:-.45),.25),{run:.4,look:m,stay:3,then:'pointe'})}}
+ bandTb='libre';for(const m of mob)if(!(bandSolo&&bandSolo.m===m)){if(was==='saut'&&m.role!=='sing')m.wait=9;bandFree(m,en)}else if(!m.path.length&&!m.act)bandAct(m,'manche')}
+// pose du moment : m.pz suit en douceur ce que demande la figure ; saut et tour sont calés sur le temps
+function bandPose(m,en,dt){const z=m.pz,A=m.act,t=A?beat.pos-A.b:0;if(A&&(t<0||t>=A.n)){m.act=null;m.gz=-1}
+ const W={w:0,b:0,k:0,f:0,n:0,p:0,mc:0,l:0,hb:0,up:0},on=m.act&&!m.path.length,sw=Math.sin(beat.pos*Math.PI/2);m.J=0;m.tk=0;m.spin=0;m.gz=-1;if(!on&&m.role==='gtr'&&!m.path.length)W.l=sw*.02*Math.min(1,en*1.4);
+ if(m.run*m.v>.8)W.f=.05;
+ if(on){const p=t%1;switch(m.act.k){
+  case'saut':{const h=(t-.12)/1.05;if(h>0&&h<1){m.J=1.7*h*(1-h);m.tk=Math.sin(h*Math.PI)}else W.b=h<=0?3:Math.max(0,5*(1-(h-1)*1.6));W.w=2.2;if(m.role==='sing')m.gz=1;break}
+  case'pogo':m.J=.5*p*(1-p);W.b=.8;W.w=.8;if(m.role==='sing')m.gz=5;break;
+  case'large':W.w=5;W.b=3.4+.8*Math.sin(beat.pos*Math.PI*2);W.f=.05;W.hb=.5;break;
+  case'manche':W.n=.3;W.f=-.1;W.w=2;W.b=1;break;
+  case'moulin':W.w=4;W.b=2;W.up=1;break;
+  case'poing':W.up=1;W.w=1.5;break;
+  case'tour':{const e=Math.min(1,t/1.7);m.spin=m.act.s*6.2832*e*e*(3-2*e);W.b=.6;break}
+  case'genoux':if(m.act.n-t>.8)W.k=1;W.f=-.13;W.n=.24;break;
+  case'pied':if(m.act.n-t>.5)W.p=1;W.f=.03;W.hb=.15;W.n=.08;break;
+  case'tasse':W.b=Math.min(5.5,1.5+t*.7);W.w=3;W.f=.12;if(m.role==='sing')m.gz=2;break;
+  case'pointe':m.gz=4;W.w=1;break;case'vague':m.gz=5;W.l=Math.sin(beat.pos*Math.PI/2)*.03;break;case'coeur':m.gz=2;W.f=-.02;break;
+  case'micro':m.gz=6;W.mc=m.act.n-t>.5?1:0;W.w=1.6;W.b=.8;break;case'cambre':W.f=-.14;W.b=1.6;W.w=1.8;m.gz=0;break}}
+ const a=1-Math.exp(-dt*8);for(const k in W)z[k]+=(W[k]-z[k])*a}
 function bandStep(dt){if(!showing||!band.length)return;if(beat.pos===bandLP)bandSil+=dt;else bandSil=0;bandLP=beat.pos;
- const en=bandEn(),sil=bandSil>1;
- for(const m of band){if(!m.st||!m.st.length)continue;if(m._bar!==beat.bar){m._bar=beat.bar;bandDecide(m,en,sil)}
-  const q=m.path[0];if(!q){m.v=0;continue}const dx=q[0]-m.x,dy=q[1]-m.y,d=Math.hypot(dx,dy);
-  if(d<.01){m.x=q[0];m.y=q[1];m.path.shift();continue}
-  m.v=Math.min(.95,m.v+dt*1.6,Math.sqrt(3.2*d)+.05);const st=Math.min(d,m.v*dt),nx=m.x+dx/d*st,ny=m.y+dy/d*st;
-  if((m._blk||0)<3&&band.some(o=>o!==m&&Math.hypot(nx-o.x,ny-o.y)<.62&&Math.hypot(nx-o.x,ny-o.y)<Math.hypot(m.x-o.x,m.y-o.y))){m.v=0;m._blk=(m._blk||0)+dt;if(m._blk>1.2&&m.cur){const leg1=m.path.length>1;bandHome(m);if(leg1)m.path=[[m.hx,m.hy]];m._blk=0}continue} // quelqu'un sur le chemin : il attend, puis rebrousse chemin ; en rentrant, il passe au bout de 3 s
-  m._blk=0;
-  m.x=nx;m.y=ny;m.walk+=st}}
+ const en=bandEn(),sil=bandSil>1;if(bandBar!==beat.bar){bandBar=beat.bar;bandPlan(en,sil)}else if(sil&&bandTb!=='fin')bandPlan(en,sil);
+ for(const m of band){if(!m.g)continue;const q=m.path[0];
+  if(!q||m.pz.k>.12){if(!q&&m.v>0){m.v=0;if(m.then){bandAct(m,m.then);m.then=null}}m.v=0}
+  else{let rest=0,px=m.x,py=m.y;for(const r of m.path){rest+=Math.hypot(r[0]-px,r[1]-py);px=r[0];py=r[1]}
+   const dx=q[0]-m.x,dy=q[1]-m.y,d=Math.hypot(dx,dy);if(d<(m.path.length>1?.1:.012)){if(m.path.length===1){m.x=q[0];m.y=q[1]}m.path.shift()}
+   else{m.v=Math.min(1+1.5*m.run,m.v+dt*(2+3*m.run),Math.sqrt(4.6*rest)+.06);const st=Math.min(d,m.v*dt),nx=m.x+dx/d*st,ny=m.y+dy/d*st,ob=(m._blk||0)<3&&band.find(o=>o!==m&&Math.hypot(nx-o.x,ny-o.y)<.52&&Math.hypot(nx-o.x,ny-o.y)<Math.hypot(m.x-o.x,m.y-o.y));
+    if(ob){m.v=0;m._blk=(m._blk||0)+dt; // quelqu'un sur le chemin : il attend un instant, le contourne, et s'arrête là s'il n'y a pas la place
+     if(m._blk>.35&&!(m._try>2)){m._try=(m._try||0)+1;const to=m.home?[m.hx,m.hy]:m.path[m.path.length-1],L=bandPath(m,to,band.filter(o=>o!==m&&!o.path.length||o===ob));if(L){if(m.home)L.push(to);m.path=L;m._blk=0}}else if(m._blk>1.4&&!m.home){m.path=[];m._blk=0;bandGo(m,[m.x,m.y],{R:2,stay:1})}}
+    else{if(!(m._try>2))m._blk=0;m.x=nx;m.y=ny;m.walk+=st;m.wph+=st/(.6+.36*m.v)}}}
+  bandPose(m,en,dt);
+  // vers où il regarde : sa marche quand elle est longue, sinon le public, ou à moitié vers son partenaire
+  const h0=Math.atan2(m.f0[1],m.f0[0]),wr=a=>Math.atan2(Math.sin(a),Math.cos(a)),r=m.path[0];let h=h0+(m.home&&!r?0:m.off);
+  if(r&&m.v>.25&&(m.path.length>1||Math.hypot(r[0]-m.x,r[1]-m.y)>.55))h=Math.atan2(r[1]-m.y,r[0]-m.x);else if(m.look&&!r){const a=Math.atan2(m.look.y-m.y,m.look.x-m.x);h=h0+wr(a-h0)*(m.look.role==='drum'?1:.62)}
+  const e=wr(h-m.hd);m.tu=Math.abs(e)>.015||m.spin!==0;m.hd+=Math.abs(e)<.015?e:Math.sign(e)*Math.min(Math.abs(e)*(1-Math.exp(-dt*9)),dt*7);const c=m.hd+m.spin;m.fx=m.tu||m.off||m.look||r?Math.cos(c):Math.abs(e)<.015&&m.home?m.f0[0]:Math.cos(c);m.fy=m.home&&!m.tu&&!m.off&&!m.look&&!r?m.f0[1]:Math.sin(c)}}
 // place des musiciens dans l'ordre de dessin : mêmes règles que computeOrder, contre les entrées qui se chevauchent à l'écran
 const bsSep=(a,b)=>(SX>0?a[3]<=b[0]+1e-6:a[0]>=b[3]-1e-6)||(SY>0?a[4]<=b[1]+1e-6:a[1]>=b[4]-1e-6)||a[5]<=b[2]+1e-6,bsGk=e=>SX*(e[0]+e[3])/2+SY*(e[1]+e[4])/2;
 function bsMeta(q){let M=bsM.c.get(q);if(M)return M;
@@ -4153,7 +4239,7 @@ const W2=()=>g.setTransform(cam.z*DPR,0,0,cam.z*DPR,cam.x*DPR,cam.y*DPR),ID=()=>
 // La clé : angle, zoom, position de la vue (au pixel près), montage ou show, et icVer (tout changement de la scène).
 // Pas de cache pour ce qui s'anime (ICANIM, projecteurs, lasers, subs, LIVE) : tools/tests/cache.py vérifie la liste.
 let icVer=0,icKey='',icLast='',icN=0,icM=null,icMem=new WeakMap();
-const ICANIM=new Set(['foh','mon','lightdesk','vidreg','djbooth','ledwall','imag','mirrorball','mirrorballxl','hazer','drape','bcam','dolly','shoulder','matrix','ledtube','ledtubemini','uvbar','lowtruss','flame','sparkular']);
+const ICANIM=new Set(['mic','foh','mon','lightdesk','vidreg','djbooth','ledwall','imag','mirrorball','mirrorballxl','hazer','drape','bcam','dolly','shoulder','matrix','ledtube','ledtubemini','uvbar','lowtruss','flame','sparkular']);
 const icOk=t=>!(ICANIM.has(t)||LIVE.has(t)||D[t].light||D[t].laser||D[t].bass);
 // régies et pendrillons : leurs écrans s'animent (vumètres, spectre, voyants) ; leur image est refaite 12 fois par seconde au lieu de 60,
 // à des instants décalés d'une régie à l'autre (pas toutes dans la même image)
@@ -4197,7 +4283,8 @@ let icOn=true,fxOn=true,lvF=0;const LVSLOW=new Set(['bcam','dolly','shoulder','s
 // Caissons (débattement des membranes), brume (hélice), lasers (voyant), strobes (corps fixe) : une image par état, gardée tant que la vue ne change pas.
 // Le tremblement d'un caisson n'est qu'un décalage de son image.
 let spkQ=null,hzQ=null;const anMem=new WeakMap();
-const anKey=it=>{const d=D[it.t];return d.bass?Math.round(spkKick()*16):it.t==='hazer'?Math.floor(T*5/(Math.PI/3)*12)%12:d.laser?(showing&&fxActive('laser')?1:0):it.t==='flame'?(fxActive('flame')?1:0):it.t==='sparkular'?(fxActive('spark')?1:0):d.light==='strobe'?0:-1};
+const micOut=it=>showing&&!THUMB&&band.some(m=>m.micIt===it&&m.hx!=null&&(m.path&&m.path.length>0||Math.hypot(m.x-m.hx,m.y-m.hy)>.15)); // micro de ce pied parti dans la main du chanteur
+const anKey=it=>{const d=D[it.t];return it.t==='mic'?(micOut(it)?1:0):d.bass?Math.round(spkKick()*16):it.t==='hazer'?Math.floor(T*5/(Math.PI/3)*12)%12:d.laser?(showing&&fxActive('laser')?1:0):it.t==='flame'?(fxActive('flame')?1:0):it.t==='sparkular'?(fxActive('spark')?1:0):d.light==='strobe'?0:-1};
 function anDraw(it){if(!icOn||icKey!==icLast)return false;const k=anKey(it);if(k<0)return false;const M=icM,a=M.a,ik=icKey+'|'+it.x+','+it.y+','+it.r+','+it.z+','+it.mode;let q=anMem.get(it);if(!q||q.k!==ik){q={k:ik,m:[]};anMem.set(it,q)}
  let e=q.m[k];if(!e){const b=sbb(ext(it)),x0=Math.floor(a*(b[0]-24)+M.e),y0=Math.floor(a*(b[1]-24)+M.f),w=Math.ceil(a*(b[2]+24)+M.e)-x0,h=Math.ceil(a*(b[3]+16)+M.f)-y0;if(!(w>=1&&h>=1)||w*h>4e6)return false;
   const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),old=g;x.setTransform(a,0,0,a,M.e-x0,M.f-y0);x.lineJoin='round';x.lineCap='butt';
@@ -4325,7 +4412,7 @@ function pvDraw(kind,p,drawPerson){if(!icOn){drawPerson(kind,p);return}
  if(kind==='crowd'){if(crowdQuick(p))return;toW();pvCur=p;try{drawPerson(kind,p)}finally{pvCur=null}return}toW();
  // image calée au pixel sur les pieds : la pose est refaite 30 fois par seconde (musiciens) ou 15 (techniciens, sur place), la position à chaque image
  const M=icM,a=M.a,[sx,sy]=P(p.x,p.y,p.z),ix=Math.round(a*sx+M.e),iy=Math.round(a*sy+M.f),ox=Math.ceil(42*a),oy=Math.ceil(80*a),w=2*ox,h=oy+Math.ceil(24*a),x0=ix-ox,y0=iy-oy;
- if(x0+w<=0||y0+h<=0||x0>=cv.width||y0>=cv.height){pvMem.delete(p);p._no=lvF;return}if(!(w>=1&&h>=1)||w*h>4e6){pvMem.delete(p);drawPerson(kind,p);return}
+ if(x0+w<=0||y0+h<=0||x0>=cv.width||y0>=cv.height){pvMem.delete(p);p._no=lvF;p._hand=p._over=null;return}if(!(w>=1&&h>=1)||w*h>4e6){pvMem.delete(p);drawPerson(kind,p);return}
  let e=pvMem.get(p);const tk=a+'|'+camA+'|'+Math.floor(T*(kind==='crew'?15:30)+(p.ph||0)*5);
  if(e&&e.own&&e.tk===tk){e.f=lvF;e.d[0]=x0;e.d[1]=y0;g.setTransform(1,0,0,1,0,0);g.drawImage(e.own,0,0,w,h,x0,y0,w,h);sT(g,M);return}
  const c=e&&e.own||document.createElement('canvas');if(c.width<w||c.height<h){c.width=Math.max(c.width,w);c.height=Math.max(c.height,h)}
@@ -4358,15 +4445,15 @@ function render(){fxBuilt=0;crAtlas();
    const o={...c,jump:hold?0:bounce*(.12+c.hype*.12),knee:hold?bounce*.8:0,arms:up?'up':'down',pose:up?'':c.pose,kick:crKick(c),wave:ov?Math.sin(T*13+c.ph*3):Math.sin(ph+c.ph)};
    if(!crowdDraw(c,o)){const[sx,sy]=P(c.x,c.y,c.z),K=Math.hypot(g.getTransform().a,g.getTransform().b);NP(g,sx,sy-(o.jump||0)*ZH,c.s,pubPose(c,o),K)}}
   else if(kind==='crew'){bandTargets(m,1);person(m.x,m.y,m.z,{...m,bang:.18+.18*Math.tanh(3*Math.sin(T*.3+m.ph))})}
-  else{const a=insAct(m),en=bandEn(),gv=.5+.5*Math.cos((beat.pos-(m.ph%1)*.08)*Math.PI*2),bang=m.role==='sing'?0:gv*gv*(m.role==='drum'?.12+.2*en:.25+.35*en)*a,sg=m.role==='sing',idle=sg&&INS.on&&INS.idle,away=m.hx!=null&&Math.hypot(m.x-m.hx,m.y-m.hy)>.15,wk=m.v>.08?Math.abs(Math.sin(m.walk*9.24))*.02:0;let wd=null;if(m.v>.05&&m.path&&m.path[0]){const q=m.path[0],dx=q[0]-m.x,dy=q[1]-m.y,d=Math.hypot(dx,dy)||1,A=.17*Math.min(1,m.v/.4),p0=P(m.x,m.y,m.z),p1=P(m.x+dx/d*A,m.y+dy/d*A,m.z);wd=[p1[0]-p0[0],p1[1]-p0[1]]}bandTargets(m,1);
-   const dg=m.role==='dj'?djGest():-1;if(dg>=0&&!(m._rz>.02))m._ge=dg;const up=m.role==='dj'?dg>=0&&dg===m._ge:!idle&&sg&&(INS.on&&sg?INS.vox>.7:beat.drop?beat.bar%4<2:beat.bar%4===3);if(sg&&up&&!(m._rz>.02))m._ge=((m._ge??Math.floor(m.ph))+1)%3;m._rz=Math.max(0,Math.min(1,(m._rz||0)+(up?1:-1)*Math.max(0,Math.min(.1,T-(m._rt??T)))*2.4));m._rt=T;
-   if(sg)m._hand=null;person(m.x,m.y,m.z,{...m,hk:m,wd,wp:m.walk/.68,mic:away?null:m.mic,bang,knee:gv*.7*a,wave:Math.sin(beat.pos*Math.PI*4)*(INS.on&&!sg?.2+.8*a:1),jump:(sg&&!idle?(1-gv)*.025:m.role==='dj'&&m._ge===2?(1-gv)*.05*m._rz:0)+wk,sing:sg&&!idle?(INS.on?INS.vox:.3+.7*Math.abs(Math.sin(T*5.3))):0,raise:m._rz*m._rz*(3-2*m._rz),gest:m._ge||0,arms:m.arms})}};
+  else{const a=insAct(m),en=bandEn(),gv=.5+.5*Math.cos((beat.pos-(m.ph%1)*.08)*Math.PI*2),bang=m.role==='sing'?0:gv*gv*(m.role==='drum'?.12+.2*en:.25+.35*en)*a,sg=m.role==='sing',idle=sg&&INS.on&&INS.idle,away=m.hx!=null&&Math.hypot(m.x-m.hx,m.y-m.hy)>.15,wk=m.v>.08?Math.abs(Math.sin((m.wph||0)*6.2832))*(.02+.03*Math.max(0,m.v-1)):0;let wd=null;if(m.v>.05&&m.path&&m.path[0]){const q=m.path[0],dx=q[0]-m.x,dy=q[1]-m.y,d=Math.hypot(dx,dy)||1,A=(.15+.09*m.v)*Math.min(1,m.v/.4),p0=P(m.x,m.y,m.z),p1=P(m.x+dx/d*A,m.y+dy/d*A,m.z);wd=[p1[0]-p0[0],p1[1]-p0[1]]}bandTargets(m,1);
+   const dg=m.role==='dj'?djGest():m.role==='keys'&&en>.55?[-1,0,-1,1,-1,-1,0,-1][beat.bar%8]:sg&&m.gz>=0?m.gz:-1;if(dg>=0&&!(m._rz>.02))m._ge=dg;const up=m.role==='dj'||m.role==='keys'||dg>=0?dg>=0&&dg===m._ge:sg&&m._ge>3?false:sg&&m.v>.4?false:!idle&&sg&&(INS.on&&sg?INS.vox>.7:beat.drop?beat.bar%4<2:beat.bar%4===3);if(sg&&up&&dg<0&&!(m._rz>.02))m._ge=((m._ge??Math.floor(m.ph))+1)%3;else if(sg&&dg<0&&m._ge>3&&!(m._rz>.02))m._ge=0;m._rz=Math.max(0,Math.min(1,(m._rz||0)+(up?1:-1)*Math.max(0,Math.min(.1,T-(m._rt??T)))*2.4));m._rt=T;
+   if(sg)m._hand=null;person(m.x,m.y,m.z,{...m,hk:m,wd,act:m.act&&m.act.k,wp:m.wph||0,mv:m.g?{...m.pz,tk:m.tk,tu:m.tu,air:m.J*ZH,run:m.v>1.2?Math.min(1,m.v-1.2):0}:null,mic:away||m.path&&m.path.length?null:m.mic,bang,knee:gv*.7*a,wave:Math.sin(beat.pos*Math.PI*4)*(INS.on&&!sg?.2+.8*a:1),jump:(sg&&!idle?(1-gv)*.025:m.role==='dj'&&m._ge===2?(1-gv)*.05*m._rz:0)+wk+(m.J||0),sing:sg&&!idle?(INS.on?INS.vox:.3+.7*Math.abs(Math.sin(T*5.3))):0,raise:m._rz*m._rz*(3-2*m._rz),gest:m._ge||0,arms:m.arms})}};
  const fadeT=frontTrussFade();
  const ltAfter=new Map();{const last=new Map();for(const o of order)if(o.mode==='hang'&&!isMoving(o)){const l=ltOf(o);if(l)last.set(l,o)}for(const[l,o] of last)ltAfter.set(o,l)}
  if(showing)for(const b of items)if(plateApart(b)){dropShadow(b);drawBarrier(b,true)}
  for(const it of items)if(isJib(it)&&!isMoving(it))jibShade(it);
  icBegin();crBegin();const bt=btBegin(fadeT,ltAfter);
- for(let oj=0;oj<order.length;oj++){const oi=order[oj];if(oi._p){pvDraw(oi.kind,oi._p,drawPerson);continue}if(bt){const B=bt[oj];if(B===null)continue;if(B){const e=B.e;if(e.c){toPx();g.drawImage(e.c,e.x,e.y)}continue}}toW();if(showing&&oi.t==='mic')micFist.push(oi);if(oi._arm){if(!lvDraw(oi))drawOne(oi);continue}if(isMoving(oi))continue;if(!plateApart(oi))dropShadow(oi);if(fadeT.has(oi)){if(!icDraw(oi,.35)){g.globalAlpha=.35;drawItem(oi);g.globalAlpha=1}}else if(!icDraw(oi)&&!lvDraw(oi)&&!fxFix(oi)&&!anDraw(oi))drawOne(oi);if(halos.length&&(oi.t==='riser'||D[oi.t].m==='deck'))paintHalos(halos,oi.x,oi.y,fw(oi),fd(oi),oi.z+D[oi.t].h);{const l=ltAfter.get(oi);if(l)ltTrussLines(l,'front')}if(showing&&(oi.t==='djbooth'||oi.t==='keys')){const m=band.find(b=>b.deskIt===oi);if(m&&m._over&&m._no!==lvF)m._over(g)}if(micFist.length&&oi.t==='mic'){micFist.length=0;const m=band.find(b=>b.micIt===oi&&b._hand);if(m){NP.fist(g,m._hand)}}} // main du chanteur redessinée sur le micro de son pied : on voit qu'il le tient
+ for(let oj=0;oj<order.length;oj++){const oi=order[oj];if(oi._p){pvDraw(oi.kind,oi._p,drawPerson);continue}if(bt){const B=bt[oj];if(B===null)continue;if(B){const e=B.e;if(e.c){toPx();g.drawImage(e.c,e.x,e.y)}continue}}toW();if(showing&&oi.t==='mic')micFist.push(oi);if(oi._arm){if(!lvDraw(oi))drawOne(oi);continue}if(isMoving(oi))continue;if(!plateApart(oi))dropShadow(oi);if(fadeT.has(oi)){if(!icDraw(oi,.35)){g.globalAlpha=.35;drawItem(oi);g.globalAlpha=1}}else if(!icDraw(oi)&&!lvDraw(oi)&&!fxFix(oi)&&!anDraw(oi))drawOne(oi);if(halos.length&&(oi.t==='riser'||D[oi.t].m==='deck'))paintHalos(halos,oi.x,oi.y,fw(oi),fd(oi),oi.z+D[oi.t].h);{const l=ltAfter.get(oi);if(l)ltTrussLines(l,'front')}if(showing&&(oi.t==='djbooth'||oi.t==='keys')){const m=band.find(b=>b.deskIt===oi);if(m&&m._over&&m._no!==lvF)m._over(g)}if(micFist.length&&oi.t==='mic'){micFist.length=0;const m=band.find(b=>b.micIt===oi&&b._hand&&b._no!==lvF);if(m&&micOut(oi))m._hand=null;else if(m){NP.fist(g,m._hand)}}} // main du chanteur redessinée sur le micro de son pied : on voit qu'il le tient
  toW();drawHaze();
  if(showing){drawLights(LW,LH,lights,drawPerson,fadeT);
   if(scene==='strobe'&&strobeOn()){ID();g.fillStyle='rgba(230,238,255,.13)';g.fillRect(0,0,LW,LH);W2()}
