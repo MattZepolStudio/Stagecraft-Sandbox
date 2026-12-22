@@ -124,7 +124,7 @@ body.showing #cats,body.showing #bar,body.showing #dock,body.showing #info{displ
 <div id="info" class="panel"><h3 id="iN"></h3><p id="iD"></p><div class="st" id="iS"></div></div>
 <div id="dock" class="panel">
   <button class="tb on" id="bHand" title="Ranger l'outil / sélectionner (Échap)" data-k="Esc"><svg viewBox="0 0 24 24" fill="#e8eef5" stroke="#12161f" stroke-width="1.2" stroke-linejoin="round"><path d="M6 3l13 9-6 1 3.5 6.5-2.6 1.4-3.5-6.6L6 18z"/></svg></button>
-  <button class="tb" id="bRot" title="Rotation (R)" data-k="R"><svg viewBox="0 0 24 24" fill="none" stroke="#e8eef5" stroke-width="2.4"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M18 2v5h-5"/></svg></button>
+  <button class="tb" id="bRot" title="Tourner (R) · Ctrl + molette pour ajuster" data-k="R"><svg viewBox="0 0 24 24" fill="none" stroke="#e8eef5" stroke-width="2.4"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M18 2v5h-5"/></svg></button>
   <button class="tb" id="bDel" title="Supprimer (Suppr)" data-k="Del"><svg viewBox="0 0 24 24" fill="none" stroke="#ff8a80" stroke-width="2.2"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v8M14 10v8"/></svg></button>
   <button class="tb on" id="bGrid" title="Grille (G)" data-k="G"><svg viewBox="0 0 24 24" fill="none" stroke="#e8eef5" stroke-width="1.8"><path d="M12 3 22 8 12 13 2 8zM2 8v0M7 5.5l10 5M17 5.5l-10 5"/></svg></button>
   <button class="tb" id="bCam" title="Tourner la caméra de 90° (Q / E)" data-k="NE"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5A2 2 0 0 1 5 7.5h2.6L9.2 5h5.6l1.6 2.5H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke="#e8eef5" stroke-width="1.9"/><path d="M8.3 13a3.8 3.8 0 0 1 6.6-2.2" stroke="#ffcf3f" stroke-width="1.9"/><path d="M15.4 8.6v2.5h-2.5" stroke="#ffcf3f" stroke-width="1.9"/><path d="M15.7 14.6a3.8 3.8 0 0 1-6.6 2.2" stroke="#ffcf3f" stroke-width="1.9"/><path d="M8.6 19v-2.5h2.5" stroke="#ffcf3f" stroke-width="1.9"/></svg></button>
@@ -262,7 +262,7 @@ body.showing #showHud{display:flex}
 <div id="toast"></div>
 <div id="placeBar"><button id="pbRot" title="Tourner"><svg viewBox="0 0 24 24" fill="none" stroke="#1b1200" stroke-width="2.6"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M18 2v5h-5"/></svg></button><button id="pbOk">Poser ici</button><button id="pbNo" style="display:none">Annuler</button></div>
 <div id="selBar"><div class="sh"><b id="sbN"></b><span id="sbC"></span><button id="sbX" title="Désélectionner (Échap)">✕</button></div><div class="sr">
- <button id="sbMove" title="Déplacer (M)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>Déplacer</button>
+ <button id="sbMove" title="Déplacer (M) · Ctrl + glisser : grille de 25 cm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>Déplacer</button>
  <button id="sbRot" title="Tourner (R)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M18 2v5h-5"/></svg>Tourner</button>
  <button id="sbNext" title="Sélectionner l'objet placé derrière"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="8" y="3" width="13" height="13" rx="2" stroke-dasharray="3 2.4"/><rect x="3" y="8" width="13" height="13" rx="2" fill="#2f4762"/></svg>Derrière</button>
  <button id="sbDel" title="Supprimer (Suppr)"><svg viewBox="0 0 24 24" fill="none" stroke="#ff8a80" stroke-width="2.2"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v8M14 10v8"/></svg>Supprimer</button></div></div>
@@ -349,7 +349,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.63.0';
+const VERSION='3.64.0';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -424,8 +424,8 @@ const D={
  sub18:{n:'Caisson simple 18" (Compact)',fam:'sub',c:'audio',w:1,d:1,h:.62,cost:1200,kw:.8,kg:42,spl:128,bass:1,m:'surface',rot:1,desc:'Petit caisson cube à un seul haut-parleur, pour les clubs. Au sol, devant la scène.'},
  sub:{n:'Caisson double 18" (Standard)',fam:'sub',c:'audio',w:1,d:1,h:.74,cost:1800,kw:1.6,kg:82,spl:134,bass:2,m:'surface',rot:1,desc:'Deux haut-parleurs et double évent : le caisson de concert courant. Au sol, devant la scène.'},
  subhorn:{n:'Caisson infra à pavillon (Concert)',fam:'sub',c:'audio',w:1,d:1,h:1.02,cost:2800,kw:2.4,kg:135,spl:139,bass:3,m:'surface',rot:1,desc:'Caisson profond et massif à pavillon, grille renforcée et poignées latérales : des infra-basses qui se sentent dans toute la salle.'},
- wedgemini:{n:'Petit wedge 10" (Mini)',fam:'wedge',c:'audio',w:1,d:1,h:.37,cost:350,kw:.25,kg:11,spl:118,m:'surface',rot:1,desc:'Petit retour discret à façade bombée, pour les petites scènes, les chanteurs et les DJ. Oriente-le vers le musicien.'},
- wedge:{n:'Wedge compact 12"',fam:'wedge',c:'audio',w:1,d:1,h:.5,cost:600,kw:.4,kg:16,spl:122,m:'surface',rot:1,desc:'Retour de scène : oriente-le vers le musicien.'},
+ wedgemini:{n:'Petit wedge 10" (Mini)',fam:'wedge',c:'audio',w:1,d:1,h:.37,cost:350,kw:.25,kg:11,spl:118,m:'surface',rot:1,desc:'Petit retour discret à façade bombée, pour les petites scènes, les chanteurs et les DJ. Oriente-le vers le musicien. Il vise tout seul le plus proche. R : 45°, Ctrl + molette : 15°.'},
+ wedge:{n:'Wedge compact 12"',fam:'wedge',c:'audio',w:1,d:1,h:.5,cost:600,kw:.4,kg:16,spl:122,m:'surface',rot:1,desc:'Retour de scène : oriente-le vers le musicien. Il vise tout seul le plus proche. R : 45°, Ctrl + molette : 15°.'},
  wedge2:{n:'Wedge double 15" (Rock)',fam:'wedge',c:'audio',w:1,d:1,h:.6,cost:950,kw:.7,kg:34,spl:128,m:'surface',rot:1,desc:'Retour large et puissant à deux haut-parleurs, grille renforcée : pour se faire entendre à côté d’une batterie.'},
  foh:{n:'Régie façade',c:'audio',w:2,d:1,h:1.3,cost:3500,kw:1,m:'surface',rot:1,desc:'Console son dans le public. Relie-la à la scène avec un multipaire.'},
  mon:{n:'Régie retours',c:'audio',w:2,d:1,h:1.45,cost:2500,kw:.8,m:'surface',rot:1,desc:'Console retours, en bord de scène.'},
@@ -560,7 +560,7 @@ function fd(it){return it.r%2?D[it.t].w:D[it.t].d}
 function layerOf(it){if(it.t==='ramp')return'cov';if(it.t==='drape')return'drape';const m=D[it.t].m;return m==='deck'?'deck':m==='riser'?'riser':m==='truss'?'air':m==='hoist'?'hoist':m==='totem'?'tot':m==='ring'?'ring':(m==='hang'||(m==='both'&&it.mode==='hang'))?'hang':'obj'}
 const isMoving=it=>!!moving&&moving.list.includes(it);
 let keepSurf=false; // true : un objet posé reste posé, même sous un pont
-function rebuild(){order=null;icVer++;occ={};drapeC.clear();for(const it of items){if(isMoving(it))continue;const L=layerOf(it);for(let i=0;i<fw(it);i++)for(let j=0;j<fd(it);j++)occ[L+(it.x+i)+','+(it.y+j)]=it}}
+function rebuild(){if(gridF&&!moving)fineMove(false);order=null;icVer++;occ={};drapeC.clear();frL=[];for(const it of items){if(isMoving(it))continue;if(frO(it))frL.push(it);const L=layerOf(it);for(let i=0;i<fw(it);i++)for(let j=0;j<fd(it);j++)occ[L+(it.x+i)+','+(it.y+j)]=it}}
 const at=(L,x,y)=>occ[L+x+','+y];
 // côté du pont où pend un pendrillon : celui de sa flèche, sauf si des projecteurs partagent le pont. Il passe alors derrière eux (côté opposé à la scène), sinon il boucherait leurs faisceaux
 const drapeC=new Map();function drapeF(it){const f=F[it.r],key=it.x+','+it.y+','+it.r;let q=drapeC.get(key);if(q)return q;const ax=it.r%2,dx=ax?0:1,dy=ax?1:0;let lamp=false;
@@ -597,15 +597,61 @@ function canPlace(t,x,y,r,ignore,support){ // support=true : on vérifie seuleme
  else if(m==='hang'){const HL=t==='drape'?'drape':'hang';if(!all('air')&&!onLT)return{ok:0,why:"S'accroche sous un pont alu"};if(t!=='drape'&&!support&&!onLT&&tiles.some(([a,b])=>{const o=at('obj',a,b);return o&&o.t==='tower'}))return{ok:0,why:'Une tour alu est dessous : accroche à côté'};if(!free(HL))return{ok:0,why:'Déjà accroché ici'};z=onLT?lt0.z+LT_HB-LT_DROP-d.h:TZ-d.h;if(onLT&&z<lt0.z)return{ok:0,why:'Trop long pour un pont bas'}}
  if(onLT&&mode==='hang'&&d.rot)r=lt0.r;
  if(!support&&m!=='ring'&&tiles.some(([a,b])=>{const o=at('ring',a,b);return o&&o!==ignore&&(t==='drape'||z<o.z+.6&&z+d.h>o.z-.6)}))return{ok:0,why:'Trop haut : un cercle est suspendu ici'};
+ if(!support&&!frSkip&&frL.length&&mode!=='hang'&&['deck','riser','ground','surface','totem'].includes(m)&&t!=='ramp'){const q=frBlock({t,x,y,r,z,mode},ignore);if(q)return{ok:0,why:'Trop près : '+D[q.t].n}}
  return{ok:1,x,y,r,z,mode,t};
 }
+// ================= GRILLE FINE ET ANGLE LIBRE =================
+// Grille au choix : 1 m, 50 cm ou 25 cm (bouton Grille, touche G). Les petits objets posés (isFree) gardent leur case x,y et reçoivent un décalage ox,oy depuis son centre.
+// Les retours ont en plus un angle libre an, en degrés (0 = r 0) ; r reste le quart de tour le plus proche
+const FREEK=new Set(['mic','gtrstand','bassstand','gtramp','bassamp','flight','amprack','distro','spkstand','column','satstand','sub18','sub','subhorn']),GRS=[1,.5,.25],GRN=['1 m','50 cm','25 cm'];
+// Ctrl + glisser : grille de 25 cm le temps du déplacement (rebuild la rend dès que rien n'est plus en main)
+var gridF=false;function fineMove(on){if(on===gridF)return;gridF=on;gridS=on?.25:GRS[gridI]||1}
+let gridS=1,wAn=180,frL=[],frSkip=false;
+const isWdg=t=>D[t].fam==='wedge',isFree=t=>FREEK.has(t)||isWdg(t),frO=o=>o.an!=null||!!o.ox||!!o.oy,anOf=o=>o.an==null?o.r*90:o.an,rOf=a=>Math.round(a/90)%4;
+const nextAn=(a,fin)=>fin?(Math.round(a/15)*15+(fin<0?345:15))%360:(Math.floor(a/45+.001)+1)*45%360; // R : huitième de tour ; bouton Tourner, Maj + R et Ctrl + molette : 15° (fin = -1 : dans l'autre sens)
+const nextR=(r,fin)=>(r+(fin<0?3:1))%4;let rotU=null,rotUT=0,rotWh=false; // un coup de molette continu = un seul Annuler
+const rotUndo=it=>{const t=performance.now();if(!rotWh||rotU!==it||t-rotUT>900)pushUndo();rotU=rotWh?it:null;rotUT=t};
+const dirOf=o=>{if(o.an==null)return F[o.r];const a=o.an*Math.PI/180;return[-Math.sin(a),Math.cos(a)]},midOf=o=>[o.x+fw(o)/2+(o.ox||0),o.y+fd(o)/2+(o.oy||0)];
+// emprise au sol tournée : centre c, axes u (largeur, demi a) et f (profondeur, demi b), demi-boîte hx,hy
+function obb(o){const f=dirOf(o),u=[-f[1],f[0]],S=SHW[o.t]||{mic:[.4,.4],spkstand:[.5,.5]}[o.t]||[.45,.35],a=S[0]/2,b=S[1]/2;return{c:midOf(o),f,u,a,b,hx:Math.abs(u[0])*a+Math.abs(f[0])*b,hy:Math.abs(u[1])*a+Math.abs(f[1])*b}}
+const obbE=e=>({c:[(e[0]+e[3])/2,(e[1]+e[4])/2],f:[0,1],u:[1,0],a:(e[3]-e[0])/2,b:(e[4]-e[1])/2}),obbO=o=>frO(o)?obb(o):obbE(D[o.t].m==='deck'?ext(o):tightExt(o));
+const obbHit=(A,B)=>{const dx=B.c[0]-A.c[0],dy=B.c[1]-A.c[1],pr=(q,x)=>q.a*Math.abs(q.u[0]*x[0]+q.u[1]*x[1])+q.b*Math.abs(q.f[0]*x[0]+q.f[1]*x[1]);return[A.u,A.f,B.u,B.f].every(x=>Math.abs(dx*x[0]+dy*x[1])<pr(A,x)+pr(B,x)-.02)};
+const zHit=(z,h,o)=>z<o.z+D[o.t].h-.01&&z+h>o.z+.01;
+// objet décalé ou tourné qui déborde sur la place voulue par un autre
+const frBlock=(o,ign)=>{if(!frL.length)return null;const A=obbO(o);return frL.find(q=>q!==ign&&!isMoving(q)&&zHit(o.z,D[o.t].h,q)&&obbHit(A,obb(q)))};
+// ramène l'objet sur sa surface : il s'arrête au ras du bord de la scène au lieu de dépasser dans le vide
+function clampO(o){const b=obb(o),z=surfH(o.x,o.y),rb=RB(),e=.01,bad=(i,j)=>i<rb.x0||j<rb.y0||i>=rb.x1||j>=rb.y1||Math.abs(surfH(i,j)-z)>.01;let[px,py]=b.c;
+ const lim=(p,c,h,lo,hi)=>{const L=lo?c+h+e:-1e9,H=hi?c+1-h-e:1e9;return L>H?c+.5:Math.max(L,Math.min(H,p))};
+ px=lim(px,o.x,b.hx,bad(o.x-1,o.y),bad(o.x+1,o.y));py=lim(py,o.y,b.hy,bad(o.x,o.y-1),bad(o.x,o.y+1));
+ for(const i of [-1,1])for(const j of [-1,1]){if(!bad(o.x+i,o.y+j))continue;if(!obbHit({...b,c:[px,py]},{c:[o.x+i+.5,o.y+j+.5],f:[0,1],u:[1,0],a:.5,b:.5}))continue;
+  const ex=i>0?px+b.hx-o.x-1:o.x-px+b.hx,ey=j>0?py+b.hy-o.y-1:o.y-py+b.hy;if(ex<ey)px-=i*(ex+e);else py-=j*(ey+e)}
+ const q=v=>Math.round(v*1000)/1000;return[q(px-o.x-.5),q(py-o.y-.5)]}
+// place un petit objet au plus près du point visé (px,py) : points de la grille choisie, sans déborder ni toucher un voisin. q : {r,an,x,y} ; ex : 1 = essaie d'abord la place exacte, 2 = elle seule
+function fitAt(t,px,py,q,ign,ex){const X=Math.floor(px),Y=Math.floor(py),z0=surfH(q.x??X,q.y??Y),C=[],s=gridS;let bad=null;
+ if(ex)C.push([-1,px,py,q.x??X,q.y??Y]);
+ if(ex!==2){if(s===1)C.push([0,X+.5,Y+.5,X,Y]);else for(let i=Math.ceil((px-.4)/s);i*s<=px+.4;i++)for(let j=Math.ceil((py-.4)/s);j*s<=py+.4;j++){const a=i*s,b=j*s;C.push([Math.hypot(a-px,b-py),a,b,a%1?Math.floor(a):px<a?a-1:a,b%1?Math.floor(b):py<b?b-1:b])}}
+ for(const[,a,b,x,y] of C.sort((m,n)=>m[0]-n[0])){if(surfH(x,y)!==z0)continue;frSkip=true;const c=canPlace(t,x,y,q.r,ign);frSkip=false;if(!c.ok){bad=bad||c;continue}
+  const o={t,x,y,r:q.r,an:q.an,ox:a-x-.5,oy:b-y-.5,z:c.z};[o.ox,o.oy]=clampO(o);const A=obb(o);let no=null;
+  for(let i=-2;i<3&&!no;i++)for(let j=-2;j<3&&!no;j++)for(const L of ['obj','tot']){const n=at(L,x+i,y+j);if(n&&n!==ign&&zHit(c.z,D[t].h,n)&&obbHit(A,obbO(n))){no=n;break}}
+  if(no){bad=bad||{why:'Trop près : '+D[no.t].n};continue}
+  return{...c,an:q.an,ox:o.ox||undefined,oy:o.oy||undefined}}
+ return{ok:0,why:bad&&bad.why||'Pas la place ici',t,x:X,y:Y,r:q.r,an:q.an,z:z0,ox:px-X-.5||undefined,oy:py-Y-.5||undefined}}
+// angle qui vise le musicien le plus proche, sinon le centre de la scène (par pas de 15°)
+function aimAn(x,y){const c=items.filter(i=>['mic','drums','gtramp','bassamp','keys'].includes(i.t)).map(midOf).map(p=>[Math.hypot(p[0]-x,p[1]-y),p]).filter(p=>p[0]<4.5&&p[0]>.3).sort((a,b)=>a[0]-b[0])[0],p=c?c[1]:stageCenter();return((Math.round(Math.atan2(x-p[0],p[1]-y)*12/Math.PI)*15)%360+360)%360}
+const setOff=(k,q)=>{for(const p of ['an','ox','oy'])if(q[p]==null)delete k[p];else k[p]=q[p]};
+// emprise tournée, à la place du carré de la case
+function footO(o,col,lw,fa,z=o.z+.01){const b=obb(o),p=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>P(b.c[0]+b.u[0]*b.a*i+b.f[0]*b.b*j,b.c[1]+b.u[1]*b.a*i+b.f[1]*b.b*j,z));poly(p,col.replace(/[\d.]+\)$/,(fa||.18)+')'),col,lw||2)}
+const footA=(o,col,lw,fa)=>frO(o)?footO(o,col,lw,fa):footprint(o.x,o.y,o.z+.01,fw(o),fd(o),col,lw,fa);
+// grille fine autour de l'objet tenu, sur la surface où il se pose
+function fineGrid(o){if(gridS===1||!isFree(o.t))return;const c=midOf(o),z=surfH(Math.floor(c[0]),Math.floor(c[1])),n=1/gridS;for(let i=-2;i<3;i++)for(let j=-2;j<3;j++){const x=o.x+i,y=o.y+j;if(Math.abs(surfH(x,y)-z)>.01)continue;const a=.42*(1-Math.hypot(x+.5-c[0],y+.5-c[1])/3.4);if(a<=0)continue;
+  for(let k=0;k<n;k++){const v=k/n,A=(k?a*.6:a).toFixed(3);line(P(x+v,y,z+.01),P(x+v,y+1,z+.01),`rgba(143,208,255,${A})`,k?.7:1.1);line(P(x,y+v,z+.01),P(x+1,y+v,z+.01),`rgba(143,208,255,${A})`,k?.7:1.1)}}}
 const budgetLeft=()=>freeMode?Infinity:envBudget-items.reduce((s,i)=>s+D[i.t].cost,0)-cables.reduce((s,c)=>s+c.cost,0);
 function addItem(res,skipBudget){
  const d=D[res.t];if(!skipBudget&&budgetLeft()<d.cost){toast('Budget insuffisant');return null}
- const it={id:nid++,t:res.t,x:res.x,y:res.y,r:d.rot?res.r:0,z:res.z,mode:res.mode};items.push(it);rebuild();return it;
+ const it={id:nid++,t:res.t,x:res.x,y:res.y,r:d.rot?res.r:0,z:res.z,mode:res.mode};if(isFree(res.t))setOff(it,res);items.push(it);rebuild();return it;
 }
 function recomputeZ(){ // après suppression d'un praticable, recalculer les hauteurs
- let changed=true,guard=0;while(changed&&guard++<5){changed=false;rebuild();for(const it of [...items]){const c=canPlace(it.t,it.x,it.y,it.r,it,true);if(!c.ok){items=items.filter(o=>o!==it);cables=cables.filter(k=>k.a!==it.id&&k.b!==it.id);changed=true}else if(c.z!==it.z||c.mode!==it.mode){it.z=c.z;it.mode=c.mode}}}
+ let changed=true,guard=0;while(changed&&guard++<5){changed=false;rebuild();for(const it of [...items]){const c=canPlace(it.t,it.x,it.y,it.r,it,true);if(!c.ok){items=items.filter(o=>o!==it);cables=cables.filter(k=>k.a!==it.id&&k.b!==it.id);changed=true}else if(c.z!==it.z||c.mode!==it.mode){it.z=c.z;it.mode=c.mode}if(c.ok&&frO(it)){const p=clampO(it);it.ox=p[0]||undefined;it.oy=p[1]||undefined}}}
  rebuild();
 }
 
@@ -615,7 +661,7 @@ function tileAt(wx,wy,z){const a=wx/(TW/2),b=(wy+z*ZH)/(TH/2);return unrotW((a+b
 function computeGhost(){computeGhost0();if(moving)fitMove()}
 function computeGhost0(){
  const gt=moving?moving.it.t:tool,cr=moving?moving.r:curRot;ghost=null;if(!hover||!gt||D[gt].tool)return;
- if(moving){const m=moving.it,h=hoverOf(m);if(moving.r===m.r&&Math.hypot(hover.wx-h.wx,hover.wy-h.wy)<5){ghost={ok:1,t:m.t,x:m.x,y:m.y,r:m.r,z:m.z,mode:m.mode};return}}
+ if(moving){const m=moving.it,h=hoverOf(m);if(moving.r===m.r&&(moving.an==null||moving.an===anOf(m))&&Math.hypot(hover.wx-h.wx,hover.wy-h.wy)<5){ghost={ok:1,t:m.t,x:m.x,y:m.y,r:m.r,z:m.z,mode:m.mode,an:m.an,ox:m.ox,oy:m.oy};return}}
  const surf=moving&&moving.it.mode==='surf';
  const d=D[gt],r=d.rot?cr:0,w=r%2?d.d:d.w,dd=r%2?d.w:d.d;
  const anchor=(fx,fy)=>[Math.round(fx-w/2),Math.round(fy-dd/2)];
@@ -649,14 +695,12 @@ function computeGhost0(){
  if(d.m==='surface'||d.m==='both'||d.m==='totem'){const i=Math.floor(fx),j=Math.floor(fy),h=at('deck',i,j)?surfH(i,j):1; // hauteur réelle : praticable bas, praticable batterie
   if(h!==1){const[f2,g2]=tileAt(hover.wx,hover.wy,h);if(surfH(Math.floor(f2),Math.floor(g2))===h)[fx,fy]=[f2,g2]}}
  if(d.m==='deck'||d.m==='ground'||!at('deck',Math.floor(fx),Math.floor(fy)))[fx,fy]=tileAt(hover.wx,hover.wy,0);
+ if(isWdg(gt)||gridS<1&&isFree(gt)){let an;if(isWdg(gt)){if(!moving&&!manualRot)wAn=aimAn(fx,fy);an=moving?moving.an:wAn}ghost=fitAt(gt,fx,fy,{r:an==null?r:rOf(an),an});return}
  const[x,y]=anchor(fx,fy);let c;if(surf){keepSurf=true;c=canPlace(gt,x,y,r);keepSurf=false}if(!c||!c.ok)c=canPlace(gt,x,y,r);
  if(!c.ok&&(d.m==='deck'||d.m==='riser')){ // aimantation magnétique sur les voisins
   for(const[dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){const c2=canPlace(gt,x+dx,y+dy,r);if(c2.ok){c={...c2,snap:1};break}}
  }
  ghost={...c,x:c.ok?c.x:x,y:c.ok?c.y:y,r,t:gt,z:c.ok?c.z:(d.m==='surface'||d.m==='totem'?surfH(x,y):d.m==='riser'?1:0)};
- if(d.fam==='wedge'&&!manualRot&&!moving){ // face inclinée vers le musicien le plus proche, sinon vers le centre de la scène
-  const tg=items.filter(i=>['mic','drums','gtramp','bassamp','keys'].includes(i.t)).map(i=>[i.x+fw(i)/2,i.y+fd(i)/2]).filter(p=>Math.hypot(p[0]-x-.5,p[1]-y-.5)<4.5).sort((a,b)=>Math.hypot(a[0]-x,a[1]-y)-Math.hypot(b[0]-x,b[1]-y))[0]||stageCenter();
-  const vx=tg[0]-x-.5,vy=tg[1]-y-.5;let best=0,bd=-1e9;for(let q=0;q<4;q++){const dd=F[q][0]*vx+F[q][1]*vy;if(dd>bd){bd=dd;best=q}}ghost.r=best}
  if(gt==='ramp'){const h=at('cov',x-1,y)||at('cov',x+1,y),v=at('cov',x,y-1)||at('cov',x,y+1);if(v&&!h)ghost.r=1;else if(h&&!v)ghost.r=0}
 }
 // ================= DÉPLACER UN OBJET =================
@@ -672,27 +716,27 @@ function withOcc(list,fn){const old=[];for(const it of list){const L=layerOf(it)
 const held=o=>{const c=canPlace(o.t,o.x,o.y,o.r,o,true);return c.ok&&(c.mode||null)===(o.mode||null)};
 // point écran (repère monde) qui correspond au centre d'un objet là où il est
 function hoverOf(o){const d=D[o.t],w=o.r%2?d.d:d.w,dd=o.r%2?d.w:d.d,hg=o.mode==='hang'||d.m==='hang',lt=hg?at('obj',o.x,o.y):null;
- const z=hg&&(o.x%1||o.y%1)?o.z+d.h-.2:hg?(lt&&lt.t==='lowtruss'&&o.t!=='drape'?lt.z:TZ-.3):d.m==='hoist'||d.m==='truss'?TZ:(o.z||0),p=P(o.x+w/2,o.y+dd/2,z);return{wx:p[0],wy:p[1]}}
+ const z=hg&&(o.x%1||o.y%1)?o.z+d.h-.2:hg?(lt&&lt.t==='lowtruss'&&o.t!=='drape'?lt.z:TZ-.3):d.m==='hoist'||d.m==='truss'?TZ:(o.z||0),p=P(o.x+w/2+(o.ox||0),o.y+dd/2+(o.oy||0),z);return{wx:p[0],wy:p[1]}}
 function startMove(it){if(moving)cancelMove();const list=[it,...carried(it)],ok0=items.filter(o=>!list.includes(o)&&held(o));
- moving={it,list,r:it.r,orph:[]};rebuild();moving.orph=ok0.filter(o=>!held(o));hover=hoverOf(it);computeGhost()}
+ moving={it,list,r:it.r,an:isWdg(it.t)?anOf(it):undefined,orph:[]};rebuild();moving.orph=ok0.filter(o=>!held(o));hover=hoverOf(it);computeGhost()}
 // vérifie que tout ce qui est porté tient à la nouvelle place, et que rien de ce qui reste ne perd son appui
 function fitMove(){const m=moving,it=m.it,gh=ghost;if(!gh)return;if(gh.mode===undefined)gh.mode=it.mode;
- const dx=gh.x-it.x,dy=gh.y-it.y,dz=(gh.z||0)-it.z,parts=[{...it,x:gh.x,y:gh.y,r:gh.r,z:gh.z||0,mode:gh.mode}];
- for(const k of m.list.slice(1)){let c=null;if(gh.ok)c=withOcc(parts,()=>{keepSurf=k.mode==='surf';try{return canPlace(k.t,k.x+dx,k.y+dy,k.r)}finally{keepSurf=false}});
-  if(c&&c.ok&&(c.mode||null)===(k.mode||null))parts.push({...k,x:c.x,y:c.y,z:c.z,r:c.r});
+ const dx=gh.x-it.x,dy=gh.y-it.y,dz=(gh.z||0)-it.z,parts=[{...it,x:gh.x,y:gh.y,r:gh.r,z:gh.z||0,mode:gh.mode,an:gh.an,ox:gh.ox,oy:gh.oy}];
+ for(const k of m.list.slice(1)){let c=null;if(gh.ok)c=withOcc(parts,()=>{keepSurf=k.mode==='surf';try{if(frO(k)){const p=midOf(k);return fitAt(k.t,p[0]+dx,p[1]+dy,{r:k.r,an:k.an,x:k.x+dx,y:k.y+dy},null,2)}return canPlace(k.t,k.x+dx,k.y+dy,k.r)}finally{keepSurf=false}});
+  if(c&&c.ok&&(c.mode||null)===(k.mode||null))parts.push({...k,x:c.x,y:c.y,z:c.z,r:c.r,ox:c.ox,oy:c.oy});
   else{if(c){gh.ok=0;gh.why=D[k.t].n+' : '+(c.ok?'ne tiendrait plus ici':c.why)}parts.push({...k,x:k.x+dx,y:k.y+dy,z:k.z+dz})}}
- if(gh.ok&&(dx||dy||gh.r!==it.r)){const o=withOcc(parts,()=>m.orph.find(o=>!held(o)));if(o){gh.ok=0;gh.why=D[o.t].n+' repose aussi dessus : déplace-le d’abord'}}
+ if(gh.ok&&(dx||dy||gh.r!==it.r||frO(gh))){const o=withOcc(parts,()=>m.orph.find(o=>!held(o)));if(o){gh.ok=0;gh.why=D[o.t].n+' repose aussi dessus : déplace-le d’abord'}}
  gh.parts=parts}
 function cancelMove(){if(!moving)return;moving=null;ghost=null;rebuild()}
 const cabLen=(a,b)=>Math.max(2,Math.hypot(a.x-b.x,a.y-b.y)+Math.abs(a.z-b.z));
 function commitMove(){const m=moving;if(!m||!ghost)return false;const it=m.it,gh=ghost;
  if(!gh.ok){toast(gh.why||'Placement impossible');return false}
- if(gh.x===it.x&&gh.y===it.y&&gh.r===it.r&&(gh.mode||null)===(it.mode||null)&&gh.z===it.z){cancelMove();return true}
+ if(gh.x===it.x&&gh.y===it.y&&gh.r===it.r&&(gh.mode||null)===(it.mode||null)&&gh.z===it.z&&gh.an===it.an&&(gh.ox||0)===(it.ox||0)&&(gh.oy||0)===(it.oy||0)){cancelMove();return true}
  // les câbles suivent : leur longueur (et leur prix) est recalculée
  const now=id=>gh.parts.find(q=>q.id===id)||items.find(q=>q.id===id),was=id=>items.find(q=>q.id===id),cc=[];
  for(const c of cables){if(!m.list.some(q=>q.id===c.a||q.id===c.b))continue;const a=was(c.a),b=was(c.b);if(a&&b)cc.push([c,Math.max(0,c.cost+Math.round((cabLen(now(c.a),now(c.b))-cabLen(a,b))*D[c.type].cpm))])}
  const plus=cc.reduce((t,[c,n])=>t+n-c.cost,0);if(plus>0&&plus>budgetLeft()){toast('Budget insuffisant pour rallonger les câbles');return false}
- pushUndo();m.list.forEach((k,i)=>{const q=gh.parts[i];k.x=q.x;k.y=q.y;k.r=q.r;k.z=q.z;k.mode=q.mode});for(const[c,n] of cc)c.cost=n;
+ pushUndo();m.list.forEach((k,i)=>{const q=gh.parts[i];k.x=q.x;k.y=q.y;k.r=q.r;k.z=q.z;k.mode=q.mode;setOff(k,q)});for(const[c,n] of cc)c.cost=n;
  moving=null;ghost=null;hits=[];recomputeZ();sel=items.includes(it)?it:null;placedIt=it;placedAt=T;changed();showInfo();return true}
 
 // ================= VISER UN OBJET =================
@@ -714,7 +758,7 @@ function pickItem(px,py,tol){const R=tol||(lastTouch?16:6);if(!order)computeOrde
  hits=best?[best.it,...l.filter(h=>h!==best&&h.d<=4).map(h=>h.it)]:[];return best?best.it:null}
 const LORD={deck:0,riser:1,cov:1.5,tot:1.9,obj:2,ring:2.8,air:3,hoist:4,hang:5,drape:2.5};
 let order=null;
-function ext(it){if(it._arm)return it.e;const w=fw(it),d=fd(it),h=D[it.t].h;let a=[it.x,it.y,it.z,it.x+w,it.y+d,it.z+h];
+function ext(it){if(it._arm)return it.e;if(frO(it)){const b=obb(it);return[b.c[0]-b.hx,b.c[1]-b.hy,it.z,b.c[0]+b.hx,b.c[1]+b.hy,it.z+D[it.t].h]}const w=fw(it),d=fd(it),h=D[it.t].h;let a=[it.x,it.y,it.z,it.x+w,it.y+d,it.z+h];
  if(it.t==='tower')a=[it.x+.15,it.y+.15,0,it.x+.85,it.y+.85,TZ];
  if(it.t==='hoist')a[5]=it.z+3.5;
  if(isLamp(it)&&!ltOf(it))a[2]-=.14; // l'appareil pend sous ses colliers
@@ -727,7 +771,7 @@ function ext(it){if(it._arm)return it.e;const w=fw(it),d=fd(it),h=D[it.t].h;let 
 const vbb=it=>{const b=sbb(ext(it));if(it.t&&D[it.t].ring&&!THUMB)b[1]-=3.6*ZH;return b};
 function sbb(e){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const X of [e[0],e[3]])for(const Y of [e[1],e[4]])for(const Z of [e[2],e[5]]){const p=P(X,Y,Z);x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}return[x0,y0,x1,y1]}
 // emprise réelle (sans le vide de la case), pour situer un personnage par rapport à un objet
-function tightExt(it){if(it.t==='barrier'){const C=barCorner(it);if(C){const k=.08*C.s-.04,X=[it.x+.5+(C.d1[0]+C.d2[0])*k,it.x+.5+(C.d1[0]+C.d2[0])*.5],Y=[it.y+.5+(C.d1[1]+C.d2[1])*k,it.y+.5+(C.d1[1]+C.d2[1])*.5];return[Math.min(...X),Math.min(...Y),it.z,Math.max(...X),Math.max(...Y),it.z+1.22]}
+function tightExt(it){if(!it._arm&&frO(it))return ext(it);if(it.t==='barrier'){const C=barCorner(it);if(C){const k=.08*C.s-.04,X=[it.x+.5+(C.d1[0]+C.d2[0])*k,it.x+.5+(C.d1[0]+C.d2[0])*.5],Y=[it.y+.5+(C.d1[1]+C.d2[1])*k,it.y+.5+(C.d1[1]+C.d2[1])*.5];return[Math.min(...X),Math.min(...Y),it.z,Math.max(...X),Math.max(...Y),it.z+1.22]}
   const f=F[it.r],x=it.x+.5-f[0]*.08,y=it.y+.5-f[1]*.08,u=it.r%2?.05:.49,v=it.r%2?.49:.05;return[x-u,y-v,it.z,x+u,y+v,it.z+1.22]} // la grille seule
  const e=ext(it),S0=SHW[it.t]||{lowtruss:[4,.3],keys:[1.64,.4],mic:[.3,.3],spkstand:[.5,.5]}[it.t];if(!S0||D[it.t].stair)return e;const w=it.r%2?S0[1]:S0[0],d=it.r%2?S0[0]:S0[1],cx=it.x+fw(it)/2,cy=it.y+fd(it)/2;return[cx-w/2,cy-d/2,e[2],cx+w/2,cy+d/2,e[5]]}
 // ordre de dessin : tri topologique des objets ET des personnages du show (entrées {_p:personnage,kind}), positions fixes donc recalculé seulement si la scène ou la caméra change
@@ -735,7 +779,7 @@ var bsM={c:new WeakMap()}; // repères de tri gardés pour bandSort (vidés à c
 function computeOrder(){bsM.c=new WeakMap();
  const ppl=showing?[['crowd',crowd],['crew',crew],['band',band]].flatMap(([kind,l])=>l.map(q=>({_p:q,kind}))):[],its=items.concat(items.filter(o=>isJib(o)&&!isMoving(o)).flatMap(jibArms),items.filter(o=>isPlat(o)&&!isMoving(o)).flatMap(platRails)),L=its.concat(ppl),n=L.length,ni=its.length,eps=1e-6;
  const pe=(q,r,h)=>[q.x-r,q.y-r,q.z,q.x+r,q.y+r,q.z+h],gk=e=>SX*(e[0]+e[3])/2+SY*(e[1]+e[4])/2;
- const E=L.map(o=>o._p?pe(o._p,.14,o._p.role==='drum'?1.1:1.75):ext(o)),TE=its.map(o=>ppl.length?tightExt(o):null),S=L.map((o,i)=>o._p?sbb(pe(o._p,.35,2.1)):vbb(o)),K=L.map((o,i)=>o._p?gk(E[i])*10+1.3:sortKey(o)),beh=L.map(()=>[]);
+ const E=L.map(o=>o._p?pe(o._p,.14,o._p.role==='drum'?1.1:1.75):ext(o)),TT=ppl.length>0||items.some(frO),TE=its.map(o=>TT?tightExt(o):null),S=L.map((o,i)=>o._p?sbb(pe(o._p,.35,2.1)):vbb(o)),K=L.map((o,i)=>o._p?gk(E[i])*10+1.3:sortKey(o)),beh=L.map(()=>[]);
  const flat=its.map(o=>{if(o._arm)return false;const l=layerOf(o);return l==='deck'||l==='riser'||l==='cov'});
  const sep=(a,b)=>(SX>0?a[3]<=b[0]+eps:a[0]>=b[3]-eps)||(SY>0?a[4]<=b[1]+eps:a[1]>=b[4]-eps)||a[5]<=b[2]+eps; // a entièrement derrière b sur un axe (selon le sens de vue)
  const depth=e=>gk(e)+1.067*(e[2]+e[5])/2;
@@ -746,7 +790,7 @@ function computeOrder(){bsM.c=new WeakMap();
   if(!pi&&flat[i]&&E[j][2]>=E[i][5]-eps&&!(!pj&&flat[j]))return true;if(!pj&&flat[j]&&E[i][2]>=E[j][5]-eps&&!(!pi&&flat[i]))return false;
   {const ha=A._arm||A,hb=B._arm||B;if(ha===hb&&isJib(ha)){const ka=A._arm?A.k:-1,kb=B._arm?B.k:-1;return(ka<kb)===jibTo(ha)}} // tronçons d'une même girafe
   if(A.t==='lowtruss'&&B.mode==='hang'&&ltOf(B)===A)return true;if(B.t==='lowtruss'&&A.mode==='hang'&&ltOf(A)===B)return false;
-  const ea=pj&&!pi?TE[i]:E[i],eb=pi&&!pj?TE[j]:E[j],ab=sep(ea,eb),ba=sep(eb,ea);
+  const fr=!pi&&!pj&&(frO(A)||frO(B)),ea=fr||pj&&!pi?TE[i]:E[i],eb=fr||pi&&!pj?TE[j]:E[j],ab=sep(ea,eb),ba=sep(eb,ea);
   if(ab&&ba)return null;if(ab)return true;if(ba)return false; // deux axes contradictoires : aucun rayon de vue ne touche les deux
   if(pi||pj)return gk(ea)<gk(eb);
   const di=depth(ea),dj=depth(eb);return Math.abs(di-dj)>1e-6?di<dj:K[i]<K[j]};
@@ -758,10 +802,10 @@ function computeOrder(){bsM.c=new WeakMap();
  for(const i of idx)visit(i);
  order=out.map(i=>L[i]);
 }
-function sortKey(it){if(it._arm)return(SX*(it.e[0]+it.e[3])+SY*(it.e[1]+it.e[4]))*5+LORD.hang*.6;const L=layerOf(it);return (SX*(it.x+fw(it)/2)+SY*(it.y+fd(it)/2))*10+LORD[L]*.6+(L==='hang'?12:0)}
+function sortKey(it){if(it._arm)return(SX*(it.e[0]+it.e[3])+SY*(it.e[1]+it.e[4]))*5+LORD.hang*.6;const L=layerOf(it);const c=midOf(it);return (SX*c[0]+SY*c[1])*10+LORD[L]*.6+(L==='hang'?12:0)}
 
 // ================= STATS, SÉCURITÉ, SON =================
-function laLevel(la,tx,ty){const f=F[la.r],vx=tx-(la.x+.5),vy=ty-(la.y+.5),dist=Math.max(1,Math.hypot(vx,vy));const cos=(vx*f[0]+vy*f[1])/dist;const ang=Math.acos(Math.max(-1,Math.min(1,cos)))*180/Math.PI;const{spl:L0=130,cone=45}=D[la.t];return L0-20*Math.log10(dist)-(ang>cone?(ang-cone)*.55:0)}
+function laLevel(la,tx,ty){const f=F[la.r],vx=tx-(la.x+.5+(la.ox||0)),vy=ty-(la.y+.5+(la.oy||0)),dist=Math.max(1,Math.hypot(vx,vy));const cos=(vx*f[0]+vy*f[1])/dist;const ang=Math.acos(Math.max(-1,Math.min(1,cos)))*180/Math.PI;const{spl:L0=130,cone=45}=D[la.t];return L0-20*Math.log10(dist)-(ang>cone?(ang-cone)*.55:0)}
 function soundAt(tx,ty,las){let e=0;for(const la of las)e+=Math.pow(10,laLevel(la,tx,ty)/10);return e?10*Math.log10(e):0}
 function computeStats(){
  const s={warn:[],budget:budgetLeft()};
@@ -842,15 +886,17 @@ function placeGhost(){
 }
 function deleteItem(it){if(!it)return;pushUndo();{const dr=D[it.t].ring?carried(it):[];items=items.filter(i=>i!==it&&!dr.includes(i));if(dr.length)toast('Cercle supprimé avec '+(dr.length>1?'ses '+dr.length+' projecteurs':'son projecteur'))}cables=cables.filter(c=>c.a!==it.id&&c.b!==it.id);if(sel===it)sel=null;if(lastPlaced===it)lastPlaced=null;recomputeZ();changed();showInfo();computeGhost()}
 function deleteSel(){cancelMove();if(sel)deleteItem(sel);else if(tool&&lastPlaced&&items.includes(lastPlaced))deleteItem(lastPlaced)}
-function rotItem(it){if(it.t==='lowtruss'&&carried(it).length){toast('Décroche d’abord ses projecteurs pour le tourner');return false}const nr=(it.r+1)%4;const c=canPlace(it.t,it.x,it.y,nr,it);if(!c.ok){toast('Pas la place pour tourner');return false}pushUndo();it.r=nr;it.z=c.z;it.mode=c.mode;changed();return true}
-function rotate(){
- if(moving){if(!D[moving.it.t].rot)toast('Cet objet ne se tourne pas');else if(moving.list.length>1)toast('Impossible de tourner un objet chargé');else{const h=ghost&&hoverOf(ghost);moving.r=(moving.r+1)%4;if(h)hover=h;computeGhost()}return}
+function rotItem(it,fin){if(isWdg(it.t)||frO(it)){const[px,py]=midOf(it),w=isWdg(it.t);let an=anOf(it),r=it.r,c;for(let k=0;k<8;k++){if(w)r=rOf(an=nextAn(an,fin));else r=nextR(r,fin);c=fitAt(it.t,px,py,{r,an:w?an:undefined,x:it.x,y:it.y},it,1);if(c.ok)break}
+  if(!c.ok){toast('Pas la place pour tourner');return false}rotUndo(it);it.x=c.x;it.y=c.y;it.r=c.r;it.z=c.z;setOff(it,c);changed();return true}
+ if(it.t==='lowtruss'&&carried(it).length){toast('Décroche d’abord ses projecteurs pour le tourner');return false}const nr=nextR(it.r,fin);const c=canPlace(it.t,it.x,it.y,nr,it);if(!c.ok){toast('Pas la place pour tourner');return false}rotUndo(it);it.r=nr;it.z=c.z;it.mode=c.mode;changed();return true}
+function rotate(fin){
+ if(moving){if(!D[moving.it.t].rot)toast('Cet objet ne se tourne pas');else if(moving.list.length>1)toast('Impossible de tourner un objet chargé');else{const h=ghost&&hoverOf(ghost);if(moving.an!=null)moving.r=rOf(moving.an=nextAn(moving.an,fin));else moving.r=nextR(moving.r,fin);if(h)hover=h;computeGhost()}return}
  if(sel&&!D[sel.t].rot){toast('Cet objet ne se tourne pas');return}
- if(sel&&D[sel.t].rot){rotItem(sel);return}
+ if(sel&&D[sel.t].rot){rotItem(sel,fin);return}
  // outil en main : l'objet qu'on vient de poser tourne en même temps que l'aperçu
  const lp=tool&&lastPlaced&&items.includes(lastPlaced)&&D[lastPlaced.t].rot&&(lastTouch||!ghost||!ghost.ok)?lastPlaced:null;
- if(lp){if(rotItem(lp))curRot=lp.r;manualRot=true;computeGhost();return}
- curRot=(curRot+1)%4;manualRot=true;computeGhost();
+ if(lp){if(rotItem(lp,fin)){curRot=lp.r;wAn=anOf(lp)}manualRot=true;computeGhost();return}
+ if(tool&&!D[tool].tool&&isWdg(tool))wAn=nextAn(wAn,fin);else curRot=nextR(curRot,fin);manualRot=true;computeGhost();
 }
 // ---- placement au doigt
 const TOUCH_LIFT=70; // l'aperçu se place au-dessus du doigt pour rester visible
@@ -872,14 +918,14 @@ function playRect(){const m=layoutMode();return m==='L'?[6,48,VW-360,VH-6]:m==='
 const sb=$('selBar');let sbKey='';
 function updSelBar(){const show=sel&&!tool&&!moving&&!showing&&!(drag&&drag.moved)&&!document.querySelector('.modal.open');sb.style.display=show?'block':'none';document.body.classList.toggle('hassel',!!sel&&!tool);if(!show)return;
  const n=carried(sel).length,more=hits.length>1&&hits.includes(sel),k=[sel.id,n,more].join();
- if(k!==sbKey){sbKey=k;$('sbN').textContent=D[sel.t].n;$('sbC').textContent=n?`emporte ${n} objet${n>1?'s':''}`:'';$('sbRot').style.display=D[sel.t].rot?'':'none';$('sbNext').style.display=more?'':'none'}
+ if(k!==sbKey){sbKey=k;$('sbN').textContent=D[sel.t].n;$('sbC').textContent=n?`emporte ${n} objet${n>1?'s':''}`:'';$('sbRot').style.display=D[sel.t].rot?'':'none';$('sbRot').title=isWdg(sel.t)?'Tourner de 15° (R : 45° · Ctrl + molette : ajuster)':'Tourner (R ou Ctrl + molette)';$('sbNext').style.display=more?'':'none'}
  const b=drawnBox(sel),a=playRect(),w=sb.offsetWidth/2,h=sb.offsetHeight,X=v=>v*cam.z+cam.x,Y=v=>v*cam.z+cam.y;
  const x=Math.max(a[0]+w,Math.min(a[2]-w,(X(b[0])+X(b[2]))/2));let y=Y(b[1])-h-16;if(y<a[1])y=Y(b[3])+16;y=Math.max(a[1],Math.min(a[3]-h,y));sb.style.left=x+'px';sb.style.top=y+'px'}
-$('sbMove').onclick=()=>{if(!sel)return;startMove(sel);toast(lastTouch?'Fais glisser l’objet, ou touche sa nouvelle place':'Clique à sa nouvelle place · R : tourner · Échap : annuler')};
-$('sbRot').onclick=()=>rotate();$('sbDel').onclick=()=>deleteSel();$('sbX').onclick=()=>{sel=null;showInfo()};
+$('sbMove').onclick=()=>{if(!sel)return;startMove(sel);toast(lastTouch?'Fais glisser l’objet, ou touche sa nouvelle place':'Clique à sa nouvelle place · R ou Ctrl + molette : tourner · Échap : annuler')};
+$('sbRot').onclick=()=>rotate(1);$('sbDel').onclick=()=>deleteSel();$('sbX').onclick=()=>{sel=null;showInfo()};
 $('sbNext').onclick=()=>{const i=hits.indexOf(sel);sel=hits[(i+1)%hits.length];showInfo()};
 $('pbNo').onclick=()=>cancelMove();
-$('pbOk').onclick=()=>moving?commitMove():placeAndAdvance();$('pbRot').onclick=()=>{if(moving){rotate();return}curRot=(curRot+1)%4;manualRot=true;if(ghost){ghostCenterTo(ghost)}computeGhost()};
+$('pbOk').onclick=()=>moving?commitMove():placeAndAdvance();$('pbRot').onclick=()=>{if(moving){rotate();return}curRot=(curRot+1)%4;wAn=nextAn(wAn);manualRot=true;if(ghost){ghostCenterTo(ghost)}computeGhost()};
 // ---- rotation de caméra : même point de la salle au centre de l'écran + court fondu enchaîné
 let camFade=null;
 function rotateCam(d){const[wx,wy]=toWorld(VW/2,VH/2);const[fx,fy]=tileAt(wx,wy,0);
@@ -1094,7 +1140,8 @@ function head(cx,cy,cz,it,kind,hang){ // tête de lyre
  it._lens=L;
 }
 function lensPos(it,sx,sy,r,hang){const a=it._aim;if(a){const dx=a[0]-sx,dy=a[1]-sy,l=Math.hypot(dx,dy)||1;return[sx+dx/l*r*.45,sy+dy/l*r*.45]}return hang?[sx,sy+r*.35]:[sx,sy-r*.3]}
-function drawItem(it){
+let ofD=null; // objet décalé dans sa case : même dessin, glissé à l'écran
+function drawItem(it){if((it.ox||it.oy)&&ofD!==it){const a=P(0,0,0),b=P(it.ox||0,it.oy||0,0),o=ofD;g.save();g.translate(b[0]-a[0],b[1]-a[1]);ofD=it;try{drawItem(it)}finally{ofD=o;g.restore()}return}
  const d=D[it.t],w=fw(it),dd=fd(it),x=it.x,y=it.y,z=it.z,r=it.r,ff=frontFace(r);
  const cx=x+w/2,cy=y+dd/2;
  // boîte orientée : largeur w0 en travers, profondeur d0 dans l'axe de la face avant ; face arrière visible si la face avant est cachée
@@ -1123,8 +1170,8 @@ function drawItem(it){
  case'barrier':drawBarrier(it);break;
  case'lamini':case'laarena':case'linearray':drawLA(it,d,x,y,z,r);break;
  case'sub18':case'subhorn':case'sub':drawSub(it);break;
- case'wedgemini':drawWedgeMini(cx,cy,z,r);break;
- case'wedge2':case'wedge':drawWedge(cx,cy,z,r,it.t==='wedge2');break;
+ case'wedgemini':drawWedgeMini(cx,cy,z,dirOf(it));break;
+ case'wedge2':case'wedge':drawWedge(cx,cy,z,dirOf(it),it.t==='wedge2');break;
  case'amprack':{const b=ob(.72,.6,1.2,.08);for(const[a,c2] of (r%2?[[-.2,-.26],[.2,-.26],[-.2,.26],[.2,.26]]:[[-.26,-.2],[.26,-.2],[-.26,.2],[.26,.2]]).sort((p,q)=>SX*p[0]+SY*p[1]-SX*q[0]-SY*q[1]))box(cx+a-.04,cy+c2-.04,z,.08,.08,.08,'#15181c');
   box(...b,'#1c2026',{top:'#2a303a'});
   if(ff){const f=ff;fquad(b,f,0,0,.06,1,'#8fa1b5');fquad(b,f,.94,0,1,1,'#8fa1b5');
@@ -1330,7 +1377,7 @@ function drawDeck(x,y,z,w,dd,h,c1,one){
 // Retour de scène coaxial (bain de pieds) : profil trapézoïdal ~35°, pan coupé arrière, grille perforée, HP en filigrane,
 // poignées encastrées sur les flancs, embases Speakon à l'arrière
 // petit retour : coque moulée, grille bombée d'un bord à l'autre, embase de pied sur les flancs
-function drawWedgeMini(cx,cy,z,r){const f=F[r],U=[-f[1],f[0]],W=.29,ST='rgba(6,8,11,.85)',wp=(u,a,h)=>P(cx+U[0]*u+f[0]*a,cy+U[1]*u+f[1]*a,z+h),vis=(a,h)=>vis3(f[0]*a,f[1]*a,h),N=8;
+function drawWedgeMini(cx,cy,z,f){const U=[-f[1],f[0]],W=.29,ST='rgba(6,8,11,.85)',wp=(u,a,h)=>P(cx+U[0]*u+f[0]*a,cy+U[1]*u+f[1]*a,z+h),vis=(a,h)=>vis3(f[0]*a,f[1]*a,h),N=8;
  const cv=t=>{const q=1-t;return[q*q*.24+2*q*t*.135+t*t*-.09,q*q*.1+2*q*t*.315+t*t*.37]}, // profil de la grille : t=0 en bas devant, t=1 en haut
   C=Array.from({length:N+1},(_,i)=>cv(i/N)),prof=[[.205,0],...C,[-.15,.37],[-.24,.25],[-.24,0]],G=(u,t)=>wp(u*W,...cv(t)),quad=(p,q,u=W)=>[wp(-u,...p),wp(u,...p),wp(u,...q),wp(-u,...q)];
  // dos, pan coupé et dessus
@@ -1354,8 +1401,8 @@ function drawWedgeMini(cx,cy,z,r){const f=F[r],U=[-f[1],f[0]],W=.29,ST='rgba(6,8
   disc(-.07,.14,.068,'#343a43','#0b0d10');disc(-.07,.14,.03,'#07080a','#59626e');for(let i=0;i<4;i++){const t=Math.PI/4+i*Math.PI/2;disc(-.07+Math.cos(t)*.05,.14+Math.sin(t)*.05,.006,'#8a939e')}
   poly([[.085,.225],[-.015,.295],[-.035,.272],[.065,.202]].map(([a,h])=>wp(s*W,a,h)),'#07080a','#59626e',.5);
   for(const[a,h] of [[-.21,.03],[-.21,.225],[-.11,.335],[.18,.04],[.2,.105]])disc(a,h,.007,'#8a939e')}}
-function drawWedge(cx,cy,z,r,big){ // big : double 15", plus large, grille à barres
- const f=F[r],U=[-f[1],f[0]],[W,A,hf,hb,ch]=big?[.47,.37,.14,.6,.14]:[.42,.32,.12,.5,.12];
+function drawWedge(cx,cy,z,f,big){ // big : double 15", plus large, grille à barres
+ const U=[-f[1],f[0]],[W,A,hf,hb,ch]=big?[.47,.37,.14,.6,.14]:[.42,.32,.12,.5,.12];
  const wp=(u,a,h)=>P(cx+U[0]*u+f[0]*a,cy+U[1]*u+f[1]*a,z+h);
  const prof=[[A,0],[A,hf],[-A+ch,hb],[-A,hb-ch],[-A,0]]; // (a,h) : avant bas → avant haut → sommet → pan coupé → arrière bas
  const ks=(hb-hf)/(2*A-ch),kc=1; // pentes (face inclinée, pan coupé)
@@ -2319,12 +2366,12 @@ function buildShowPeople(){
   const f=F[it.r],nx=it.x+f[0],ny=it.y+f[1];if(!free(nx,ny)||!guards(it,f[0],f[1]))continue;
   for(const k of [-.25,.25]){if(Math.random()>dens+.1)continue;const a=k+(Math.random()-.5)*.1,b=.17+Math.random()*.06,c=fan(it.x+.5-f[1]*a+f[0]*b,it.y+.5+f[0]*a+f[1]*b);
    c.z=.045;c.fx=-f[0];c.fy=-f[1];if(Math.random()<.6){c.role='rail';c.kb=[-.2,.2].map(h=>[c.x-f[1]*h-f[0]*(b+.08),c.y+f[0]*h-f[1]*(b+.08),1.21])}crowd.push(c)}}
- const P1=(it,dx,dy,o)=>{const f=F[it.r];band.push({x:it.x+dx,y:it.y+dy,z:it.z,fx:f[0],fy:f[1],shirt:rnd(['#26282f','#34363f','#5a2a2e','#e8eaee','#9a2a34','#2f4a5a']),jacket:Math.random()<.45?rnd(['#2b2c34','#2b2c34','#4a2f28']):null,torn:Math.random()<.35,fem:Math.random()<.35,pants:rnd(['#24272f','#33405a','#3a3b42']),skin:rnd(SKINS),hair:rnd(HAIRS),hs:rnd(['long','rocker','mohawk','short','afro','pony','buzz']),shades:Math.random()<.3,beard:Math.random()<.3,sneak:Math.random()<.4,ph:Math.random()*6,...o})};
+ const P1=(it,dx,dy,o)=>{const f=F[it.r];band.push({x:it.x+dx+(it.ox||0),y:it.y+dy+(it.oy||0),z:it.z,fx:f[0],fy:f[1],shirt:rnd(['#26282f','#34363f','#5a2a2e','#e8eaee','#9a2a34','#2f4a5a']),jacket:Math.random()<.45?rnd(['#2b2c34','#2b2c34','#4a2f28']):null,torn:Math.random()<.35,fem:Math.random()<.35,pants:rnd(['#24272f','#33405a','#3a3b42']),skin:rnd(SKINS),hair:rnd(HAIRS),hs:rnd(['long','rocker','mohawk','short','afro','pony','buzz']),shades:Math.random()<.3,beard:Math.random()<.3,sneak:Math.random()<.4,ph:Math.random()*6,...o})};
  for(const it of items){const f=F[it.r],sd=[-f[1],f[0]];
   if(it.t==='drums'){const c=[it.x+fw(it)/2,it.y+fd(it)/2],dz=it.z,Lf=[f[1],-f[0]],K=(l,v,zz)=>[c[0]+Lf[0]*l+f[0]*v,c[1]+Lf[1]*l+f[1]*v,dz+zz];P1(it,fw(it)/2-f[0]*.5,fd(it)/2-f[1]*.5,{role:'drum',arms:'play',z:it.z+.45,
    kit:{sn:K(.34,-.24,.62),hh:K(.64,-.12,.97),cr:K(.5,.4,1.24),tm:K(.15,.05,.78),rd:K(-.5,.06,1.13),tr:K(-.15,.05,.78),ft:K(-.46,-.24,.5)}})}
-  if(it.t==='gtramp'||it.t==='bassamp'){if(band.filter(b=>b.role==='gtr').length<3){const gx=it.x+.5+f[0]*1.1,gy=it.y+.5+f[1]*1.1;P1(it,.5+f[0]*1.1,.5+f[1]*1.1,{role:'gtr',arms:'play',bass:it.t==='bassamp',guitar:it.t==='gtramp'?rnd(['#c0392b','#f2f2f2','#1f6fb2','#e3b341','#151515']):rnd(['#3a2a1a','#7a1b1b','#20252d']),z:surfH(Math.floor(gx),Math.floor(gy))})}}
-  if(it.t==='mic'&&!band.some(b=>Math.abs(b.x-(it.x+.5-f[0]*.52))<.6&&Math.abs(b.y-(it.y+.5-f[1]*.52))<.6))P1(it,.5-f[0]*.52,.5-f[1]*.52,{role:'sing',arms:'down',micIt:it,mic:[it.x+.5-f[0]*.3,it.y+.5-f[1]*.3,it.z+1.42]});
+  if(it.t==='gtramp'||it.t==='bassamp'){if(band.filter(b=>b.role==='gtr').length<3){const mi=midOf(it),gx=mi[0]+f[0]*1.1,gy=mi[1]+f[1]*1.1;P1(it,.5+f[0]*1.1,.5+f[1]*1.1,{role:'gtr',arms:'play',bass:it.t==='bassamp',guitar:it.t==='gtramp'?rnd(['#c0392b','#f2f2f2','#1f6fb2','#e3b341','#151515']):rnd(['#3a2a1a','#7a1b1b','#20252d']),z:surfH(Math.floor(gx),Math.floor(gy))})}}
+  if(it.t==='mic'&&!band.some(b=>Math.abs(b.x-(midOf(it)[0]-f[0]*.52))<.6&&Math.abs(b.y-(midOf(it)[1]-f[1]*.52))<.6))P1(it,.5-f[0]*.52,.5-f[1]*.52,{role:'sing',arms:'down',micIt:it,mic:[midOf(it)[0]-f[0]*.3,midOf(it)[1]-f[1]*.3,it.z+1.42]});
   if(it.t==='djbooth'){const c=[it.x+fw(it)/2,it.y+fd(it)/2],sd2=[-f[1],f[0]];P1(it,fw(it)/2-f[0]*.44,fd(it)/2-f[1]*.44,{role:'dj',arms:'play',phones:1,deskIt:it,kb:[[c[0]-sd2[0]*.45-f[0]*.08,c[1]-sd2[1]*.45-f[1]*.08,it.z+1.03],[c[0]+sd2[0]*.45-f[0]*.08,c[1]+sd2[1]*.45-f[1]*.08,it.z+1.03]]})}
   if(it.t==='keys'){const c=[it.x+fw(it)/2,it.y+fd(it)/2];P1(it,fw(it)/2-f[0]*.6,fd(it)/2-f[1]*.6,{role:'keys',arms:'play',deskIt:it,kb:[[c[0]-sd[0]*.2-f[0]*.05,c[1]-sd[1]*.2-f[1]*.05,it.z+.97],[c[0]+sd[0]*.2-f[0]*.05,c[1]+sd[1]*.2-f[1]*.05,it.z+.97]]})}
  }
@@ -2387,7 +2434,7 @@ function bandPrep(){folSel=-1;bandSil=0;bandLP=-1;bandBar=-1;bandTb='';bandN=0;b
  for(const m of band){if(m.role!=='sing'&&m.role!=='gtr')continue;if(!Gz.has(m.z))Gz.set(m.z,bandGrid(m.z));const G=Gz.get(m.z);if(!G)continue;const k=bgNear(G,m.x,m.y,0,1.2);if(k<0)continue;let n=0;for(const c of G.cp)if(c===G.cp[k])n++;if(n<14)continue; // moins d'un mètre carré : il reste à sa place
   m.g=G;m.c=G.cp[k];const f=m.f0,cl=new Map();for(let i=0;i<G.cp.length;i++)if(G.cp[i]===m.c){const p=bgP(G,i),a=Math.round((-p[0]*f[1]+p[1]*f[0])/BG),b=p[0]*f[0]+p[1]*f[1];let e=cl.get(a);if(!e)cl.set(a,e=[]);e.push([b,p])}
   for(const e of cl.values())e.sort((p,q)=>q[0]-p[0]);const A=[...cl.keys()].sort((a,b)=>a-b),mid=(A[0]+A[A.length-1])/2,hf=Math.max(1,(A[A.length-1]-A[0])/2);m.cl=cl;m.A=[mid,hf,A];m.u0=(Math.round((-m.hx*f[1]+m.hy*f[0])/BG)-mid)/hf;
-  m.wd3=items.filter(i=>D[i.t].fam==='wedge'&&Math.abs(i.z-m.z)<.06&&F[i.r][0]*f[0]+F[i.r][1]*f[1]<-.5).map(i=>[i.x+.5-f[0]*.58,i.y+.5-f[1]*.58]).filter(p=>{const k=bgC(G,...p);return k>=0&&G.cp[k]===m.c})}} // retours qui regardent le groupe : un pied dessus
+  m.wd3=items.filter(i=>D[i.t].fam==='wedge'&&Math.abs(i.z-m.z)<.06&&dirOf(i)[0]*f[0]+dirOf(i)[1]*f[1]<-.5).map(midOf).map(p=>[p[0]-f[0]*.58,p[1]-f[1]*.58]).filter(p=>{const k=bgC(G,...p);return k>=0&&G.cp[k]===m.c})}} // retours qui regardent le groupe : un pied dessus
 // point du plateau : u = -1 (un bout de la scène) à 1 (l'autre), v = 0 au bord du public à 1 au fond
 function bandAt(m,u,v){const[mid,hf,A]=m.A,a=mid+Math.max(-1,Math.min(1,u))*hf;let k=A[0];for(const q of A)if(Math.abs(q-a)<Math.abs(k-a))k=q;const L=m.cl.get(k),b=L[0][0]-Math.max(0,v)*4;return L.reduce((p,q)=>Math.abs(q[0]-b)<Math.abs(p[0]-b)?q:p)[1]}
 const bandU=m=>{const f=m.f0,p=bandAim(m);return((-p[0]*f[1]+p[1]*f[0])/BG-m.A[0])/m.A[1]};
@@ -3210,7 +3257,7 @@ function lightBegin(){if(!order)computeOrder();
 // taille réelle (et non la case entière) : sinon un faisceau qui frôle un objet mince serait cru « dedans » et brillerait à travers
 const LSZ={followspot:[.7,.9],mirrorball:[.5,.5],mirrorballxl:[.78,.78],ledtube:[.12,.12],ledtubemini:[.12,.12],profile:[.4,.5],sweepbar:[.94,.2],matrix:[.92,.14],uvbar:[.9,.2],spot:[.5,.45],beam:[.45,.4],wash:[.5,.45],par:[.4,.4],hoist:[.4,.4],truss:[1,1],security:[.5,.4],shoulder:[.7,.7],bcam:[.7,.7],jib:[1.7,2.6],jibxl:[1.7,2.6],gtrstand:[.45,.35],bassstand:[.45,.35],sparkular:[.4,.4],drums:[1.7,1.5]};
 function lightExt(o){if(o.t==='truss'){const X=at('air',o.x-1,o.y)||at('air',o.x+1,o.y),Y=at('air',o.x,o.y-1)||at('air',o.x,o.y+1);return[o.x+(X||!Y?0:.3),o.y+(Y?0:.3),TZ,o.x+(X||!Y?1:.7),o.y+(Y?1:.7),TZ+.42]}
- const q=LSZ[o.t];if(!q)return tightExt(o);const e=ext(o),w=o.r%2?q[1]:q[0],d=o.r%2?q[0]:q[1],cx=o.x+fw(o)/2,cy=o.y+fd(o)/2;return[cx-w/2,cy-d/2,e[2],cx+w/2,cy+d/2,e[5]]}
+ const q=LSZ[o.t];if(!q)return tightExt(o);const e=ext(o),w=o.r%2?q[1]:q[0],d=o.r%2?q[0]:q[1],[cx,cy]=midOf(o);return[cx-w/2,cy-d/2,e[2],cx+w/2,cy+d/2,e[5]]}
 const behind=(a,b)=>(SX>0?a[3]<=b[0]+1e-6:a[0]>=b[3]-1e-6)||(SY>0?a[4]<=b[1]+1e-6:a[1]>=b[4]-1e-6)||a[5]<=b[2]+1e-6;
 // place de la lueur de volume a (bb : rectangle écran) : après tout ce qui est derrière elle, avant ce qui est devant.
 // own : l'appareil qui éclaire, ownFront s'il nous tourne le dos ; src : point de départ d'un cône.
@@ -3249,7 +3296,7 @@ function emit(k,a,bb,fn,own,ownFront){const q=lightSlot(a,bb,own,ownFront);light
 const LIVE=new Set(['platform','followspot','profile','sweepbar','security','shoulder','bcam','dolly','jib','jibxl',...Object.keys(D).filter(k=>['spot','beam','wash'].includes(D[k].light))]);let masks=new Map(),maskKey='';
 function maskOf(it){const s=Math.min(5,Math.pow(1.25,Math.ceil(Math.log(cam.z*DPR)/Math.log(1.25)))),mk=camA+'|'+s.toFixed(3);if(mk!==maskKey){maskKey=mk;masks=new Map()}
  const L=layerOf(it),nb=L==='air'||L==='hang'?[[1,0],[-1,0],[0,1],[0,-1]].map(([i,j])=>at('air',it.x+i,it.y+j)?1:0).join('')+(at('obj',it.x,it.y)?.t||'')+(ltHost(it)?.r??'')+(isLamp(at('hang',it.x,it.y))?'l':''):L==='hoist'?alongY(it.x,it.y):L==='ring'?ringSlots(it).map(q=>isLamp(at('hang',q[0],q[1]))?1:0).join(''):it.t==='barrier'?(c=>!!at('cov',it.x,it.y)+(c?c.d1+'/'+c.d2+'/'+c.s:''))(barCorner(it)):it.t==='drape'?drapeFade(it)+','+drapeF(it):'';
- const key=[it.t,it.r,it.mode,nb].join();let c=masks.get(key);if(!c){const b=vbb(it),o=P(it.x,it.y,it.z),x0=b[0]-24,y0=b[1]-24,w=b[2]-b[0]+48,h=b[3]-b[1]+40,cv2=document.createElement('canvas');cv2.width=Math.ceil(w*s);cv2.height=Math.ceil(h*s);
+ const key=[it.t,it.r,it.mode,nb,it.an,it.ox,it.oy].join();let c=masks.get(key);if(!c){const b=vbb(it),o=P(it.x,it.y,it.z),x0=b[0]-24,y0=b[1]-24,w=b[2]-b[0]+48,h=b[3]-b[1]+40,cv2=document.createElement('canvas');cv2.width=Math.ceil(w*s);cv2.height=Math.ceil(h*s);
   const x=cv2.getContext('2d');x.setTransform(s,0,0,s,-x0*s,-y0*s);drawInto(x,[it]);c={c:cv2,x:x0-o[0],y:y0-o[1],w:cv2.width/s,h:cv2.height/s};masks.set(key,c)}return c}
 // silhouette et place d'un objet fixe, gardées tant que la scène, l'angle et l'échelle ne changent pas
 const mkMem=new WeakMap();function mkOf(o){let q=mkMem.get(o);const v=icVer,z=cam.z*DPR;if(q&&q.v===v&&q.a===camA&&q.s===z&&q.ox===o.x&&q.oy===o.y&&q.oz===o.z&&q.r===o.r)return q;
@@ -4203,7 +4250,7 @@ function festFloor(rb){const p=festPal(),S=festStage(),SFY=S?S.y1:AUD_Y;
   const L=along?y1-y0:x1-x0;for(let t=.2;t<L;t+=.2){const a=along?[x0+.05,y0+t,.012]:[x0+t,y0+.05,.012],b=along?[x1-.05,y0+t,.012]:[x0+t,y1-.05,.012];line(P(...a),P(...b),'rgba(0,0,0,.16)',.6)}};
  if(S){for(let x=Math.max(rb.x0,Math.floor(S.x0)-3);x<Math.min(rb.x1,Math.ceil(S.x1)+3);x+=3)plate(x+.02,.35,Math.min(x+3,rb.x1)-.02,1.75,0)}
  for(const r of items)if(r.t==='ramp'&&!isMoving(r)){const f=F[r.r];if(f[0])plate(r.x-.4,r.y+.02,r.x+1.4,r.y+.98,0);else plate(r.x+.02,r.y-.4,r.x+.98,r.y+1.4,1)}
- if(showGrid&&!showing){const gc=isDay()?'rgba(255,255,255,.07)':'rgba(255,255,255,.045)';for(let x=rb.x0;x<=rb.x1;x++)line(P(x,rb.y0,0),P(x,rb.y1,0),gc,.7);for(let y=rb.y0;y<=rb.y1;y++)line(P(rb.x0,y,0),P(rb.x1,y,0),gc,.7)}}
+ if(showGrid&&!showing){const gc=isDay()?'rgba(255,255,255,.07)':'rgba(255,255,255,.045)';for(let x=rb.x0;x<=rb.x1;x++)line(P(x,rb.y0,0),P(x,rb.y1,0),gc,.7);for(let y=rb.y0;y<=rb.y1;y++)line(P(rb.x0,y,0),P(rb.x1,y,0),gc,.7);if(gridS<1){const g2=isDay()?'rgba(255,255,255,.035)':'rgba(255,255,255,.022)';for(let x=rb.x0+gridS;x<rb.x1;x+=gridS)if(x%1)line(P(x,rb.y0,0),P(x,rb.y1,0),g2,.6);for(let y=rb.y0+gridS;y<rb.y1;y+=gridS)if(y%1)line(P(rb.x0,y,0),P(rb.x1,y,0),g2,.6)}}}
 // arbres : 5 silhouettes (chêne, bouleau, peuplier, conifère, buisson), feuillage en touffes superposées, ombre portée vers la droite
 function festTree(x,y,ty,s,seed,p){const o=P(x,y,0),K=30,tj=fH(seed,1,51)-.5,L=p.leaf.map(c=>cMix(c,tj>0?[128,134,52]:[44,96,84],Math.abs(tj)*.35)),OL='rgba(6,10,6,.72)';
  const crown={oak:[5*s,2.6*s,2.1*s,13,1.05*s],birch:[5.2*s,1.5*s,2*s,9,.8*s],poplar:[7*s,.95*s,4.6*s,11,.85*s],bush:[.9*s,1.5*s,.7*s,6,.65*s],conifer:[5*s,1.6*s,3.6*s,0,0]}[ty];
@@ -4301,7 +4348,7 @@ function rampChains(){const seen=new Set(),out=[];const isR=(a,b)=>at('cov',a,b)
   tl.sort((p,q2)=>alongY?p[1]-q2[1]:p[0]-q2[0]);out.push({pts:tl.map(([a,b])=>[a+.5,b+.5]),aud:tl.some(t=>t[1]>=AUD_Y)})}
  return out}
 function cablePath(c){const byId=id=>items.find(i=>i.id===id);const a=byId(c.a),b=byId(c.b);if(!a||!b)return null;
- const pa=[a.x+fw(a)/2,a.y+fd(a)/2],pb=[b.x+fw(b)/2,b.y+fd(b)/2];let pts=[pa,pb],routed=false;
+ const pa=midOf(a),pb=midOf(b);let pts=[pa,pb],routed=false;
  if((pa[1]>=AUD_Y)!==(pb[1]>=AUD_Y)){/* passe par la goulotte */let best=null;for(const ch of rampChains()){if(!ch.aud)continue;for(const seq of [ch.pts,[...ch.pts].reverse()]){const L=Math.hypot(pa[0]-seq[0][0],pa[1]-seq[0][1])+Math.hypot(pb[0]-seq[seq.length-1][0],pb[1]-seq[seq.length-1][1]);if(!best||L<best.L)best={L,seq}}}
   if(best){pts=[pa,...best.seq,pb];routed=true}}
  return{pts:pts.map(p=>[p[0],p[1],surfH(Math.floor(p[0]),Math.floor(p[1]))+.02]),routed};
@@ -4314,9 +4361,7 @@ function drawCables(){
   const ci=cables.indexOf(c);const path=()=>{g.beginPath();g.moveTo(...S[0]);for(let i=1;i<S.length;i++){const a=S[i-1],b=S[i];const inside=cp.routed&&i>1&&i<S.length-1;
     if(inside){g.lineTo(...b);continue}const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,amp=Math.min(22,L*.18)*((ci+i)%2?1:-1);
     g.bezierCurveTo(a[0]+dx*.3-dy/L*amp,a[1]+dy*.3+dx/L*amp,a[0]+dx*.7+dy/L*amp*.8,a[1]+dy*.7-dx/L*amp*.8,b[0],b[1])}};
-  g.lineCap='round';g.lineJoin='round';for(const[cc,lw] of [['#0a0c10',4.5],[c.type==='snake'?'#5b6778':c.type==='sdi'?'#2f7fd8':'#4a2228',2.2]]){g.strokeStyle=cc;g.lineWidth=lw;path();g.stroke()}g.lineCap='butt';
-  if(showing&&(c.type==='snake'||c.type==='sdi')){const pc=c.type==='sdi'?'#7fe3ff':'#ff9f0a';const segs=[];let tot=0;for(let i=1;i<S.length;i++){const l=Math.hypot(S[i][0]-S[i-1][0],S[i][1]-S[i-1][1]);segs.push(l);tot+=l}
-   for(let k=0;k<5;k++){let d=((T*.3+k/5)%1)*tot,i=0;while(i<segs.length-1&&d>segs[i]){d-=segs[i];i++}const u=segs[i]?d/segs[i]:0;const x=S[i][0]+(S[i+1][0]-S[i][0])*u,y=S[i][1]+(S[i+1][1]-S[i][1])*u;g.fillStyle=pc;g.beginPath();g.arc(x,y,2.5,0,7);g.fill()}}}
+  g.lineCap='round';g.lineJoin='round';for(const[cc,lw] of [['#0a0c10',4.5],[c.type==='snake'?'#5b6778':c.type==='sdi'?'#2f7fd8':'#4a2228',2.2]]){g.strokeStyle=cc;g.lineWidth=lw;path();g.stroke()}g.lineCap='butt';}
 }
 function drawDbMap(las,alpha){
  if(!las.length)return;for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const L=soundAt(x+.5,y+.5,las);if(L<88)continue;const c=L>=101?'76,211,107':L>=95?'255,207,63':'255,90,79';
@@ -4326,7 +4371,11 @@ function prism(x,y,z,w,d,h,fill,stroke,lw){const t=[P(x,y,z+h),P(x+w,y,z+h),P(x+
  poly([P(x,yy,z),P(x+w,yy,z),P(x+w,yy,z+h),P(x,yy,z+h)],fill,stroke,lw);poly([P(xx,y,z),P(xx,y+d,z),P(xx,y+d,z+h),P(xx,y,z+h)],fill,stroke,lw);poly(t,fill,stroke,lw)}
 function footprint(x,y,z,w,d,col,lw,fa){poly([P(x,y,z),P(x+w,y,z),P(x+w,y+d,z),P(x,y+d,z)],col.replace(/[\d.]+\)$/,(fa||.18)+')'),col,lw||2)}
 // ombre douce sous les objets posés (ancrage au sol)
-function dropShadow(it){const L=layerOf(it);if(L==='air'||L==='hang'||L==='hoist'||L==='cov'||L==='drape'||L==='ring'||it.t==='security'||it.t==='shoulder')return;
+function dropShadow(it){if(frO(it)&&ofD!==it){const sf=['mic','gtrstand','bassstand','spkstand'].includes(it.t);if(sf){const a=P(0,0,0),b=P(it.ox||0,it.oy||0,0);g.save();g.translate(b[0]-a[0],b[1]-a[1]);ofD=it;try{dropShadow(it)}finally{ofD=null;g.restore()}return}
+  const b=obb(it),q0=unrotW(0,0),q1=unrotW(1,0),l=Math.min(.45,.1+D[it.t].h*.12),C=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>[b.c[0]+b.u[0]*b.a*i+b.f[0]*b.b*j,b.c[1]+b.u[1]*b.a*i+b.f[1]*b.b*j]);let S=C;
+  for(const k of [1,.7,.4,.15]){const D2=C.map(p=>[p[0]+(q1[0]-q0[0])*l*k,p[1]+(q1[1]-q0[1])*l*k]);if(it.z<.01||D2.every(p=>Math.abs(surfH(Math.floor(p[0]),Math.floor(p[1]))-it.z)<.01)){S=C.concat(D2);break}}
+  poly(hull2(S.map(p=>P(p[0],p[1],it.z+.005))),'rgba(10,12,18,.28)');return}
+ const L=layerOf(it);if(L==='air'||L==='hang'||L==='hoist'||L==='cov'||L==='drape'||L==='ring'||it.t==='security'||it.t==='shoulder')return;
  if(it.t==='bcam'||it.t==='followspot'){softShadow(it.x+.5,it.y+.5,it.z+.005,.42);return}if(it.t==='dolly')return;if(D[it.t].arm){const q=jibPv(it);softShadow(q[0],q[1],it.z+.005,1.05,.4);return}
  if(FIX[it.t]){if(!at('tot',it.x,it.y))softShadow(it.x+.5,it.y+.5,it.z+.005,.24*(FIX[it.t].k||1));return}
  if(['drums','mic','gtrstand','bassstand','keys'].includes(it.t)){const cx=it.x+fw(it)/2,cy=it.y+fd(it)/2,z=it.z+.005,f=F[it.r],U=[-f[1],f[0]],Lq=(u,v)=>[cx+U[0]*u+f[0]*v,cy+U[1]*u+f[1]*v];
@@ -4366,7 +4415,7 @@ const ICSLOW=new Set(['foh','mon','lightdesk','vidreg','drape']),ICHZ=12; // pen
 const sT=(x,M)=>x.setTransform(M.a,M.b,M.c,M.d,M.e,M.f);let gI=false;const toPx=()=>{if(!gI){g.setTransform(1,0,0,1,0,0);gI=true}},toW=()=>{if(gI){sT(g,icM);gI=false}};
 function icBegin(){gI=false;lvF++;{const m=g.getTransform();icM={a:m.a,b:m.b,c:m.c,d:m.d,e:m.e,f:m.f}}icLast=icKey;icKey=[camA,icM.a,icM.d,Math.round(icM.e*100),Math.round(icM.f*100),showing?1:0,icVer,cv.width,cv.height].join('|');icN=0}
 function icDraw(it,al=1){const sl=ICSLOW.has(it.t);if(!icOn||icKey!==icLast||!(sl||icOk(it.t)))return false; // vue qui bouge : dessin direct
- let e=icMem.get(it);const M=icM,a=M.a,ik=icKey+'|'+it.t+','+it.x+','+it.y+','+it.r+','+it.z+','+it.mode+','+al+(sl?'|'+Math.floor(T*ICHZ+(it.id||0)*.618):''); // al : transparence (pont estompé devant le public), appliquée pièce par pièce comme sans cache // l'objet lui-même aussi, au cas où il change sans rebuild()
+ let e=icMem.get(it);const M=icM,a=M.a,ik=icKey+'|'+it.t+','+it.x+','+it.y+','+it.r+','+it.z+','+it.mode+','+al+','+it.an+','+it.ox+','+it.oy+(sl?'|'+Math.floor(T*ICHZ+(it.id||0)*.618):''); // al : transparence (pont estompé devant le public), appliquée pièce par pièce comme sans cache // l'objet lui-même aussi, au cas où il change sans rebuild()
  if(!e||e.k!==ik){const b=vbb(it),x0=Math.floor(a*(b[0]-24)+M.e),y0=Math.floor(a*(b[1]-24)+M.f),x1=Math.ceil(a*(b[2]+24)+M.e),y1=Math.ceil(a*(b[3]+16)+M.f);
   if(x1<=0||y1<=0||x0>=cv.width||y0>=cv.height){icMem.set(it,{k:ik,c:null});return true} // hors de l'écran : rien à dessiner
   const w=x1-x0,h=y1-y0;if(!(w>=1&&h>=1)||w*h>4e6||icN>=60)return false;icN++;
@@ -4420,7 +4469,7 @@ function venueBig(M,W,H){if(!icOn||M.b||M.c||Math.abs(M.a-M.d)>1e-9)return false
  for(const X of [rb.x0-15,rb.x1+15])for(const Y of [rb.y0-15,rb.y1+15])for(const Z of [0,19]){const p=P(X,Y,Z);x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}
  const bx=Math.floor(x0*a)-3,by=Math.floor(y0*a)-3,bw=Math.ceil((x1-x0)*a)+6,bh=Math.ceil((y1-y0)*a)+6;if(bw>8192||bh>8192||bw*bh>1.6e7)return false;
  const moved=M.e!==vbE||M.f!==vbF;vbE=M.e;vbF=M.f;const fe=M.e-Math.floor(M.e),ff=M.f-Math.floor(M.f);
- const kb=[camA,a,showing?1:0,icVer,envId,isDay()?1:0,showGrid?1:0,document.fonts.status,document.fonts.size].join('|'),k=kb+'|'+fe.toFixed(2)+','+ff.toFixed(2);
+ const kb=[camA,a,showing?1:0,icVer,envId,isDay()?1:0,showGrid?gridS:0,document.fonts.status,document.fonts.size].join('|'),k=kb+'|'+fe.toFixed(2)+','+ff.toFixed(2);
  if(!vbK.startsWith(kb+'|')||(!moved&&vbK!==k)){if(!vbC)vbC=document.createElement('canvas');if(vbC.width!==bw||vbC.height!==bh){vbC.width=bw;vbC.height=bh}
   const x=vbC.getContext('2d'),old=g;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,bw,bh);x.setTransform(a,0,0,a,-bx+fe,-by+ff);x.lineJoin='round';x.lineCap='butt';x.globalAlpha=1;
   vnSky=false;g=x;try{drawVenue()}finally{g=old;vnSky=true}vbK=k;vbC._x=bx;vbC._y=by}
@@ -4428,7 +4477,7 @@ function venueBig(M,W,H){if(!icOn||M.b||M.c||Math.abs(M.a-M.d)>1e-9)return false
   const x=vsC.getContext('2d'),old=g,rb2=RB(),E=ENV();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,H);x.setTransform(M);g=x;try{festSky(rb2,SY>0?rb2.y0:rb2.y1,SX>0?rb2.x0:rb2.x1)}finally{g=old}vsK=ks}
  g.setTransform(1,0,0,1,0,0);g.drawImage(vsC,0,0);g.drawImage(vbC,Math.floor(M.e)+vbC._x,Math.floor(M.f)+vbC._y);g.setTransform(M);return true}
 function venueDraw(){const M=g.getTransform(),live=showing&&ENV().style==='electro',W=cv.width,H=cv.height;if(ENV().out&&venueBig(M,W,H))return;
- const k=[camA,M.a,M.d,Math.round(M.e*100),Math.round(M.f*100),showing?1:0,live?1:0,icVer,envId,isDay()?1:0,showGrid?1:0,W,H,document.fonts.status,document.fonts.size].join('|');
+ const k=[camA,M.a,M.d,Math.round(M.e*100),Math.round(M.f*100),showing?1:0,live?1:0,icVer,envId,isDay()?1:0,showGrid?gridS:0,W,H,document.fonts.status,document.fonts.size].join('|');
  const last=vnLast;vnLast=k;if(!icOn||k!==last){vnK='';drawVenue();return} // vue qui bouge : dessin direct
  if(vnK!==k){for(let i=0;i<2;i++){if(!vnC[i])vnC[i]=document.createElement('canvas');const c=vnC[i];if(c.width!==W||c.height!==H){c.width=W;c.height=H}
    const x=c.getContext('2d'),old=g;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,H);if(i&&!live)continue;x.setTransform(M);x.lineJoin='round';x.lineCap='butt';x.globalAlpha=1;
@@ -4586,7 +4635,7 @@ function render(){fxBuilt=0;crAtlas();
 // contour lumineux autour de la silhouette réelle (visible même si l'objet est en partie caché)
 const slots={sel:{},hov:{},mov:{}};
 function outline(slot,list,col,lw,fill){
- const s0=Math.min(6,cam.z*DPR),key=[camA,Math.round(Math.log(s0)/.18),col,DPR,...list.map(i=>[i.t,i.x,i.y,i.r,i.z,i.mode,isJib(i)?jibPose(i).c.map(v=>v.toFixed(2))+jibPose(i).dn.toFixed(2):''])].join();
+ const s0=Math.min(6,cam.z*DPR),key=[camA,Math.round(Math.log(s0)/.18),col,DPR,...list.map(i=>[i.t,i.x,i.y,i.r,i.z,i.mode,i.an,i.ox,i.oy,isJib(i)?jibPose(i).c.map(v=>v.toFixed(2))+jibPose(i).dn.toFixed(2):''])].join();
  if(slot.key!==key){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const it of list){const b=drawnBox(it);x0=Math.min(x0,b[0]);y0=Math.min(y0,b[1]);x1=Math.max(x1,b[2]);y1=Math.max(y1,b[3])}
   x0-=34;x1+=34;y0-=34;y1+=24;const s=Math.min(s0,2400/(x1-x0),2400/(y1-y0)),w=Math.ceil((x1-x0)*s),h=Math.ceil((y1-y0)*s),mk=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
   const a=mk(),ax=a.getContext('2d');ax.setTransform(s,0,0,s,-x0*s,-y0*s);drawInto(ax,list);
@@ -4597,15 +4646,15 @@ function outline(slot,list,col,lw,fill){
   Object.assign(slot,{key,c:dk,f,x:x0,y:y0,w:w/s,h:h/s})}
  const ga=g.globalAlpha;g.drawImage(slot.c,slot.x,slot.y,slot.w,slot.h);if(fill){g.globalAlpha=ga*fill;g.drawImage(slot.f,slot.x,slot.y,slot.w,slot.h);g.globalAlpha=ga}}
 // flèche d'orientation au pied de l'objet
-function dirArrow(o,z){if(!D[o.t].rot)return;const w=fw(o),d=fd(o),f=o.t==='drape'?drapeF(o):F[o.r],cx=o.x+w/2,cy=o.y+d/2,c=P(cx+f[0]*w/2,cy+f[1]*d/2,z),e=P(cx+f[0]*(w/2+.55),cy+f[1]*(d/2+.55),z),n=Math.atan2(e[1]-c[1],e[0]-c[0]);
+function dirArrow(o,z){if(!D[o.t].rot)return;const fr=frO(o)?2*obb(o).b:0,w=fr||fw(o),d=fr||fd(o),f=o.t==='drape'?drapeF(o):dirOf(o),[cx,cy]=midOf(o),c=P(cx+f[0]*w/2,cy+f[1]*d/2,z),e=P(cx+f[0]*(w/2+.55),cy+f[1]*(d/2+.55),z),n=Math.atan2(e[1]-c[1],e[0]-c[0]);
  const tri=(k,col)=>{line(c,e,col,k);g.fillStyle=col;g.beginPath();for(const[r,q] of [[k*1.6,0],[9+k,Math.PI-.5],[9+k,Math.PI+.5]])g.lineTo(e[0]+r*Math.cos(n+q),e[1]+r*Math.sin(n+q));g.closePath();g.fill()};tri(4.5,'#0b0d10');tri(2.2,'#ffcf3f')}
 // fil à plomb sous un objet accroché : montre au-dessus de quelle case il se trouve
 const inAir=o=>['air','hoist','hang','drape','ring'].includes(layerOf(o));
 function plumb(o,col){if(!inAir(o))return;const lh=ltHost(o),w=fw(o),d=fd(o),z=lh?lh.z:surfH(Math.floor(o.x+w/2),Math.floor(o.y+d/2));footprint(o.x,o.y,z+.01,w,d,col,1.4,.1);g.setLineDash([4,5]);line(P(o.x+w/2,o.y+d/2,o.z),P(o.x+w/2,o.y+d/2,z),col,1.3);g.setLineDash([])}
-function drawSel(){const c=carried(sel);plumb(sel,'rgba(255,207,63,.8)');if(!inAir(sel))footprint(sel.x,sel.y,sel.z+.01,fw(sel),fd(sel),'rgba(255,207,63,.9)',1.4,.12);
+function drawSel(){const c=carried(sel);plumb(sel,'rgba(255,207,63,.8)');if(!inAir(sel))footA(sel,'rgba(255,207,63,.9)',1.4,.12);
  outline(slots.sel,[sel,...c],'#ffcf3f',2.6,.1+.08*Math.sin(T*5));dirArrow(sel,sel.z+.02)}
-function drawMoving(){const m=moving,o=m.it,gh=ghost;g.setLineDash([5,5]);footprint(o.x,o.y,o.z+.01,fw(o),fd(o),'rgba(232,238,245,.7)',1.4,.08);g.setLineDash([]);if(!gh||!gh.parts)return;
- const ok=gh.ok,col=ok?'#5ad1ff':'#ff5a4f',q=gh.parts[0];withOcc(gh.parts,()=>{plumb(q,ok?'rgba(90,209,255,.9)':'rgba(255,90,79,.9)');if(!inAir(q)||!ok)footprint(q.x,q.y,q.z+.01,fw(q),fd(q),ok?'rgba(90,209,255,1)':'rgba(255,90,79,1)',2.4,.3);
+function drawMoving(){const m=moving,o=m.it,gh=ghost;if(gh)fineGrid(gh);g.setLineDash([5,5]);footA(o,'rgba(232,238,245,.7)',1.4,.08);g.setLineDash([]);if(!gh||!gh.parts)return;
+ const ok=gh.ok,col=ok?'#5ad1ff':'#ff5a4f',q=gh.parts[0];withOcc(gh.parts,()=>{plumb(q,ok?'rgba(90,209,255,.9)':'rgba(255,90,79,.9)');if(!inAir(q)||!ok)footA(q,ok?'rgba(90,209,255,1)':'rgba(255,90,79,1)',2.4,.3);
   g.globalAlpha=ok?1:.6;drawInto(g,gh.parts);g.globalAlpha=1;outline(slots.mov,gh.parts,col,2.4,ok?.08:.35);dirArrow(q,q.z+.02)})}
 // au bord de l'écran pendant un glisser : la vue avance toute seule
 function edgePan(dt){if(!drag||!drag.direct||!moving)return;const a=playRect(),m=34,v=d=>Math.max(-1,Math.min(1,d/m))*420*dt,x=drag.px,y=drag.py;let dx=0,dy=0;
@@ -4615,12 +4664,13 @@ function dragMove(px,py){const[wx,wy]=toWorld(px,py);drag.px=px;drag.py=py;hover
 let hovIt=null,hovAt=null;
 function updHover(){if(!hovAt)return;const[x,y]=hovAt;hovAt=null;const can=!showing&&!moving&&!(drag&&drag.moved)&&(!tool||D[tool].tool);const keep=hits;hovIt=can?pickItem(x,y):null;hits=keep;cv.style.cursor=moving?'grabbing':hovIt?(hovIt===sel?'grab':'pointer'):''}
 function editOverlays(){
- if(placedIt&&T-placedAt<.6&&items.includes(placedIt)){const it=placedIt,k=1-(T-placedAt)/.6;prism(it.x,it.y,it.z,fw(it),fd(it),Math.min(D[it.t].h,3.2),`rgba(255,255,255,${.35*k})`,`rgba(255,236,150,${k})`,2)}
- if(tool&&lastPlaced&&items.includes(lastPlaced)){const it=lastPlaced;footprint(it.x,it.y,it.z,fw(it),fd(it),'rgba(143,208,255,.5)',1,.0001)}
+ if(placedIt&&T-placedAt<.6&&items.includes(placedIt)){const it=placedIt,k=1-(T-placedAt)/.6;if(frO(it))footO(it,`rgba(255,236,150,${k})`,2.5,.35*k);else prism(it.x,it.y,it.z,fw(it),fd(it),Math.min(D[it.t].h,3.2),`rgba(255,255,255,${.35*k})`,`rgba(255,236,150,${k})`,2)}
+ if(tool&&lastPlaced&&items.includes(lastPlaced)){const it=lastPlaced;if(!frO(it))footprint(it.x,it.y,it.z,fw(it),fd(it),'rgba(143,208,255,.5)',1,.0001)}
  if(hovIt&&hovIt!==sel&&hovIt!==cableStart&&!moving&&!(drag&&drag.moved)&&items.includes(hovIt)){g.globalAlpha=.95;outline(slots.hov,[hovIt],'#e8f4ff',1.9,.16);g.globalAlpha=1}
  if(moving)drawMoving();else if(sel)drawSel();
- if(cableStart){const a=cableStart;outline(slots.sel,[a],'#ff9f0a',2.4,.2);if(hover){const A=P(a.x+fw(a)/2,a.y+fd(a)/2,a.z);g.setLineDash([5,4]);line(A,[hover.wx,hover.wy],'#ff9f0a',2);g.setLineDash([])}}
- if(ghost&&!moving){const d=D[ghost.t],w=ghost.r%2?d.d:d.w,dd=ghost.r%2?d.w:d.d;const col=ghost.ok?'rgba(79,179,232,1)':'rgba(255,90,79,1)';
+ if(cableStart){const a=cableStart;outline(slots.sel,[a],'#ff9f0a',2.4,.2);if(hover){const A=P(...midOf(a),a.z);g.setLineDash([5,4]);line(A,[hover.wx,hover.wy],'#ff9f0a',2);g.setLineDash([])}}
+ if(ghost&&!moving&&isFree(ghost.t)&&(gridS<1||frO(ghost))){const ok=ghost.ok;fineGrid(ghost);footO(ghost,ok?'rgba(90,209,255,1)':'rgba(255,90,79,1)',2.4,.3);g.globalAlpha=ok?.8:.35;drawItem(ghost);g.globalAlpha=1;dirArrow(ghost,ghost.z+.02)}
+ else if(ghost&&!moving){const d=D[ghost.t],w=ghost.r%2?d.d:d.w,dd=ghost.r%2?d.w:d.d;const col=ghost.ok?'rgba(79,179,232,1)':'rgba(255,90,79,1)';
   const fz=d.m==='hang'||ghost.mode==='hang'?(ghost.ok?ghost.z+d.h:TZ):d.m==='hoist'?TZ:ghost.z;
   footprint(ghost.x,ghost.y,fz,w,dd,col,3,.35);if(d.m==='ring'){const c=[ghost.x+w/2,ghost.y+dd/2],zf=surfH(Math.floor(c[0]),Math.floor(c[1]));footprint(ghost.x,ghost.y,zf,w,dd,col,1.6,.1);g.setLineDash([5,4]);line(P(c[0],c[1],ghost.z),P(c[0],c[1],zf),'#ffcf3f',1.5);g.setLineDash([])} // au-dessus de quelle zone du sol
   if(fz!==ghost.z&&!(d.m==='hang'||ghost.mode==='hang'))footprint(ghost.x,ghost.y,ghost.z,w,dd,col,2,.2);
@@ -4683,9 +4733,11 @@ function showInfo(){const k=tool||(sel&&sel.t);const el=$('info');if(!k){el.styl
  const st=[];if(d.cost)st.push(fmt(d.cost)+' €');st.push(...specs(d));if(d.cap)st.push('+'+d.cap+' kW');if(d.sup)st.push('porte '+d.sup+' kg');if(d.w)st.push(d.w+'×'+d.d+' m');
  $('iS').textContent=st.join(' · ')}
 $('aL').onclick=()=>$('items').scrollBy({left:-220,behavior:'smooth'});$('aR').onclick=()=>$('items').scrollBy({left:220,behavior:'smooth'});
-$('bRot').onclick=rotate;$('bDel').onclick=()=>{if(sel||(tool&&lastPlaced&&items.includes(lastPlaced)))deleteSel();else toast('Touche d’abord l’objet à supprimer')};
+$('bRot').onclick=e=>rotate(e.shiftKey);$('bDel').onclick=()=>{if(sel||(tool&&lastPlaced&&items.includes(lastPlaced)))deleteSel();else toast('Touche d’abord l’objet à supprimer')};
 $('bHand').onclick=()=>{const had=!!tool;dropTool();if(had)toast('Touche un objet pour le sélectionner, puis fais-le glisser pour le déplacer')};
-$('bGrid').onclick=()=>{showGrid=!showGrid;$('bGrid').classList.toggle('on',showGrid)};
+// 1 m → 50 cm → 25 cm → masquée
+var gridI=0;function gridPick(i,say){gridI=i;showGrid=i<3;gridS=GRS[i]||1;const b=$('bGrid');b.classList.toggle('on',showGrid);b.dataset.k=GRN[i]||'G';b.title='Grille (G) : '+(GRN[i]||'masquée')+' · Ctrl + glisser un objet : 25 cm';try{localStorage.setItem('stagecraft-grid',i)}catch(e){}computeGhost();if(say)toast(i===0?'Grille 1 m':i<3?'Grille '+GRN[i]+' : retours, micros, amplis, enceintes…':'Grille masquée')}
+{let i=0;try{i=+localStorage.getItem('stagecraft-grid')||0}catch(e){}gridPick(i>=0&&i<4?i:0)}$('bGrid').onclick=()=>gridPick((gridI+1)%4,1);
 $('bDb').onclick=()=>{showDb=!showDb;$('bDb').classList.toggle('on',showDb);if(showDb&&!items.some(i=>D[i.t].la))toast('Aucune enceinte de façade placée')};
 $('bUndo').onclick=undo;
 const open=id=>$(id).classList.add('open'),close=id=>$(id).classList.remove('open');
@@ -4746,9 +4798,11 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('pointerdown',e=>{lastTouch=e.pointerType!=='mouse';cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(ptrs.size===2){if(drag&&drag.direct)cancelMove();const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,my:(a.y+b.y)/2,z:cam.z,cx:cam.x,cy:cam.y};drag=null;return}
  const tg=touchPlacing(e);hovAt=null;if(e.pointerType!=='mouse')hovIt=null;
+ // Ctrl + glisser : prend directement l'objet visé, sans clic préalable, même avec un outil en main
+ const fin=e.ctrlKey&&e.button===0&&e.pointerType==='mouse'&&!showing;if(fin&&!moving&&!(tool&&D[tool].tool)){const h=pickItem(e.clientX,e.clientY,8);if(h){if(tool)dropTool();sel=h}}
  // objet en main ou sélectionné : le glisser le déplace ; partout ailleurs il déplace la vue
  if(!showing&&(moving||(sel&&!tool))){const grab=e.button===0&&!(moving&&e.pointerType==='mouse')&&(moving?ghost&&ghost.parts&&withOcc(ghost.parts,()=>hitDist(ghost.parts,e.clientX,e.clientY,22))<Infinity:hitDist([sel,...carried(sel)],e.clientX,e.clientY,lastTouch?22:6)<Infinity);
-  drag={sx:e.clientX,sy:e.clientY,px:e.clientX,py:e.clientY,cx:cam.x,cy:cam.y,moved:false,btn:e.button,mouse:e.pointerType==='mouse',grab,h0:grab?hoverOf(moving?ghost:sel):null,w0:toWorld(e.clientX,e.clientY)};return}
+  drag={sx:e.clientX,sy:e.clientY,px:e.clientX,py:e.clientY,cx:cam.x,cy:cam.y,moved:false,btn:e.button,mouse:e.pointerType==='mouse',fin,grab,h0:grab?hoverOf(moving?ghost:sel):null,w0:toWorld(e.clientX,e.clientY)};return}
  if(!tg){const[wx,wy]=toWorld(e.clientX,e.clientY);hover={wx,wy};computeGhost()}
  drag={sx:e.clientX,sy:e.clientY,cx:cam.x,cy:cam.y,moved:false,btn:e.button,mouse:e.pointerType==='mouse',tg,paint:e.pointerType==='mouse'&&e.button===0&&tool&&D[tool].paint&&!showing,painted:new Set()};
  if(drag.paint){pushUndo();paintAt()}
@@ -4760,8 +4814,9 @@ cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(p){p.x=e.
  if(e.pointerType!=='mouse'&&!drag)return;
  if(e.pointerType==='mouse'&&!drag)hovAt=[e.clientX,e.clientY];
  if(drag&&drag.grab!==undefined){const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;if(!drag.moved&&Math.hypot(dx,dy)>(drag.mouse?4:10)){drag.moved=true;if(drag.grab&&!moving){startMove(sel);drag.direct=true}}
+  if(moving&&drag.grab&&(drag.fin||e.ctrlKey))fineMove(true);
   if(drag.moved){if(drag.grab){if(moving)dragMove(e.clientX,e.clientY)}else{cam.x=drag.cx+dx;cam.y=drag.cy+dy}}return}
- if(moving){const[wx,wy]=toWorld(e.clientX,e.clientY);hover={wx,wy};computeGhost();return}
+ if(moving){if(e.ctrlKey)fineMove(true);const[wx,wy]=toWorld(e.clientX,e.clientY);hover={wx,wy};computeGhost();return}
  if(!(drag&&drag.tg)){const[wx,wy]=toWorld(e.clientX,e.clientY);hover={wx,wy}}
  if(drag){const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;if(!drag.moved&&Math.hypot(dx,dy)>(drag.mouse?4:10))drag.moved=true;
   if(drag.moved){if(drag.tg){const[wx,wy]=toWorld(e.clientX,e.clientY-TOUCH_LIFT);hover={wx,wy};computeGhost();return}
@@ -4783,11 +4838,14 @@ function endPtr(e){ptrs.delete(e.pointerId);if(pinch){if(ptrs.size<2)pinch=null;
  drag=null;if(e.pointerType!=='mouse'){/* garde le fantôme visible au doigt */}}
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);if(drag&&drag.direct)cancelMove();pinch=null;drag=null});
 cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){hovIt=null;hovAt=null;if(!moving){hover=null;ghost=null}}});
+// Ctrl + molette : tourne l'objet choisi, en main ou à poser (sinon la molette zoome). Capté aussi sur la bulle de sélection : le navigateur y zoomerait la page
+let whA=0,whT=0;addEventListener('wheel',e=>{if(!e.ctrlKey||showing||document.querySelector('.modal.open')||e.target!==cv&&!sb.contains(e.target))return;const t=moving?moving.it.t:sel?sel.t:tool&&!D[tool].tool?tool:null;if(!t||!D[t].rot){if(e.target!==cv)e.preventDefault();return}
+ e.preventDefault();e.stopPropagation();const n=performance.now(),st=isWdg(t)?40:90;if(n-whT>300||whA*e.deltaY<0)whA=0;whT=n;whA+=e.deltaMode?e.deltaY*40:e.deltaY;if(Math.abs(whA)<st)return;const d=Math.sign(whA);whA=0;rotWh=true;try{rotate(d)}finally{rotWh=false}},{passive:false,capture:true});
 cv.addEventListener('wheel',e=>{e.preventDefault();if(showing&&e.altKey){speedSet(lsSpeed*(e.deltaY<0?1.12:1/1.12));return}const nz=Math.max(.3,Math.min(3,cam.z*Math.exp(-e.deltaY*.0015)));cam.x=e.clientX-(e.clientX-cam.x)*nz/cam.z;cam.y=e.clientY-(e.clientY-cam.y)*nz/cam.z;cam.z=nz;if(hover&&!(drag&&drag.direct)){const[wx,wy]=toWorld(e.clientX,e.clientY);hover={wx,wy};computeGhost()}},{passive:false});
 addEventListener('keydown',e=>{if(document.querySelector('.modal.open'))return;const k=e.key.toLowerCase();
  if(studio&&!(e.target&&e.target.closest&&e.target.closest('input[type=text],textarea,select'))){if(k==='tab'&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!(e.target&&e.target.closest&&e.target.closest('input:not([type=range]):not([type=color]):not([type=checkbox]),textarea,select,[contenteditable]'))){e.preventDefault();ADV.tab=ADV.tab==='lib'?'set':'lib';if(ADV.on)advDraw();return}if(k==='escape'&&$('tlHelpM').classList.contains('on')){e.preventDefault();tlHelpT(false);return}if(k==='escape'&&tlDesel()){e.preventDefault();return}if(k==='enter'){const ok=tlEd.pv&&$('tlM').querySelector('[data-a="ok"]');if(ok){e.preventDefault();ok.click();return}if(ADV.bt!=null){e.preventDefault();const d=ADV.bdirty;advBlockEnd();toast(d?'✓ Bloc validé':'Bloc fermé');return}}if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();tlUndo();return}if((e.ctrlKey||e.metaKey)&&k==='c'&&!(getSelection()+'')){e.preventDefault();tlCopy();return}if((e.ctrlKey||e.metaKey)&&k==='v'){e.preventDefault();tlPaste();return}if(k==='delete'||k==='backspace'){e.preventDefault();tlDelSel();return}}
  if(showing&&deskDown(e))return;
- if(k==='q'||k==='arrowleft'){e.preventDefault();rotateCam(-1)}else if(k==='e'||k==='arrowright'){e.preventDefault();rotateCam(1)}else if(k==='r')rotate();else if(k==='delete'||k==='backspace'){e.preventDefault();deleteSel()}else if(k==='g')$('bGrid').click();
+ if(k==='q'||k==='arrowleft'){e.preventDefault();rotateCam(-1)}else if(k==='e'||k==='arrowright'){e.preventDefault();rotateCam(1)}else if(k==='r')rotate(e.shiftKey);else if(k==='delete'||k==='backspace'){e.preventDefault();deleteSel()}else if(k==='g')$('bGrid').click();
  else if(k==='escape'){if(popFam){closePop();return}if(moving){cancelMove();return}sel=null;dropTool()}else if(k==='m'&&sel&&!moving){$('sbMove').click()}else if(k==='z'&&(e.ctrlKey||e.metaKey)){e.preventDefault();undo()}
  else if(k===' '&&!e.repeat){e.preventDefault();$('show').click()}});
 
