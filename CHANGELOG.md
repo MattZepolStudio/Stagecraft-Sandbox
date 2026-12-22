@@ -2,6 +2,7 @@
 
 Une ligne par version publiée (la plus récente en haut). Format des commits : `vX.Y.Z : résumé`.
 
+- **v3.63.0** : nouveaux totems (alu, housse blanche éclairée ou noir, en 1, 2 et 3 m) qui portent une lyre à leur sommet ; cercles suspendus de 3 et 4 m, en alu ou avec ruban LED, qui portent 6 ou 8 projecteurs ; treuil redessiné (moteur rond, sangles autour des tubes, orienté dans le sens du pont) ; pied de micro redessiné (chromé, perche, micro sans fil)
 - **v3.62.0** : ponts et tours en alu redessinés dans le style du pont bas : tubes ronds avec contour sombre et reflet, manchons aux raccords, même épaisseur des deux côtés dans les angles, T et croix, embase des tours en acier sombre boulonné ; même structure et mêmes dimensions
 - **v3.61.2** : plus de halo autour des musiciens qu'aucune lumière ne vise ; poursuite refaite (rond net au sol, musicien éclairé lui-même, faisceau deux fois plus discret, tache sur l'estrade du batteur) ; plusieurs poursuites = plusieurs musiciens, l'artiste principal étant le plus éclairé ; nouveau bouton « Cible auto » (touche F) au pupitre pour choisir le musicien suivi ; en automatique, la poursuite suit le chanteur principal
 - **v3.61.1** : corrigé : les faisceaux qui se croisent ne brûlent plus en blanc, ils gardent leur couleur et laissent voir la scène et le public

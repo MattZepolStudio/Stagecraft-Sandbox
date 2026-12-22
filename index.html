@@ -349,7 +349,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.62.0';
+const VERSION='3.63.0';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -395,6 +395,19 @@ const D={
  stairsopen:{n:'Escalier sans rampe',fam:'stairs',stair:1,c:'struct',w:1,d:1,h:1,cost:110,m:'ground',rot:1,desc:"Accès scène sans main courante, plus discret (fond de scène, côté coulisses). À coller contre un praticable. La flèche indique la descente."},
  tower:{n:'Tour alu + embase',c:'struct',w:1,d:1,h:TZ,cost:600,kg:0,m:'ground',sup:400,desc:'Pied de structure : porte le pont à 6 m et supporte 400 kg.'},
  truss:{n:'Pont alu (1 m)',c:'struct',w:1,d:1,h:.45,cost:180,kg:10,m:'truss',paint:1,desc:"Segment à 6 m. Angles, T et croix se raccordent seuls. Doit reposer sur des tours ou des moteurs."},
+ totem1:{n:'Totem alu 1 m',fam:'totem',tot:'a',c:'struct',w:1,d:1,h:1,cost:120,kg:9,m:'totem',desc:"Petite tour alu carrée à poser au sol ou sur scène. Vise le dessus pour y poser un projecteur, un laser ou un strobe."},
+ totem2:{n:'Totem alu 2 m',fam:'totem',tot:'a',c:'struct',w:1,d:1,h:2,cost:180,kg:15,m:'totem',desc:"Petite tour alu carrée à poser au sol ou sur scène. Vise le dessus pour y poser un projecteur, un laser ou un strobe."},
+ totem3:{n:'Totem alu 3 m',fam:'totem',tot:'a',c:'struct',w:1,d:1,h:3,cost:250,kg:21,m:'totem',desc:"Petite tour alu carrée à poser au sol ou sur scène. Vise le dessus pour y poser un projecteur, un laser ou un strobe."},
+ totemw1:{n:'Totem à housse 1 m',fam:'totem',tot:'w',c:'struct',w:1,d:1,h:1,cost:210,kg:9,kw:0.03,lm:500,lights:0.2,light:'tote',m:'totem',desc:"Totem habillé d’une housse blanche : elle s’allume de l’intérieur pendant le show, aux couleurs des projecteurs. On peut aussi poser un projecteur dessus."},
+ totemw2:{n:'Totem à housse 2 m',fam:'totem',tot:'w',c:'struct',w:1,d:1,h:2,cost:270,kg:15,kw:0.06,lm:1000,lights:0.4,light:'tote',m:'totem',desc:"Totem habillé d’une housse blanche : elle s’allume de l’intérieur pendant le show, aux couleurs des projecteurs. On peut aussi poser un projecteur dessus."},
+ totemw3:{n:'Totem à housse 3 m',fam:'totem',tot:'w',c:'struct',w:1,d:1,h:3,cost:340,kg:21,kw:0.09,lm:1500,lights:0.6,light:'tote',m:'totem',desc:"Totem habillé d’une housse blanche : elle s’allume de l’intérieur pendant le show, aux couleurs des projecteurs. On peut aussi poser un projecteur dessus."},
+ totemb1:{n:'Totem noir 1 m',fam:'totem',tot:'b',c:'struct',w:1,d:1,h:1,cost:140,kg:9,m:'totem',desc:"Totem en alu noir, plus discret derrière les lumières. Vise le dessus pour y poser un projecteur, un laser ou un strobe."},
+ totemb2:{n:'Totem noir 2 m',fam:'totem',tot:'b',c:'struct',w:1,d:1,h:2,cost:200,kg:15,m:'totem',desc:"Totem en alu noir, plus discret derrière les lumières. Vise le dessus pour y poser un projecteur, un laser ou un strobe."},
+ totemb3:{n:'Totem noir 3 m',fam:'totem',tot:'b',c:'struct',w:1,d:1,h:3,cost:270,kg:21,m:'totem',desc:"Totem en alu noir, plus discret derrière les lumières. Vise le dessus pour y poser un projecteur, un laser ou un strobe."},
+ ring3:{n:'Cercle alu 3 m',fam:'ring',ring:6,c:'struct',w:3,d:3,h:.35,cost:4200,kw:2,kg:55,sup:400,m:'ring',desc:"Pont circulaire suspendu à 4,60 m, livré avec ses quatre moteurs. 6 emplacements tout autour : approche un projecteur, il s’accroche tout seul."},
+ ring4:{n:'Cercle alu 4 m',fam:'ring',ring:8,c:'struct',w:4,d:4,h:.35,cost:4900,kw:2,kg:70,sup:400,m:'ring',desc:"Pont circulaire suspendu à 4,60 m, livré avec ses quatre moteurs. 8 emplacements tout autour : approche un projecteur, il s’accroche tout seul."},
+ ringled3:{n:'Cercle à ruban LED 3 m',fam:'ring',ring:6,led:1,c:'struct',w:3,d:3,h:.35,cost:5000,kw:2.3,kg:55,sup:400,lm:6000,lights:2,light:'ring',m:'ring',desc:"Pont circulaire suspendu à 4,60 m, livré avec ses quatre moteurs. 6 emplacements tout autour : approche un projecteur, il s’accroche tout seul. Son ruban LED tourne en rythme pendant le show."},
+ ringled4:{n:'Cercle à ruban LED 4 m',fam:'ring',ring:8,led:1,c:'struct',w:4,d:4,h:.35,cost:5700,kw:2.3,kg:70,sup:400,lm:6000,lights:2,light:'ring',m:'ring',desc:"Pont circulaire suspendu à 4,60 m, livré avec ses quatre moteurs. 8 emplacements tout autour : approche un projecteur, il s’accroche tout seul. Son ruban LED tourne en rythme pendant le show."},
  hoist:{n:'Moteur de levage',c:'struct',w:1,d:1,h:.4,cost:900,kw:1.5,kg:60,m:'hoist',sup:750,desc:'Palan accroché sur un pont : ajoute 750 kg de capacité (charge de travail).'},
  drape:{n:'Pendrillon',c:'struct',w:1,d:1,h:TZ-.05,cost:150,m:'hang',rot:1,paint:1,desc:'Tissu noir mat ignifugé à accrocher sous un pont, pour habiller la cage de scène et cacher les coulisses. La flèche indique le côté extérieur. Si des projecteurs partagent le pont, il se place tout seul derrière eux.'},
  security:{n:'Agent de sécurité',c:'struct',w:1,d:1,h:1.8,cost:250,m:'ground',rot:1,desc:'Agent en gilet fluo, à placer dans la fosse derrière les crash-barrières. La flèche indique le public.'},
@@ -480,7 +493,7 @@ const D={
  flight:{n:'Flight case',c:'deco',w:1,d:1,h:.8,cost:150,m:'surface',paint:1,desc:'Pour habiller les coulisses.'},
 };
 // une famille = { nom de la carte, modèle montré au départ }. Nouvelle variante : une ligne dans D avec le même `fam` (ordre d'affichage = ordre dans D) ; sous-menu dès 2 modèles
-const FAMS={deck:{n:'Praticable',def:'deck'},stairs:{n:'Escalier',def:'stairs'},ball:{n:'Boule à facettes',def:'mirrorball'},tube:{n:'Tube LED vertical',def:'ledtube'},spot:{n:'Lyre Spot',def:'spot'},beam:{n:'Lyre Beam',def:'beam'},wash:{n:'Lyre Wash',def:'wash'},par:{n:'PAR',def:'par'},bar:{n:'Barre LED',def:'ledbar'},strobe:{n:'Strobe & blinder',def:'strobe'},laser:{n:'Laser',def:'laser'},confetti:{n:'Confettis',def:'confetti'},linearray:{n:'Line array',def:'linearray'},spkstand:{n:'Enceinte sur pied',def:'spkstand'},sub:{n:'Caisson de basses',def:'sub'},wedge:{n:'Retour de scène',def:'wedge'}};
+const FAMS={deck:{n:'Praticable',def:'deck'},totem:{n:'Totem',def:'totem2'},ring:{n:'Cercle suspendu',def:'ring4'},stairs:{n:'Escalier',def:'stairs'},ball:{n:'Boule à facettes',def:'mirrorball'},tube:{n:'Tube LED vertical',def:'ledtube'},spot:{n:'Lyre Spot',def:'spot'},beam:{n:'Lyre Beam',def:'beam'},wash:{n:'Lyre Wash',def:'wash'},par:{n:'PAR',def:'par'},bar:{n:'Barre LED',def:'ledbar'},strobe:{n:'Strobe & blinder',def:'strobe'},laser:{n:'Laser',def:'laser'},confetti:{n:'Confettis',def:'confetti'},linearray:{n:'Line array',def:'linearray'},spkstand:{n:'Enceinte sur pied',def:'spkstand'},sub:{n:'Caisson de basses',def:'sub'},wedge:{n:'Retour de scène',def:'wedge'}};
 const variants=f=>Object.keys(D).filter(k=>D[k].fam===f);
 for(const k in D){D[k].id=k;D[k].kw=D[k].kw||0;D[k].kg=D[k].kg||0}
 
@@ -544,7 +557,7 @@ function fw(it){return it.r%2?D[it.t].d:D[it.t].w}
 function fd(it){return it.r%2?D[it.t].w:D[it.t].d}
 
 // ================= OCCUPATION & RÈGLES =================
-function layerOf(it){if(it.t==='ramp')return'cov';if(it.t==='drape')return'drape';const m=D[it.t].m;return m==='deck'?'deck':m==='riser'?'riser':m==='truss'?'air':m==='hoist'?'hoist':(m==='hang'||(m==='both'&&it.mode==='hang'))?'hang':'obj'}
+function layerOf(it){if(it.t==='ramp')return'cov';if(it.t==='drape')return'drape';const m=D[it.t].m;return m==='deck'?'deck':m==='riser'?'riser':m==='truss'?'air':m==='hoist'?'hoist':m==='totem'?'tot':m==='ring'?'ring':(m==='hang'||(m==='both'&&it.mode==='hang'))?'hang':'obj'}
 const isMoving=it=>!!moving&&moving.list.includes(it);
 let keepSurf=false; // true : un objet posé reste posé, même sous un pont
 function rebuild(){order=null;icVer++;occ={};drapeC.clear();for(const it of items){if(isMoving(it))continue;const L=layerOf(it);for(let i=0;i<fw(it);i++)for(let j=0;j<fd(it);j++)occ[L+(it.x+i)+','+(it.y+j)]=it}}
@@ -554,14 +567,21 @@ const drapeC=new Map();function drapeF(it){const f=F[it.r],key=it.x+','+it.y+','
  for(const s of [1,-1])for(let n=s>0?0:1;n<GH&&at('air',it.x+dx*n*s,it.y+dy*n*s);n++)if(isLamp(at('hang',it.x+dx*n*s,it.y+dy*n*s)))lamp=true;
  const c=stageCenter(),off=ax?it.x+.5-c[0]:it.y+.5-c[1];q=lamp&&Math.abs(off)>.6?(ax?[Math.sign(off),0]:[0,Math.sign(off)]):f;drapeC.set(key,q);return q}
 const surfH=(x,y)=>{const dk=at('deck',x,y);return dk?D[dk.t].h+(at('riser',x,y)?.4:0):0};
+// Totems (calque « tot ») : un seul projecteur dessus. Cercles (calque « ring », RGZ m) : les projecteurs y ont des coordonnées à virgule, une par emplacement
+const isHead=t=>!!D[t].laser||['spot','beam','wash','par','strobe','profile'].includes(D[t].light),RGZ=4.6;
+const topH=(x,y)=>{const o=at('tot',x,y);return o?o.z+D[o.t].h:surfH(x,y)}; // dessus du totem ; la lumière au sol, elle, lit surfH
+const ringOf=(x,y)=>x%1||y%1?at('ring',Math.floor(x+.5),Math.floor(y+.5)):null; // cercle qui porte un projecteur placé en (x,y)
+const ringHost=o=>layerOf(o)==='hang'?ringOf(o.x,o.y):null;
+const ringSlots=o=>{const w=D[o.t].w,n=D[o.t].ring,q=v=>Math.round(v*1000)/1000;return Array.from({length:n},(_,i)=>{const a=i/n*Math.PI*2;return[q(o.x+w/2-.5+Math.cos(a)*(w/2-.3)),q(o.y+w/2-.5+Math.sin(a)*(w/2-.3))]})};
 function canPlace(t,x,y,r,ignore,support){ // support=true : on vérifie seulement que l'objet existant est encore porté (pas les places libres)
  const d=D[t],w=r%2?d.d:d.w,dd=r%2?d.w:d.d;
  if(x<0||y<0||x+w>GW||y+dd>GH)return{ok:0,why:'Hors du terrain'};
  {const rb=RB();if(x<rb.x0||y<rb.y0||x+w>rb.x1||y+dd>rb.y1)return{ok:0,why:'Hors de la salle'}}
  const tiles=[];for(let i=0;i<w;i++)for(let j=0;j<dd;j++)tiles.push([x+i,y+j]);
- const free=L=>support||tiles.every(([a,b])=>{const o=at(L,a,b);return!o||o===ignore});
+ const free=L=>support||tiles.every(([a,b])=>{const o=at(L,a,b),q=L==='obj'&&!isHead(t)?at('tot',a,b):null;return(!o||o===ignore)&&(!q||q===ignore)});
  const all=L=>tiles.every(([a,b])=>at(L,a,b));
  let m=d.m,mode=null,z=0;
+ if(x%1||y%1){const rg=ringOf(x,y),q=rg&&isHead(t)?ringSlots(rg).find(p=>Math.abs(p[0]-x)<.03&&Math.abs(p[1]-y)<.03):null;if(!q)return{ok:0,why:'S’accroche sur un cercle'};const o=at('hang',q[0],q[1]);if(!support&&o&&o!==ignore)return{ok:0,why:'Déjà accroché ici'};return{ok:1,x:q[0],y:q[1],r,z:rg.z-d.h,mode:'hang',t}}
  const lt0=at('obj',x,y),onLT=!!(lt0&&lt0.t==='lowtruss'&&lt0!==ignore&&t!=='drape'&&tiles.every(([a,b])=>at('obj',a,b)===lt0));
  if(m==='both'){const hok=all('air')||onLT;if(support?(ignore&&ignore.mode==='hang'&&hok):(hok&&!keepSurf&&free('hang'))){m='hang';mode='hang'}else{m='surface';mode='surf'}}
  if(m==='deck'){if(!free('deck'))return{ok:0,why:'Déjà un praticable ici'};if(!free('obj'))return{ok:0,why:'Un objet gêne au sol'};if(!free('cov'))return{ok:0,why:'Un passe-câble passe ici'};z=0}
@@ -569,11 +589,14 @@ function canPlace(t,x,y,r,ignore,support){ // support=true : on vérifie seuleme
  else if(t==='ramp'){if(tiles.some(([a,b])=>at('deck',a,b)))return{ok:0,why:'Se pose au sol, pas sur la scène'};if(!free('cov'))return{ok:0,why:'Déjà un passe-câble ici'};z=0}
  else if(m==='ground'){if(tiles.some(([a,b])=>at('deck',a,b)))return{ok:0,why:'Se pose au sol, pas sur la scène'};if(!free('obj'))return{ok:0,why:'Emplacement occupé'};z=0;
   if(D[t].stair){const f=F[r];if(isPlat(at('deck',x-f[0],y-f[1])))return{ok:0,why:'La plateforme a déjà son échelle'};if(!at('deck',x-f[0],y-f[1]))return{ok:0,why:"L'escalier se colle contre le bord d'un praticable"}}}
- else if(m==='surface'){if(!free('obj'))return{ok:0,why:'Emplacement occupé'};const hs=tiles.map(([a,b])=>surfH(a,b));if(hs.some(v=>v!==hs[0]))return{ok:0,why:'Surface non plane'};z=hs[0];const pl=at('deck',x,y);if(!support&&isPlat(pl)&&(t==='bcam'||t==='followspot')&&at('deck',x-F[r][0],y-F[r][1])!==pl)return{ok:0,why:'Le technicien serait dans le vide : tourne l’appareil ou avance d’une case'}}
+ else if(m==='ring'){if(!free('ring'))return{ok:0,why:'Déjà un cercle ici'};z=RGZ;if(!support)for(const[a,b] of tiles){const o=at('obj',a,b)||at('tot',a,b),h=at('hang',a,b);if(o&&o.z+D[o.t].h>z-.6)return{ok:0,why:D[o.t].n+' : trop haut sous le cercle'};if(at('drape',a,b)||h&&h.z<z+.6)return{ok:0,why:'Un objet accroché au pont gêne le cercle'}}}
+ else if(m==='totem'){if(!free('obj')||!free('tot'))return{ok:0,why:'Emplacement occupé'};z=surfH(x,y)}
+ else if(m==='surface'){if(!isHead(t)&&!support&&tiles.some(([a,b])=>at('tot',a,b)))return{ok:0,why:'Seul un projecteur se pose sur un totem'};if(!free('obj'))return{ok:0,why:'Emplacement occupé'};const hs=tiles.map(([a,b])=>topH(a,b));if(hs.some(v=>v!==hs[0]))return{ok:0,why:'Surface non plane'};z=hs[0];const pl=at('deck',x,y);if(!support&&isPlat(pl)&&(t==='bcam'||t==='followspot')&&at('deck',x-F[r][0],y-F[r][1])!==pl)return{ok:0,why:'Le technicien serait dans le vide : tourne l’appareil ou avance d’une case'}}
  else if(m==='truss'){if(!free('air'))return{ok:0,why:'Déjà un pont ici'};z=TZ}
  else if(m==='hoist'){if(!all('air'))return{ok:0,why:"Un moteur s'accroche sur un pont alu"};if(!free('hoist'))return{ok:0,why:'Déjà un moteur ici'};z=TZ+.45}
  else if(m==='hang'){const HL=t==='drape'?'drape':'hang';if(!all('air')&&!onLT)return{ok:0,why:"S'accroche sous un pont alu"};if(t!=='drape'&&!support&&!onLT&&tiles.some(([a,b])=>{const o=at('obj',a,b);return o&&o.t==='tower'}))return{ok:0,why:'Une tour alu est dessous : accroche à côté'};if(!free(HL))return{ok:0,why:'Déjà accroché ici'};z=onLT?lt0.z+LT_HB-LT_DROP-d.h:TZ-d.h;if(onLT&&z<lt0.z)return{ok:0,why:'Trop long pour un pont bas'}}
  if(onLT&&mode==='hang'&&d.rot)r=lt0.r;
+ if(!support&&m!=='ring'&&tiles.some(([a,b])=>{const o=at('ring',a,b);return o&&o!==ignore&&(t==='drape'||z<o.z+.6&&z+d.h>o.z-.6)}))return{ok:0,why:'Trop haut : un cercle est suspendu ici'};
  return{ok:1,x,y,r,z,mode,t};
 }
 const budgetLeft=()=>freeMode?Infinity:envBudget-items.reduce((s,i)=>s+D[i.t].cost,0)-cables.reduce((s,c)=>s+c.cost,0);
@@ -597,6 +620,11 @@ function computeGhost0(){
  const d=D[gt],r=d.rot?cr:0,w=r%2?d.d:d.w,dd=r%2?d.w:d.d;
  const anchor=(fx,fy)=>[Math.round(fx-w/2),Math.round(fy-dd/2)];
  const near=(fx,fy,R)=>{const c=[];for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const x=Math.floor(fx)+i,y=Math.floor(fy)+j,dist=Math.hypot(x+.5-fx,y+.5-fy);if(dist<=R)c.push([dist,x,y])}return c.sort((a,b)=>a[0]-b[0])};
+ if(isHead(gt)){ // le dessus d'un totem ou un emplacement de cercle, s'il est visé de près
+  let bd=30,best=null;const tr=(px,py,z,kp)=>{const p=P(px+.5,py+.5,z),q=Math.hypot(p[0]-hover.wx,p[1]-hover.wy);if(q>=bd)return;keepSurf=kp;const c=canPlace(gt,px,py,r);keepSurf=false;if(c.ok){bd=q;best=c}};
+  for(const o of items){if(isMoving(o))continue;if(D[o.t].tot)tr(o.x,o.y,o.z+D[o.t].h+.15,true);else if(D[o.t].ring)for(const[a,b] of ringSlots(o))tr(a,b,o.z-.2,false)}
+  if(best){ghost={...best,snap:1};return}}
+ if(d.m==='ring'){const[x,y]=anchor(...tileAt(hover.wx,hover.wy,RGZ));ghost={...canPlace(gt,x,y,r),x,y,r,z:RGZ,t:gt};return}
  if(d.m==='hang'||d.m==='hoist'||d.m==='both'){
   const[fx,fy]=tileAt(hover.wx,hover.wy,TZ-.3);
   for(const[,x,y] of near(fx,fy,d.m==='both'?(surf?.55:1.1):1.7)){if(!at('air',x,y))continue;const c=canPlace(gt,x,y,r);if(c.ok&&(d.m!=='both'||c.mode==='hang')){ghost={...c,snap:1};return}}
@@ -618,14 +646,14 @@ function computeGhost0(){
   for(const[,cx2,cy2] of cand){const x=Math.round(cx2+.5-w/2),y=Math.round(cy2+.5-dd/2),c=canPlace(gt,x,y,r);if(c.ok){ghost={...c,snap:onDeck?1:0};return}}
   if(onDeck){const x=Math.round(fx-w/2),y=Math.round(fy-dd/2);ghost={ok:0,x,y,r,t:gt,z:1,why:d.n+' : se pose au sol, pas sur la scène'};return}
  }
- if(d.m==='surface'||d.m==='both'){const i=Math.floor(fx),j=Math.floor(fy),h=at('deck',i,j)?surfH(i,j):1; // hauteur réelle : praticable bas, praticable batterie
+ if(d.m==='surface'||d.m==='both'||d.m==='totem'){const i=Math.floor(fx),j=Math.floor(fy),h=at('deck',i,j)?surfH(i,j):1; // hauteur réelle : praticable bas, praticable batterie
   if(h!==1){const[f2,g2]=tileAt(hover.wx,hover.wy,h);if(surfH(Math.floor(f2),Math.floor(g2))===h)[fx,fy]=[f2,g2]}}
  if(d.m==='deck'||d.m==='ground'||!at('deck',Math.floor(fx),Math.floor(fy)))[fx,fy]=tileAt(hover.wx,hover.wy,0);
  const[x,y]=anchor(fx,fy);let c;if(surf){keepSurf=true;c=canPlace(gt,x,y,r);keepSurf=false}if(!c||!c.ok)c=canPlace(gt,x,y,r);
  if(!c.ok&&(d.m==='deck'||d.m==='riser')){ // aimantation magnétique sur les voisins
   for(const[dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){const c2=canPlace(gt,x+dx,y+dy,r);if(c2.ok){c={...c2,snap:1};break}}
  }
- ghost={...c,x:c.ok?c.x:x,y:c.ok?c.y:y,r,t:gt,z:c.ok?c.z:(d.m==='surface'?surfH(x,y):d.m==='riser'?1:0)};
+ ghost={...c,x:c.ok?c.x:x,y:c.ok?c.y:y,r,t:gt,z:c.ok?c.z:(d.m==='surface'||d.m==='totem'?surfH(x,y):d.m==='riser'?1:0)};
  if(d.fam==='wedge'&&!manualRot&&!moving){ // face inclinée vers le musicien le plus proche, sinon vers le centre de la scène
   const tg=items.filter(i=>['mic','drums','gtramp','bassamp','keys'].includes(i.t)).map(i=>[i.x+fw(i)/2,i.y+fd(i)/2]).filter(p=>Math.hypot(p[0]-x-.5,p[1]-y-.5)<4.5).sort((a,b)=>Math.hypot(a[0]-x,a[1]-y)-Math.hypot(b[0]-x,b[1]-y))[0]||stageCenter();
   const vx=tg[0]-x-.5,vy=tg[1]-y-.5;let best=0,bd=-1e9;for(let q=0;q<4;q++){const dd=F[q][0]*vx+F[q][1]*vy;if(dd>bd){bd=dd;best=q}}ghost.r=best}
@@ -635,16 +663,16 @@ function computeGhost0(){
 // ce que l'objet porte et qui part avec lui : posé dessus (praticables) ou accroché (ponts)
 const ltHost=it=>{const o=layerOf(it)==='hang'?at('obj',it.x,it.y):null;return o&&o.t==='lowtruss'?o:null}; // pont bas qui porte l'objet
 function carried(it){const L=layerOf(it),inside=o=>o!==it&&o.x>=it.x&&o.y>=it.y&&o.x+fw(o)<=it.x+fw(it)&&o.y+fd(o)<=it.y+fd(it);
- const rank={riser:0,obj:1,hoist:2,hang:3,drape:3},want=L==='deck'?['riser','obj']:L==='riser'?['obj']:L==='air'?['hoist','hang','drape']:null;
- if(it.t==='lowtruss')return items.filter(o=>ltHost(o)===it);if(!want)return[];
- return items.filter(o=>want.includes(layerOf(o))&&inside(o)&&!ltHost(o)).sort((a,b)=>rank[layerOf(a)]-rank[layerOf(b)])}
+ const rank={riser:0,tot:.5,obj:1,hoist:2,hang:3,drape:3},want=L==='deck'?['riser','tot','obj']:L==='riser'?['tot','obj']:L==='tot'?['obj']:L==='air'?['hoist','hang','drape']:null;
+ if(it.t==='lowtruss')return items.filter(o=>ltHost(o)===it);if(L==='ring')return items.filter(o=>ringHost(o)===it);if(!want)return[];
+ return items.filter(o=>want.includes(layerOf(o))&&inside(o)&&!ltHost(o)&&!ringHost(o)).sort((a,b)=>rank[layerOf(a)]-rank[layerOf(b)])}
 // fait comme si ces objets étaient en place, le temps d'un calcul ou d'un dessin
 function withOcc(list,fn){const old=[];for(const it of list){const L=layerOf(it);for(let i=0;i<fw(it);i++)for(let j=0;j<fd(it);j++){const k=L+(it.x+i)+','+(it.y+j);old.push([k,occ[k]]);occ[k]=it}}
  try{return fn()}finally{for(const[k,v] of old.reverse()){if(v)occ[k]=v;else delete occ[k]}}}
 const held=o=>{const c=canPlace(o.t,o.x,o.y,o.r,o,true);return c.ok&&(c.mode||null)===(o.mode||null)};
 // point écran (repère monde) qui correspond au centre d'un objet là où il est
 function hoverOf(o){const d=D[o.t],w=o.r%2?d.d:d.w,dd=o.r%2?d.w:d.d,hg=o.mode==='hang'||d.m==='hang',lt=hg?at('obj',o.x,o.y):null;
- const z=hg?(lt&&lt.t==='lowtruss'&&o.t!=='drape'?lt.z:TZ-.3):d.m==='hoist'||d.m==='truss'?TZ:(o.z||0),p=P(o.x+w/2,o.y+dd/2,z);return{wx:p[0],wy:p[1]}}
+ const z=hg&&(o.x%1||o.y%1)?o.z+d.h-.2:hg?(lt&&lt.t==='lowtruss'&&o.t!=='drape'?lt.z:TZ-.3):d.m==='hoist'||d.m==='truss'?TZ:(o.z||0),p=P(o.x+w/2,o.y+dd/2,z);return{wx:p[0],wy:p[1]}}
 function startMove(it){if(moving)cancelMove();const list=[it,...carried(it)],ok0=items.filter(o=>!list.includes(o)&&held(o));
  moving={it,list,r:it.r,orph:[]};rebuild();moving.orph=ok0.filter(o=>!held(o));hover=hoverOf(it);computeGhost()}
 // vérifie que tout ce qui est porté tient à la nouvelle place, et que rien de ce qui reste ne perd son appui
@@ -684,7 +712,7 @@ function pickItem(px,py,tol){const R=tol||(lastTouch?16:6);if(!order)computeOrde
  for(let i=order.length-1;i>=0;i--){const it=order[i]._arm||order[i];if(it._p||seen.has(it))continue;seen.add(it);const d=hitDist([it],px,py,R);if(d===Infinity)continue;const L=layerOf(it);l.push({it,d,s:d+(L==='deck'||L==='riser'?R:0)})}
  let best=null;for(const h of l)if(!best||h.s<best.s)best=h;
  hits=best?[best.it,...l.filter(h=>h!==best&&h.d<=4).map(h=>h.it)]:[];return best?best.it:null}
-const LORD={deck:0,riser:1,cov:1.5,obj:2,air:3,hoist:4,hang:5,drape:2.5};
+const LORD={deck:0,riser:1,cov:1.5,tot:1.9,obj:2,ring:2.8,air:3,hoist:4,hang:5,drape:2.5};
 let order=null;
 function ext(it){if(it._arm)return it.e;const w=fw(it),d=fd(it),h=D[it.t].h;let a=[it.x,it.y,it.z,it.x+w,it.y+d,it.z+h];
  if(it.t==='tower')a=[it.x+.15,it.y+.15,0,it.x+.85,it.y+.85,TZ];
@@ -695,6 +723,8 @@ function ext(it){if(it._arm)return it.e;const w=fw(it),d=fd(it),h=D[it.t].h;let 
  if(it.t==='truss')a=[it.x,it.y,TZ,it.x+1,it.y+1,TZ+.45];
  if(it.t==='drape'){const f=drapeF(it);if(it.r%2===0){const yy=it.y+.5+f[1]*.4;a=[it.x,yy-.03,it.z,it.x+1,yy+.03,TZ]}else{const xx=it.x+.5+f[0]*.4;a=[xx-.03,it.y,it.z,xx+.03,it.y+1,TZ]}}
  return a}
+// rectangle à l'écran d'un objet dessiné ; les chaînes d'un cercle montent bien plus haut que son volume
+const vbb=it=>{const b=sbb(ext(it));if(it.t&&D[it.t].ring&&!THUMB)b[1]-=3.6*ZH;return b};
 function sbb(e){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const X of [e[0],e[3]])for(const Y of [e[1],e[4]])for(const Z of [e[2],e[5]]){const p=P(X,Y,Z);x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}return[x0,y0,x1,y1]}
 // emprise réelle (sans le vide de la case), pour situer un personnage par rapport à un objet
 function tightExt(it){if(it.t==='barrier'){const C=barCorner(it);if(C){const k=.08*C.s-.04,X=[it.x+.5+(C.d1[0]+C.d2[0])*k,it.x+.5+(C.d1[0]+C.d2[0])*.5],Y=[it.y+.5+(C.d1[1]+C.d2[1])*k,it.y+.5+(C.d1[1]+C.d2[1])*.5];return[Math.min(...X),Math.min(...Y),it.z,Math.max(...X),Math.max(...Y),it.z+1.22]}
@@ -705,7 +735,7 @@ var bsM={c:new WeakMap()}; // repères de tri gardés pour bandSort (vidés à c
 function computeOrder(){bsM.c=new WeakMap();
  const ppl=showing?[['crowd',crowd],['crew',crew],['band',band]].flatMap(([kind,l])=>l.map(q=>({_p:q,kind}))):[],its=items.concat(items.filter(o=>isJib(o)&&!isMoving(o)).flatMap(jibArms),items.filter(o=>isPlat(o)&&!isMoving(o)).flatMap(platRails)),L=its.concat(ppl),n=L.length,ni=its.length,eps=1e-6;
  const pe=(q,r,h)=>[q.x-r,q.y-r,q.z,q.x+r,q.y+r,q.z+h],gk=e=>SX*(e[0]+e[3])/2+SY*(e[1]+e[4])/2;
- const E=L.map(o=>o._p?pe(o._p,.14,o._p.role==='drum'?1.1:1.75):ext(o)),TE=its.map(o=>ppl.length?tightExt(o):null),S=L.map((o,i)=>sbb(o._p?pe(o._p,.35,2.1):E[i])),K=L.map((o,i)=>o._p?gk(E[i])*10+1.3:sortKey(o)),beh=L.map(()=>[]);
+ const E=L.map(o=>o._p?pe(o._p,.14,o._p.role==='drum'?1.1:1.75):ext(o)),TE=its.map(o=>ppl.length?tightExt(o):null),S=L.map((o,i)=>o._p?sbb(pe(o._p,.35,2.1)):vbb(o)),K=L.map((o,i)=>o._p?gk(E[i])*10+1.3:sortKey(o)),beh=L.map(()=>[]);
  const flat=its.map(o=>{if(o._arm)return false;const l=layerOf(o);return l==='deck'||l==='riser'||l==='cov'});
  const sep=(a,b)=>(SX>0?a[3]<=b[0]+eps:a[0]>=b[3]-eps)||(SY>0?a[4]<=b[1]+eps:a[1]>=b[4]-eps)||a[5]<=b[2]+eps; // a entièrement derrière b sur un axe (selon le sens de vue)
  const depth=e=>gk(e)+1.067*(e[2]+e[5])/2;
@@ -751,6 +781,7 @@ function computeStats(){
  }
  for(const lt of items.filter(i=>i.t==='lowtruss')){const load=15+items.filter(h=>h.mode==='hang'&&ltOf(h)===lt).reduce((a,h)=>a+(D[h.t].kg||0),0),cap=100;s.kg+=load;s.kgCap+=cap;const ratio=load/cap;
   if(ratio>1)s.warn.push([`Pont bas en surcharge : ${fmt(load)} / ${cap} kg`,Math.min(100,Math.round(90+(ratio-1)*100))]);else if(ratio>.7)s.warn.push([`Pont bas chargé à ${Math.round(ratio*100)} % : retire un projecteur`,Math.round((ratio-.7)*100)])}
+ for(const o of items){if(!D[o.t].ring)continue;const load=D[o.t].kg+carried(o).reduce((a,h)=>a+(D[h.t].kg||0),0),cap=D[o.t].sup;s.kg+=load;s.kgCap+=cap;if(load>cap)s.warn.push([`Cercle en surcharge : ${fmt(load)} / ${cap} kg`,Math.min(100,Math.round(90+(load/cap-1)*100))])}
  const has=t=>items.some(i=>i.t===t),count=t=>items.filter(i=>i.t===t).length;
  for(const la of items.filter(i=>D[i.t].fly))if(!at('hoist',la.x,la.y)){s.warn.push(['Line array accroché sans moteur de levage',8]);break}
  const stg=items.some(i=>D[i.t].stage);if(stg&&count('barrier')<6)s.warn.push(['Pas assez de crash barrières devant la scène',12]);
@@ -809,7 +840,7 @@ function placeGhost(){
  if(budgetLeft()<D[ghost.t].cost){toast('Budget insuffisant');return}
  pushUndo();lastPlaced=addItem(ghost);placedIt=lastPlaced;placedAt=T;changed();computeGhost();
 }
-function deleteItem(it){if(!it)return;pushUndo();items=items.filter(i=>i!==it);cables=cables.filter(c=>c.a!==it.id&&c.b!==it.id);if(sel===it)sel=null;if(lastPlaced===it)lastPlaced=null;recomputeZ();changed();showInfo();computeGhost()}
+function deleteItem(it){if(!it)return;pushUndo();{const dr=D[it.t].ring?carried(it):[];items=items.filter(i=>i!==it&&!dr.includes(i));if(dr.length)toast('Cercle supprimé avec '+(dr.length>1?'ses '+dr.length+' projecteurs':'son projecteur'))}cables=cables.filter(c=>c.a!==it.id&&c.b!==it.id);if(sel===it)sel=null;if(lastPlaced===it)lastPlaced=null;recomputeZ();changed();showInfo();computeGhost()}
 function deleteSel(){cancelMove();if(sel)deleteItem(sel);else if(tool&&lastPlaced&&items.includes(lastPlaced))deleteItem(lastPlaced)}
 function rotItem(it){if(it.t==='lowtruss'&&carried(it).length){toast('Décroche d’abord ses projecteurs pour le tourner');return false}const nr=(it.r+1)%4;const c=canPlace(it.t,it.x,it.y,nr,it);if(!c.ok){toast('Pas la place pour tourner');return false}pushUndo();it.r=nr;it.z=c.z;it.mode=c.mode;changed();return true}
 function rotate(){
@@ -1079,6 +1110,8 @@ function drawItem(it){
  case'satstand':drawSatStand(it);break;
  case'groundstack':drawGroundStack(it);break;
  case'lowtruss':drawLowTruss(it);break;
+ case(d.tot?it.t:0):drawTotem(it);break;
+ case(d.ring?it.t:0):drawRing(it);break;
  case'riser':drawDeck(x+.03,y+.03,z,w-.06,dd-.06,.4,'#5a3b34');break;
  case'stairs':case'stairsopen':{const R=Rig(cx,cy,z,F[r]),SP=(a,b,c)=>P(...R.Lw(a,b,c)),tube=(p,q,c,lw)=>R.custom([p,q],()=>{const A=SP(...p),B=SP(...q);g.lineCap='round';line(A,B,'#0b0d10',lw+1.2);line(A,B,c,lw);g.lineCap='butt'});
   for(let k=0;k<3;k++)R.box(-.4,.4,-.5+k/3,-.5+(k+1)/3,0,1-k/3,'#5a5e66',{top:'#6d727b',stroke:'rgba(0,0,0,.45)',deco:v=>{if(v.top)R.rq(v.top,0,.84,1,1,'#8b9099')}}); // marches + nez de marche
@@ -1394,15 +1427,20 @@ function drawTrussTile(x,y){const A=(a,b)=>hasAir(a,b),z0=TZ,S=.4,o=.3;
   [x+1-o/2,y+.5,()=>Rt&&sqTruss(x+o+S,y+o,z0,o,S,S,'x',null,0,sv(x+1,y,'x'),0)],[x+.5,y+1-o/2,()=>Dn&&sqTruss(x+o,y+o+S,z0,S,o,S,'y',null,0,sv(x,y+1,'y'),0)]];
  pcs.sort((a,b)=>(SX*a[0]+SY*a[1])-(SX*b[0]+SY*b[1]));for(const pc of pcs)pc[2]();
 }
-// Moteur de levage : 4 élingues sur les membrures du pont, crochet, carter, chaîne qui sort du MILIEU du dessus (dessinée après le carter)
-function drawHoist(cx,cy,z){const O='#0b0d10',hk=z+.17,b=[cx-.18,cy-.18,z+.24,.36,.36,.32],top=b[2]+b[5];
- const legs=[[-1,-1],[1,-1],[-1,1],[1,1]].sort((p,q)=>(SX*p[0]+SY*p[1])-(SX*q[0]+SY*q[1]));
- for(const[i,j] of legs){const a=P(cx+i*.2,cy+j*.2,z-.05),h=P(cx,cy,hk);line(a,h,O,2.6);line(a,h,'#aab3bc',1.2);g.fillStyle=O;g.beginPath();g.ellipse(a[0],a[1],2.3,1.7,0,0,7);g.fill()}
- line(P(cx,cy,hk-.02),P(cx,cy,b[2]+.02),O,4.6);line(P(cx,cy,hk),P(cx,cy,b[2]),'#cfd6de',2.4);
- box(...b,'#2b2d31',{top:'#3a3c42'});fquad(b,VIS()[0],.2,.4,.8,.7,'#d9a516',O);fquad(b,VIS()[1],.2,.4,.8,.7,'#a67c10',O);
- const c0=P(cx,cy,top),c1=P(cx,cy,top+2.9);g.fillStyle='#0b0d10';g.beginPath();g.ellipse(c0[0],c0[1],4,2,0,0,7);g.fill();
- const fade=(r,G,B)=>{const q=g.createLinearGradient(0,c0[1],0,c1[1]);q.addColorStop(0,`rgb(${r},${G},${B})`);q.addColorStop(.7,`rgb(${r},${G},${B})`);q.addColorStop(1,`rgba(${r},${G},${B},0)`);return q};
- const lc=g.lineCap;g.lineCap='butt';const lk=(col,w,d)=>{g.setLineDash(d);line(c0,c1,col,w);g.setLineDash([])};lk(fade(11,13,16),3.4,[]);lk(fade(122,132,143),1.1,[]);lk(fade(190,198,206),2.3,[3.2,2.6]);g.lineCap=lc}
+// Palan (v3.63.0) : sangles passées autour des quatre tubes, manille, moteur rond à ailettes, bloc réducteur d'où sort la chaîne, capot. Il suit le sens du pont.
+// fr : repère imposé [le long, en travers, demi-écart des tubes] (cercles) ; sinon celui du pont sous le palan
+function drawHoist(cx,cy,z,fr){const O='#0b0d10',Z=[0,0,1],y=!fr&&!THUMB&&alongY(Math.floor(cx),Math.floor(cy)),[u,v,G]=fr||(y?[[0,1,0],[1,0,0],.2]:[[1,0,0],[0,1,0],.2]),lc=g.lineCap,lj=g.lineJoin;
+ const W=(a,b,c)=>mad([cx,cy,z],u,a,v,b,Z,c),Q=(a,b,c)=>P(...W(a,b,c)),dk=(a,b)=>SX*(u[0]*a+v[0]*b)+SY*(u[1]*a+v[1]*b),hk=.2,zc=.45,R=.125;
+ for(const[a,b] of [[-.2,-G],[.2,-G],[-.2,G],[.2,G]].sort((p,q)=>dk(...p)-dk(...q))){const A=Q(a,b,-.02),H=Q(0,0,hk);solidTurn(W(a,b,-.075),v,u,Z,[[-.035,.052,.052],[.035,.052,.052]],'#2a2f36',.9);g.lineCap='round';line(A,H,O,3);line(A,H,'#59636f',1.7);line([A[0],A[1]-.35],[H[0],H[1]-.35],'#8d98a5',.5);g.lineCap=lc}
+ {const a=Q(0,0,hk-.02),b=Q(0,0,.36);line(a,b,O,3.4);line(a,b,'#aab4bf',1.9);solidTurn(W(0,0,hk),u,v,Z,[[-.03,.045,.045],[.03,.045,.045]],'#c3ccd5',.9)}
+ const motor=()=>{solidTurn(W(0,0,zc),v,u,Z,[[-.27,.075,.075],[-.25,.105,.105],[-.09,R,R]],'#2a2f36',1);if(MASK)return;const s=vdot(v)>0?1:-1;g.strokeStyle='rgba(8,10,14,.75)';g.lineWidth=.8;
+   for(let k=0;k<4;k++){const r=R-.004*k;g.beginPath();for(let i=0;i<=8;i++){const t=-.9+i*.3,q=Q(-.12-k*.035,s*Math.cos(t)*r,zc+Math.sin(t)*r);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])}g.stroke()}},
+  capot=()=>solidTurn(W(0,0,zc),v,u,Z,[[.09,R,R],[.21,R,R],[.225,.1,.1],[.25,.095,.095]],'#3a424c',1),
+  bloc=()=>{solidBox(W(0,0,zc),u,v,Z,.095,.145,.15,'#20242a',.8);if(MASK)return;const f=vdot(v)>0?1:-1,q=(a,c)=>Q(a,f*.145,zc+c);poly([q(-.065,.045),q(.065,.045),q(.065,-.045),q(-.065,-.045)],'#d9a516',O,.5);for(const k of [-.03,0,.03])line(q(k,.028),q(k,-.028),O,.7)};
+ if(dk(1,0)>0){motor();bloc();capot()}else{capot();bloc();motor()}
+ const c0=Q(0,0,zc+.15),c1=Q(0,0,zc+3);g.fillStyle=O;g.beginPath();g.ellipse(c0[0],c0[1],2.6,1.4,0,0,7);g.fill();
+ const fade=(r,V,B)=>{const q=g.createLinearGradient(0,c0[1],0,c1[1]);q.addColorStop(0,`rgb(${r},${V},${B})`);q.addColorStop(.7,`rgb(${r},${V},${B})`);q.addColorStop(1,`rgba(${r},${V},${B},0)`);return q};
+ g.lineCap='butt';const lk=(col,w,d)=>{g.setLineDash(d);line(c0,c1,col,w);g.setLineDash([])};lk(fade(11,13,16),3,[]);lk(fade(140,150,161),.9,[]);lk(fade(196,204,212),2,[2.4,1.9]);g.lineCap=lc;g.lineJoin=lj}
 // Tour alu : truss carré ajouré — 4 membrures, cadres tous les mètres, croisillons, embase en acier boulonnée
 function drawTower(x,y){
  const s0=.4,X=x+.3,Y=y+.3,z0=.07,z1=TZ;
@@ -1416,6 +1454,54 @@ function drawTower(x,y){
   const a=C(i,j,.05),b2=C(i,j,.24);line(a,b2,AL.ol,w+2.4);line(a,b2,'#3a424c',w+1.2);line([a[0]-.7,a[1]],[b2[0]-.7,b2[1]],'#8f9cab',.7)};
  aluWeb(bk);v(0,0,AL.b,AL.Wb,1);aluWeb(ft);v(1,0,AL.m,AL.W);v(0,1,AL.m,AL.W);v(1,1,AL.f,AL.W)
 }
+// ---------- totems et cercles suspendus (v3.63.0) ----------
+const ALB={f:'#434b55',m:'#39414a',b:'#22272d',w:'#333a43',wb:'#1c2025',hi:'#97a4b3',sl:'#59646f'}; // alu noir
+function withAl(p,fn){const o={...AL};Object.assign(AL,p);try{fn()}finally{Object.assign(AL,o)}}
+// Totem : même section carrée que la tour, en plus petit, platine en acier dessous et dessus. Housse : boîte blanche posée par-dessus l'ossature
+function drawTotem(it){const v=D[it.t].tot,H=D[it.t].h,cx=it.x+.5,cy=it.y+.5,z=it.z,s=.29,X=cx-s/2,Y=cy-s/2,z0=z+.05,z1=z+H-.04,n=Math.round((z1-z0)/.48),O='#0b0d10';
+ box(cx-.29,cy-.29,z,.58,.58,.04,'#263238',{top:'#3a4a52'});for(const[a,b] of [[-.23,-.23],[.23,-.23],[-.23,.23],[.23,.23]]){const q=P(cx+a,cy+b,z+.04);g.fillStyle='#0d0f12';g.beginPath();g.ellipse(q[0],q[1],1.7,.95,0,0,7);g.fill();g.fillStyle='#d5dde6';g.beginPath();g.ellipse(q[0],q[1]-.4,.85,.5,0,0,7);g.fill()}
+ withAl(v==='b'?ALB:{},()=>{const C=(i,j,zz)=>P(X+(SX<0?1-i:i)*s,Y+(SY<0?1-j:j)*s,zz),hz=k=>z0+(z1-z0)*k/n,bk=[],ft=[],W=AL.W*.86,fw2=AL.ww*.9;
+  const zig=(i0,j0,i1,j1,c,w,L)=>{for(let k=0;k<n;k++)L.push([k%2?C(i1,j1,hz(k)):C(i0,j0,hz(k)),k%2?C(i0,j0,hz(k+1)):C(i1,j1,hz(k+1)),c,w])};
+  zig(0,0,1,0,AL.wb,AL.wb2,bk);zig(0,0,0,1,AL.wb,AL.wb2,bk);zig(0,1,1,1,AL.w,fw2,ft);zig(1,0,1,1,AL.w,fw2,ft);
+  for(const k of [0,n]){const q=hz(k);ft.push([C(1,0,q),C(1,1,q),AL.w,AL.ww],[C(0,1,q),C(1,1,q),AL.w,AL.ww])}
+  const V=(i,j,c,w,fl)=>{aluTube(C(i,j,z0),C(i,j,z1),c,w,fl);if(v!=='w')for(let m=1;m<H;m++)aluSleeve(C(i,j,z+m-.06),C(i,j,z+m+.06),w);const a=C(i,j,z0),b=C(i,j,z0+.13);line(a,b,O,w+2.2);line(a,b,'#3a424c',w+1);line([a[0]-.6,a[1]],[b[0]-.6,b[1]],'#8f9cab',.6)};
+  aluWeb(bk);V(0,0,AL.b,AL.Wb,1);aluWeb(ft);V(1,0,AL.m,W);V(0,1,AL.m,W);V(1,1,AL.f,W)});
+ if(v==='w'){const ga=g.globalAlpha;g.globalAlpha=ga*.9;box(cx-.18,cy-.18,z+.06,.36,.36,H-.1,'#ffffff',{top:'#ffffff'});g.globalAlpha=ga}
+ box(cx-.2,cy-.2,z+H-.04,.4,.4,.04,'#263238',{top:'#46565f'})}
+// housse et ruban : même rythme que les tubes LED, mais jamais tout à fait éteints pendant un morceau
+const glowLv=(it,u,lo)=>{const v=tubeLv(it,u);return scene==='black'||scene==='strobe'?v:lo+(1-lo)*v};
+// housse allumée de l'intérieur : les deux faces visibles, dégradé du bas vers le haut
+function totemGlow(it){const lv=glowLv(it,.35,.42+.25*beat.kick),cx=it.x+.5,cy=it.y+.5,z=it.z,H=D[it.t].h,A=P(cx,cy,z),B=P(cx,cy,z+H),pp=pal(),c=pp[(Math.floor(it.x)+Math.floor(it.y))&1],n=H*3;it._lv=Math.min(1,lv);it._lt=T;it._col=c;if(lv<.02)return;
+ emit(0,[cx-.18,cy-.18,z,cx+.18,cy+.18,z+H],[A[0]-36,B[1]-34,A[0]+36,A[1]+30],()=>{for(let i=0;i<n;i++)blot([A[0],A[1]+(B[1]-A[1])*(i+.5)/n],28,c,.12*lv);
+  const q=(a,b,h)=>P(cx+a*.18*SX,cy+b*.18*SY,z+h),lt=mixHex(c,'#ffffff',.35),f=(a,b,o)=>{const p=[q(...a,.07),q(...b,.07),q(...b,H-.05),q(...a,H-.05)];g.beginPath();p.forEach((t,i)=>i?g.lineTo(t[0],t[1]):g.moveTo(t[0],t[1]));g.closePath();g.fillStyle=rgba(c,.85*o*lv);g.fill();const m=[(p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2],e=[(p[2][0]+p[3][0])/2,(p[2][1]+p[3][1])/2];line(m,e,rgba(lt,.4*o*lv),7);line(m,e,rgba(lt,.5*o*lv),3.4)};
+  f([1,-1],[1,1],1);f([1,1],[-1,1],.8)},it,false)}
+// Cercle : deux moitiés (loin, près de nous), chacune dans l'ordre du pont droit : tube du fond, croisillons, tubes de côté, tube de devant.
+// Les emplacements des projecteurs sont ceux de ringSlots ; colliers dessinés avec la moitié qui les porte
+const ringGeo=it=>{const w=D[it.t].w;return{cx:it.x+w/2,cy:it.y+w/2,R:w/2-.3,n:w*8-8}},ringA0=near=>Math.atan2(SY,SX)+(near?-1:1)*Math.PI/2;
+function arcLine(p,c,w){g.strokeStyle=c;g.lineWidth=w;g.beginPath();p.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke()}
+function ringLed(it,near,n){const{cx,cy,R}=ringGeo(it),a0=ringA0(near),r=near?R+.17:R-.17;return Array.from({length:n+1},(_,i)=>{const t=a0+Math.PI*i/n;return P(cx+Math.cos(t)*r,cy+Math.sin(t)*r,it.z+.15)})}
+function ringHalf(it,near,L){const{cx,cy,R,n}=ringGeo(it),a0=ringA0(near),rf=near?R-.15:R+.15,rn=near?R+.15:R-.15,m=n/2,bk=[],ft=[],lj=g.lineJoin,rel=a=>((a-a0)%TAU+TAU)%TAU,pt=(t,r,b)=>P(cx+Math.cos(t)*r,cy+Math.sin(t)*r,it.z+b*.3);g.lineJoin='round';
+ const tube=(r,b,c,w,flat)=>{const p=Array.from({length:49},(_,i)=>pt(a0+Math.PI*i/48,r,b));arcLine(p,AL.ol,w+1.2);arcLine(p,c,w);if(!flat)arcLine(p.map(q=>[q[0],q[1]-w*.2]),AL.hi,w*.3);
+  for(let q=0;q<4;q++){const t=rel(Math.PI/8+q*Math.PI/2);if(t<Math.PI){const e=.04/R;aluSleeve(pt(a0+t-e,r,b),pt(a0+t+e,r,b),w)}}};
+ for(let k=0;k<=m;k++){const t=a0+Math.PI*k/m;if(near||k&&k<m){bk.push([pt(t,rf,0),pt(t,rf,1),AL.wb,AL.wb2],[pt(t,rf,0),pt(t,rn,0),AL.wb,AL.wb2]);ft.push([pt(t,rf,1),pt(t,rn,1),AL.w,AL.ww],[pt(t,rn,0),pt(t,rn,1),AL.w,AL.ww])}
+  if(k<m){const u=a0+Math.PI*(k+1)/m,z=(r0,b0,r1,b1,c,w,l)=>l.push(k%2?[pt(t,r1,b1),pt(u,r0,b0),c,w]:[pt(t,r0,b0),pt(u,r1,b1),c,w]);z(rf,0,rf,1,AL.wb,AL.wb2,bk);z(rf,0,rn,0,AL.wb,AL.wb2,bk);z(rf,1,rn,1,AL.w,AL.ww,ft);z(rn,0,rn,1,AL.w,AL.ww,ft)}}
+ L=L.filter(o=>{const t=rel(Math.atan2(o.y+.5-cy,o.x+.5-cx)),e=1e-3,edge=t<e||t>TAU-e||Math.abs(t-Math.PI)<e;return edge?near:(t<Math.PI)}).map(mountOf);
+ aluWeb(bk);tube(rf,0,AL.b,AL.Wb,1);for(const q of L)drawCollar(q,false);aluWeb(ft);tube(rf,1,AL.m,AL.W);tube(rn,0,AL.m,AL.W);for(const q of L)drawCollar(q,true);tube(rn,1,AL.f,AL.W);
+ if(D[it.t].led){const p=ringLed(it,near,40);arcLine(p,'#0b0d10',4.6);arcLine(p,'#1d2228',3.8);arcLine(p,'#e6edf5',2.2);if(!MASK&&!showing)for(let i=0;i<40;i++)line(p[i],p[i+1],rgba(mixHex('#4fc3f7','#d05cf0',Math.abs(i/20-1)),.8),1.9)}g.lineJoin=lj}
+function drawRing(it){const{cx,cy,R}=ringGeo(it),L=THUMB?[]:ringSlots(it).map(q=>at('hang',q[0],q[1])).filter(isLamp);ringHalf(it,false,L);ringHalf(it,true,L);if(THUMB)return;
+ ringMotors(it)}
+const ringMotors=it=>{const{cx,cy,R}=ringGeo(it);[0,1,2,3].map(i=>{const a=Math.PI/8+i*Math.PI/2;return[cx+Math.cos(a)*R,cy+Math.sin(a)*R,[[-Math.sin(a),Math.cos(a),0],[Math.cos(a),Math.sin(a),0],.15]]}).sort((a,b)=>SX*a[0]+SY*a[1]-SX*b[0]-SY*b[1]).forEach(q=>drawHoist(q[0],q[1],it.z+.35,q[2]))};
+// silhouette des quatre treuils (carter, chaîne, élingues) : ils sont devant le ruban LED et doivent cacher sa lumière
+function ringMotMask(it){maskOf(it);const k='treuils|'+it.t;let c=masks.get(k);if(!c){const s=+maskKey.split('|')[1],b=vbb(it),o=P(it.x,it.y,it.z),x0=b[0]-24,y0=b[1]-24,w=b[2]-b[0]+48,h=b[3]-b[1]+40,cv2=document.createElement('canvas');cv2.width=Math.ceil(w*s);cv2.height=Math.ceil(h*s);
+ const x=cv2.getContext('2d'),old=g;x.setTransform(s,0,0,s,-x0*s,-y0*s);x.lineJoin='round';g=x;try{ringMotors(it)}finally{g=old}c={c:cv2,x:x0-o[0],y:y0-o[1],w:cv2.width/s,h:cv2.height/s};masks.set(k,c)}return c}
+// ruban LED : la lumière tourne autour du cercle (deux tours de couleurs), même rythme que les tubes LED
+function ringGlow(it){const{cx,cy,R}=ringGeo(it),C=P(cx,cy,it.z+.15),pp=pal(),N=32,G=[0,1,2,3,4].map(i=>mixHex(pp[0],pp[1],i/4)),lw=G.map(c=>mixHex(c,'#ffffff',.6));let sum=0;
+ for(const near of [false,true]){const p=ringLed(it,near,N),lv=p.map((_,i)=>{const v=glowLv(it,(i/N+(near?1:0))/2,.3);sum+=v;return v});
+  const bb=[C[0]-R*46-34,C[1]-R*24-34,C[0]+R*46+34,C[1]+R*24+34],q=lightSlot([cx-R-.17,cy-R-.17,it.z,cx+R+.17,cy+R+.17,it.z+.3],bb,it,false),n0=LB.q[0][q.slot]?.length||0;
+  lightPut(0,q.slot,bb,clipped(q.clip,bb,()=>{const lc=g.lineCap;g.lineCap='round';for(let i=0;i<N;i++){const l=lv[i];if(l<.02)continue;const k=Math.round(2+2*Math.sin((i/N+(near?1:0))*TAU));if(i%2===0)blot(p[i],17,G[k],.16*l);line(p[i],p[i+1],rgba(G[k],.8*l),4.2);line(p[i],p[i+1],rgba(lw[k],.95*l),2)}g.lineCap=lc;
+   const m=ringMotMask(it),o=P(it.x,it.y,it.z);g.globalCompositeOperation='destination-out';g.drawImage(m.c,o[0]+m.x,o[1]+m.y,m.w,m.h);g.globalCompositeOperation=LMIX}));
+  const l=LB.q[0][q.slot];if(l&&l.length>n0)l.unshift(l.pop())} // en premier à cette place : l'effacement des treuils ne touche pas les faisceaux qui passent devant
+ it._lv=Math.min(1,sum/N/2);it._lt=T;it._col=G[2]}
 // Demi-stack guitare : baffle 4×12 au haut incliné + tête à lampes, toile noire, bandeau doré, écritures blanches (logo du jeu)
 function faceText(b,f,u,v,txt,size,col,font){const p0=FP(b,f,u,v),pu=FP(b,f,u+.1,v),pv=FP(b,f,u,v+.1);
  let ux=pu[0]-p0[0],uy=pu[1]-p0[1],l=Math.hypot(ux,uy)||1;ux/=l;uy/=l;if(ux<0){ux=-ux;uy=-uy}let vx=p0[0]-pv[0],vy=p0[1]-pv[1];l=Math.hypot(vx,vy)||1;vx/=l;vy/=l;
@@ -1625,21 +1711,24 @@ function buildKit(A,back,mu=-1){const s=back?-1:1,W=(u,v,z)=>A.T(s*u*mu,s*v,z);c
  add(.62,.22,1.3,()=>{tripod(.62,.22,0,1.1);cym(.62,.22,1.1,.24)});
  parts.sort((a,b)=>a.d-b.d);for(const p of parts)p.fn()}
 // ---------- micro sur pied ----------
-function buildMic(A,back,vide){const s=back?-1:1,W=(u,v,z)=>A.T(s*u,s*v,z);
- const top=W(0,0,1.08),hub=W(0,0,.2);
- for(const a of [.6,2.7,4.8]){A.line(hub,W(Math.cos(a)*.22,Math.sin(a)*.22,0),'#16171a',1.1);A.ell(W(Math.cos(a)*.22,Math.sin(a)*.22,0),.8,.5,'#0c0d0f')}
- A.line(W(0,0,.04),top,'#6f7a85',.9);A.line([hub[0]+.25,hub[1]],[top[0]+.25,top[1]],'#eef2f6',.35);A.ell(hub,1.1,.7,'#16171a');
- const L=.36,end=W(0,-L*.70,1.08+L*.70);A.line(top,end,'#6f7a85',.8);A.line([top[0]+.2,top[1]-.2],[end[0]+.2,end[1]-.2],'#eef2f6',.3);A.ell(top,.9,.6,'#15161a');
- const dir=[end[0]-top[0],end[1]-top[1]],dl=Math.hypot(...dir),ux=dir[0]/dl,uy=dir[1]/dl,clip=[end[0],end[1]];
- A.poly([[clip[0]-1.1*uy-.7*ux,clip[1]+1.1*ux-.7*uy],[clip[0]+1.1*uy-.7*ux,clip[1]-1.1*ux-.7*uy],[clip[0]+1.1*uy+1.3*ux,clip[1]-1.1*ux+1.3*uy],[clip[0]-1.1*uy+1.3*ux,clip[1]+1.1*ux+1.3*uy]],'#121315','#000',.3);
+// v3.63.0 : tubes chromés, trépied et contrepoids noirs, micro sans fil (donc aucun câble à faire disparaître quand le chanteur part avec).
+// La pince (clip) et la grille ne bougent pas : la main et la bouche du chanteur sont réglées dessus
+function buildMic(A,back,vide){const s=back?-1:1,W=(u,v,z)=>A.T(s*u,s*v,z),O='#0b0d10',CH='#aeb8c2',CL='#f3f6f9',N='#2a2f36',NL='#6b7682',J='#20242a';
+ const tube=(a,b,w,c,h)=>{A.line(a,b,O,w+.85);A.line(a,b,c,w);const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,k=dx>0||(dx===0&&dy<0)?w*.2/l:-w*.2/l,x=dy*k,y=-dx*k;A.line([a[0]+x,a[1]+y],[b[0]+x,b[1]+y],h,w*.3)};
+ const top=W(0,0,1.06),hub=W(0,0,.24),clip=W(0,-.252,1.332),a0=W(0,0,1.08),dl=Math.hypot(clip[0]-a0[0],clip[1]-a0[1]),ux=(clip[0]-a0[0])/dl,uy=(clip[1]-a0[1])/dl,q=(t,n)=>[clip[0]+ux*t-uy*n,clip[1]+uy*t+ux*n];
+ // trépied : pieds du fond, tube, pieds de devant ; embouts en caoutchouc
+ const legs=[.55,2.65,4.75].map(a=>({c:Math.cos(a),n:Math.sin(a)})).sort((a,b)=>s*(a.c+a.n-b.c-b.n)),leg=({c,n})=>{const e=W(c*.25,n*.25,.012),e0=W(c*.21,n*.21,.045);tube(hub,e,1.25,N,NL);A.line(e0,e,O,2.5);A.line(e0,e,'#16181c',1.7)},av=l=>s*(l.c+l.n)>=0;
+ legs.filter(l=>!av(l)).forEach(leg);tube(W(0,0,.07),hub,1.3,CH,CL);legs.filter(av).forEach(leg);tube(W(0,0,.215),W(0,0,.29),2.3,J,NL);
+ // tube bas, tube haut plus fin, bague de réglage
+ tube(W(0,0,.29),W(0,0,.72),1.5,CH,CL);tube(W(0,0,.72),top,1.05,CH,CL);tube(W(0,0,.68),W(0,0,.76),2.1,J,NL);
+ // perche, contrepoids, molette
+ const bk=[top[0]-ux*5,top[1]-uy*5];tube(bk,q(vide?1.8:-.6,0),1.05,CH,CL);tube([bk[0]-ux*.6,bk[1]-uy*.6],[bk[0]+ux*1.7,bk[1]+uy*1.7],2.5,J,NL);A.ell(top,1.75,1.75,J,O,.5);A.ell([top[0]-.35,top[1]-.4],.6,.5,NL);
+ if(!vide){A.poly([q(.4,-.75),q(.4,.75),q(6.2,1.45),q(6.2,-1.45)],N,O,.55);A.line(q(.9,-.35),q(5.8,-.75),'#7d8996',.4)}
+ A.poly([q(1.4,-1.45),q(1.4,1.45),q(3.9,1.75),q(3.9,-1.75)],J,O,.5);A.line(q(1.8,-.8),q(3.6,-1),NL,.45);A.ell(q(2.6,0),2.6,2.6); // pince ; le rond invisible agrandit l'image, sinon la pince vide est coupée
  if(vide)return; // le chanteur est parti avec le micro : il ne reste que la pince
- const hb=[clip[0]+ux*2,clip[1]+uy*2],he=[clip[0]+ux*6.3,clip[1]+uy*6.3];A.line(hb,he,'#2a2c31',1.8);
- // câble souple : sort du micro, longe la perche puis tombe au sol en boucle
- const c0=[clip[0]-ux*1.5,clip[1]-uy*1.5],fl=W(.12,-.18,0),fl2=W(.28,-.3,0);
- A.raw(`M${A.pt(c0)}C${A.pt([top[0]-2,top[1]+2])} ${A.pt([top[0]+3,top[1]+30])} ${A.pt(fl)}S${A.pt(W(.4,-.1,0))} ${A.pt(fl2)}`,null,'#0b0c0e',.7);
- const g0=[clip[0]+ux*8.1,clip[1]+uy*8.1],ang=Math.atan2(uy,ux)*180/Math.PI;
- A.ell(g0,2.4,1.75,A.rad([g0[0]-.6,g0[1]-.7],2.6,[[0,'#ffffff'],[.55,'#c8cfd8'],[1,'#7a838e']]),'#3d434c',.35,`transform="rotate(${A.f2(ang)} ${A.f2(g0[0])} ${A.f2(g0[1])})"`);
- for(const k of [-.8,0,.8])A.line([g0[0]+k*ux-1.6*uy,g0[1]+k*uy+1.6*ux],[g0[0]+k*ux+1.6*uy,g0[1]+k*uy-1.6*ux],'rgba(70,78,88,.55)',.25)}
+ const G=q(8.3,0);A.ell(G,2.65,2.35,A.rad([G[0]-.7,G[1]-.8],3.2,[[0,CL],[.5,'#bcc6d0'],[1,'#6f7a86']]),O,.6,`transform="rotate(${A.f2(Math.atan2(uy,ux)*180/Math.PI)} ${A.f2(G[0])} ${A.f2(G[1])})"`);
+ for(const k of [-1.2,-.4,.4,1.2]){const h=2.1*Math.sqrt(1-(k/2.65)**2);A.line(q(8.3+k,-h),q(8.3+k,h),'rgba(50,58,68,.45)',.22);A.line(q(8.3-h*1.1,k),q(8.3+h*1.1,k),'rgba(50,58,68,.4)',.2)}
+ A.poly([q(5.9,-1.75),q(5.9,1.75),q(6.9,1.95),q(6.9,-1.95)],'#3a424c',O,.45)}
 // ---------- guitare / basse sur stand (silhouette à double échancrure en Bézier) ----------
 function buildGuitar(A,back,bass,mu=1){const s=back?-1:1,lean=.22,base=.1,k=bass?1.08:1;
  const M=(u,h)=>A.T(s*u*k*mu,s*(-h*lean+.02),base+h*k);const p=(u,h)=>A.pt(M(u,h));
@@ -1703,7 +1792,7 @@ function buildKeys(A,back,mu=-1){const s=back?-1:1,W=(u,v,z)=>A.T(s*u*mu,s*v,z),
   for(let i=0;i<8;i++){const q=P2(.2+i*.075,.55);A.ell(q,1,.6,'#0b0b0d','#4d525a',.25)}
   for(let i=0;i<6;i++){const q=P2(-.7+i*.07,.5);A.poly([[q[0]-1,q[1]-.6],[q[0]+1,q[1]-.6],[q[0]+1,q[1]+.6],[q[0]-1,q[1]+.6]],i===2?'#ff5a4f':'#5b616b')}};
  if(s>0){keysTop();panel()}else{panel();keysTop()}}
-for(const b of [0,1]){const t=b?'B':'F';svgSprite('kit'+t,A=>buildKit(A,b));svgSprite('kit'+t+'M',A=>buildKit(A,b,1));svgSprite('mic'+t,A=>buildMic(A,b),7);svgSprite('micv'+t,A=>buildMic(A,b,1),7);for(const[m,mu] of [['',1],['M',-1]]){svgSprite('gtr'+t+m,A=>buildGuitar(A,b,0,mu),7);svgSprite('bass'+t+m,A=>buildGuitar(A,b,1,mu),7);svgSprite('keys'+t+m,A=>buildKeys(A,b,-mu),5)}}
+for(const b of [0,1]){const t=b?'B':'F';svgSprite('kit'+t,A=>buildKit(A,b));svgSprite('kit'+t+'M',A=>buildKit(A,b,1));svgSprite('mic'+t,A=>buildMic(A,b),12);svgSprite('micv'+t,A=>buildMic(A,b,1),12);for(const[m,mu] of [['',1],['M',-1]]){svgSprite('gtr'+t+m,A=>buildGuitar(A,b,0,mu),7);svgSprite('bass'+t+m,A=>buildGuitar(A,b,1,mu),7);svgSprite('keys'+t+m,A=>buildKeys(A,b,-mu),5)}}
 const ltOf=it=>{const o=at('obj',it.x,it.y);return o&&o.t==='lowtruss'&&it.mode==='hang'?o:null};
 // ---------- projecteurs en volume : solides orientés, ombrés selon leurs vraies faces ----------
 const vdot=n=>n[0]*SX+n[1]*SY+n[2]*1.067,mad=(o,...q)=>{const r=[...o];for(let i=0;i<q.length;i+=2)for(let k=0;k<3;k++)r[k]+=q[i][k]*q[i+1];return r};
@@ -1735,7 +1824,7 @@ function strGeo(it){const{x,y,r}=it,[w,d,h]=STRK[it.t],z=it.mode==='hang'?mountZ
 const LAMP4=[[.27,.27],[.73,.27],[.27,.73],[.73,.73]];
 // ---------- accroche : colliers serrés autour des deux tubes du bas, tiges et traverse ----------
 const MDROP=.1,isLamp=it=>!!(it&&(D[it.t].light||D[it.t].laser)&&it.mode==='hang');
-function mountOf(it){const lt=ltOf(it),cx=it.x+.5,cy=it.y+.5;if(lt){const{f,sd}=ltFrame(lt);return{lt,u:[sd[0],sd[1],0],v:[f[0],f[1],0],g:.11,z:lt.z+LT_HB,c:[cx,cy]}}
+function mountOf(it){const lt=ltOf(it),cx=it.x+.5,cy=it.y+.5;{const rg=it.mode==='hang'&&ringOf(it.x,it.y);if(rg){const w=D[rg.t].w/2,dx=cx-rg.x-w,dy=cy-rg.y-w,l=Math.hypot(dx,dy)||1;return{u:[-dy/l,dx/l,0],v:[dx/l,dy/l,0],g:.15,z:rg.z,c:[cx,cy]}}}if(lt){const{f,sd}=ltFrame(lt);return{lt,u:[sd[0],sd[1],0],v:[f[0],f[1],0],g:.11,z:lt.z+LT_HB,c:[cx,cy]}}
  const y=alongY(it.x,it.y);return{u:y?[0,1,0]:[1,0,0],v:y?[1,0,0]:[0,1,0],g:.2,z:TZ,c:[cx,cy]}}
 const alongY=(x,y)=>!!((at('air',x,y-1)||at('air',x,y+1))&&!(at('air',x-1,y)||at('air',x+1,y)));
 const mountZ=it=>mountOf(it).z-MDROP; // dessous des tubes : là où commence l'appareil
@@ -2186,7 +2275,7 @@ function buildShowPeople(){
  const rbc=RB(),sides=ENV().crowd==='sides';
  // le public arrive par le fond de la salle : il ne passe pas les barrières (une zone fermée reste vide)
  const y0c=Math.max(AUD_Y+1,rbc.y0),open=new Set(),todo=[];for(let x=rbc.x0;x<rbc.x1;x++)todo.push([x,rbc.y1-1]);
- while(todo.length){const[x,y]=todo.pop(),k=x+','+y;if(x<rbc.x0||x>=rbc.x1||y<y0c||y>=rbc.y1||open.has(k)||at('obj',x,y))continue;open.add(k);for(const[i,j] of F)todo.push([x+i,y+j])}
+ while(todo.length){const[x,y]=todo.pop(),k=x+','+y;if(x<rbc.x0||x>=rbc.x1||y<y0c||y>=rbc.y1||open.has(k)||at('obj',x,y)||at('tot',x,y))continue;open.add(k);for(const[i,j] of F)todo.push([x+i,y+j])}
  // plein air (ENV().crowd objet) : foule serrée dans l'axe de la scène, plus clairsemée au fond, sur les côtés,
  // dans les angles morts et derrière un objet haut du public (régie sur plateforme…) : moins de monde à dessiner
  const CF=typeof ENV().crowd==='object'?ENV().crowd:null,sd=items.filter(i=>D[i.t].stage);
@@ -2207,13 +2296,13 @@ function buildShowPeople(){
   const cone=1-.9*ss(.45,1,off/(dy+.5)),back=pw(py-y0c,[[0,1],[5,1],[8,.6],[13,.28],[20,.1]]),obs=CF.vis?seeF(px,py):1;
   return(CF.dens||1)*Math.min(1,cone*back*nz)*Math.min(shadeK(px,py),obs<1?obs:1)};
  // passe-câbles : une fine allée libre au milieu du capot
- const okPos=(px,py)=>{const x=Math.floor(px),y=Math.floor(py);if(x<rbc.x0||x>=rbc.x1||y<y0c||y>=rbc.y1||!open.has(x+','+y)||at('obj',x,y)||at('deck',x,y))return false;const c=at('cov',x,y);if(!c)return true;
+ const okPos=(px,py)=>{const x=Math.floor(px),y=Math.floor(py);if(x<rbc.x0||x>=rbc.x1||y<y0c||y>=rbc.y1||!open.has(x+','+y)||at('obj',x,y)||at('tot',x,y)||at('deck',x,y))return false;const c=at('cov',x,y);if(!c)return true;
   return(at('cov',x,y-1)||at('cov',x,y+1))?Math.abs(px-x-.5)>.3:Math.abs(py-y-.5)>.3};
  const desks=items.filter(o=>['foh','mon','lightdesk','vidreg'].includes(o.t)&&o.y+fd(o)>y0c).map(o=>[o.x+fw(o)/2,o.y+fd(o)/2]);
  // enclos de régie : même ouvert d'un côté, personne entre ses barrières et les pupitres
  for(const b of items)if(b.t==='barrier'){const f=F[b.r];let m=0;for(const[a,c] of desks){const u=(b.x+.5-a)*f[0]+(b.y+.5-c)*f[1],v=Math.abs((a-b.x-.5)*f[1]-(c-b.y-.5)*f[0]);if(u>0&&u<5&&v<5)m=Math.max(m,Math.ceil(u)+1)}
   for(let k=1;k<=m;k++){const x=b.x-f[0]*k,y=b.y-f[1]*k;if(at('obj',x,y)?.t==='barrier')break;open.delete(x+','+y)}}
- for(let y=y0c;y<rbc.y1;y++)for(let x=rbc.x0;x<rbc.x1;x++){if(at('obj',x,y)||at('deck',x,y)||!open.has(x+','+y))continue;if(sides&&x>=5&&x<=14)continue;const dd=(sides?dens*.55:dens)*cfK(x,y);
+ for(let y=y0c;y<rbc.y1;y++)for(let x=rbc.x0;x<rbc.x1;x++){if(at('obj',x,y)||at('tot',x,y)||at('deck',x,y)||!open.has(x+','+y))continue;if(sides&&x>=5&&x<=14)continue;const dd=(sides?dens*.55:dens)*cfK(x,y);
   // zone clairsemée en plein air : petits groupes de 2 à 4 plutôt que des points isolés réguliers
   if(CF&&dd<.55){if(Math.random()<dd/3){const m=2+Math.floor(Math.random()*3),cx=x+.2+Math.random()*.6,cy=y+.2+Math.random()*.6;const gp=[];for(let i=0;i<m*3&&gp.length<m;i++){const a=Math.random()*6.283,r=.25+Math.random()*.4,px=cx+Math.cos(a)*r,py=cy+Math.sin(a)*r;if(okPos(px,py)&&gp.every(([qx,qy])=>Math.hypot(px-qx,py-qy)>.38)){gp.push([px,py]);crowd.push(fan(px,py))}}}continue}
   let n=Math.floor(dd)+(Math.random()<dd%1?1:0);if(y<AUD_Y+3&&Math.random()<.6)n++;
@@ -2276,7 +2365,7 @@ function bandEn(){if(bandSil>1)return 0;if(INS.on)return Math.min(1,.3+.7*Math.m
 // plan du plateau à la hauteur z : ok = case libre, cp = zone d'un seul tenant
 function bandGrid(z){let x0=99,y0=99,x1=0,y1=0;const lv=(x,y)=>(at('deck',x,y)||at('riser',x,y))&&Math.abs(surfH(x,y)-z)<.06;for(let y=0;y<GH;y++)for(let x=0;x<GW;x++)if(lv(x,y)){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x+1);y1=Math.max(y1,y+1)}if(x1<=x0)return null;
  const w=Math.round((x1-x0)/BG),h=Math.round((y1-y0)/BG),ok=new Uint8Array(w*h),cp=new Int16Array(w*h),obs=[];
- for(const i of items){const l=layerOf(i);if(l!=='obj'&&l!=='hoist'||i.mode==='hang')continue;const e=tightExt(i);if(e[5]>z+.05&&e[2]<z+1.7)obs.push(e)}
+ for(const i of items){const l=layerOf(i);if(l!=='obj'&&l!=='tot'&&l!=='hoist'||i.mode==='hang')continue;const e=tightExt(i);if(e[5]>z+.05&&e[2]<z+1.7)obs.push(e)}
  for(const o of band)if(o.role==='drum'||o.role==='keys'||o.role==='dj')obs.push([o.x-.35,o.y-.35,0,o.x+.35,o.y+.35,9]);
  for(let k=0;k<w*h;k++){const x=x0+(k%w+.5)*BG,y=y0+((k/w|0)+.5)*BG;ok[k]=[[-BR,-BR],[BR,-BR],[-BR,BR],[BR,BR]].every(([a,b])=>lv(Math.floor(x+a),Math.floor(y+b)))&&!obs.some(e=>x>e[0]-BR&&x<e[3]+BR&&y>e[1]-BR&&y<e[4]+BR)?1:0}
  let n=0;for(let k=0;k<w*h;k++)if(ok[k]&&!cp[k]){n++;const q=[k];cp[k]=n;while(q.length){const c=q.pop(),cx=c%w;for(const d of [cx?c-1:-1,cx<w-1?c+1:-1,c-w,c+w])if(d>=0&&d<w*h&&ok[d]&&!cp[d]){cp[d]=n;q.push(d)}}}
@@ -2588,7 +2677,7 @@ function jibArms(it){const q=jibLim(it),N=jibN(it),out=[],live=showing,th=live?[
   out.push({_arm:it,k,e})}return out}
 const jibTo=it=>{const f=F[it.r];return f[0]*SX+f[1]*SY>0}; // le bras vient vers nous
 // rectangle écran de tout ce qui est dessiné (bras compris)
-function drawnBox(it){const b=sbb(ext(it));if(isJib(it)||isPlat(it))for(const o of isJib(it)?jibArms(it):platRails(it)){const q=sbb(o.e);b[0]=Math.min(b[0],q[0]);b[1]=Math.min(b[1],q[1]);b[2]=Math.max(b[2],q[2]);b[3]=Math.max(b[3],q[3])}return b}
+function drawnBox(it){const b=vbb(it);if(isJib(it)||isPlat(it))for(const o of isJib(it)?jibArms(it):platRails(it)){const q=sbb(o.e);b[0]=Math.min(b[0],q[0]);b[1]=Math.min(b[1],q[1]);b[2]=Math.max(b[2],q[2]);b[3]=Math.max(b[3],q[3])}return b}
 const jibW=(L,s)=>{const t=Math.max(0,Math.min(1,s/L));return[.078-.03*t,.112-.042*t]};
 // poutre effilée entre s0 et s1 : faces longues pleines, arêtes marquées, bouts fermés seulement si demandé
 function jibBeam(J,s0,s1,cap0,cap1){const[w0,h0]=jibW(J.L,s0),[w1,h1]=jibW(J.L,s1),C=[[-1,-1],[1,-1],[1,1],[-1,1]],p0=C.map(([i,j])=>P(...J.A(s0-(cap0?0:.012),i*w0,j*h0))),p1=C.map(([i,j])=>P(...J.A(s1+(cap1?0:.012),i*w1,j*h1))),col='#525b68';
@@ -3116,7 +3205,7 @@ function tuneLight(dt){if(!showing){slowT=0;return}slowT=dt>.036?slowT+dt:Math.m
 let shadeCv=null,LB=null,ordBox=null,lightCv=null,confCv=null;
 function lightBegin(){if(!order)computeOrder();
  if(!ordBox||ordBox.o!==order){const pe=(q,r,h)=>[q.x-r,q.y-r,q.z,q.x+r,q.y+r,q.z+h],at=new Map();
-  ordBox={o:order,at,l:order.map((o,j)=>{at.set(o._p||o,j);return o._p?{e:pe(o._p,.14,o._p.role==='drum'?1.1:1.75),b:sbb(pe(o._p,.35,2.2))}:{e:lightExt(o),b:sbb(ext(o))}})};ordGrid(ordBox)}
+  ordBox={o:order,at,l:order.map((o,j)=>{at.set(o._p||o,j);return o._p?{e:pe(o._p,.14,o._p.role==='drum'?1.1:1.75),b:sbb(pe(o._p,.35,2.2))}:{e:lightExt(o),b:vbb(o)}})};ordGrid(ordBox)}
  const n=order.length;LB={n,q:[0,1,2].map(()=>Array.from({length:n+1},()=>null)),m:[0,1,2].map(()=>new Uint8Array(n))}}
 // taille réelle (et non la case entière) : sinon un faisceau qui frôle un objet mince serait cru « dedans » et brillerait à travers
 const LSZ={followspot:[.7,.9],mirrorball:[.5,.5],mirrorballxl:[.78,.78],ledtube:[.12,.12],ledtubemini:[.12,.12],profile:[.4,.5],sweepbar:[.94,.2],matrix:[.92,.14],uvbar:[.9,.2],spot:[.5,.45],beam:[.45,.4],wash:[.5,.45],par:[.4,.4],hoist:[.4,.4],truss:[1,1],security:[.5,.4],shoulder:[.7,.7],bcam:[.7,.7],jib:[1.7,2.6],jibxl:[1.7,2.6],gtrstand:[.45,.35],bassstand:[.45,.35],sparkular:[.4,.4],drums:[1.7,1.5]};
@@ -3159,8 +3248,8 @@ function emit(k,a,bb,fn,own,ownFront){const q=lightSlot(a,bb,own,ownFront);light
 // silhouettes des objets fixes, gardées en mémoire ; les personnages et les têtes mobiles sont redessinés
 const LIVE=new Set(['platform','followspot','profile','sweepbar','security','shoulder','bcam','dolly','jib','jibxl',...Object.keys(D).filter(k=>['spot','beam','wash'].includes(D[k].light))]);let masks=new Map(),maskKey='';
 function maskOf(it){const s=Math.min(5,Math.pow(1.25,Math.ceil(Math.log(cam.z*DPR)/Math.log(1.25)))),mk=camA+'|'+s.toFixed(3);if(mk!==maskKey){maskKey=mk;masks=new Map()}
- const L=layerOf(it),nb=L==='air'||L==='hang'?[[1,0],[-1,0],[0,1],[0,-1]].map(([i,j])=>at('air',it.x+i,it.y+j)?1:0).join('')+(at('obj',it.x,it.y)?.t||'')+(ltHost(it)?.r??'')+(isLamp(at('hang',it.x,it.y))?'l':''):it.t==='barrier'?(c=>!!at('cov',it.x,it.y)+(c?c.d1+'/'+c.d2+'/'+c.s:''))(barCorner(it)):it.t==='drape'?drapeFade(it)+','+drapeF(it):'';
- const key=[it.t,it.r,it.mode,nb].join();let c=masks.get(key);if(!c){const b=sbb(ext(it)),o=P(it.x,it.y,it.z),x0=b[0]-24,y0=b[1]-24,w=b[2]-b[0]+48,h=b[3]-b[1]+40,cv2=document.createElement('canvas');cv2.width=Math.ceil(w*s);cv2.height=Math.ceil(h*s);
+ const L=layerOf(it),nb=L==='air'||L==='hang'?[[1,0],[-1,0],[0,1],[0,-1]].map(([i,j])=>at('air',it.x+i,it.y+j)?1:0).join('')+(at('obj',it.x,it.y)?.t||'')+(ltHost(it)?.r??'')+(isLamp(at('hang',it.x,it.y))?'l':''):L==='hoist'?alongY(it.x,it.y):L==='ring'?ringSlots(it).map(q=>isLamp(at('hang',q[0],q[1]))?1:0).join(''):it.t==='barrier'?(c=>!!at('cov',it.x,it.y)+(c?c.d1+'/'+c.d2+'/'+c.s:''))(barCorner(it)):it.t==='drape'?drapeFade(it)+','+drapeF(it):'';
+ const key=[it.t,it.r,it.mode,nb].join();let c=masks.get(key);if(!c){const b=vbb(it),o=P(it.x,it.y,it.z),x0=b[0]-24,y0=b[1]-24,w=b[2]-b[0]+48,h=b[3]-b[1]+40,cv2=document.createElement('canvas');cv2.width=Math.ceil(w*s);cv2.height=Math.ceil(h*s);
   const x=cv2.getContext('2d');x.setTransform(s,0,0,s,-x0*s,-y0*s);drawInto(x,[it]);c={c:cv2,x:x0-o[0],y:y0-o[1],w:cv2.width/s,h:cv2.height/s};masks.set(key,c)}return c}
 // silhouette et place d'un objet fixe, gardées tant que la scène, l'angle et l'échelle ne changent pas
 const mkMem=new WeakMap();function mkOf(o){let q=mkMem.get(o);const v=icVer,z=cam.z*DPR;if(q&&q.v===v&&q.a===camA&&q.s===z&&q.ox===o.x&&q.oy===o.y&&q.oz===o.z&&q.r===o.r)return q;
@@ -3210,7 +3299,7 @@ function emitLedGlow(){for(const it of items){if(it.t!=='ledwall')continue;const
 function frontTrussFade(){const out=new Set();if(!showing||!band.length)return out;const tr=items.filter(i=>i.t==='truss'),has=new Set(tr.map(i=>i.x+','+i.y));
  const key=it=>(has.has((it.x-1)+','+it.y)||has.has((it.x+1)+','+it.y))?'y'+it.y:'x'+it.x;
  const heads=band.map(m=>({p:P(m.x,m.y,m.z+(m.role==='drum'?1.05:1.6)),k:SX*m.x+SY*m.y}));const grp=new Set();
- for(const it of tr){const b=sbb(ext(it)),k=SX*(it.x+.5)+SY*(it.y+.5);for(const h of heads)if(k>h.k+.3&&h.p[0]>b[0]-6&&h.p[0]<b[2]+6&&h.p[1]>b[1]-10&&h.p[1]<b[3]+16){grp.add(key(it));break}}
+ for(const it of tr){const b=vbb(it),k=SX*(it.x+.5)+SY*(it.y+.5);for(const h of heads)if(k>h.k+.3&&h.p[0]>b[0]-6&&h.p[0]<b[2]+6&&h.p[1]>b[1]-10&&h.p[1]<b[3]+16){grp.add(key(it));break}}
  for(const it of tr)if(grp.has(key(it)))out.add(it);return out}
 
 // ================= SHOW : FAISCEAUX & BRUME =================
@@ -3483,10 +3572,10 @@ function aimLights(){ // calcule la cible de chaque projecteur
  return lights;
 }
 // volumes qui arrêtent un faisceau : les enceintes sur mât sont en plusieurs morceaux, la lumière passe autour du mât
-const BPARTS={spkstand:[[.36,.3,1.5,2.05]],column:[[.56,.6,0,.66],[.15,.16,.66,2.2]],satstand:[[.62,.62,0,.56],[.7,.4,1.46,2.14]]};
+const BPARTS={spkstand:[[.36,.3,1.5,2.05]],column:[[.56,.6,0,.66],[.15,.16,.66,2.2]],satstand:[[.62,.62,0,.56],[.7,.4,1.46,2.14]]};for(const k in D)if(D[k].tot)BPARTS[k]=[[.36,.36,0,D[k].h]];
 function beamBoxes(o){const q=BPARTS[o.t];return q?q.map(([a,b,z0,z1])=>{const w=(o.r%2?b:a)/2,d=(o.r%2?a:b)/2,x=o.x+.5,y=o.y+.5;return[x-w,y-d,o.z+z0,x+w,y+d,o.z+z1]}):[tightExt(o)]}
 let rayEB=[];
-function rayBoxes(){rayEB=items.filter(o=>{const l=layerOf(o);return o.t==='imag'||D[o.t].fly||!(l==='air'||l==='hoist'||l==='hang'||l==='cov')}).flatMap(o=>beamBoxes(o).map(e=>({o,e})))} // ce qui arrête la lumière, à sa taille réelle
+function rayBoxes(){rayEB=items.filter(o=>{const l=layerOf(o);return o.t==='imag'||D[o.t].fly||!(l==='air'||l==='hoist'||l==='hang'||l==='cov'||l==='ring')}).flatMap(o=>beamBoxes(o).map(e=>({o,e})))} // ce qui arrête la lumière, à sa taille réelle
 // premier volume touché entre sw et tw : p = point d'arrivée, t = distance, ax = axe de la face, box = volume, vis = face visible à l'écran
 function rayHit(sw,tw,own,own2,thru){const dv=[tw[0]-sw[0],tw[1]-sw[1],tw[2]-sw[2]],Ld=Math.hypot(...dv)||1,u=dv.map(q=>q/Ld);let best=Ld,bAx=-1,bO=null;
  for(const{o,e} of rayEB){if(o===own||o===own2||thru&&thru(o))continue;
@@ -3729,8 +3818,8 @@ function uvGlow(it,first,all){const{b,ff,c}=uvGeo(it),f=F[it.r],S=P(...c),lv=(sc
   const cl=m.jacket||m.shirt||'#222222',lt=lumOf(cl)>.5,s=m.s||1,dr=m.role==='drum',bn=mi<nb||m.kb?0:Math.max(0,Math.sin(ph/2+m.ph))*beat.kick*(.12+m.hype*.12)*ZH,b0=P(m.x,m.y,m.z),x=b0[0],y=b0[1]-bn-(dr?16:41)*s,h=(dr?13:15.5)*s,w=5.6*s;if(!lt&&lightQ<=.5)return;
   const c1=lt?mixHex(cl,'#b9a6ff',.45):'#5a32ff',a=Math.min(1,e*(lt?1.15:.2));lightPut(0,j+1,[x-w-4,y-4,x+w+4,y+h+4],()=>{if(lt)blot([x,y+h/2],15*s,'#7a55ff',a*.4);g.fillStyle=rgba(c1,a);g.beginPath();g.moveTo(x-w*.72,y);g.lineTo(x+w*.72,y);g.quadraticCurveTo(x+w,y+1,x+w*.9,y+h*.45);g.lineTo(x+w*.68,y+h);g.lineTo(x-w*.68,y+h);g.lineTo(x-w*.9,y+h*.45);g.quadraticCurveTo(x-w,y+1,x-w*.72,y);g.fill()})})}
 // appareils qui ne sont pas de simples cônes : leur lueur est dessinée ici, rangée dans la couche de lumière
-const GLOW={ball:(it,col,L)=>ballGlow(it,L.find(i=>D[i.t].light==='ball')===it),tube:it=>tubeGlow(it),matrix:(it,col)=>matGlow(it,col),uv:(it,col,L)=>{const u=L.filter(i=>D[i.t].light==='uv');uvGlow(it,u[0]===it,u)}};
-const GLOWC={ball:it=>ballGeo(it).c,tube:it=>[it.x+.5,it.y+.5,it.z+1],matrix:it=>matGeo(it).c,uv:it=>uvGeo(it).c};
+const GLOW={tote:it=>totemGlow(it),ring:it=>ringGlow(it),ball:(it,col,L)=>ballGlow(it,L.find(i=>D[i.t].light==='ball')===it),tube:it=>tubeGlow(it),matrix:(it,col)=>matGlow(it,col),uv:(it,col,L)=>{const u=L.filter(i=>D[i.t].light==='uv');uvGlow(it,u[0]===it,u)}};
+const GLOWC={tote:it=>[it.x+.5,it.y+.5,it.z+D[it.t].h/2],ring:it=>[it.x+D[it.t].w/2,it.y+D[it.t].d/2,it.z],ball:it=>ballGeo(it).c,tube:it=>[it.x+.5,it.y+.5,it.z+1],matrix:it=>matGeo(it).c,uv:it=>uvGeo(it).c};
 // découpe : le musicien le plus proche dans son axe (chacun le sien), sinon un motif projeté au sol
 const bmOf=new WeakMap(); // musicien visé par chaque découpe : jamais rangé dans l'objet (snap le sauvegarderait)
 function profileTarget(it,used){const f=F[it.r],cx=it.x+.5,cy=it.y+.5;let bm=null,bs=1e9;for(const m of band){const dx=m.x-cx,dy=m.y-cy,d=Math.hypot(dx,dy)||1,q=(dx*f[0]+dy*f[1])/d;if(q<.45||d>9)continue;const s=d*.12+(1-q)*2+(used.get(m)||0)*3;if(s<bs){bs=s;bm=m}}
@@ -4237,9 +4326,9 @@ function prism(x,y,z,w,d,h,fill,stroke,lw){const t=[P(x,y,z+h),P(x+w,y,z+h),P(x+
  poly([P(x,yy,z),P(x+w,yy,z),P(x+w,yy,z+h),P(x,yy,z+h)],fill,stroke,lw);poly([P(xx,y,z),P(xx,y+d,z),P(xx,y+d,z+h),P(xx,y,z+h)],fill,stroke,lw);poly(t,fill,stroke,lw)}
 function footprint(x,y,z,w,d,col,lw,fa){poly([P(x,y,z),P(x+w,y,z),P(x+w,y+d,z),P(x,y+d,z)],col.replace(/[\d.]+\)$/,(fa||.18)+')'),col,lw||2)}
 // ombre douce sous les objets posés (ancrage au sol)
-function dropShadow(it){const L=layerOf(it);if(L==='air'||L==='hang'||L==='hoist'||L==='cov'||L==='drape'||it.t==='security'||it.t==='shoulder')return;
+function dropShadow(it){const L=layerOf(it);if(L==='air'||L==='hang'||L==='hoist'||L==='cov'||L==='drape'||L==='ring'||it.t==='security'||it.t==='shoulder')return;
  if(it.t==='bcam'||it.t==='followspot'){softShadow(it.x+.5,it.y+.5,it.z+.005,.42);return}if(it.t==='dolly')return;if(D[it.t].arm){const q=jibPv(it);softShadow(q[0],q[1],it.z+.005,1.05,.4);return}
- if(FIX[it.t]){softShadow(it.x+.5,it.y+.5,it.z+.005,.24*(FIX[it.t].k||1));return}
+ if(FIX[it.t]){if(!at('tot',it.x,it.y))softShadow(it.x+.5,it.y+.5,it.z+.005,.24*(FIX[it.t].k||1));return}
  if(['drums','mic','gtrstand','bassstand','keys'].includes(it.t)){const cx=it.x+fw(it)/2,cy=it.y+fd(it)/2,z=it.z+.005,f=F[it.r],U=[-f[1],f[0]],Lq=(u,v)=>[cx+U[0]*u+f[0]*v,cy+U[1]*u+f[1]*v];
   const pts=it.t==='drums'?[[0,.12,.42],[-.34,-.24,.18],[.46,-.24,.22],[0,-.62,.17],[-.64,-.12,.17],[-.5,.4,.17],[.62,.22,.17],[0,-.36,.1]]:it.t==='keys'?[[-.5,-.12,.13],[-.5,.12,.13],[.5,-.12,.13],[.5,.12,.13],[0,0,.18],[.3,-.42,.08]]:it.t==='mic'?[[0,0,.2]]:[[0,-.08,.2],[0,.06,.12]];
   for(const[u,v,rr] of pts){const q=Lq(u,v);softShadow(q[0],q[1],z,rr)}return}
@@ -4253,7 +4342,7 @@ function dropShadow(it){const L=layerOf(it);if(L==='air'||L==='hang'||L==='hoist
   if(!flush){ax=Math.max(ax,it.x);ay=Math.max(ay,it.y);bx=Math.min(bx,it.x+fw(it));by=Math.min(by,it.y+fd(it))}}
  poly([P(ax,ay,z),P(bx,ay,z),P(bx,by,z),P(ax,by,z)],`rgba(10,12,18,${it.t==='barrier'?.16:.28})`)}
 // emprise au sol des objets plus petits que leur case : [largeur, profondeur] à r=0
-const SHW={ledtube:[.3,.3],ledtubemini:[.3,.3],profile:[.4,.4],sweepbar:[.94,.2],matrix:[.92,.34],uvbar:[.9,.2],laser:[.36,.28],laserxl:[.5,.38],confetti:[.42,.36],confettixl:[.5,.56],flame:[.46,.46],column:[.56,.6],satstand:[.7,.62],groundstack:[.92,.94],imag:[1.88,.12],linearray:[.9,.7],lamini:[.76,.56],laarena:[.9,.94],riser:[1.94,1.94],stairs:[.8,1],tower:[.5,.5],barrier:[.98,.96],amprack:[.72,.6],sub:[.94,.76],sub18:[.6,.6],subhorn:[.96,.96],wedgemini:[.58,.48],wedge:[.84,.64],wedge2:[.94,.74],foh:[1.94,.62],mon:[1.9,.66],lightdesk:[.9,.6],ledbar:[.9,.2],ledbarmini:[.5,.2],ledbarpix:[.96,.26],strobe:[.6,.3],strobexl:[.92,.3],blinder:[.54,.24],hazer:[.6,.48],fog:[.4,.62],sparkular:[.44,.4],co2:[.6,.4],distro:[.76,.6],generator:[1.88,.84],gtramp:[.82,.5],bassamp:[.8,.5],ledwall:[4,.28],vidreg:[1.94,.6],djbooth:[1.94,.6],flight:[.84,.84]};
+const SHW={ledtube:[.3,.3],ledtubemini:[.3,.3],profile:[.4,.4],sweepbar:[.94,.2],matrix:[.92,.34],uvbar:[.9,.2],laser:[.36,.28],laserxl:[.5,.38],confetti:[.42,.36],confettixl:[.5,.56],flame:[.46,.46],column:[.56,.6],satstand:[.7,.62],groundstack:[.92,.94],imag:[1.88,.12],linearray:[.9,.7],lamini:[.76,.56],laarena:[.9,.94],riser:[1.94,1.94],stairs:[.8,1],tower:[.5,.5],...Object.fromEntries(Object.keys(D).filter(k=>D[k].tot).map(k=>[k,[.58,.58]])),barrier:[.98,.96],amprack:[.72,.6],sub:[.94,.76],sub18:[.6,.6],subhorn:[.96,.96],wedgemini:[.58,.48],wedge:[.84,.64],wedge2:[.94,.74],foh:[1.94,.62],mon:[1.9,.66],lightdesk:[.9,.6],ledbar:[.9,.2],ledbarmini:[.5,.2],ledbarpix:[.96,.26],strobe:[.6,.3],strobexl:[.92,.3],blinder:[.54,.24],hazer:[.6,.48],fog:[.4,.62],sparkular:[.44,.4],co2:[.6,.4],distro:[.76,.6],generator:[1.88,.84],gtramp:[.82,.5],bassamp:[.8,.5],ledwall:[4,.28],vidreg:[1.94,.6],djbooth:[1.94,.6],flight:[.84,.84]};
 // halos chauds / froids des projecteurs accrochés (montage) : peints sur la surface qu'ils éclairent (sol, dessus de praticable), donc jamais par-dessus les objets
 const haloCv={};function haloSprite(col){if(haloCv[col])return haloCv[col];const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),gr=x.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,`rgba(${col},.12)`);gr.addColorStop(1,`rgba(${col},0)`);x.fillStyle=gr;x.fillRect(0,0,128,128);return haloCv[col]=c}
 function lightHalos(){const out=[];for(const it of items){const L=D[it.t].light;if(!L||it.mode!=='hang'||['strobe','bar','ball','matrix','uv'].includes(L))continue;const f=F[it.r];out.push({x:it.x+.5+f[0]*.9,y:it.y+.5+f[1]*.9,c:(L==='spot'||L==='par'||L==='profile')?'255,183,77':'79,195,247'})}return out}
@@ -4269,7 +4358,7 @@ const W2=()=>g.setTransform(cam.z*DPR,0,0,cam.z*DPR,cam.x*DPR,cam.y*DPR),ID=()=>
 // Pas de cache pour ce qui s'anime (ICANIM, projecteurs, lasers, subs, LIVE) : tools/tests/cache.py vérifie la liste.
 let icVer=0,icKey='',icLast='',icN=0,icM=null,icMem=new WeakMap();
 const ICANIM=new Set(['mic','foh','mon','lightdesk','vidreg','djbooth','ledwall','imag','mirrorball','mirrorballxl','hazer','drape','bcam','dolly','shoulder','matrix','ledtube','ledtubemini','uvbar','lowtruss','flame','sparkular']);
-const icOk=t=>!(ICANIM.has(t)||LIVE.has(t)||D[t].light||D[t].laser||D[t].bass);
+const icOk=t=>!(ICANIM.has(t)||LIVE.has(t)||D[t].light&&!D[t].tot&&!D[t].ring||D[t].laser||D[t].bass);
 // régies et pendrillons : leurs écrans s'animent (vumètres, spectre, voyants) ; leur image est refaite 12 fois par seconde au lieu de 60,
 // à des instants décalés d'une régie à l'autre (pas toutes dans la même image)
 const ICSLOW=new Set(['foh','mon','lightdesk','vidreg','drape']),ICHZ=12; // pendrillons : ondulation lente (5 s)
@@ -4278,7 +4367,7 @@ const sT=(x,M)=>x.setTransform(M.a,M.b,M.c,M.d,M.e,M.f);let gI=false;const toPx=
 function icBegin(){gI=false;lvF++;{const m=g.getTransform();icM={a:m.a,b:m.b,c:m.c,d:m.d,e:m.e,f:m.f}}icLast=icKey;icKey=[camA,icM.a,icM.d,Math.round(icM.e*100),Math.round(icM.f*100),showing?1:0,icVer,cv.width,cv.height].join('|');icN=0}
 function icDraw(it,al=1){const sl=ICSLOW.has(it.t);if(!icOn||icKey!==icLast||!(sl||icOk(it.t)))return false; // vue qui bouge : dessin direct
  let e=icMem.get(it);const M=icM,a=M.a,ik=icKey+'|'+it.t+','+it.x+','+it.y+','+it.r+','+it.z+','+it.mode+','+al+(sl?'|'+Math.floor(T*ICHZ+(it.id||0)*.618):''); // al : transparence (pont estompé devant le public), appliquée pièce par pièce comme sans cache // l'objet lui-même aussi, au cas où il change sans rebuild()
- if(!e||e.k!==ik){const b=sbb(ext(it)),x0=Math.floor(a*(b[0]-24)+M.e),y0=Math.floor(a*(b[1]-24)+M.f),x1=Math.ceil(a*(b[2]+24)+M.e),y1=Math.ceil(a*(b[3]+16)+M.f);
+ if(!e||e.k!==ik){const b=vbb(it),x0=Math.floor(a*(b[0]-24)+M.e),y0=Math.floor(a*(b[1]-24)+M.f),x1=Math.ceil(a*(b[2]+24)+M.e),y1=Math.ceil(a*(b[3]+16)+M.f);
   if(x1<=0||y1<=0||x0>=cv.width||y0>=cv.height){icMem.set(it,{k:ik,c:null});return true} // hors de l'écran : rien à dessiner
   const w=x1-x0,h=y1-y0;if(!(w>=1&&h>=1)||w*h>4e6||icN>=60)return false;icN++;
   const c=e&&e.c&&e.c.width===w&&e.c.height===h?e.c:document.createElement('canvas');if(c.width!==w||c.height!==h){c.width=w;c.height=h}
@@ -4292,7 +4381,7 @@ function icDraw(it,al=1){const sl=ICSLOW.has(it.t);if(!icOn||icKey!==icLast||!(s
 let btPlan=null,btO=null,btK='',btF='',btN=0,btOn=true;const btMem=new Map();
 const btOk=o=>!o._p&&!o._arm&&o.t!=='mic'&&o.t!=='keys'&&icOk(o.t)&&!isMoving(o);
 function btMake(fadeT,skip){const M=icM,a=M.a,n=order.length,X0=new Float64Array(n),Y0=new Float64Array(n),X1=new Float64Array(n),Y1=new Float64Array(n),at=new Int32Array(n),of=new Array(n).fill(null),L=[],by=new Map();
- for(let j=0;j<n;j++){const o=order[j],p=o._p,b=p?sbb(o.kind==='crowd'?[p.x-.4,p.y-.4,p.z,p.x+.4,p.y+.4,p.z+2.9]:[p.x-.9,p.y-.9,p.z,p.x+.9,p.y+.9,p.z+2.8]):o._arm?drawnBox(o._arm):sbb(ext(o)),m=p?6:26;
+ for(let j=0;j<n;j++){const o=order[j],p=o._p,b=p?sbb(o.kind==='crowd'?[p.x-.4,p.y-.4,p.z,p.x+.4,p.y+.4,p.z+2.9]:[p.x-.9,p.y-.9,p.z,p.x+.9,p.y+.9,p.z+2.8]):o._arm?drawnBox(o._arm):vbb(o),m=p?6:26;
   X0[j]=b[0]-m;Y0[j]=b[1]-m;X1[j]=b[2]+m;Y1[j]=b[3]+m;let lim=-1;for(let i=0;i<j;i++)if(X0[i]<X1[j]&&X1[i]>X0[j]&&Y0[i]<Y1[j]&&Y1[i]>Y0[j]&&at[i]>lim)lim=at[i];
   at[j]=j;const e=btOk(o)&&!skip.has(o)?icMem.get(o):null;if(!e||!e.k.startsWith(icKey))continue;if(!e.c){of[j]=0;at[j]=-1;continue} // hors de l'écran
   const w=e.c.width*e.c.height;let B=null;for(const q of L)if(q.pos>=lim){const u=(Math.max(q.x1,e.x+e.c.width)-Math.min(q.x0,e.x))*(Math.max(q.y1,e.y+e.c.height)-Math.min(q.y0,e.y));if(u<=Math.max(120000,4*(q.s+w))){B=q;break}}
@@ -4315,7 +4404,7 @@ let spkQ=null,hzQ=null;const anMem=new WeakMap();
 const micOut=it=>showing&&!THUMB&&band.some(m=>m.micIt===it&&m.hx!=null&&(m.path&&m.path.length>0||Math.hypot(m.x-m.hx,m.y-m.hy)>.15)); // micro de ce pied parti dans la main du chanteur
 const anKey=it=>{const d=D[it.t];return it.t==='mic'?(micOut(it)?1:0):d.bass?Math.round(spkKick()*16):it.t==='hazer'?Math.floor(T*5/(Math.PI/3)*12)%12:d.laser?(showing&&fxActive('laser')?1:0):it.t==='flame'?(fxActive('flame')?1:0):it.t==='sparkular'?(fxActive('spark')?1:0):d.light==='strobe'?0:-1};
 function anDraw(it){if(!icOn||icKey!==icLast)return false;const k=anKey(it);if(k<0)return false;const M=icM,a=M.a,ik=icKey+'|'+it.x+','+it.y+','+it.r+','+it.z+','+it.mode;let q=anMem.get(it);if(!q||q.k!==ik){q={k:ik,m:[]};anMem.set(it,q)}
- let e=q.m[k];if(!e){const b=sbb(ext(it)),x0=Math.floor(a*(b[0]-24)+M.e),y0=Math.floor(a*(b[1]-24)+M.f),w=Math.ceil(a*(b[2]+24)+M.e)-x0,h=Math.ceil(a*(b[3]+16)+M.f)-y0;if(!(w>=1&&h>=1)||w*h>4e6)return false;
+ let e=q.m[k];if(!e){const b=vbb(it),x0=Math.floor(a*(b[0]-24)+M.e),y0=Math.floor(a*(b[1]-24)+M.f),w=Math.ceil(a*(b[2]+24)+M.e)-x0,h=Math.ceil(a*(b[3]+16)+M.f)-y0;if(!(w>=1&&h>=1)||w*h>4e6)return false;
   const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),old=g;x.setTransform(a,0,0,a,M.e-x0,M.f-y0);x.lineJoin='round';x.lineCap='butt';
   g=x;spkQ=D[it.t].bass?k/16:null;hzQ=k*Math.PI/36;try{drawItem(it)}finally{g=old;spkQ=hzQ=null}e=q.m[k]={c,x:x0,y:y0}}
  const s=D[it.t].bass&&showing?beat.kick*SPEC[0]:0,sh=s>.35&&SUBK[it.t];g.setTransform(1,0,0,1,0,0);g.drawImage(e.c,e.x+(sh?Math.round((Math.random()-.5)*s*1.6*a):0),e.y+(sh?Math.round((Math.random()-.5)*s*a):0));sT(g,M);return true}
@@ -4358,7 +4447,7 @@ function fxDraw(it,e){const M=icM,a=M.a;if(M.b||M.c||Math.abs(M.d-a)>1e-6)return
  let s=FXS.get(key);
  if(s){FXS.delete(key);FXS.set(key,s)} // le plus récent en dernier
  else{if(fxBuilt>=48)return false;fxBuilt++;
-  const b=sbb(ext(it)),ox=Math.ceil(a*(sx-b[0]+24))+1,oy=Math.ceil(a*(sy-b[1]+24))+1,w=ox+Math.ceil(a*(b[2]+24-sx))+1,h=oy+Math.ceil(a*(b[3]+16-sy))+1;
+  const b=vbb(it),ox=Math.ceil(a*(sx-b[0]+24))+1,oy=Math.ceil(a*(sy-b[1]+24))+1,w=ox+Math.ceil(a*(b[2]+24-sx))+1,h=oy+Math.ceil(a*(b[3]+16-sy))+1;
   if(!(w>=1&&h>=1)||w*h>4e6)return false;
   const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),old=g;x.setTransform(a,0,0,a,ox+fx-a*sx,oy+fy-a*sy);x.lineJoin='round';x.lineCap='butt';
   g=x;FXQ=st;FXG=G;try{drawFixture(it,cx,cy)}finally{g=old;FXQ=0;FXG=null}
@@ -4367,11 +4456,11 @@ function fxDraw(it,e){const M=icM,a=M.a;if(M.b||M.c||Math.abs(M.d-a)>1e-6)return
  g.setTransform(1,0,0,1,0,0);g.drawImage(s.c,e.x,e.y);sT(g,M);
  if(!THUMB&&G.lit)lensGlow(it,G.kind);return true}
 // projecteur fixe (PAR, découpe) : même image que les lyres, sa couleur change pendant le show ; silhouette par maskOf
-function fxFix(it){if(!icOn||!fxOn||!FIX[it.t]||LIVE.has(it.t))return false;const M=icM,a=M.a,b=sbb(ext(it));
+function fxFix(it){if(!icOn||!fxOn||!FIX[it.t]||LIVE.has(it.t))return false;const M=icM,a=M.a,b=vbb(it);
  if(a*(b[2]+24)+M.e<=0||a*(b[3]+16)+M.f<=0||a*(b[0]-24)+M.e>=cv.width||a*(b[1]-24)+M.f>=cv.height)return true;return fxDraw(it,{})}
 // it : objet, ou tronçon de bras de girafe {_arm,k}
 // pl : plateforme surélevée et ses garde-corps, fixes : image refaite seulement quand la vue ou la scène change
-function lvDraw(it){const hs=it._arm||it;if(!icOn||!LIVE.has(hs.t))return false;const jb=isJib(hs),pl=isPlat(hs);const M=icM,a=M.a,b=sbb(ext(it)),x0=Math.floor(a*(b[0]-24)+M.e),y0=Math.floor(a*(b[1]-24)+M.f),x1=Math.ceil(a*(b[2]+24)+M.e),y1=Math.ceil(a*(b[3]+16)+M.f);
+function lvDraw(it){const hs=it._arm||it;if(!icOn||!LIVE.has(hs.t))return false;const jb=isJib(hs),pl=isPlat(hs);const M=icM,a=M.a,b=vbb(it),x0=Math.floor(a*(b[0]-24)+M.e),y0=Math.floor(a*(b[1]-24)+M.f),x1=Math.ceil(a*(b[2]+24)+M.e),y1=Math.ceil(a*(b[3]+16)+M.f);
  let e=lvMem.get(it);if(!e){e={c:null};lvMem.set(it,e)}e.f=lvF;e.on=false;
  if(x1<=0||y1<=0||x0>=cv.width||y0>=cv.height)return true;
  if(!it._arm&&D[it.t].light&&FIX[it.t]&&fxOn&&fxDraw(it,e))return true;
@@ -4511,8 +4600,8 @@ function outline(slot,list,col,lw,fill){
 function dirArrow(o,z){if(!D[o.t].rot)return;const w=fw(o),d=fd(o),f=o.t==='drape'?drapeF(o):F[o.r],cx=o.x+w/2,cy=o.y+d/2,c=P(cx+f[0]*w/2,cy+f[1]*d/2,z),e=P(cx+f[0]*(w/2+.55),cy+f[1]*(d/2+.55),z),n=Math.atan2(e[1]-c[1],e[0]-c[0]);
  const tri=(k,col)=>{line(c,e,col,k);g.fillStyle=col;g.beginPath();for(const[r,q] of [[k*1.6,0],[9+k,Math.PI-.5],[9+k,Math.PI+.5]])g.lineTo(e[0]+r*Math.cos(n+q),e[1]+r*Math.sin(n+q));g.closePath();g.fill()};tri(4.5,'#0b0d10');tri(2.2,'#ffcf3f')}
 // fil à plomb sous un objet accroché : montre au-dessus de quelle case il se trouve
-const inAir=o=>['air','hoist','hang','drape'].includes(layerOf(o));
-function plumb(o,col){if(!inAir(o))return;const lh=ltHost(o),z=lh?lh.z:surfH(o.x,o.y),w=fw(o),d=fd(o);footprint(o.x,o.y,z+.01,w,d,col,1.4,.1);g.setLineDash([4,5]);line(P(o.x+w/2,o.y+d/2,o.z),P(o.x+w/2,o.y+d/2,z),col,1.3);g.setLineDash([])}
+const inAir=o=>['air','hoist','hang','drape','ring'].includes(layerOf(o));
+function plumb(o,col){if(!inAir(o))return;const lh=ltHost(o),w=fw(o),d=fd(o),z=lh?lh.z:surfH(Math.floor(o.x+w/2),Math.floor(o.y+d/2));footprint(o.x,o.y,z+.01,w,d,col,1.4,.1);g.setLineDash([4,5]);line(P(o.x+w/2,o.y+d/2,o.z),P(o.x+w/2,o.y+d/2,z),col,1.3);g.setLineDash([])}
 function drawSel(){const c=carried(sel);plumb(sel,'rgba(255,207,63,.8)');if(!inAir(sel))footprint(sel.x,sel.y,sel.z+.01,fw(sel),fd(sel),'rgba(255,207,63,.9)',1.4,.12);
  outline(slots.sel,[sel,...c],'#ffcf3f',2.6,.1+.08*Math.sin(T*5));dirArrow(sel,sel.z+.02)}
 function drawMoving(){const m=moving,o=m.it,gh=ghost;g.setLineDash([5,5]);footprint(o.x,o.y,o.z+.01,fw(o),fd(o),'rgba(232,238,245,.7)',1.4,.08);g.setLineDash([]);if(!gh||!gh.parts)return;
@@ -4533,10 +4622,11 @@ function editOverlays(){
  if(cableStart){const a=cableStart;outline(slots.sel,[a],'#ff9f0a',2.4,.2);if(hover){const A=P(a.x+fw(a)/2,a.y+fd(a)/2,a.z);g.setLineDash([5,4]);line(A,[hover.wx,hover.wy],'#ff9f0a',2);g.setLineDash([])}}
  if(ghost&&!moving){const d=D[ghost.t],w=ghost.r%2?d.d:d.w,dd=ghost.r%2?d.w:d.d;const col=ghost.ok?'rgba(79,179,232,1)':'rgba(255,90,79,1)';
   const fz=d.m==='hang'||ghost.mode==='hang'?(ghost.ok?ghost.z+d.h:TZ):d.m==='hoist'?TZ:ghost.z;
-  footprint(ghost.x,ghost.y,fz,w,dd,col,3,.35);if(fz!==ghost.z&&!(d.m==='hang'||ghost.mode==='hang'))footprint(ghost.x,ghost.y,ghost.z,w,dd,col,2,.2);
+  footprint(ghost.x,ghost.y,fz,w,dd,col,3,.35);if(d.m==='ring'){const c=[ghost.x+w/2,ghost.y+dd/2],zf=surfH(Math.floor(c[0]),Math.floor(c[1]));footprint(ghost.x,ghost.y,zf,w,dd,col,1.6,.1);g.setLineDash([5,4]);line(P(c[0],c[1],ghost.z),P(c[0],c[1],zf),'#ffcf3f',1.5);g.setLineDash([])} // au-dessus de quelle zone du sol
+  if(fz!==ghost.z&&!(d.m==='hang'||ghost.mode==='hang'))footprint(ghost.x,ghost.y,ghost.z,w,dd,col,2,.2);
   if(ghost.ok){g.globalAlpha=.4;drawItem({id:-1,t:ghost.t,x:ghost.x,y:ghost.y,r:ghost.r,z:ghost.z,mode:ghost.mode});g.globalAlpha=1;
-   const gz=(ghost.mode==='hang'||d.m==='hang')?TZ-d.h:ghost.z;g.setLineDash([6,4]);g.lineDashOffset=-T*24;prism(ghost.x,ghost.y,gz,w,dd,Math.min(d.h,3.2),'rgba(79,179,232,.16)','rgba(143,208,255,.95)',1.6);g.setLineDash([]);g.lineDashOffset=0}
-  if(ghost.ok&&(ghost.mode==='hang'||d.m==='hang')){const a=P(ghost.x+w/2,ghost.y+dd/2,TZ),b=P(ghost.x+w/2,ghost.y+dd/2,surfH(ghost.x,ghost.y));g.setLineDash([5,4]);line(a,b,'#ffcf3f',1.5);g.setLineDash([]);
+   const gz=ghost.z;g.setLineDash([6,4]);g.lineDashOffset=-T*24;prism(ghost.x,ghost.y,gz,w,dd,Math.min(d.h,3.2),'rgba(79,179,232,.16)','rgba(143,208,255,.95)',1.6);g.setLineDash([]);g.lineDashOffset=0}
+  if(ghost.ok&&(ghost.mode==='hang'||d.m==='hang')){const a=P(ghost.x+w/2,ghost.y+dd/2,ghost.z+d.h),b=P(ghost.x+w/2,ghost.y+dd/2,surfH(Math.floor(ghost.x+w/2),Math.floor(ghost.y+dd/2)));g.setLineDash([5,4]);line(a,b,'#ffcf3f',1.5);g.setLineDash([]);
    for(const p of [a,b]){g.strokeStyle='#ffcf3f';g.lineWidth=2.5;g.beginPath();g.moveTo(p[0]-7,p[1]-4);g.lineTo(p[0]+7,p[1]+4);g.moveTo(p[0]+7,p[1]-4);g.lineTo(p[0]-7,p[1]+4);g.stroke()}}
   if(ghost.snap&&ghost.ok){const c=P(ghost.x+w/2,ghost.y+dd/2,fz);g.strokeStyle='#ffcf3f';g.lineWidth=2;g.beginPath();g.arc(c[0],c[1],12+Math.sin(T*8)*2,0,7);g.stroke()}
   if(d.rot){const f=F[ghost.r],c=P(ghost.x+w/2,ghost.y+dd/2,fz),e=P(ghost.x+w/2+f[0]*(w/2+.5),ghost.y+dd/2+f[1]*(dd/2+.5),fz);line(c,e,'#ffcf3f',2.5);const ang=Math.atan2(e[1]-c[1],e[0]-c[0]);g.fillStyle='#ffcf3f';g.beginPath();g.moveTo(e[0],e[1]);g.lineTo(e[0]-9*Math.cos(ang-.5),e[1]-9*Math.sin(ang-.5));g.lineTo(e[0]-9*Math.cos(ang+.5),e[1]-9*Math.sin(ang+.5));g.fill()}
