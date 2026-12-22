@@ -24,6 +24,7 @@ Décision du propriétaire (2026-12-18) : **seulement les tests liés au changem
 | Dessin d'un objet, caméra, `drawItem`, `Rig`, sprites | `angles.py` + captures `shot.py` (4 angles), `cache.py` si l'objet s'anime | 1 min |
 | Cache de dessin : `icDraw`, `lvDraw`, `crowdDraw`, `ICANIM`, ordre de dessin de `render` | `cache.py` | 1 min |
 | Presets, `ENVS`, catalogue `D` (prix, kW, kg), `computeStats` | `presets.py` | 1 min |
+| Flight cases, empilage (`stk`, `wantStk`), `isAng`, `obbSep` | `flight.py`, `grille.py`, `deplacer.py` | 2 min |
 | Grille, `isFree`, `fitAt`, angle des retours, `rotate`, Ctrl + glisser | `grille.py`, `deplacer.py` | 1 min |
 | Totems, cercles suspendus, `ringSlots`, `topH`, `canPlace` modes `totem` et `ring` | `pieces.py` | 1 min |
 | Familles `FAMS`, sous-menus, inventaire, barre d'outils du montage | `familles.py` | 1 min |
