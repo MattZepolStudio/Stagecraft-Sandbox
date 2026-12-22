@@ -2,6 +2,7 @@
 
 Une ligne par version publiée (la plus récente en haut). Format des commits : `vX.Y.Z : résumé`.
 
+- **v3.66.0** : cabine DJ redessinée, en famille de 4 modèles (compacte à platines vinyle et façade en tissu éclairé, flight case à 2 CDJ, grande cabine à écran LED animé, Mainstage à façade LED en 3 pans avec DJ surélevé) ; façades aux couleurs du show, calées sur le rythme, éteintes par le Blackout ; la scène prête Électro reçoit la Mainstage
 - **v3.65.0** : flight cases redessinés, en famille de 5 modèles (petite caisse, standard, malle longue, malle ouverte avec ses câbles, rack ouvert) ; angle libre (R : 45°, bouton Tourner et Ctrl + molette : 15°) ; empilage sur deux niveaux en visant le dessus d'une caisse fermée ; coulisses des scènes prêtes plus variées
 - **v3.64.0** : retours de scène à angle libre (ils visent tout seuls le musicien le plus proche ; R : 45°, bouton Tourner et Ctrl + molette : 15°) ; grille au choix 1 m, 50 cm ou 25 cm (bouton Grille ou G) pour poser les petits objets au ras du bord ou à cheval sur deux cases ; Ctrl + glisser : déplace directement un objet en grille de 25 cm ; Ctrl + molette tourne aussi les autres objets ; plus d'effet de courant qui circule dans les câbles
 - **v3.63.0** : nouveaux totems (alu, housse blanche éclairée ou noir, en 1, 2 et 3 m) qui portent une lyre à leur sommet ; cercles suspendus de 3 et 4 m, en alu ou avec ruban LED, qui portent 6 ou 8 projecteurs ; treuil redessiné (moteur rond, sangles autour des tubes, orienté dans le sens du pont) ; pied de micro redessiné (chromé, perche, micro sans fil)
