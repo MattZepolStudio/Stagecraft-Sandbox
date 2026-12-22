@@ -40,7 +40,7 @@ PRESETS.push({id:'x',env:'arena',margin:60000,power:[['distro',13,1,2]],t:'Titre
 Pièges déjà rencontrés :
 - Line array **ou** écran accroché sur une case de pont posée sur une tour → refusé (règle) ; place-le une case plus loin, avec un moteur.
 - Escalier : collé au bord d'un praticable, **posé au sol** (pas sur le praticable).
-- Pont surchargé (> 50 %) → ajouter des `hoist` sur le pont.
+- Pont surchargé (> 50 %) → ajouter des `hoist` sur le pont ; en plein air (`ENV().out`), des `towerlift` : les moteurs y sont refusés.
 - Câbles qui traversent le public sans passe-câbles → alerte : poser une ligne de `ramp`.
 - Régie façade sans multipaire (`snake`) → alerte.
 - Public sur un catwalk : le public évite déjà les cases `deck`.

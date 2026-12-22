@@ -358,7 +358,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.67.0';
+const VERSION='3.68.0';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -402,7 +402,8 @@ const D={
  riser:{n:'Praticable batterie',c:'struct',w:2,d:2,h:.4,cost:300,m:'riser',desc:'Estrade 2×2 à poser sur les praticables.'},
  stairs:{n:'Escalier avec rampe',fam:'stairs',stair:1,rail:1,c:'struct',w:1,d:1,h:1,cost:150,m:'ground',rot:1,desc:"Accès scène, à coller contre un praticable, avec deux mains courantes. La flèche indique la descente."},
  stairsopen:{n:'Escalier sans rampe',fam:'stairs',stair:1,c:'struct',w:1,d:1,h:1,cost:110,m:'ground',rot:1,desc:"Accès scène sans main courante, plus discret (fond de scène, côté coulisses). À coller contre un praticable. La flèche indique la descente."},
- tower:{n:'Tour alu + embase',c:'struct',w:1,d:1,h:TZ,cost:600,kg:0,m:'ground',sup:400,desc:'Pied de structure : porte le pont à 6 m et supporte 400 kg.'},
+ tower:{n:'Tour alu + embase',fam:'tower',tower:1,c:'struct',w:1,d:1,h:TZ,cost:600,kg:0,m:'ground',sup:400,desc:'Pied de structure : porte le pont à 6 m et supporte 400 kg.'},
+ towerlift:{n:'Tour de levage',fam:'tower',tower:1,lift:1,c:'struct',w:1,d:1,h:TZ,cost:1500,kw:1.5,kg:0,m:'ground',sup:2000,desc:'Tour lestée avec son moteur et ses chaînes en tête : porte le pont à 6 m et supporte 2 000 kg. Indispensable en plein air, où il n’y a pas de plafond pour accrocher un moteur.'},
  truss:{n:'Pont alu (1 m)',c:'struct',w:1,d:1,h:.45,cost:180,kg:10,m:'truss',paint:1,desc:"Segment à 6 m. Angles, T et croix se raccordent seuls. Doit reposer sur des tours ou des moteurs."},
  totem1:{n:'Totem alu 1 m',fam:'totem',tot:'a',c:'struct',w:1,d:1,h:1,cost:120,kg:9,m:'totem',desc:"Petite tour alu carrée à poser au sol ou sur scène. Vise le dessus pour y poser un projecteur, un laser ou un strobe."},
  totem2:{n:'Totem alu 2 m',fam:'totem',tot:'a',c:'struct',w:1,d:1,h:2,cost:180,kg:15,m:'totem',desc:"Petite tour alu carrée à poser au sol ou sur scène. Vise le dessus pour y poser un projecteur, un laser ou un strobe."},
@@ -417,7 +418,7 @@ const D={
  ring4:{n:'Cercle alu 4 m',fam:'ring',ring:8,c:'struct',w:4,d:4,h:.35,cost:4900,kw:2,kg:70,sup:400,m:'ring',desc:"Pont circulaire suspendu à 4,60 m, livré avec ses quatre moteurs. 8 emplacements tout autour : approche un projecteur, il s’accroche tout seul."},
  ringled3:{n:'Cercle à ruban LED 3 m',fam:'ring',ring:6,led:1,c:'struct',w:3,d:3,h:.35,cost:5000,kw:2.3,kg:55,sup:400,lm:6000,lights:2,light:'ring',m:'ring',desc:"Pont circulaire suspendu à 4,60 m, livré avec ses quatre moteurs. 6 emplacements tout autour : approche un projecteur, il s’accroche tout seul. Son ruban LED tourne en rythme pendant le show."},
  ringled4:{n:'Cercle à ruban LED 4 m',fam:'ring',ring:8,led:1,c:'struct',w:4,d:4,h:.35,cost:5700,kw:2.3,kg:70,sup:400,lm:6000,lights:2,light:'ring',m:'ring',desc:"Pont circulaire suspendu à 4,60 m, livré avec ses quatre moteurs. 8 emplacements tout autour : approche un projecteur, il s’accroche tout seul. Son ruban LED tourne en rythme pendant le show."},
- hoist:{n:'Moteur de levage',c:'struct',w:1,d:1,h:.4,cost:900,kw:1.5,kg:60,m:'hoist',sup:750,desc:'Palan accroché sur un pont : ajoute 750 kg de capacité (charge de travail).'},
+ hoist:{n:'Moteur de levage',c:'struct',w:1,d:1,h:.4,cost:900,kw:1.5,kg:60,m:'hoist',sup:750,desc:'Palan accroché au plafond de la salle : ajoute 750 kg de capacité à un pont (charge de travail). En plein air, prends une tour de levage.'},
  drape:{n:'Pendrillon',c:'struct',w:1,d:1,h:TZ-.05,cost:150,m:'hang',rot:1,paint:1,desc:'Tissu noir mat ignifugé à accrocher sous un pont, pour habiller la cage de scène et cacher les coulisses. La flèche indique le côté extérieur. Si des projecteurs partagent le pont, il se place tout seul derrière eux.'},
  security:{n:'Agent de sécurité',c:'struct',w:1,d:1,h:1.8,cost:250,m:'ground',rot:1,desc:'Agent en gilet fluo, à placer dans la fosse derrière les crash-barrières. La flèche indique le public.'},
  barrier:{n:'Crash barrière',c:'struct',w:1,d:1,h:1.22,cost:120,m:'ground',paint:1,rot:1,desc:'Barrière anti-écrasement en alu : le public se tient sur son plancher et la bloque par son poids, la sécurité monte sur le marchepied. La flèche indique le côté public. Posée dans un coin, entre deux lignes, elle devient toute seule une pièce d’angle.'},
@@ -514,7 +515,7 @@ const D={
  flightrack:{n:'Rack ouvert',c:'deco',fam:'flight',w:1,d:1,h:1.2,cost:450,m:'surface',rot:1,desc:'60 × 70 cm, appareils et voyants visibles. Rien ne se pose dessus. La flèche indique la façade.'},
 };
 // une famille = { nom de la carte, modèle montré au départ }. Nouvelle variante : une ligne dans D avec le même `fam` (ordre d'affichage = ordre dans D) ; sous-menu dès 2 modèles
-const FAMS={deck:{n:'Praticable',def:'deck'},totem:{n:'Totem',def:'totem2'},ring:{n:'Cercle suspendu',def:'ring4'},stairs:{n:'Escalier',def:'stairs'},ball:{n:'Boule à facettes',def:'mirrorball'},tube:{n:'Tube LED vertical',def:'ledtube'},spot:{n:'Lyre Spot',def:'spot'},beam:{n:'Lyre Beam',def:'beam'},wash:{n:'Lyre Wash',def:'wash'},par:{n:'PAR',def:'par'},bar:{n:'Barre LED',def:'ledbar'},strobe:{n:'Strobe & blinder',def:'strobe'},laser:{n:'Laser',def:'laser'},confetti:{n:'Confettis',def:'confetti'},linearray:{n:'Line array',def:'linearray'},spkstand:{n:'Enceinte sur pied',def:'spkstand'},sub:{n:'Caisson de basses',def:'sub'},wedge:{n:'Retour de scène',def:'wedge'},flight:{n:'Flight case',def:'flight'},dj:{n:'Cabine DJ',def:'djbooth'},led:{n:'Mur LED',def:'ledwall'}};
+const FAMS={deck:{n:'Praticable',def:'deck'},tower:{n:'Tour alu',def:'tower'},totem:{n:'Totem',def:'totem2'},ring:{n:'Cercle suspendu',def:'ring4'},stairs:{n:'Escalier',def:'stairs'},ball:{n:'Boule à facettes',def:'mirrorball'},tube:{n:'Tube LED vertical',def:'ledtube'},spot:{n:'Lyre Spot',def:'spot'},beam:{n:'Lyre Beam',def:'beam'},wash:{n:'Lyre Wash',def:'wash'},par:{n:'PAR',def:'par'},bar:{n:'Barre LED',def:'ledbar'},strobe:{n:'Strobe & blinder',def:'strobe'},laser:{n:'Laser',def:'laser'},confetti:{n:'Confettis',def:'confetti'},linearray:{n:'Line array',def:'linearray'},spkstand:{n:'Enceinte sur pied',def:'spkstand'},sub:{n:'Caisson de basses',def:'sub'},wedge:{n:'Retour de scène',def:'wedge'},flight:{n:'Flight case',def:'flight'},dj:{n:'Cabine DJ',def:'djbooth'},led:{n:'Mur LED',def:'ledwall'}};
 const variants=f=>Object.keys(D).filter(k=>D[k].fam===f);
 for(const k in D){D[k].id=k;D[k].kw=D[k].kw||0;D[k].kg=D[k].kg||0}
 
@@ -619,8 +620,8 @@ function canPlace(t,x,y,r,ignore,support){ // support=true : on vérifie seuleme
  else if(m==='totem'){if(!free('obj')||!free('tot'))return{ok:0,why:'Emplacement occupé'};z=surfH(x,y)}
  else if(m==='surface'){if(!isHead(t)&&!support&&tiles.some(([a,b])=>at('tot',a,b)))return{ok:0,why:'Seul un projecteur se pose sur un totem'};if(!free('obj'))return{ok:0,why:'Emplacement occupé'};const hs=tiles.map(([a,b])=>topH(a,b));if(hs.some(v=>v!==hs[0]))return{ok:0,why:'Surface non plane'};z=hs[0];const pl=at('deck',x,y);if(!support&&isPlat(pl)&&(t==='bcam'||t==='followspot')&&at('deck',x-F[r][0],y-F[r][1])!==pl)return{ok:0,why:'Le technicien serait dans le vide : tourne l’appareil ou avance d’une case'}}
  else if(m==='truss'){if(!free('air'))return{ok:0,why:'Déjà un pont ici'};z=TZ}
- else if(m==='hoist'){if(!all('air'))return{ok:0,why:"Un moteur s'accroche sur un pont alu"};if(!free('hoist'))return{ok:0,why:'Déjà un moteur ici'};z=TZ+.45}
- else if(m==='hang'){const HL=t==='drape'?'drape':'hang';if(!all('air')&&!onLT)return{ok:0,why:"S'accroche sous un pont alu"};if(t!=='drape'&&!support&&!onLT&&tiles.some(([a,b])=>{const o=at('obj',a,b);return o&&o.t==='tower'}))return{ok:0,why:'Une tour alu est dessous : accroche à côté'};if(!free(HL))return{ok:0,why:'Déjà accroché ici'};z=onLT?lt0.z+LT_HB-LT_DROP-d.h:TZ-d.h;if(onLT&&z<lt0.z)return{ok:0,why:'Trop long pour un pont bas'}}
+ else if(m==='hoist'){if(ENV().out)return{ok:0,why:NOROOF};if(!all('air'))return{ok:0,why:"Un moteur s'accroche sur un pont alu"};if(!free('hoist'))return{ok:0,why:'Déjà un moteur ici'};z=TZ+.45}
+ else if(m==='hang'){const HL=t==='drape'?'drape':'hang';if(!all('air')&&!onLT)return{ok:0,why:"S'accroche sous un pont alu"};if(t!=='drape'&&!support&&!onLT&&tiles.some(([a,b])=>{const o=at('obj',a,b);return o&&D[o.t].tower}))return{ok:0,why:'Une tour alu est dessous : accroche à côté'};if(!free(HL))return{ok:0,why:'Déjà accroché ici'};z=onLT?lt0.z+LT_HB-LT_DROP-d.h:TZ-d.h;if(onLT&&z<lt0.z)return{ok:0,why:'Trop long pour un pont bas'}}
  if(onLT&&mode==='hang'&&d.rot)r=lt0.r;
  if(!support&&m!=='ring'&&tiles.some(([a,b])=>{const o=at('ring',a,b);return o&&o!==ignore&&(t==='drape'||z<o.z+.6&&z+d.h>o.z-.6)}))return{ok:0,why:'Trop haut : un cercle est suspendu ici'};
  if(!support&&!frSkip&&frL.length&&mode!=='hang'&&['deck','riser','ground','surface','totem'].includes(m)&&t!=='ramp'){const q=frBlock({t,x,y,r,z,mode},ignore);if(q)return{ok:0,why:'Trop près : '+D[q.t].n}}
@@ -707,7 +708,7 @@ function computeGhost0(){
  if(d.m==='hang'||d.m==='hoist'||d.m==='both'){
   const[fx,fy]=tileAt(hover.wx,hover.wy,TZ-.3);
   for(const[,x,y] of near(fx,fy,d.m==='both'?(surf?.55:1.1):1.7)){if(!at('air',x,y))continue;const c=canPlace(gt,x,y,r);if(c.ok&&(d.m!=='both'||c.mode==='hang')){ghost={...c,snap:1};return}}
-  if(d.m!=='both'){const[x,y]=anchor(fx+.5,fy+.5);ghost={ok:0,x,y,r,z:d.m==='hoist'?TZ+.45:TZ-d.h,t:gt,why:d.m==='hoist'?"Un moteur s'accroche sur un pont alu":"S'accroche sous un pont alu"};return}
+  if(d.m!=='both'){const[x,y]=anchor(fx+.5,fy+.5);ghost={ok:0,x,y,r,z:d.m==='hoist'?TZ+.45:TZ-d.h,t:gt,why:d.m==='hoist'?ENV().out?NOROOF:"Un moteur s'accroche sur un pont alu":"S'accroche sous un pont alu"};return}
  }
  if(D[gt].stair){const[fx,fy]=tileAt(hover.wx,hover.wy,0);
   for(const[,x,y] of near(fx,fy,2.3)){for(let k=0;k<4;k++){const rr=(cr+k)%4,c=canPlace(gt,x,y,rr);if(c.ok){ghost={...c,snap:1};return}}}
@@ -718,7 +719,7 @@ function computeGhost0(){
  if(d.m==='ground'&&!d.stair){
   // tour : s'aimante sous un pont existant (le doigt vise le pont, en hauteur)
   if(moving){const[ax,ay]=tileAt(hover.wx,hover.wy,0),[x,y]=anchor(ax,ay),c=canPlace(gt,x,y,r);if(c.ok){ghost=c;return}}
-  else if(gt==='tower'){const[tx,ty]=tileAt(hover.wx,hover.wy,TZ*.6);for(const[,x,y] of near(tx,ty,1.4)){if(!at('air',x,y))continue;const c=canPlace(gt,x,y,r);if(c.ok){ghost={...c,snap:1};return}}}
+  else if(D[gt].tower){const[tx,ty]=tileAt(hover.wx,hover.wy,TZ*.6);for(const[,x,y] of near(tx,ty,1.4)){if(!at('air',x,y))continue;const c=canPlace(gt,x,y,r);if(c.ok){ghost={...c,snap:1};return}}}
   // sinon : case au sol libre la plus proche du point visé (les cases cachées derrière la scène deviennent accessibles)
   const[gx,gy]=tileAt(hover.wx,hover.wy,0),onDeck=at('deck',Math.floor(fx),Math.floor(fy));
   const cand=onDeck?near(fx,fy,2.3):near(gx,gy,.8); // sur la scène : case au sol la plus proche du bord visé
@@ -791,13 +792,15 @@ function pickItem(px,py,tol){const R=tol||(lastTouch?16:6);if(!order)computeOrde
  hits=best?[best.it,...l.filter(h=>h!==best&&h.d<=4).map(h=>h.it)]:[];return best?best.it:null}
 const LORD={deck:0,riser:1,cov:1.5,tot:1.9,obj:2,stk:2.2,ring:2.8,air:3,hoist:4,hang:5,drape:2.5};
 let order=null;
+// tour de levage : TWH = hauteur de sa tête au-dessus du bas du pont. La tête est dessinée avec la case de pont qu'elle traverse, sinon avec la tour
+const towAt=(x,y)=>{const o=at('obj',x,y);return!!(o&&D[o.t].tower)},NOROOF='Pas de plafond en plein air : prends une tour de levage',TWH=1.27,liftAt=(x,y)=>{const o=at('obj',x,y);return o&&D[o.t].lift?o:null},headOnAir=it=>!THUMB&&at('obj',it.x,it.y)===it&&!!at('air',it.x,it.y);
 function ext(it){if(it._arm)return it.e;if(frO(it)){const b=obb(it);return[b.c[0]-b.hx,b.c[1]-b.hy,it.z,b.c[0]+b.hx,b.c[1]+b.hy,it.z+D[it.t].h]}const w=fw(it),d=fd(it),h=D[it.t].h;let a=[it.x,it.y,it.z,it.x+w,it.y+d,it.z+h];
- if(it.t==='tower')a=[it.x+.15,it.y+.15,0,it.x+.85,it.y+.85,TZ];
+ if(D[it.t].tower){const e=D[it.t].lift?.03:.15;a=[it.x+e,it.y+e,0,it.x+1-e,it.y+1-e,D[it.t].lift&&!headOnAir(it)?TZ+TWH:TZ]}
  if(it.t==='hoist')a[5]=it.z+3.5;
  if(isLamp(it)&&!ltOf(it))a[2]-=.14; // l'appareil pend sous ses colliers
  if(D[it.t].arm)a[5]=it.z+3.05; // départ du bras compris
  if(D[it.t].rail)a[5]=1.8; // main courante comprise
- if(it.t==='truss')a=[it.x,it.y,TZ,it.x+1,it.y+1,TZ+.45];
+ if(it.t==='truss')a=[it.x,it.y,TZ,it.x+1,it.y+1,TZ+(liftAt(it.x,it.y)?TWH:.45)];
  if(it.t==='drape'){const f=drapeF(it);if(it.r%2===0){const yy=it.y+.5+f[1]*.4;a=[it.x,yy-.03,it.z,it.x+1,yy+.03,TZ]}else{const xx=it.x+.5+f[0]*.4;a=[xx-.03,it.y,it.z,xx+.03,it.y+1,TZ]}}
  return a}
 // rectangle à l'écran d'un objet dessiné ; les chaînes d'un cercle montent bien plus haut que son volume
@@ -846,23 +849,23 @@ function computeStats(){
  s.kw=items.reduce((a,i)=>a+D[i.t].kw,0);s.kwCap=envKw+items.reduce((a,i)=>a+(D[i.t].cap||0),0);
  if(s.kw>s.kwCap)s.warn.push(['Surcharge électrique : ajoute une armoire ou un groupe',30]);
  // ponts : groupes connexes
- const seen=new Set();s.kg=0;s.kgCap=0;s.groups=[];
+ const seen=new Set(),lifted=new Set();s.kg=0;s.kgCap=0;s.groups=[]; // lifted : cases d'un pont tenu par une tour de levage
  for(const it of items){if(it.t!=='truss')continue;const k=it.x+','+it.y;if(seen.has(k))continue;
   const q=[[it.x,it.y]],tiles=[];seen.add(k);while(q.length){const[x,y]=q.pop();tiles.push([x,y]);for(const[dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,kk=nx+','+ny;if(!seen.has(kk)&&at('air',nx,ny)){seen.add(kk);q.push([nx,ny])}}}
-  let cap=0,load=0,sup=0;for(const[x,y] of tiles){load+=10;const o=at('obj',x,y);if(o&&o.t==='tower'){cap+=D.tower.sup;sup++}const h=at('hoist',x,y);if(h){cap+=D.hoist.sup;sup++;load+=60}const hg=at('hang',x,y);if(hg)load+=D[hg.t].kg}
-  s.kg+=load;s.kgCap+=cap;s.groups.push({tiles,cap,load,sup});
-  if(sup===0)s.warn.push([`Pont de ${tiles.length} m sans tour ni moteur`,25]);
+  let cap=0,load=0,sup=0,lift=0;for(const[x,y] of tiles){load+=10;const o=at('obj',x,y);if(o&&D[o.t].tower){cap+=D[o.t].sup;sup++;if(D[o.t].lift)lift=1}const h=at('hoist',x,y);if(h){cap+=D.hoist.sup;sup++;load+=60}const hg=at('hang',x,y);if(hg)load+=D[hg.t].kg}
+  s.kg+=load;s.kgCap+=cap;s.groups.push({tiles,cap,load,sup});if(lift)for(const[x,y] of tiles)lifted.add(x+','+y);
+  if(sup===0)s.warn.push([`Pont de ${tiles.length} m sans tour${ENV().out?'':' ni moteur'}`,25]);
   else if(sup===1&&tiles.length>3)s.warn.push([`Pont de ${tiles.length} m tenu par un seul point`,10]);
   const ratio=cap?load/cap:0;
   if(sup>0&&ratio>1)s.warn.push([`Pont en surcharge : ${fmt(load)} / ${fmt(cap)} kg (${Math.round(ratio*100)} %)`,Math.min(100,Math.round(90+(ratio-1)*100))]);
-  else if(sup>0&&ratio>.5)s.warn.push([`Pont chargé à ${Math.round(ratio*100)} % de sa capacité : ajoute une tour ou un moteur`,Math.max(1,Math.round((ratio-.5)*180))]);
+  else if(sup>0&&ratio>.5)s.warn.push([`Pont chargé à ${Math.round(ratio*100)} % de sa capacité : ajoute une tour ${ENV().out?'de levage':'ou un moteur'}`,Math.max(1,Math.round((ratio-.5)*180))]);
  }
  for(const lt of items.filter(i=>i.t==='lowtruss')){const load=15+items.filter(h=>h.mode==='hang'&&ltOf(h)===lt).reduce((a,h)=>a+(D[h.t].kg||0),0),cap=100;s.kg+=load;s.kgCap+=cap;const ratio=load/cap;
   if(ratio>1)s.warn.push([`Pont bas en surcharge : ${fmt(load)} / ${cap} kg`,Math.min(100,Math.round(90+(ratio-1)*100))]);else if(ratio>.7)s.warn.push([`Pont bas chargé à ${Math.round(ratio*100)} % : retire un projecteur`,Math.round((ratio-.7)*100)])}
  for(const o of items){if(!D[o.t].ring)continue;const load=D[o.t].kg+carried(o).reduce((a,h)=>a+(D[h.t].kg||0),0),cap=D[o.t].sup;s.kg+=load;s.kgCap+=cap;if(load>cap)s.warn.push([`Cercle en surcharge : ${fmt(load)} / ${cap} kg`,Math.min(100,Math.round(90+(load/cap-1)*100))])}
  const hasLed=items.some(i=>D[i.t].led),has=t=>items.some(i=>i.t===t),count=t=>items.filter(i=>i.t===t).length;
- for(const la of items.filter(i=>D[i.t].fly))if(!at('hoist',la.x,la.y)){s.warn.push(['Line array accroché sans moteur de levage',8]);break}
- for(const o of items)if(o.t==='ledfly'&&![0,1,2,3].some(k=>at('hoist',o.x+(o.r%2?0:k),o.y+(o.r%2?k:0)))){s.warn.push(['Mur LED suspendu sans moteur de levage',8]);break}
+ for(const la of items.filter(i=>D[i.t].fly))if(!at('hoist',la.x,la.y)&&!lifted.has(la.x+','+la.y)){s.warn.push([ENV().out?'Line array accroché sans tour de levage':'Line array accroché sans moteur de levage',8]);break}
+ for(const o of items)if(o.t==='ledfly'&&!lifted.has(o.x+','+o.y)&&![0,1,2,3].some(k=>at('hoist',o.x+(o.r%2?0:k),o.y+(o.r%2?k:0)))){s.warn.push([ENV().out?'Mur LED suspendu sans tour de levage':'Mur LED suspendu sans moteur de levage',8]);break}
  const stg=items.some(i=>D[i.t].stage);if(stg&&count('barrier')<6)s.warn.push(['Pas assez de crash barrières devant la scène',12]);
  if(stg&&!items.some(i=>D[i.t].stair))s.warn.push(["Aucun escalier d'accès à la scène",8]);
  const cabled=id=>cables.some(c=>c.a===id||c.b===id);
@@ -906,13 +909,14 @@ function updateHud(){const s=stats;
 // ================= SAUVEGARDE / UNDO =================
 const snap=()=>JSON.stringify({items,cables,nid,env:{id:envId,budget:envBudget,kw:envKw,free:freeMode,day:dayMode}});
 function pushUndo(){undoStack.push(snap());if(undoStack.length>60)undoStack.shift()}
-function restore(js){moving=null;ghost=null;try{const o=JSON.parse(js);if(o.env)setEnv(o.env.id,o.env.budget,o.env.kw);else setEnv('arena');freeMode=!!(o.env&&o.env.free);dayMode=!!(o.env&&o.env.day);dayUI();items=(o.items||[]).filter(i=>D[i.t]);cables=o.cables||[];nid=o.nid||items.reduce((m,i)=>Math.max(m,i.id),0)+1;sel=null;recomputeZ();changed(false)}catch(e){toast('Sauvegarde illisible')}}
+// plein air : pas de plafond, les moteurs d'une ancienne sauvegarde sont retirés (le budget se calcule d'après les objets : ils sont remboursés)
+function restore(js){moving=null;ghost=null;try{const o=JSON.parse(js);if(o.env)setEnv(o.env.id,o.env.budget,o.env.kw);else setEnv('arena');freeMode=!!(o.env&&o.env.free);dayMode=!!(o.env&&o.env.day);dayUI();items=(o.items||[]).filter(i=>D[i.t]);cables=o.cables||[];const hs=ENV().out?items.filter(i=>i.t==='hoist'):[];if(hs.length){items=items.filter(i=>i.t!=='hoist');const ids=new Set(hs.map(i=>i.id));cables=cables.filter(c=>!ids.has(c.a)&&!ids.has(c.b))}nid=o.nid||items.reduce((m,i)=>Math.max(m,i.id),0)+1;sel=null;recomputeZ();changed(false);if(hs.length)setTimeout(()=>toast('Plein air sans plafond : '+hs.length+(hs.length>1?' moteurs retirés et remboursés':' moteur retiré et remboursé')+(freeMode?'':' (+'+fmt(hs.length*D.hoist.cost)+' €)')+'. Ajoute des tours de levage pour porter tes ponts.',9000),900)}catch(e){toast('Sauvegarde illisible')}}
 function fixRamps(){let ch=false;for(const it of items){if(it.t!=='ramp')continue;const isR=(a,b)=>at('cov',a,b);const h=isR(it.x-1,it.y)||isR(it.x+1,it.y),v=isR(it.x,it.y-1)||isR(it.x,it.y+1);const nr=v&&!h?1:h&&!v?0:it.r;if(nr%2!==it.r%2){it.r=nr;ch=true}}if(ch)rebuild()}
 function changed(save=true){rebuild();fixRamps();computeStats();if(save){try{localStorage.setItem('stagecraft-auto',snap())}catch(e){}}}
 function undo(){if(moving){cancelMove();return}lastPlaced=null;if(!undoStack.length){toast('Rien à annuler');return}const fm=freeMode;restore(undoStack.pop());freeMode=fm;computeStats();try{localStorage.setItem('stagecraft-auto',snap())}catch(e){}}
 
 // ================= ACTIONS =================
-let tTimer;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tTimer);tTimer=setTimeout(()=>t.classList.remove('on'),2200)}
+let tTimer;function toast(m,ms=2200){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tTimer);tTimer=setTimeout(()=>t.classList.remove('on'),ms)}
 let lastPlaced=null,lastTouch=matchMedia('(pointer: coarse)').matches,placedAt=-9,placedIt=null; // dernier objet posé avec l'outil en main
 function placeGhost(){
  if(!ghost)return;if(!ghost.ok){toast(ghost.why||'Placement impossible');return}
@@ -1088,15 +1092,13 @@ function presetTV(put,C){
 function presetFest(put,C){
  for(let y=4;y<=9;y++)for(let x=9;x<=25;x+=2)put('deck',x,y);
  put('riser',17,5);
- for(const[x,y] of [[7,2],[28,2],[7,11],[28,11]])put('tower',x,y);
+ for(const[x,y] of [[7,2],[28,2],[7,11],[28,11],[2,11],[33,11]])put('towerlift',x,y); // plein air : pas de plafond, tout repose sur des tours de levage
  for(let x=7;x<=28;x++)put('truss',x,2);
  for(let x=2;x<=33;x++)put('truss',x,11);
  for(let y=3;y<=10;y++){put('truss',7,y);put('truss',28,y)}
  for(let x=8;x<=27;x++)put('truss',x,6);
- for(const x of [12,17,18,23])put('hoist',x,6);
- for(const x of [10,14,21,25])put('hoist',x,11);
- put('hoist',3,11);put('hoist',32,11);put('laarena',3,11,0);put('laarena',32,11,0);
- put('imag',4,11,0);put('imag',30,11,0);put('hoist',5,11);put('hoist',30,11);
+ put('laarena',3,11,0);put('laarena',32,11,0);
+ put('imag',4,11,0);put('imag',30,11,0);
  for(let x=9;x<=26;x++)if(x%3!==1)put(x%2?'spotxl':'beamxl',x,2,0);
  for(let x=10;x<=26;x+=2)put(x%4?'washxl':'beamxl',x,6,0);
  for(const x of [9,11,13,15,20,22,24,26])put('washxl',x,11,0);
@@ -1200,7 +1202,7 @@ function drawItem(it){if((it.ox||it.oy)&&ofD!==it){const a=P(0,0,0),b=P(it.ox||0
   for(let k=0;k<3;k++)R.box(-.4,.4,-.5+k/3,-.5+(k+1)/3,0,1-k/3,'#5a5e66',{top:'#6d727b',stroke:'rgba(0,0,0,.45)',deco:v=>{if(v.top)R.rq(v.top,0,.84,1,1,'#8b9099')}}); // marches + nez de marche
   if(d.rail)for(const a of [-.38,.38]){tube([a,-.45,1],[a,-.45,1.78],'#8f979f',1.5);tube([a,.45,1/3],[a,.45,1.1],'#8f979f',1.5);tube([a,-.45,1.8],[a,.45,1.12],'#c3c9d0',1.8)}
   R.flush();break}
- case'tower':drawTower(x,y);break;
+ case'tower':case'towerlift':drawTower(x,y,it);break;
  case'truss':drawTrussTile(x,y);break;
  case'hoist':drawHoist(cx,cy,z);break;
  case'barrier':drawBarrier(it);break;
@@ -1465,31 +1467,31 @@ function sqTruss(x0,y0,z0,lx,ly,lz,axis,lamp,s0,s1,nk){
  const bk=[],ft=[],ch=(a,b,c,w,flat)=>{aluTube(pt(0,a,b),pt(1,a,b),c,w,flat,nk!=null);if(s0)aluSleeve(pt(0,a,b),pt(e,a,b),w);if(s1)aluSleeve(pt(1-e,a,b),pt(1,a,b),w)};
  for(let k=0;k<=n;k++){const u=k/n;if(u===nk)continue;bk.push([pt(u,0,0),pt(u,0,1),AL.wb,AL.wb2],[pt(u,0,0),pt(u,1,0),AL.wb,AL.wb2]);ft.push([pt(u,0,1),pt(u,1,1),AL.w,AL.ww],[pt(u,1,0),pt(u,1,1),AL.w,AL.ww])}
  zig(0,0,0,1,AL.wb,AL.wb2,bk);zig(0,0,1,0,AL.wb,AL.wb2,bk);zig(0,1,1,1,AL.w,AL.ww,ft);zig(1,0,1,1,AL.w,AL.ww,ft);
- aluWeb(bk,nk!=null);ch(0,0,AL.b,AL.Wb,1);if(lamp)drawCollar(mountOf(lamp),false);
+ aluWeb(bk,nk!=null);ch(0,0,AL.b,AL.Wb,1);if(lamp)drawCollar(lamp,false);
  aluWeb(ft,nk!=null);ch(0,1,AL.m,AL.W);ch(1,0,AL.m,AL.W);
- if(lamp)drawCollar(mountOf(lamp),true); // après les montants : ils entrent dans le collier
+ if(lamp)drawCollar(lamp,true); // après les montants : ils entrent dans le collier
  ch(1,1,AL.f,AL.W)}
 // nœud (angle, T, croix, sommet de tour) : cube de tubes ; kx, ky : gros tubes dans ce sens (bras de pont ou tour), sinon simple cadre
 function trussNode(x0,y0,z0,S,kx,ky,kz,lamp){const V=(i,j,k)=>P(x0+(SX<0?1-i:i)*S,y0+(SY<0?1-j:j)*S,z0+k*S),lc=g.lineCap;g.lineCap='round';
  const E=(p,q,big,c,cw,w)=>big?aluTube(V(...p),V(...q),c,w,w===AL.Wb):aluWeb([[V(...p),V(...q),cw,w===AL.Wb?AL.wb2:AL.ww]]);
- E([0,0,0],[1,0,0],kx,AL.b,AL.wb,AL.Wb);E([0,0,0],[0,1,0],ky,AL.b,AL.wb,AL.Wb);E([0,0,0],[0,0,1],kz,AL.b,AL.wb,AL.Wb);if(lamp)drawCollar(mountOf(lamp),false);
+ E([0,0,0],[1,0,0],kx,AL.b,AL.wb,AL.Wb);E([0,0,0],[0,1,0],ky,AL.b,AL.wb,AL.Wb);E([0,0,0],[0,0,1],kz,AL.b,AL.wb,AL.Wb);if(lamp)drawCollar(lamp,false);
  E([1,0,0],[1,0,1],kz,AL.m,AL.w,AL.W);E([0,1,0],[0,1,1],kz,AL.m,AL.w,AL.W);E([0,0,1],[1,0,1],kx,AL.m,AL.w,AL.W);E([0,0,1],[0,1,1],ky,AL.m,AL.w,AL.W);
- E([0,1,0],[1,1,0],kx,AL.m,AL.w,AL.W);E([1,0,0],[1,1,0],ky,AL.m,AL.w,AL.W);if(lamp)drawCollar(mountOf(lamp),true);
+ E([0,1,0],[1,1,0],kx,AL.m,AL.w,AL.W);E([1,0,0],[1,1,0],ky,AL.m,AL.w,AL.W);if(lamp)drawCollar(lamp,true);
  E([1,1,0],[1,1,1],kz,AL.f,AL.w,AL.W);E([0,1,1],[1,1,1],kx,AL.f,AL.w,AL.W);E([1,0,1],[1,1,1],ky,AL.f,AL.w,AL.W);g.lineCap=lc}
-const trussStr=(x,y)=>{if(!hasAir(x,y)||at('obj',x,y)?.t==='tower')return'';const L=hasAir(x-1,y),R=hasAir(x+1,y),U=hasAir(x,y-1),D=hasAir(x,y+1);return L&&R&&!U&&!D?'x':U&&D&&!L&&!R?'y':''};
+const trussStr=(x,y)=>{if(!hasAir(x,y)||towAt(x,y))return'';const L=hasAir(x-1,y),R=hasAir(x+1,y),U=hasAir(x,y-1),D=hasAir(x,y+1);return L&&R&&!U&&!D?'x':U&&D&&!L&&!R?'y':''};
 // manchon entre la case précédente et (x,y), dans le sens ax : de part et d'autre de chaque nœud, puis tous les 2 m quand la longueur le permet
 const trussSlv=(x,y,ax)=>{const dx=ax==='x'?1:0,dy=1-dx,s=k=>trussStr(x+dx*k,y+dy*k)===ax;if(!hasAir(x,y)||!hasAir(x-dx,y-dy))return false;if(!s(0)||!s(-1))return true;return(dx?x:y)%2===0&&s(1)&&s(-2)};
 // tuile de pont : longueur droite continue, ou nœud sans croisillons + bras
 function drawTrussTile(x,y){const A=(a,b)=>hasAir(a,b),z0=TZ,S=.4,o=.3;
  if(THUMB){sqTruss(x-.4,y+o,z0,1.8,S,S,'x');return}
- const L=A(x-1,y),Rt=A(x+1,y),U=A(x,y-1),Dn=A(x,y+1),tower=at('obj',x,y)?.t==='tower',st=trussStr(x,y);
- const h0=at('hang',x,y),lamp=isLamp(h0)&&!ltOf(h0)?h0:null,sv=trussSlv;
+ const L=A(x-1,y),Rt=A(x+1,y),U=A(x,y-1),Dn=A(x,y+1),tower=towAt(x,y),st=trussStr(x,y);
+ const lamp=pinAt(x,y),sv=trussSlv;
  if(st==='x'){sqTruss(x,y+o,z0,1,S,S,'x',lamp,sv(x,y,'x'),sv(x+1,y,'x'));return}
  if(st==='y'){sqTruss(x+o,y,z0,S,1,S,'y',lamp,sv(x,y,'y'),sv(x,y+1,'y'));return}
  const one=!tower&&(L+Rt+U+Dn)<2,kx=L||Rt||tower||(!U&&!Dn),ky=U||Dn||tower;
  const pcs=[[x+o/2,y+.5,()=>L&&sqTruss(x,y+o,z0,o,S,S,'x',null,sv(x,y,'x'),0,1)],[x+.5,y+o/2,()=>U&&sqTruss(x+o,y,z0,S,o,S,'y',null,sv(x,y,'y'),0,1)],[x+.5,y+.5,()=>trussNode(x+o,y+o,z0,S,kx,ky,!one,lamp)],
   [x+1-o/2,y+.5,()=>Rt&&sqTruss(x+o+S,y+o,z0,o,S,S,'x',null,0,sv(x+1,y,'x'),0)],[x+.5,y+1-o/2,()=>Dn&&sqTruss(x+o,y+o+S,z0,S,o,S,'y',null,0,sv(x,y+1,'y'),0)]];
- pcs.sort((a,b)=>(SX*a[0]+SY*a[1])-(SX*b[0]+SY*b[1]));for(const pc of pcs)pc[2]();
+ pcs.sort((a,b)=>(SX*a[0]+SY*a[1])-(SX*b[0]+SY*b[1]));for(const pc of pcs)pc[2]();if(liftAt(x,y))drawTowerHead(x,y);
 }
 // Palan (v3.63.0) : sangles passées autour des quatre tubes, manille, moteur rond à ailettes, bloc réducteur d'où sort la chaîne, capot. Il suit le sens du pont.
 // fr : repère imposé [le long, en travers, demi-écart des tubes] (cercles) ; sinon celui du pont sous le palan
@@ -1506,17 +1508,30 @@ function drawHoist(cx,cy,z,fr){const O='#0b0d10',Z=[0,0,1],y=!fr&&!THUMB&&alongY
  const fade=(r,V,B)=>{const q=g.createLinearGradient(0,c0[1],0,c1[1]);q.addColorStop(0,`rgb(${r},${V},${B})`);q.addColorStop(.7,`rgb(${r},${V},${B})`);q.addColorStop(1,`rgba(${r},${V},${B},0)`);return q};
  g.lineCap='butt';const lk=(col,w,d)=>{g.setLineDash(d);line(c0,c1,col,w);g.setLineDash([])};lk(fade(11,13,16),3,[]);lk(fade(140,150,161),.9,[]);lk(fade(196,204,212),2,[2.4,1.9]);g.lineCap=lc;g.lineJoin=lj}
 // Tour alu : truss carré ajouré — 4 membrures, cadres tous les mètres, croisillons, embase en acier boulonnée
-function drawTower(x,y){
- const s0=.4,X=x+.3,Y=y+.3,z0=.07,z1=TZ;
- box(x+.14,y+.14,0,.72,.72,.05,'#263238',{top:'#3a4a52'});
- for(const[a,b2] of [[.2,.2],[.8,.2],[.2,.8],[.8,.8]]){const q=P(x+a,y+b2,.05);g.fillStyle='#0d0f12';g.beginPath();g.ellipse(q[0],q[1],2.2,1.2,0,0,7);g.fill();g.fillStyle='#d5dde6';g.beginPath();g.ellipse(q[0],q[1]-.5,1.1,.65,0,0,7);g.fill()}
+// tête de la tour de levage : chariot serré sur le pont, bout de mât, platine, moteur, une chaîne de chaque côté
+function drawTowerHead(x,y){const O=AL.ol,cx=x+.5,cy=y+.5,z0=TZ+.41,z1=TZ+.98,Z=[0,0,1],U=[1,0,0],V=[0,1,0],S=.4,C=(i,j,z)=>P(x+.3+(SX<0?1-i:i)*S,y+.3+(SY<0?1-j:j)*S,z),lc=g.lineCap;
+ const chain=k=>{const a=P(cx,cy+k*.26,z1),b=P(cx,cy+k*.26,z0+.12);solidBox([cx,cy+k*.26,z0+.09],U,V,Z,.05,.03,.045,'#c3ccd5',.7);g.lineCap='butt';line(a,b,O,3);line(a,b,'#8c96a1',.9);g.setLineDash([2.4,1.9]);line(a,b,'#c4ccd4',2);g.setLineDash([]);g.lineCap=lc},f=SY>0?1:-1;
+ solidBox([cx,cy,z0+.025],U,V,Z,.27,.31,.03,'#3a424c',.8);chain(-f);
+ const bk=[],ft=[],m=(z0+z1)/2+.03,q=z0+.06;for(const[i,j,L,c,w] of [[1,0,bk,AL.wb,AL.wb2],[0,1,bk,AL.wb,AL.wb2]])L.push([C(0,0,q),C(i,j,m),c,w],[C(i,j,m),C(0,0,z1),c,w]);
+ ft.push([C(0,1,q),C(1,1,m),AL.w,AL.ww],[C(1,1,m),C(0,1,z1),AL.w,AL.ww],[C(1,0,q),C(1,1,m),AL.w,AL.ww],[C(1,1,m),C(1,0,z1),AL.w,AL.ww]);
+ aluWeb(bk);aluTube(C(0,0,q),C(0,0,z1),AL.b,AL.Wb,1);aluWeb(ft);aluTube(C(1,0,q),C(1,0,z1),AL.m,AL.W);aluTube(C(0,1,q),C(0,1,z1),AL.m,AL.W);aluTube(C(1,1,q),C(1,1,z1),AL.f,AL.W);
+ chain(f);solidBox([cx,cy,z1+.03],U,V,Z,.25,.32,.03,'#4a535e',.8);
+ const zc=z1+.17,R=.105,mo=()=>solidTurn([cx,cy,zc],V,U,Z,[[-.25,.065,.065],[-.23,.09,.09],[-.09,R,R]],'#2a2f36',1),cp=()=>solidTurn([cx,cy,zc],V,U,Z,[[.09,R,R],[.19,R,R],[.205,.085,.085],[.23,.08,.08]],'#3a424c',1),
+  bl=()=>{solidBox([cx,cy,zc-.005],U,V,Z,.095,.13,.12,'#20242a',.8);if(MASK)return;const w=(a,c)=>P(cx+a,cy+f*.13,zc+c);poly([w(-.06,.045),w(.06,.045),w(.06,-.045),w(-.06,-.045)],'#d9a516',O,.5);for(const k of [-.03,0,.03])line(w(k,.028),w(k,-.028),O,.7)};
+ if(SX>0){mo();bl();cp()}else{cp();bl();mo()}g.lineCap=lc}
+function drawTower(x,y,it){const lift=!!(it&&D[it.t].lift),f=SY>0?1:-1;
+ // lest : deux blocs de béton de part et d'autre du mât
+ const lest=k=>{solidBox([x+.5,y+.5+k*.345,.06+.17],[1,0,0],[0,1,0],[0,0,1],.42,.115,.17,'#8d9297',.8);if(!MASK)for(const a of [-.2,.2]){const q=P(x+.5+a,y+.5+k*.345,.402);g.fillStyle='#3a4047';g.beginPath();g.ellipse(q[0],q[1],2,1.05,0,0,7);g.fill()}};
+ const s0=.4,X=x+.3,Y=y+.3,z0=.07,z1=lift&&!headOnAir(it)?TZ+.42:TZ;
+ if(lift){box(x+.03,y+.03,0,.94,.94,.06,'#263238',{top:'#3a4a52'});lest(-f)}else box(x+.14,y+.14,0,.72,.72,.05,'#263238',{top:'#3a4a52'});
+ if(!lift)for(const[a,b2] of [[.2,.2],[.8,.2],[.2,.8],[.8,.8]]){const q=P(x+a,y+b2,.05);g.fillStyle='#0d0f12';g.beginPath();g.ellipse(q[0],q[1],2.2,1.2,0,0,7);g.fill();g.fillStyle='#d5dde6';g.beginPath();g.ellipse(q[0],q[1]-.5,1.1,.65,0,0,7);g.fill()}
  const C=(i,j,zz)=>P(X+(SX<0?1-i:i)*s0,Y+(SY<0?1-j:j)*s0,zz),n=Math.round(z1-z0),hz=k=>z0+(z1-z0)*k/n;
  const zig=(i0,j0,i1,j1,c,w,L)=>{for(let k=0;k<n;k++)L.push([k%2?C(i1,j1,hz(k)):C(i0,j0,hz(k)),k%2?C(i0,j0,hz(k+1)):C(i1,j1,hz(k+1)),c,w])};
  const bk=[],ft=[];zig(0,0,1,0,AL.wb,AL.wb2,bk);zig(0,0,0,1,AL.wb,AL.wb2,bk);zig(0,1,1,1,AL.w,AL.ww,ft);zig(1,0,1,1,AL.w,AL.ww,ft);
  for(let k=0;k<=n;k++){const zz=hz(k);bk.push([C(0,0,zz),C(1,0,zz),AL.wb,AL.wb2],[C(0,0,zz),C(0,1,zz),AL.wb,AL.wb2]);ft.push([C(1,0,zz),C(1,1,zz),AL.w,AL.ww],[C(0,1,zz),C(1,1,zz),AL.w,AL.ww])}
  const v=(i,j,c,w,flat)=>{aluTube(C(i,j,z0),C(i,j,z1),c,w,flat);for(const k of [2,4])aluSleeve(C(i,j,hz(k)-.07),C(i,j,hz(k)+.07),w); // membrure et ses raccords tous les 2 m
   const a=C(i,j,.05),b2=C(i,j,.24);line(a,b2,AL.ol,w+2.4);line(a,b2,'#3a424c',w+1.2);line([a[0]-.7,a[1]],[b2[0]-.7,b2[1]],'#8f9cab',.7)};
- aluWeb(bk);v(0,0,AL.b,AL.Wb,1);aluWeb(ft);v(1,0,AL.m,AL.W);v(0,1,AL.m,AL.W);v(1,1,AL.f,AL.W)
+ aluWeb(bk);v(0,0,AL.b,AL.Wb,1);aluWeb(ft);v(1,0,AL.m,AL.W);v(0,1,AL.m,AL.W);v(1,1,AL.f,AL.W);if(lift){lest(f);if(!headOnAir(it))drawTowerHead(x,y)}
 }
 // ---------- totems et cercles suspendus (v3.63.0) ----------
 const ALB={f:'#434b55',m:'#39414a',b:'#22272d',w:'#333a43',wb:'#1c2025',hi:'#97a4b3',sl:'#59646f'}; // alu noir
@@ -1938,6 +1953,11 @@ const MDROP=.1,isLamp=it=>!!(it&&(D[it.t].light||D[it.t].laser)&&it.mode==='hang
 function mountOf(it){const lt=ltOf(it),cx=it.x+.5,cy=it.y+.5;{const rg=it.mode==='hang'&&ringOf(it.x,it.y);if(rg){const w=D[rg.t].w/2,dx=cx-rg.x-w,dy=cy-rg.y-w,l=Math.hypot(dx,dy)||1;return{u:[-dy/l,dx/l,0],v:[dx/l,dy/l,0],g:.15,z:rg.z,c:[cx,cy]}}}if(lt){const{f,sd}=ltFrame(lt);return{lt,u:[sd[0],sd[1],0],v:[f[0],f[1],0],g:.11,z:lt.z+LT_HB,c:[cx,cy]}}
  const y=alongY(it.x,it.y);return{u:y?[0,1,0]:[1,0,0],v:y?[1,0,0]:[0,1,0],g:.2,z:TZ,c:[cx,cy]}}
 const alongY=(x,y)=>!!((at('air',x,y-1)||at('air',x,y+1))&&!(at('air',x-1,y)||at('air',x+1,y)));
+// écran suspendu : une fixation par mètre, au milieu de chaque case ; en travers du pont, les colliers glissent le long des tubes jusqu'à l'aplomb de l'écran
+const isLedFly=it=>!!(it&&D[it.t].led&&D[it.t].m==='hang'),ledCells=it=>Array.from({length:D[it.t].led[0]},(_,k)=>it.r%2?[it.x,it.y+k]:[it.x+k,it.y]);
+function ledMount(it,x,y){const m=mountOf({x,y,mode:'hang'}),f=F[it.r],k=.09*Math.abs(f[0]*m.u[0]+f[1]*m.u[1]);m.c=[m.c[0]+f[0]*k,m.c[1]+f[1]*k];return m}
+// colliers à dessiner avec la case de pont (x,y) : projecteur ou écran suspendu
+const pinAt=(x,y)=>{const h=at('hang',x,y);return h&&!ltOf(h)?isLamp(h)?mountOf(h):isLedFly(h)?ledMount(h,x,y):null:null};
 const mountZ=it=>mountOf(it).z-MDROP; // dessous des tubes : là où commence l'appareil
 function drawCollar(m,near){const s=vdot(m.v)>0?1:-1,o=mad([m.c[0],m.c[1],m.z],m.v,m.g*(near?s:-s)),Z=[0,0,1];solidTurn(o,m.v,m.u,Z,[[-.035,.04,.04],[.035,.04,.04]],'#5b6570',1.2);
  if(!MASK){const k=vdot(m.u)>0?1:-1,e0=P(...mad(o,m.u,k*.036)),e1=P(...mad(o,m.u,k*.13)),w=m.lt?1.5:near?1.9:1.4,lc=g.lineCap;g.lineCap='round';g.fillStyle='#0b0d10';g.beginPath();g.arc(e0[0],e0[1],w/2+.55,0,7);g.fill();g.lineCap='butt';line(e0,P(...mad(o,m.u,k*.075)),'#0b0d10',w+1.1);g.lineCap='round';line(e0,e1,m.lt?'#cfd6de':near?AL.m:AL.b,w);g.lineCap=lc} // le tube ressort du collier
@@ -2370,7 +2390,7 @@ function buildShowPeople(){
  // dans les angles morts et derrière un objet haut du public (régie sur plateforme…) : moins de monde à dessiner
  const CF=typeof ENV().crowd==='object'?ENV().crowd:null,sd=items.filter(i=>D[i.t].stage);
  const SX0=sd.length?Math.min(...sd.map(i=>i.x)):GW/2-5,SX1=sd.length?Math.max(...sd.map(i=>i.x+fw(i))):GW/2+5,SCX=(SX0+SX1)/2,SHW=(SX1-SX0)/2,SFY=sd.length?Math.max(...sd.map(i=>i.y+fd(i))):AUD_Y;
- const hiB=(x,y)=>{const o=at('obj',x,y)||at('deck',x,y);return o&&o.t!=='barrier'&&o.t!=='tower'&&!D[o.t].stage&&(o.z||0)+D[o.t].h>=1.2&&y>=SFY+3};
+ const hiB=(x,y)=>{const o=at('obj',x,y)||at('deck',x,y);return o&&o.t!=='barrier'&&!D[o.t].tower&&!D[o.t].stage&&(o.z||0)+D[o.t].h>=1.2&&y>=SFY+3};
  const seeF=(px,py)=>{const ex=Math.max(SX0,Math.min(SX1,px)),dy=py-SFY;let v=1;
   const L=Math.hypot(px-ex,dy),n=Math.ceil(L*2);for(let k=2;k<n;k++){const t=k/n,qx=Math.floor(px+(ex-px)*t),qy=Math.floor(py+(SFY-py)*t);if((qx!==Math.floor(px)||qy!==Math.floor(py))&&L*(1-t)>.5&&L*t<7&&hiB(qx,qy)){v=Math.min(v,.2);break}}return v};
  // carte de densité (plein air) : éventail face à la scène, ombre de vue derrière la régie, fond qui s'effiloche, un peu de bruit pour casser les bords
@@ -2381,7 +2401,7 @@ function buildShowPeople(){
  const shadeK=(px,py)=>{if(!SHD)return 1;const rx=px-SHD.ox,ry=py-SHD.oy,u=rx*SHD.dx+ry*SHD.dy-SHD.hd,v=Math.abs(rx*SHD.dy-ry*SHD.dx);if(u<=-.5)return 1;
   const hw=SHD.hw+Math.max(0,u)*.16,lo=.15+Math.max(0,Math.min(.3,(u-8)*.04));return 1-ss(hw+1.6,hw,v)*ss(-.5,1,u)*(1-lo)};
  // éventail : part des bords extérieurs de la scène (tours avant comprises) ; au-delà d'environ 45° de la façade, angle mort presque vide
- const ft=items.filter(o=>o.t==='tower'&&Math.abs(o.y+.5-SFY)<3),EX0=Math.min(SX0,...ft.map(o=>o.x)),EX1=Math.max(SX1,...ft.map(o=>o.x+fw(o)));
+ const ft=items.filter(o=>D[o.t].tower&&Math.abs(o.y+.5-SFY)<3&&o.x>SX0-3.5&&o.x<SX1+2.5),EX0=Math.min(SX0,...ft.map(o=>o.x)),EX1=Math.max(SX1,...ft.map(o=>o.x+fw(o)));
  const cfK=(x,y)=>{if(!CF)return 1;const px=x+.5,py=y+.5,dy=Math.max(.5,py-SFY),off=Math.max(0,EX0-px,px-EX1),nz=.82+.36*fN(px*.35,py*.35,7);
   const cone=1-.9*ss(.45,1,off/(dy+.5)),back=pw(py-y0c,[[0,1],[5,1],[8,.6],[13,.28],[20,.1]]),obs=CF.vis?seeF(px,py):1;
   return(CF.dens||1)*Math.min(1,cone*back*nz)*Math.min(shadeK(px,py),obs<1?obs:1)};
@@ -3430,7 +3450,7 @@ function emit(k,a,bb,fn,own,ownFront){const q=lightSlot(a,bb,own,ownFront);light
 // silhouettes des objets fixes, gardées en mémoire ; les personnages et les têtes mobiles sont redessinés
 const LIVE=new Set(['platform','followspot','profile','sweepbar','security','shoulder','bcam','dolly','jib','jibxl',...Object.keys(D).filter(k=>['spot','beam','wash'].includes(D[k].light))]);let masks=new Map(),maskKey='';
 function maskOf(it){const s=Math.min(5,Math.pow(1.25,Math.ceil(Math.log(cam.z*DPR)/Math.log(1.25)))),mk=camA+'|'+s.toFixed(3);if(mk!==maskKey){maskKey=mk;masks=new Map()}
- const L=layerOf(it),nb=L==='air'||L==='hang'?[[1,0],[-1,0],[0,1],[0,-1]].map(([i,j])=>at('air',it.x+i,it.y+j)?1:0).join('')+(at('obj',it.x,it.y)?.t||'')+(ltHost(it)?.r??'')+(isLamp(at('hang',it.x,it.y))?'l':''):L==='hoist'?alongY(it.x,it.y):L==='ring'?ringSlots(it).map(q=>isLamp(at('hang',q[0],q[1]))?1:0).join(''):it.t==='barrier'?(c=>!!at('cov',it.x,it.y)+(c?c.d1+'/'+c.d2+'/'+c.s:''))(barCorner(it)):it.t==='drape'?drapeFade(it)+','+drapeF(it):'';
+ const L=layerOf(it),nb=L==='air'||L==='hang'?[[1,0],[-1,0],[0,1],[0,-1]].map(([i,j])=>at('air',it.x+i,it.y+j)?1:0).join('')+(at('obj',it.x,it.y)?.t||'')+(ltHost(it)?.r??'')+(h=>isLamp(h)?'l':isLedFly(h)?'e'+h.r:'')(at('hang',it.x,it.y)):L==='hoist'?alongY(it.x,it.y):L==='ring'?ringSlots(it).map(q=>isLamp(at('hang',q[0],q[1]))?1:0).join(''):it.t==='barrier'?(c=>!!at('cov',it.x,it.y)+(c?c.d1+'/'+c.d2+'/'+c.s:''))(barCorner(it)):it.t==='drape'?drapeFade(it)+','+drapeF(it):'';
  const key=[it.t,it.r,it.mode,nb,it.an,it.ox,it.oy].join();let c=masks.get(key);if(!c){const b=vbb(it),o=P(it.x,it.y,it.z),x0=b[0]-24,y0=b[1]-24,w=b[2]-b[0]+48,h=b[3]-b[1]+40,cv2=document.createElement('canvas');cv2.width=Math.ceil(w*s);cv2.height=Math.ceil(h*s);
   const x=cv2.getContext('2d');x.setTransform(s,0,0,s,-x0*s,-y0*s);drawInto(x,[it]);c={c:cv2,x:x0-o[0],y:y0-o[1],w:cv2.width/s,h:cv2.height/s};masks.set(key,c)}return c}
 // silhouette et place d'un objet fixe, gardées tant que la scène, l'angle et l'échelle ne changent pas
@@ -3602,7 +3622,11 @@ function drawLed(it){const O='#0b0d10',AC='#aeb8c2',[w,h]=D[it.t].led,fly=D[it.t
  R.box(-a,a,.04,.14,0,h,'#23272d',{top:'#39404a',stroke:'rgba(8,10,14,.55)',lw:.5,deco:v=>{if(v.bp){if(MASK)R.rq(v.bp,0,0,1,1,'#040509');else ledShow(it,bx,fc)}
   if(v.bm){R.rq(v.bm,0,0,1,1,'#15181c');const N=Math.round(h*2);for(let i=0;i<n;i++)for(let j=0;j<N;j++){const c=j*.5/h,e=Math.min(1,(j+1)*.5/h),u=i/n,q=1/n,t=e-c;R.rq(v.bm,u+q*.04,c+t*.04,u+q*.96,e-t*.04,'#23282e','#3d4550',.7);if(!fin||t<.1)continue;R.rq(v.bm,u+q*.3,c+t*.26,u+q*.7,c+t*.62,'#191c21',O,.5);R.rq(v.bm,u+q*.36,c+t*.74,u+q*.64,c+t*.82,'#8b96a1');R.rq(v.bm,u+q*.58,c+t*.33,u+q*.64,c+t*.39,showing&&scene!=='black'||(i+j)%5?'#4cd36b':'#ffb02e');
     if(j)line(R.S(v.bm,u+q*.5,c+t*.26),R.S(v.bm,u+q*.5,c-t*.38),'#0d0f12',1.6)}}}});
- if(fly){R.box(-a+.04,a-.04,.05,.13,h+.05,h+.13,AC,{top:'#d5dce3'});for(let i=0;i<Math.max(2,w);i++){const u=w>1?-a+.5+i*(w-1)/(w-1):(i?.3:-.3);R.custom([[u-.02,.08,h+.135],[u+.02,.1,D[it.t].h]],()=>{tb(P3(u,.09,h+.13),P3(u,.09,D[it.t].h),'#c9d1d9',1.5)});R.box(u-.03,u+.03,.06,.12,h+.003,h+.047,'#6b7580')}}
+ if(fly){const X=D[it.t].h,ST='#c9d1d9'; // poutre de levage posée sur l'écran, puis à chaque mètre : un œillet et deux barres jusqu'aux colliers serrés sur les tubes du pont
+  R.box(-a,a,.045,.135,h+.003,h+.075,'#39414b',{top:'#5a6470',deco:v=>{const q=v.bp||v.bm;if(fin&&q&&!MASK)for(let i=0;i<n;i++)R.rq(q,(i+.38)/n,.3,(i+.62)/n,.7,'#12151a')}});
+  const eye=u=>R.box(u-.055,u+.055,.055,.125,h+.078,h+.12,'#8d98a3',{top:'#c3ccd5'}),bar=(u,b0,b1)=>R.custom([[u-.02,Math.min(b0,b1),h+.122],[u+.02,Math.max(b0,b1)+.001,X-.02]],()=>{const A=P3(u,b0,h+.1),B=P3(u,b1,X-.03),lc=g.lineCap;g.lineCap='round';line(A,B,O,3.5);line(A,B,ST,2.1);if(fin&&!MASK)for(const q of [A,B]){g.fillStyle=O;g.beginPath();g.arc(q[0],q[1],.7,0,7);g.fill()}g.lineCap=lc});
+  for(const[x,y] of ledCells(it)){if(!THUMB&&!at('air',x,y))continue;const m=ledMount(it,x,y),q=(x+.5-it.x-fw(it)/2)*-f[1]+(y+.5-it.y-fd(it)/2)*f[0];
+   if(Math.abs(m.v[0]*f[0]+m.v[1]*f[1])<.5)for(const k of [-m.g,m.g]){eye(q+k);bar(q+k,.09,.09)}else{eye(q);bar(q,.088,-m.g);bar(q,.092,m.g)}}}
  else for(let i=0;i<Math.max(1,w/2)+(w>2?1:0);i++){const N=Math.max(1,w/2)+(w>2?1:0),u=N<2?0:-a+.45+i*(w-.9)/(N-1),t=h*.72;
   R.box(u-.045,u+.045,-.36,.02,0,.06,AC,{top:'#d5dce3'});R.box(u-.04,u+.04,-.05,.02,.062,h-.12,AC,{top:'#d5dce3'});
   R.custom([[u-.02,-.33,.25],[u+.02,-.055,t]],()=>tb(P3(u,-.31,.24),P3(u,-.055,t),AC,1.7));R.box(u-.2,u+.2,-.34,-.1,.063,.24,'#3a4048',{top:'#4a525c',deco:v=>{if(fin&&v.bm)R.rq(v.bm,.3,.35,.7,.65,'#ffcf3f')}})}
@@ -4512,7 +4536,7 @@ function festFloor(rb){const p=festPal(),S=festStage(),SFY=S?S.y1:AUD_Y;
  for(let y=Math.max(rb.y0,BACK_Y);y<rb.y1;y+=2)for(let x=rb.x0;x<rb.x1;x+=2){const r=fH(x,y,22);if(r>.5)continue;flatEll(x+1,y+1,.5+r*1.4,.4+r*.9,r<.22?cCss(p.clover,.3):cCss(p.dry,.24))}
  // ombre douce au sol (scène d'un seul bloc, puis tours, régies, groupes)
  const ao=(x0,y0,x1,y1)=>{for(const e of [.5,.3,.12])poly([P(x0-e,y0-e,0),P(x1+e,y0-e,0),P(x1+e,y1+e,0),P(x0-e,y1+e,0)],'rgba(0,0,0,.065)')};
- if(S)ao(S.x0,S.y0,S.x1,S.y1);for(const i of items)if(!isMoving(i)&&['tower','foh','lightdesk','vidreg','platform','generator','mon','amprack','distro'].includes(i.t))ao(i.x,i.y,i.x+fw(i),i.y+fd(i));
+ if(S)ao(S.x0,S.y0,S.x1,S.y1);for(const i of items)if(!isMoving(i)&&['tower','towerlift','foh','lightdesk','vidreg','platform','generator','mon','amprack','distro'].includes(i.t))ao(i.x,i.y,i.x+fw(i),i.y+fd(i));
  // plaques de roulage : allée de coulisses et sous le passe-câbles
  const plate=(x0,y0,x1,y1,along)=>{const c=cCss(p.track),q=[P(x0,y0,.01),P(x1,y0,.01),P(x1,y1,.01),P(x0,y1,.01)];poly(q,c,'rgba(10,12,14,.6)',.7);
   const L=along?y1-y0:x1-x0;for(let t=.2;t<L;t+=.2){const a=along?[x0+.05,y0+t,.012]:[x0+t,y0+.05,.012],b=along?[x1-.05,y0+t,.012]:[x0+t,y1-.05,.012];line(P(...a),P(...b),'rgba(0,0,0,.16)',.6)}};
@@ -4967,7 +4991,7 @@ function thumb(t){const ca=camA;camA=0;setView();try{return thumb0(t)}finally{ca
 function thumb0(t){const c=document.createElement('canvas');c.width=144;c.height=120;const d=D[t];
  if(d.tool){const x=c.getContext('2d');x.lineCap='round';x.strokeStyle='#0a0a0a';x.lineWidth=12;x.beginPath();x.moveTo(20,95);x.bezierCurveTo(50,20,95,120,125,30);x.stroke();x.strokeStyle=d.tool==='sdi'?'#2f7fd8':d.tool==='snake'?'#7a8794':'#5a2a2a';x.lineWidth=6;x.stroke();x.fillStyle=d.tool==='snake'?'#ff9f0a':'#d8283a';x.fillRect(12,88,16,16);x.fillRect(117,22,16,16);return c}
  const old=g;g=c.getContext('2d');THUMB=true;const it={id:0,t,x:0,y:0,r:d.rot?(d.arm||['foh','mon','lightdesk','vidreg'].includes(t)?2:0):0,z:0,mode:'surf'};if(d.m==='hang'||d.m==='hoist'||d.m==='truss')it.z=d.m==='truss'?TZ:d.m==='hoist'?TZ+.45:TZ-d.h;
- const w=d.w,dd=d.d,h=d.h+(t==='hoist'?1.2:d.rail?.8:0);const pts=[];for(const[a,b,cc] of [[0,0,0],[w,0,0],[0,dd,0],[w,dd,0],[0,0,h],[w,0,h],[0,dd,h],[w,dd,h]])pts.push(P(a,b,it.z+cc));
+ const w=d.w,dd=d.d,h=d.h+(t==='hoist'?1.2:d.rail?.8:d.lift?TWH:0);const pts=[];for(const[a,b,cc] of [[0,0,0],[w,0,0],[0,dd,0],[w,dd,0],[0,0,h],[w,0,h],[0,dd,h],[w,dd,h]])pts.push(P(a,b,it.z+cc));
  let x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1]));const TB={spot:[.27,.86],beam:[.27,.86],wash:[.27,.86],par:[.19,.4],bar:[.42,.2],strobe:[.36,.42],profile:[.3,.62],sweep:[.42,.5],matrix:[.5,1.05],uv:[.42,.34]}[d.light]||{laser:[.22,.34],confetti:[.25,.8]}[d.fam]||{flame:[.23,.42],sparkular:[.23,.5],co2:[.28,.6],hazer:[.28,.36],fog:[.27,.44]}[t]; // projecteurs : cadrage serré, identique pour toute la famille (les tailles se comparent)
  if(TB){const c=P(.5,.5,0),e=P(.5,.5,TB[1]);x0=c[0]-TB[0]*90;x1=c[0]+TB[0]*90;y0=e[1]-TB[0]*18;y1=c[1]+TB[0]*36}if(t==='truss'){x0-=20;x1+=20}if(t==='platform'){const b=drawnBox(it);x0=b[0];y0=b[1];x1=b[2];y1=b[3]}if(d.fam==='flight'){const S=SHW[t],b=sbb([.5-S[0]/2,.5-S[1]/2,0,.5+S[0]/2,.5+S[1]/2,d.h]);[x0,y0,x1,y1]=b}if(d.arm){const b=drawnBox(it);x0=b[0];y0=b[1]+14;x1=b[2];y1=b[3]-6}
  const s=Math.min(124/(x1-x0),104/(y1-y0),TB?5:2.4);g.setTransform(s,0,0,s,72-(x0+x1)/2*s,60-(y0+y1)/2*s);g.lineJoin='round';const wasShow=showing;showing=false;try{drawItem(it)}catch(e){console.error(e)}showing=wasShow;THUMB=false;g=old;return c}

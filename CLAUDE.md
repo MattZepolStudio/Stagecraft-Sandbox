@@ -27,6 +27,7 @@ python3 tools/tests/flight.py      # flight cases : pose, angle, empilage, dépl
 python3 tools/tests/dj.py          # cabines DJ : pose, rotation, déplacement, annuler, sauvegarde, place du DJ, façade éteinte au blackout, 4 angles
 python3 tools/tests/led.py         # murs LED : 6 modèles, écrans reliés, visuels, bouton Écran, blackout, conduite
 python3 tools/tests/ecrans.py      # piste Écrans : blocs à la souris, panneau, groupes, vidéos, show généré, export, hauteur des pistes
+python3 tools/tests/tours.py       # tours de levage, moteurs refusés en plein air, anciens festivals remboursés, alertes
 python3 tools/tests/sons.py        # volume des effets sous la musique + boutons de déclenchement
 python3 tools/tests/musique.py     # « Ma musique » : tempo, premier temps, moments forts sur 13 morceaux synthétisés
 python3 tools/tests/live.py        # synchro live (analyse de la musique jouée) : tempo entendu, salves, applaudissements, voix/guitare, solo
@@ -185,6 +186,10 @@ API de debug dans la page : `window.__sc = {buildExample, cam, P, put(t,x,y,r), 
 45. **Piste Écrans et vidéos** (v3.67.0) : événement `[t,'ve',id,{z,len,c,sp,lv,tx,vid,vn}]`, un seul par bloc avec sa durée ; `z` = `all|fond|cotes|fly`. L'état est calculé à partir du temps par `veStep` (une fois par image), jamais par `cueApply` ni `cueSeek`. Piste 4, tout en bas (demande du propriétaire), seulement s'il y a un mur LED (`tlRows`). `veTidy` dans `tlSave` retire les chevauchements. Un bloc de groupe passe devant « Tous » et sépare les images (`veSplit`). Panneau `#scr` (`scrEdit`, `scrSet`, `scrDraw`) à la place du pupitre, zéro défilement. Vidéos : IndexedDB `stagecraft-videos`, `VL` (liste), `VP` (lecteurs actifs, libérés hors des blocs) ; elles ne quittent pas l'ordinateur, l'export ne garde que le nom, une vidéo absente donne ⚠ et l'automatique. Vidéo YouTube : impossible (image inaccessible au jeu). Générateur : `genScreens` a son propre hasard, pour ne pas changer la lumière des shows existants. Format : action `screen` (`docs/show-format.md`). Bandes ouvertes à l'entrée du studio si la fenêtre fait 900 px de haut (`stagecraft-tlecr`) ; `zoneHL` entoure les écrans de la bande survolée (`tlZn`).
 
 46. **Hauteur des pistes** (v3.67.0) : `TLH` (`stagecraft-tlh`) = facteur par bloc (`'m'` = Morceau, 0 à 4) appliqué par `tlHFit` à la fin de `tlLay` ; la hauteur totale ne change jamais, minimum par piste. Toute position verticale passe donc par `tlLay(h).rows`, jamais par un calcul à part. Séparation sous le pointeur : `tlHAt`, lue avant tout le reste dans `pointerdown` et `pointermove`.
+
+47. **Tours et plein air** (v3.68.0, famille `tower` : `tower`, `towerlift`) : teste `D[t].tower` (ou `towAt(x,y)`) et `D[t].lift` (`liftAt`), jamais `t==='tower'`. Pas de plafond en plein air (`ENV().out`) : `canPlace` refuse `hoist` (`NOROOF`) et `restore` retire ceux des anciennes sauvegardes (remboursés : le budget se calcule d'après les objets). La tête (`drawTowerHead`, hauteur `TWH`) est dessinée par la case de pont qu'elle traverse (fin de `drawTrussTile`), par la tour seulement sans pont (`headOnAir`). `lifted` (dans `computeStats`) = cases d'un pont tenu par une tour de levage, il suffit pour les alertes line array et mur LED. `trussStr` a une variable locale `D` : n'y lis pas le catalogue (plantage). Idée gardée pour plus tard : grand toit de scène bâché posé sur ces tours.
+
+48. **Écrans LED suspendus** (v3.68.0) : une fixation par mètre (`ledCells`, `ledMount`) ; les colliers sont dessinés avec la case de pont (`pinAt` : projecteur ou écran suspendu), comme ceux des lyres. Une tige qui s'arrête entre les deux tubes du pont ne touche rien : toute accroche part d'un collier sur un tube (à ±0,2 m de l'axe).
 
 ## 7. Où ajouter quoi
 
