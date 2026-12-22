@@ -358,7 +358,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.68.0';
+const VERSION='3.68.1';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -404,7 +404,7 @@ const D={
  stairsopen:{n:'Escalier sans rampe',fam:'stairs',stair:1,c:'struct',w:1,d:1,h:1,cost:110,m:'ground',rot:1,desc:"Accès scène sans main courante, plus discret (fond de scène, côté coulisses). À coller contre un praticable. La flèche indique la descente."},
  tower:{n:'Tour alu + embase',fam:'tower',tower:1,c:'struct',w:1,d:1,h:TZ,cost:600,kg:0,m:'ground',sup:400,desc:'Pied de structure : porte le pont à 6 m et supporte 400 kg.'},
  towerlift:{n:'Tour de levage',fam:'tower',tower:1,lift:1,c:'struct',w:1,d:1,h:TZ,cost:1500,kw:1.5,kg:0,m:'ground',sup:2000,desc:'Tour lestée avec son moteur et ses chaînes en tête : porte le pont à 6 m et supporte 2 000 kg. Indispensable en plein air, où il n’y a pas de plafond pour accrocher un moteur.'},
- truss:{n:'Pont alu (1 m)',c:'struct',w:1,d:1,h:.45,cost:180,kg:10,m:'truss',paint:1,desc:"Segment à 6 m. Angles, T et croix se raccordent seuls. Doit reposer sur des tours ou des moteurs."},
+ truss:{n:'Pont alu (1 m)',c:'struct',w:1,d:1,h:.45,cost:180,kg:10,m:'truss',paint:1,desc:"Clique une tour (pied, mât ou tête) : le pont se pose à son sommet. Garde le clic et glisse jusqu’à la tour suivante. Angles, T et croix se raccordent seuls."},
  totem1:{n:'Totem alu 1 m',fam:'totem',tot:'a',c:'struct',w:1,d:1,h:1,cost:120,kg:9,m:'totem',desc:"Petite tour alu carrée à poser au sol ou sur scène. Vise le dessus pour y poser un projecteur, un laser ou un strobe."},
  totem2:{n:'Totem alu 2 m',fam:'totem',tot:'a',c:'struct',w:1,d:1,h:2,cost:180,kg:15,m:'totem',desc:"Petite tour alu carrée à poser au sol ou sur scène. Vise le dessus pour y poser un projecteur, un laser ou un strobe."},
  totem3:{n:'Totem alu 3 m',fam:'totem',tot:'a',c:'struct',w:1,d:1,h:3,cost:250,kg:21,m:'totem',desc:"Petite tour alu carrée à poser au sol ou sur scène. Vise le dessus pour y poser un projecteur, un laser ou un strobe."},
@@ -687,6 +687,8 @@ function recomputeZ(){ // après suppression d'un praticable, recalculer les hau
 // ================= SÉLECTION ÉCRAN → MONDE =================
 function toWorld(px,py){return[(px-cam.x)/cam.z,(py-cam.y)/cam.z]}
 function tileAt(wx,wy,z){const a=wx/(TW/2),b=(wy+z*ZH)/(TH/2);return unrotW((a+b)/2,(b-a)/2)}
+// tour sans pont sous le pointeur : pied, mât ou tête, toute la hauteur compte
+function towUnder(wx,wy,mine){let best=null,k=-1e9;for(const o of items){if(!D[o.t].tower||isMoving(o))continue;const u=at('air',o.x,o.y);if(u&&!(mine&&mine.has(u.id)))continue;const a=P(o.x+.5,o.y+.5,0),b=P(o.x+.5,o.y+.5,TZ+(D[o.t].lift?TWH:.45)),v=SX*o.x+SY*o.y;if(v>k&&Math.abs(wx-a[0])<18&&wy<a[1]+12&&wy>b[1]-8){best=o;k=v}}return best}
 function computeGhost(){computeGhost0();if(moving)fitMove()}
 function computeGhost0(){
  const gt=moving?moving.it.t:tool,cr=moving?moving.r:curRot;ghost=null;if(!hover||!gt||D[gt].tool)return;
@@ -713,7 +715,8 @@ function computeGhost0(){
  if(D[gt].stair){const[fx,fy]=tileAt(hover.wx,hover.wy,0);
   for(const[,x,y] of near(fx,fy,2.3)){for(let k=0;k<4;k++){const rr=(cr+k)%4,c=canPlace(gt,x,y,rr);if(c.ok){ghost={...c,snap:1};return}}}
   ghost={ok:0,x:Math.floor(fx),y:Math.floor(fy),r:cr,z:0,t:gt,why:"L'escalier se colle contre le bord d'un praticable"};return}
- if(d.m==='truss'){const[fx,fy]=tileAt(hover.wx,hover.wy,TZ);const[x,y]=anchor(fx,fy);ghost={...canPlace(gt,x,y,r),x,y,r,z:TZ,t:gt};return}
+ if(d.m==='truss'){const tw=!moving&&towUnder(hover.wx,hover.wy);if(tw){const c=canPlace(gt,tw.x,tw.y,r);if(c.ok){ghost={...c,snap:1};return}}
+  const[fx,fy]=tileAt(hover.wx,hover.wy,TZ),[x,y]=anchor(fx,fy);ghost={...canPlace(gt,x,y,r),x,y,r,z:TZ,t:gt};return}
  // sol / scène : essayer d'abord le dessus des praticables
  let[fx,fy]=tileAt(hover.wx,hover.wy,1);
  if(d.m==='ground'&&!d.stair){
@@ -4957,7 +4960,11 @@ function dragMove(px,py){const[wx,wy]=toWorld(px,py);drag.px=px;drag.py=py;hover
 // survol à la souris : l'objet qui serait sélectionné s'éclaire
 let hovIt=null,hovAt=null;
 function updHover(){if(!hovAt)return;const[x,y]=hovAt;hovAt=null;const can=!showing&&!moving&&!(drag&&drag.moved)&&(!tool||D[tool].tool);const keep=hits;hovIt=can?pickItem(x,y):null;hits=keep;cv.style.cursor=moving?'grabbing':hovIt?(hovIt===sel?'grab':'pointer'):''}
+// pont en main : l'emplacement de chaque tour encore nue s'allume à 6 m ; sur une tour, un trait pointillé mène aux tours alignées
+function towerSlots(){const k=.5+.5*Math.sin(T*4);for(const o of items)if(D[o.t].tower&&!at('air',o.x,o.y)&&!isMoving(o)&&!(ghost&&ghost.ok&&ghost.x===o.x&&ghost.y===o.y))prism(o.x+.1,o.y+.1,TZ,.8,.8,.45,`rgba(255,207,63,${.16+.16*k})`,`rgba(255,207,63,${.7+.3*k})`,1.8);
+ const l=drag&&drag.paint&&drag.to||ghost&&[ghost.x,ghost.y];if(!l||!(drag&&drag.paint)&&!towAt(...l))return;const c=P(l[0]+.5,l[1]+.5,TZ+.2);g.setLineDash([7,5]);g.lineDashOffset=-T*20;for(const[dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])for(let n=1,gap=0;n<GH;n++){const x=l[0]+dx*n,y=l[1]+dy*n;if(x<0||y<0||x>=GW||y>=GH)break;if(!at('air',x,y))gap=1;if(towAt(x,y)){if(gap)line(c,P(x+.5,y+.5,TZ+.2),'rgba(255,207,63,.85)',1.8);break}}g.setLineDash([]);g.lineDashOffset=0}
 function editOverlays(){
+ if(tool==='truss'&&!moving)towerSlots();
  if(placedIt&&T-placedAt<.6&&items.includes(placedIt)){const it=placedIt,k=1-(T-placedAt)/.6;if(frO(it))footO(it,`rgba(255,236,150,${k})`,2.5,.35*k);else prism(it.x,it.y,it.z,fw(it),fd(it),Math.min(D[it.t].h,3.2),`rgba(255,255,255,${.35*k})`,`rgba(255,236,150,${k})`,2)}
  if(tool&&lastPlaced&&items.includes(lastPlaced)){const it=lastPlaced;if(!frO(it))footprint(it.x,it.y,it.z,fw(it),fd(it),'rgba(143,208,255,.5)',1,.0001)}
  if(hovIt&&hovIt!==sel&&hovIt!==cableStart&&!moving&&!(drag&&drag.moved)&&items.includes(hovIt)){g.globalAlpha=.95;outline(slots.hov,[hovIt],'#e8f4ff',1.9,.16);g.globalAlpha=1}
@@ -4972,6 +4979,7 @@ function editOverlays(){
    const gz=ghost.z;g.setLineDash([6,4]);g.lineDashOffset=-T*24;prism(ghost.x,ghost.y,gz,w,dd,Math.min(d.h,3.2),'rgba(79,179,232,.16)','rgba(143,208,255,.95)',1.6);g.setLineDash([]);g.lineDashOffset=0}
   if(ghost.ok&&(ghost.mode==='hang'||d.m==='hang')){const a=P(ghost.x+w/2,ghost.y+dd/2,ghost.z+d.h),b=P(ghost.x+w/2,ghost.y+dd/2,surfH(Math.floor(ghost.x+w/2),Math.floor(ghost.y+dd/2)));g.setLineDash([5,4]);line(a,b,'#ffcf3f',1.5);g.setLineDash([]);
    for(const p of [a,b]){g.strokeStyle='#ffcf3f';g.lineWidth=2.5;g.beginPath();g.moveTo(p[0]-7,p[1]-4);g.lineTo(p[0]+7,p[1]+4);g.moveTo(p[0]+7,p[1]-4);g.lineTo(p[0]-7,p[1]+4);g.stroke()}}
+  if(ghost.t==='truss'&&!towAt(ghost.x,ghost.y)){const c=[ghost.x+.5,ghost.y+.5],a=P(...c,TZ),b=P(...c,surfH(ghost.x,ghost.y));g.setLineDash([5,4]);line(a,b,'rgba(255,207,63,.75)',1.4);g.setLineDash([]);line([b[0]-7,b[1]-3.5],[b[0]+7,b[1]+3.5],'#ffcf3f',2.2);line([b[0]+7,b[1]-3.5],[b[0]-7,b[1]+3.5],'#ffcf3f',2.2)} // à l'aplomb de quelle case du sol
   if(ghost.snap&&ghost.ok){const c=P(ghost.x+w/2,ghost.y+dd/2,fz);g.strokeStyle='#ffcf3f';g.lineWidth=2;g.beginPath();g.arc(c[0],c[1],12+Math.sin(T*8)*2,0,7);g.stroke()}
   if(d.rot){const f=F[ghost.r],c=P(ghost.x+w/2,ghost.y+dd/2,fz),e=P(ghost.x+w/2+f[0]*(w/2+.5),ghost.y+dd/2+f[1]*(dd/2+.5),fz);line(c,e,'#ffcf3f',2.5);const ang=Math.atan2(e[1]-c[1],e[0]-c[0]);g.fillStyle='#ffcf3f';g.beginPath();g.moveTo(e[0],e[1]);g.lineTo(e[0]-9*Math.cos(ang-.5),e[1]-9*Math.sin(ang-.5));g.lineTo(e[0]-9*Math.cos(ang+.5),e[1]-9*Math.sin(ang+.5));g.fill()}
  }
@@ -5099,9 +5107,18 @@ cv.addEventListener('pointerdown',e=>{lastTouch=e.pointerType!=='mouse';cv.setPo
   drag={sx:e.clientX,sy:e.clientY,px:e.clientX,py:e.clientY,cx:cam.x,cy:cam.y,moved:false,btn:e.button,mouse:e.pointerType==='mouse',fin,grab,h0:grab?hoverOf(moving?ghost:sel):null,w0:toWorld(e.clientX,e.clientY)};return}
  if(!tg){const[wx,wy]=toWorld(e.clientX,e.clientY);hover={wx,wy};computeGhost()}
  drag={sx:e.clientX,sy:e.clientY,cx:cam.x,cy:cam.y,moved:false,btn:e.button,mouse:e.pointerType==='mouse',tg,paint:e.pointerType==='mouse'&&e.button===0&&tool&&D[tool].paint&&!showing,painted:new Set()};
- if(drag.paint){pushUndo();paintAt()}
+ if(drag.paint){if(tool==='truss'&&ghost){const c=P(ghost.x+.5,ghost.y+.5,TZ);drag.off=ghost.snap?[c[0]-hover.wx,c[1]-hover.wy]:[0,0];drag.pl=[ghost.x,ghost.y];drag.add=new Set()}pushUndo();paintAt()}
 });
-function paintAt(){if(ghost&&ghost.ok){const k=ghost.x+','+ghost.y;if(!drag.painted.has(k)&&budgetLeft()>=D[ghost.t].cost){lastPlaced=addItem(ghost);drag.painted.add(k);changed();computeGhost()}}}
+// pont tiré à la souris : une ligne droite du départ à la case visée (ou à la tour visée), refaite pendant tout le geste
+function trussDrag(){const p=drag.pl,tw=towUnder(hover.wx,hover.wy,drag.add);let x,y;ghost=null;
+ if(tw&&(tw.x===p[0]||tw.y===p[1])){x=tw.x;y=tw.y}
+ else{const[fx,fy]=tileAt(hover.wx+drag.off[0],hover.wy+drag.off[1],TZ),dx=fx-p[0]-.5,dy=fy-p[1]-.5;if(Math.abs(dx)>=Math.abs(dy)){x=Math.floor(fx);y=p[1]}else{x=p[0];y=Math.floor(fy)}x=Math.max(0,Math.min(GW-1,x));y=Math.max(0,Math.min(GH-1,y))}
+ if(drag.to&&drag.to[0]===x&&drag.to[1]===y)return;drag.to=[x,y];
+ if(drag.add.size){items=items.filter(i=>!drag.add.has(i.id));drag.add.clear();rebuild()}
+ const n=Math.max(Math.abs(x-p[0]),Math.abs(y-p[1])),sx=Math.sign(x-p[0]),sy=Math.sign(y-p[1]);
+ for(let k=0;k<=n;k++){const c=canPlace('truss',p[0]+sx*k,p[1]+sy*k,0);if(!c.ok)continue;if(budgetLeft()<D.truss.cost)break;lastPlaced=addItem(c);drag.add.add(lastPlaced.id)}
+ changed()}
+function paintAt(){if(drag.pl)return trussDrag();if(ghost&&ghost.ok){const k=ghost.x+','+ghost.y;if(!drag.painted.has(k)&&budgetLeft()>=D[ghost.t].cost){lastPlaced=addItem(ghost);drag.painted.add(k);changed();computeGhost()}}}
 cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(p){p.x=e.clientX;p.y=e.clientY}
  if(pinch&&ptrs.size===2){const[a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;const nz=Math.max(.3,Math.min(3,pinch.z*d/pinch.d));
   cam.z=nz;cam.x=mx-(pinch.mx-pinch.cx)*nz/pinch.z;cam.y=my-(pinch.my-pinch.cy)*nz/pinch.z;return}
@@ -5127,7 +5144,7 @@ function endPtr(e){ptrs.delete(e.pointerId);if(pinch){if(ptrs.size<2)pinch=null;
   else if(tool){if(!drag.paint)placeGhost()}
   else{sel=pickItem(e.clientX,e.clientY);showInfo()}
  }
- if(drag&&drag.paint&&drag.painted.size===0)undoStack.pop();
+ if(drag&&drag.paint&&(drag.add||drag.painted).size===0)undoStack.pop();
  if(drag&&!drag.moved&&drag.btn===2&&!showing)rotate();
  drag=null;if(e.pointerType!=='mouse'){/* garde le fantôme visible au doigt */}}
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);if(drag&&drag.direct)cancelMove();pinch=null;drag=null});

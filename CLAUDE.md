@@ -27,7 +27,7 @@ python3 tools/tests/flight.py      # flight cases : pose, angle, empilage, dépl
 python3 tools/tests/dj.py          # cabines DJ : pose, rotation, déplacement, annuler, sauvegarde, place du DJ, façade éteinte au blackout, 4 angles
 python3 tools/tests/led.py         # murs LED : 6 modèles, écrans reliés, visuels, bouton Écran, blackout, conduite
 python3 tools/tests/ecrans.py      # piste Écrans : blocs à la souris, panneau, groupes, vidéos, show généré, export, hauteur des pistes
-python3 tools/tests/tours.py       # tours de levage, moteurs refusés en plein air, anciens festivals remboursés, alertes
+python3 tools/tests/tours.py       # pose d'un pont sur une tour, tours de levage, moteurs refusés en plein air, anciens festivals remboursés, alertes
 python3 tools/tests/sons.py        # volume des effets sous la musique + boutons de déclenchement
 python3 tools/tests/musique.py     # « Ma musique » : tempo, premier temps, moments forts sur 13 morceaux synthétisés
 python3 tools/tests/live.py        # synchro live (analyse de la musique jouée) : tempo entendu, salves, applaudissements, voix/guitare, solo
@@ -190,6 +190,8 @@ API de debug dans la page : `window.__sc = {buildExample, cam, P, put(t,x,y,r), 
 47. **Tours et plein air** (v3.68.0, famille `tower` : `tower`, `towerlift`) : teste `D[t].tower` (ou `towAt(x,y)`) et `D[t].lift` (`liftAt`), jamais `t==='tower'`. Pas de plafond en plein air (`ENV().out`) : `canPlace` refuse `hoist` (`NOROOF`) et `restore` retire ceux des anciennes sauvegardes (remboursés : le budget se calcule d'après les objets). La tête (`drawTowerHead`, hauteur `TWH`) est dessinée par la case de pont qu'elle traverse (fin de `drawTrussTile`), par la tour seulement sans pont (`headOnAir`). `lifted` (dans `computeStats`) = cases d'un pont tenu par une tour de levage, il suffit pour les alertes line array et mur LED. `trussStr` a une variable locale `D` : n'y lis pas le catalogue (plantage). Idée gardée pour plus tard : grand toit de scène bâché posé sur ces tours.
 
 48. **Écrans LED suspendus** (v3.68.0) : une fixation par mètre (`ledCells`, `ledMount`) ; les colliers sont dessinés avec la case de pont (`pinAt` : projecteur ou écran suspendu), comme ceux des lyres. Une tige qui s'arrête entre les deux tubes du pont ne touche rien : toute accroche part d'un collier sur un tube (à ±0,2 m de l'axe).
+
+49. **Poser un pont alu** (v3.68.1) : avec l'outil `truss`, toute la silhouette d'une tour sans pont compte (`towUnder` : pied, mât, tête), l'aperçu va à son sommet. Glisser = `trussDrag` : une ligne **droite** du départ à la case ou à la tour visée, refaite pendant tout le geste (`drag.add` = morceaux posés par ce geste, retirés puis reposés) ; poser case par case en suivant la souris donnait un pont en escalier. Repères dans `towerSlots`. L'annulation n'est gardée que si `drag.add` (ou `drag.painted`) n'est pas vide.
 
 ## 7. Où ajouter quoi
 

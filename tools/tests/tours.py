@@ -45,6 +45,23 @@ async def souris(b, errs):
     ok(await ev("variants('tower').join()") == 'tower,towerlift', 'sous-menu Tour : deux modèles'); await pg.context.close()
 
 
+async def pont(b, errs):  # pont alu posé sur une tour : pied, mât ou tête, puis tiré jusqu'à la tour suivante
+    pg, ev = await page(b, errs); T = "JSON.stringify(items.filter(i=>i.t==='truss').map(i=>[i.x,i.y]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]))"
+    ligne = json.dumps([[x, 20] for x in range(12, 19)], separators=(',', ':'))
+    for k in range(4):
+        for t in ('towerlift', 'tower'):
+            await ev(f"(()=>{{setEnv('fest',1e6);items=[];cables=[];rebuild();camA={k};setView();__sc.put('{t}',12,20,0);__sc.put('{t}',18,20,0);changed();cam.z=.8;const p=P(15.5,20.5,3);cam.x=VW/2-p[0]*cam.z;cam.y=VH/2-40-p[1]*cam.z;pickTool('truss');return 0}})()"); await pg.wait_for_timeout(120)
+            vus = []
+            for h in (.1, 1.5, 3, 4.5, 6.2) + ((7,) if t == 'towerlift' else ()): await pg.mouse.move(*await at(ev, 12.5, 20.5, h)); await pg.wait_for_timeout(60); vus.append(await ev("ghost&&ghost.ok?[ghost.x,ghost.y,ghost.z]:null"))
+            ok(all(v == [12, 20, 6] for v in vus), f'angle {k}, {t} : aperçu au sommet de la tour, à toutes les hauteurs')
+            for h0, h1, n in ((1, 1, 1), (.5, 6, 3), (6, 1.5, 12)):  # geste rapide, du pied à la tête, de la tête au mât
+                a = await at(ev, 12.5, 20.5, h0); c = await at(ev, 18.5, 20.5, h1); await pg.mouse.move(*a); await pg.wait_for_timeout(60); await pg.mouse.down(); await pg.mouse.move(*c, steps=n); await pg.wait_for_timeout(80); await pg.mouse.up(); r = await ev(T)
+                ok(r == ligne, f'angle {k}, {t} : pont droit, de {h0} m à {h1} m {"" if r == ligne else r}')
+                await pg.keyboard.press('Control+z'); await pg.wait_for_timeout(60); ok(await ev(T) == '[]', 'un seul Ctrl+Z retire le pont') if await ev(T) != '[]' else None
+    await pg.mouse.move(*await at(ev, 15.5, 25.5, 6)); await pg.wait_for_timeout(80); ok(await ev("ghost.x===15&&ghost.y===25&&!ghost.snap"), 'loin d’une tour : case visée, comme avant')
+    await pg.context.close()
+
+
 async def alertes(b, errs):
     pg, ev = await page(b, errs); W = lambda: ev("stats.warn.map(w=>w[0]).filter(w=>/Line array|Mur LED/.test(w))")
     for env, mot in (('fest', 'tour'), ('arena', 'moteur')):
@@ -68,7 +85,7 @@ async def anciennes(b, errs):
 async def main():
     errs = []
     async with async_playwright() as p:
-        b = await launch(p); await asyncio.gather(souris(b, errs), alertes(b, errs), anciennes(b, errs)); await b.close()
+        b = await launch(p); await asyncio.gather(souris(b, errs), pont(b, errs), alertes(b, errs), anciennes(b, errs)); await b.close()
     ok(not errs, f'erreurs de page : {errs[:2] or "aucune"}'); print('tours OK' if not bad else f'tours : {len(bad)} problème(s)')
     raise SystemExit(1 if bad else 0)
 
