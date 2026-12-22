@@ -28,6 +28,7 @@ Décision du propriétaire (2026-12-18) : **seulement les tests liés au changem
 | Pédales d'effet, trajets des musiciens (`PEDK`, `drawPed`, `bandPed`, `bandGrid`, `bandGo`) | `pedales.py`, `guitares.py`, `claviers.py`, `presets.py`, `cache.py fest` | 2 min |
 | Guitares, basses, amplis, rack, guitariste (`GTM`, `insDraw`, `drawAmp`, `gtrPairs`, `gtrPose`, `gtrStrap`, `bassPlay`) | `guitares.py`, `grille.py`, `deplacer.py`, `presets.py`, `cache.py fest` | 3 min |
 | Claviers, modules, claviériste (`isKb`, `drawKbd`, `KBK`, `kbGroups`, `kbStep`, `deskFront`) | `claviers.py`, `grille.py`, `dj.py`, `presets.py`, `cache.py fest` | 3 min |
+| Line arrays et subs suspendus (`LAK`, `drawLA`, `LAA`, `D[t].fly`) | `linearray.py` (en 3 parties : `pose`, `regles`, `show`), `tours.py`, `presets.py`, `angles.py`, `cache.py fest` | 1 min |
 | Tours, moteurs, ponts, plein air (`D[t].tower`, `lift`, `drawTowerHead`, `towUnder`, `trussDrag`) | `tours.py`, `presets.py`, `angles.py`, `cache.py fest` | 2 min |
 | Murs LED, visuels (`D[t].led`, `LEDVS`, `ledOf`, `ledCf`) | `led.py`, `ambilight.py`, `presets.py`, `cache.py electro` | 2 min |
 | Piste Écrans, vidéos, hauteur des pistes (`ve`, `#scr`, `VL`, `tlHFit`) | `ecrans.py`, `led.py` | 2 min |

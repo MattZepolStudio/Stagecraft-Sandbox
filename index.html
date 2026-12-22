@@ -359,7 +359,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.73.0';
+const VERSION='3.74.0';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -436,6 +436,7 @@ const D={
  spkstand:{n:'Enceinte active 12" (Club)',fam:'spkstand',c:'audio',w:1,d:1,h:2.05,cost:900,kw:.6,kg:20,m:'surface',rot:1,la:1,spl:121,cone:55,desc:'Petite enceinte active sur trépied, pour sonoriser une petite salle. La flèche indique la diffusion.'},
  column:{n:'Enceinte + caisson colonne (Stick)',fam:'spkstand',c:'audio',w:1,d:1,h:2.2,cost:1400,kw:1,kg:34,m:'surface',rot:1,la:1,spl:123,cone:62,bass:1,desc:'Système colonne : une barre d’aigus très fine plantée dans son caisson de basses. Discrète, elle arrose large : idéale en petite salle. La flèche indique la diffusion.'},
  satstand:{n:'Mini line array sur pied',fam:'spkstand',kg:72,c:'audio',w:1,d:1,h:2.17,cost:2600,kw:1.2,m:'surface',rot:1,la:1,spl:125.5,cone:50,bass:2,desc:'Deux têtes line array sur un mât, au-dessus de leur caisson de basses. Plus puissant qu’une enceinte sur pied. La flèche indique la diffusion.'},
+ subfly:{n:'Subs suspendus (4 caissons)',fam:'linearray',c:'audio',w:1,d:1,h:2.3,cost:5600,kw:4,kg:420,m:'hang',rot:1,fly:1,bass:3,desc:'Quatre gros caissons de basses en grappe, à accrocher à côté du line array : ils renforcent les basses de toute la salle. Lourds : moteur ou tour de levage conseillé. La flèche va vers le public.'},
  groundstack:{n:'Line array au sol (4 boîtes)',fam:'linearray',kg:310,c:'audio',w:1,d:1,h:2.26,cost:5200,kw:3,m:'surface',rot:1,la:1,spl:128.5,cone:45,bass:2,desc:'Quatre têtes line array empilées sur deux caissons de basses, sur un chariot à roulettes : la puissance d’une grappe, sans pont ni moteur. La flèche indique la diffusion.'},
  sub18:{n:'Caisson simple 18" (Compact)',fam:'sub',c:'audio',w:1,d:1,h:.62,cost:1200,kw:.8,kg:42,spl:128,bass:1,m:'surface',rot:1,desc:'Petit caisson cube à un seul haut-parleur, pour les clubs. Au sol, devant la scène.'},
  sub:{n:'Caisson double 18" (Standard)',fam:'sub',c:'audio',w:1,d:1,h:.74,cost:1800,kw:1.6,kg:82,spl:134,bass:2,m:'surface',rot:1,desc:'Deux haut-parleurs et double évent : le caisson de concert courant. Au sol, devant la scène.'},
@@ -932,7 +933,7 @@ function computeStats(){
   if(ratio>1)s.warn.push([`Pont bas en surcharge : ${fmt(load)} / ${cap} kg`,Math.min(100,Math.round(90+(ratio-1)*100))]);else if(ratio>.7)s.warn.push([`Pont bas chargé à ${Math.round(ratio*100)} % : retire un projecteur`,Math.round((ratio-.7)*100)])}
  for(const o of items){if(!D[o.t].ring)continue;const load=D[o.t].kg+carried(o).reduce((a,h)=>a+(D[h.t].kg||0),0),cap=D[o.t].sup;s.kg+=load;s.kgCap+=cap;if(load>cap)s.warn.push([`Cercle en surcharge : ${fmt(load)} / ${cap} kg`,Math.min(100,Math.round(90+(load/cap-1)*100))])}
  const hasLed=items.some(i=>D[i.t].led),has=t=>items.some(i=>i.t===t),count=t=>items.filter(i=>i.t===t).length;
- for(const la of items.filter(i=>D[i.t].fly))if(!at('hoist',la.x,la.y)&&!lifted.has(la.x+','+la.y)){s.warn.push([ENV().out?'Line array accroché sans tour de levage':'Line array accroché sans moteur de levage',8]);break}
+ for(const la of items.filter(i=>D[i.t].fly))if(!at('hoist',la.x,la.y)&&!lifted.has(la.x+','+la.y)){s.warn.push([(D[la.t].bass?'Subs accrochés':'Line array accroché')+(ENV().out?' sans tour de levage':' sans moteur de levage'),8]);break}
  for(const o of items)if(o.t==='ledfly'&&!lifted.has(o.x+','+o.y)&&![0,1,2,3].some(k=>at('hoist',o.x+(o.r%2?0:k),o.y+(o.r%2?k:0)))){s.warn.push([ENV().out?'Mur LED suspendu sans tour de levage':'Mur LED suspendu sans moteur de levage',8]);break}
  const stg=items.some(i=>D[i.t].stage);if(stg&&count('barrier')<6)s.warn.push(['Pas assez de crash barrières devant la scène',12]);
  if(stg&&!items.some(i=>D[i.t].stair))s.warn.push(["Aucun escalier d'accès à la scène",8]);
@@ -1168,7 +1169,7 @@ function presetFest(put,C){
  for(let x=2;x<=33;x++)put('truss',x,11);
  for(let y=3;y<=10;y++){put('truss',7,y);put('truss',28,y)}
  for(let x=8;x<=27;x++)put('truss',x,6);
- put('laarena',3,11,0);put('laarena',32,11,0);
+ put('laarena',3,11,0);put('laarena',32,11,0);put('subfly',6,11,0);put('subfly',29,11,0);
  put('imag',4,11,0);put('imag',30,11,0);
  for(let x=9;x<=26;x++)if(x%3!==1)put(x%2?'spotxl':'beamxl',x,2,0);
  for(let x=10;x<=26;x+=2)put(x%4?'washxl':'beamxl',x,6,0);
@@ -1277,7 +1278,7 @@ function drawItem(it){if((it.ox||it.oy)&&ofD!==it){const a=P(0,0,0),b=P(it.ox||0
  case'truss':drawTrussTile(x,y);break;
  case'hoist':drawHoist(cx,cy,z);break;
  case'barrier':drawBarrier(it);break;
- case'lamini':case'laarena':case'linearray':drawLA(it,d,x,y,z,r);break;
+ case'subfly':case'lamini':case'laarena':case'linearray':drawLA(it);break;
  case'sub18':case'subhorn':case'sub':drawSub(it);break;
  case'wedgemini':drawWedgeMini(cx,cy,z,dirOf(it));break;
  case'wedge2':case'wedge':drawWedge(cx,cy,z,dirOf(it),it.t==='wedge2');break;
@@ -2355,9 +2356,10 @@ const alongY=(x,y)=>!!((at('air',x,y-1)||at('air',x,y+1))&&!(at('air',x-1,y)||at
 const isLedFly=it=>!!(it&&D[it.t].led&&D[it.t].m==='hang'),ledCells=it=>Array.from({length:D[it.t].led[0]},(_,k)=>it.r%2?[it.x,it.y+k]:[it.x+k,it.y]);
 function ledMount(it,x,y){const m=mountOf({x,y,mode:'hang'}),f=F[it.r],k=.09*Math.abs(f[0]*m.u[0]+f[1]*m.u[1]);m.c=[m.c[0]+f[0]*k,m.c[1]+f[1]*k];return m}
 // colliers à dessiner avec la case de pont (x,y) : projecteur ou écran suspendu
-const pinAt=(x,y)=>{const h=at('hang',x,y);return h&&!ltOf(h)?isLamp(h)?mountOf(h):isLedFly(h)?ledMount(h,x,y):null:null};
+const pinAt=(x,y)=>{const h=at('hang',x,y);return h&&!ltOf(h)?isLamp(h)?mountOf(h):isLedFly(h)?ledMount(h,x,y):D[h.t].fly?{...mountOf(h),al:LAA}:null:null};
 const mountZ=it=>mountOf(it).z-MDROP; // dessous des tubes : là où commence l'appareil
-function drawCollar(m,near){const s=vdot(m.v)>0?1:-1,o=mad([m.c[0],m.c[1],m.z],m.v,m.g*(near?s:-s)),Z=[0,0,1];solidTurn(o,m.v,m.u,Z,[[-.035,.04,.04],[.035,.04,.04]],'#5b6570',1.2);
+function drawCollar(m,near){if(m.al){const k=vdot(m.u)>0?1:-1;for(const a of m.al.slice().sort((p,q)=>(p-q)*k))drawCollar({...m,al:null,c:[m.c[0]+m.u[0]*a,m.c[1]+m.u[1]*a]},near);return}
+ const s=vdot(m.v)>0?1:-1,o=mad([m.c[0],m.c[1],m.z],m.v,m.g*(near?s:-s)),Z=[0,0,1];solidTurn(o,m.v,m.u,Z,[[-.035,.04,.04],[.035,.04,.04]],'#5b6570',1.2);
  if(!MASK){const k=vdot(m.u)>0?1:-1,e0=P(...mad(o,m.u,k*.036)),e1=P(...mad(o,m.u,k*.13)),w=m.lt?1.5:near?1.9:1.4,lc=g.lineCap;g.lineCap='round';g.fillStyle='#0b0d10';g.beginPath();g.arc(e0[0],e0[1],w/2+.55,0,7);g.fill();g.lineCap='butt';line(e0,P(...mad(o,m.u,k*.075)),'#0b0d10',w+1.1);g.lineCap='round';line(e0,e1,m.lt?'#cfd6de':near?AL.m:AL.b,w);g.lineCap=lc} // le tube ressort du collier
 
  if(near)solidBox(mad(o,m.v,s*.045),m.v,m.u,Z,.014,.016,.014,'#6f7a85',.5)} // écrou de serrage
@@ -2431,42 +2433,60 @@ function moverAim(it,cx,cy,zp,hang){const f=F[it.r],i=(it.id||0)*.77,base0=Math.
  else{pan=base0+Math.sin(T*.35+i)*.38;tilt=t0+Math.sin(T*.5+i*1.3)*.1} // veille : balayage lent
  const now=T,dt=Math.min(.1,now-(it._at??now));it._at=now;const k=it._pan==null?1:Math.min(1,dt*(showing?7:3));
  it._pan=it._pan==null?pan:angLerp(it._pan,pan,k);it._tilt=it._tilt==null?tilt:it._tilt+(tilt-it._tilt)*k}
-// grappes : W largeur, DD profondeur, H hauteur d'une boîte, ang inclinaison de chaque boîte (°), v avancée du haut (la courbure recule le bas)
-const LAK={lamini:{W:.7,DD:.4,H:.2,ang:[0,2,5,10],v:0},linearray:{W:.86,DD:.5,H:.245,ang:[0,1,2,3.5,5.5,8,11,15],v:0},laarena:{W:.88,DD:.5,H:.25,ang:[0,.5,1,2,3,4.5,6,8,10.5,13,16,19],v:.17}};
-function drawLA(it,d,x,y,z,r){
- const f=F[r],U=[-f[1],f[0]],cx=x+.5,cy=y+.5,top=z+d.h;
- const{W,DD,H,ang,v:V0}=LAK[it.t];
- const wp=(u,v,h)=>P(cx+U[0]*u+f[0]*v,cy+U[1]*u+f[1]*v,h);
- const vis=vis3;
- // caissons du bas vers le haut, puis cadre de levage (bumper) + élingues
- let Fv=DD/2+V0,Fh=top-.12;const jobs=[];
- for(let k=0;k<ang.length;k++){const th=ang[k]*Math.PI/180,c=Math.cos(th),s=Math.sin(th);
-  const n=[c,-s],dd=[-s,-c],b=[-c,s];
-  const A=[Fv,Fh],B=[Fv+H*dd[0],Fh+H*dd[1]],C=[B[0]+DD*b[0],B[1]+DD*b[1]],E=[Fv+DD*b[0],Fh+DD*b[1]];
-  const Q=(u,pt)=>wp(u,pt[0],pt[1]);const L=-W/2,Rr=W/2;
-  const wn=(nv,nh)=>[f[0]*nv,f[1]*nv,nh];
-  const faces=[
-   {n:[-U[0],-U[1],0],p:[Q(L,A),Q(L,B),Q(L,C),Q(L,E)],c:'#18191c'},{n:[U[0],U[1],0],p:[Q(Rr,A),Q(Rr,B),Q(Rr,C),Q(Rr,E)],c:'#141517'},
-   {n:wn(-n[0],-n[1]),p:[Q(L,E),Q(Rr,E),Q(Rr,C),Q(L,C)],c:'#1d1e21'},{n:wn(-dd[0],-dd[1]),p:[Q(L,A),Q(Rr,A),Q(Rr,E),Q(L,E)],c:'#33363c'},
-   {n:wn(dd[0],dd[1]),p:[Q(L,B),Q(Rr,B),Q(Rr,C),Q(L,C)],c:'#101113'}];
-  const fn=wn(n[0],n[1]);
-  jobs.push(()=>{for(const fc of faces)if(vis(...fc.n))poly(fc.p,fc.c,'#000',.8);
-  if(vis(...fn)){const AL=Q(L,A),AR=Q(Rr,A),BL=Q(L,B),BR=Q(Rr,B);
-   const G=(su,tv)=>{const t0=[AL[0]+(AR[0]-AL[0])*su,AL[1]+(AR[1]-AL[1])*su],t1=[BL[0]+(BR[0]-BL[0])*su,BL[1]+(BR[1]-BL[1])*su];return[t0[0]+(t1[0]-t0[0])*tv,t0[1]+(t1[1]-t0[1])*tv]};
-   poly([AL,AR,BR,BL],'#2b2d32','#000',.8);
-   poly([G(.03,.12),G(.97,.12),G(.97,.88),G(.03,.88)],'#1e1f23');
-   for(const su of [.17,.83]){const pts=[];for(let i=0;i<14;i++){const a=i/14*Math.PI*2;pts.push(G(su+Math.cos(a)*.12,.5+Math.sin(a)*.32))}poly(pts,'#2a3039','#566072',.8);
-    const pc=[];for(let i=0;i<10;i++){const a=i/10*Math.PI*2;pc.push(G(su+Math.cos(a)*.04,.5+Math.sin(a)*.11))}poly(pc,'#3b3d43')}
-   poly([G(.36,.2),G(.64,.2),G(.58,.8),G(.42,.8)],'#09090a','#4a4c52',.6);
-   poly([G(.03,.12),G(.97,.12),G(.97,.88),G(.03,.88)],dpat('#06070a'));
-   poly([G(.44,.03),G(.56,.03),G(.56,.1),G(.44,.1)],'#8a929c');
-  }});
-  Fv=B[0];Fh=B[1]-.012;
- }
- for(let k=jobs.length-1;k>=0;k--)jobs[k]();
- const bw=(W+.1)/2,bd=DD/2+.06+V0/2;box(cx-(r%2?bd:bw)+f[0]*V0/2,cy-(r%2?bw:bd)+f[1]*V0/2,top-.12,r%2?bd*2:bw*2,r%2?bw*2:bd*2,.05,'#3a3e45',{top:'#4a4f57',stroke:'#0b0d10'});
- for(const[u,v] of [[-.2,-.2],[.2,-.2],[-.2,.2],[.2,.2]]){line(wp(u,v,top-.07),wp(u,v,top),'#0b0d10',2.8);line(wp(u,v,top-.07),wp(u,v,top),'#aab2bb',1.5)}
-}
+// grappes suspendues : W largeur devant, WB derrière, DD profondeur, H hauteur d'une boîte, ang inclinaison de chaque boîte (°), v avancée du haut (la courbure recule le bas), fr [demi-écart des longerons, arrière, avant, épaisseur] du cadre
+// tp : amincissement vers l'arrière (part de H, en haut et en bas) ; les boîtes ne se touchent que par le rail avant
+const LAR=.3,LAK={lamini:{W:.62,WB:.46,DD:.38,H:.172,ang:[0,3,8,15],v:0,fr:[.17,-.2,.2,.026],tp:.2},linearray:{W:.86,WB:.62,DD:.48,H:.23,ang:[0,1,2,4,7,11,16,22],v:.1,fr:[.27,-.24,.34,.034]},laarena:{W:.92,WB:.66,DD:.5,H:.234,ang:[0,.5,1,1.5,2.5,4,6,9,13,17,22,27],v:.17,fr:[.3,-.3,.44,.042]},subfly:{W:.92,WB:.92,DD:.72,H:.486,ang:[0,0,0,0],v:0,fr:[.32,-.33,.33,.042],tp:.075}};
+const LAA=[-.24,.24]; // élingues : deux colliers par tube, de part et d'autre du palan
+function drawLA(it){
+ const t=it.t,d=D[t],K=LAK[t],{W,WB,DD,H,ang,v:V0}=K,f=F[it.r],U=[-f[1],f[0]],cx=it.x+.5,cy=it.y+.5,top=it.z+d.h,ex=spkKick(),fin=THUMB||cam.z*DPR>1.3,sub=t==='subfly',O='#0b0d10',tp=H*(K.tp||.18),rl=sub?.075:.062; // rl : profondeur du rail d'accroche avant
+ const wp=(u,v,h)=>P(cx+U[0]*u+f[0]*v,cy+U[1]*u+f[1]*v,h),dn=f[0]*SX+f[1]*SY>0,sd=U[0]*SX+U[1]*SY>0?1:-1; // dn : façade visible ; sd : flanc visible
+ const B=[];let Fv=DD/2+V0,Fh=top-LAR;for(const a of ang){const th=a*Math.PI/180,c=Math.cos(th),s=Math.sin(th);B.push({A:[Fv,Fh],n:[c,-s],w:[-s,-c]});Fv-=s*(H+.006);Fh-=c*(H+.006)}
+ // point d'une boîte : u de côté, y depuis le haut (m), b vers l'arrière depuis la façade (m)
+ const pt=(o,u,y,b=0)=>wp(u,o.A[0]+o.w[0]*y-o.n[0]*b,o.A[1]+o.w[1]*y-o.n[1]*b),wn=(a,b)=>[f[0]*a,f[1]*a,b],hw=b=>W/2+(WB-W)/2*b/DD;
+ const box1=(o,i)=>{const Z=(u0,y0,u1,y1,c,s,l)=>poly([pt(o,u0,y0),pt(o,u1,y0),pt(o,u1,y1),pt(o,u0,y1)],c,s,l),ci=(u,y,r,c,s,l,b=0)=>{const n=fin?20:12,q=[];for(let k=0;k<n;k++){const a=k/n*TAU;q.push(pt(o,u+Math.cos(a)*r,y+Math.sin(a)*r,b))}poly(q,c,s,l)};
+  // dessous et dessus (inclinés derrière le rail), flanc
+  const al=Math.atan(tp/(DD-rl)),ca=Math.cos(al),sa=Math.sin(al),wf=hw(rl),tb=(y,yb,c)=>{poly([pt(o,-wf,y,rl),pt(o,wf,y,rl),pt(o,WB/2,yb,DD),pt(o,-WB/2,yb,DD)],c,O,.7);poly([pt(o,-W/2,y),pt(o,W/2,y),pt(o,wf,y,rl),pt(o,-wf,y,rl)],c,O,.5)};
+  if(vis3(...wn(o.w[0]*ca-o.n[0]*sa,o.w[1]*ca-o.n[1]*sa)))tb(H,H-tp,'#0b0d10');
+  if(vis3(...wn(-o.w[0]*ca-o.n[0]*sa,-o.w[1]*ca-o.n[1]*sa)))tb(0,tp,i?'#0e1114':'#3a4049');
+  const lite=(sd*U[0]*SX-sd*U[1]*SY)<0,fy=(b,y)=>{const t=b<rl?0:tp*(b-rl)/(DD-rl);return t+(H-2*t)*y},fp=(b,y)=>pt(o,sd*hw(b),fy(b,y),b),S=(b0,y0,b1,y1,c,s,l)=>poly([fp(b0,y0),fp(b1,y0),fp(b1,y1),fp(b0,y1)],c,s,l);
+  S(rl,0,DD,1,lite?'#39404a':'#282d35',O,.8);line(fp(rl+.01,.03),fp(DD-.01,.03),lite?'#59636f':'#414954',.5);
+  {const a=rl+.05,b=Math.min(DD-.05,a+.2);S(a,.2,b,.8,'#090a0c',lite?'#5b6572':'#48515d',.5);S(a+.075,.28,b-.012,.72,lite?'#2a3038':'#1f242a');S(a+.022,.2,a+.058,.8,lite?'#4b545f':'#373f49',O,.4)} // poignée : creux et barre
+  S(0,0,rl,1,lite?'#7b8794':'#596470',O,.6);if(fin)for(const y of [.14,.32,.5,.68,.86]){const c=fp(rl*.55,y);g.fillStyle='#14171b';g.beginPath();g.arc(c[0],c[1],y===.14||y===.86?.42:.28,0,7);g.fill()}
+  // dos : panneau, connecteurs, poignées
+  if(!dn&&vis3(...wn(-o.n[0],-o.n[1]))){const yb=y=>tp+y*(1-2*tp/H),R=(u0,y0,u1,y1,c,s,l)=>poly([pt(o,u0,yb(y0),DD),pt(o,u1,yb(y0),DD),pt(o,u1,yb(y1),DD),pt(o,u0,yb(y1),DD)],c,s,l),e=WB/2,m=H*.16;
+   R(-e,0,e,H,'#24282f',O,.8);R(-e+.03,.02,e-.03,H-.02,'#1a1d22','#363d47',.4);R(-e*.34,m,e*.34,H-m,'#39404a','#5b6672',.5);
+   ci(-e*.17,H/2,Math.min(.022,H*.13),'#2f7fd8',O,.4,DD);ci(e*.17,H/2,Math.min(.022,H*.13),'#c8d2dd',O,.4,DD);
+   for(const k of [-1,1]){const a=k*e*.74;R(a-.055,H*.3,a+.055,H*.62,'#060709','#4a525d',.5);if(fin)R(a-.043,H*.34,a+.043,H*.45,'#343b45')}}
+  // façade
+  if(dn){Z(-W/2,0,W/2,H,'#3a414b',O,.8);const e=W/2-.018,y0=.016,y1=H-.014;
+   const cone=(u,y,r)=>{ci(u,y,r,'#2b3139','#77838f',.45);ci(u,y,r*.84,'#101317');ci(u,y,r*(.66+.1*ex),ex>.25?mixHex('#1f242b','#4b5868',Math.min(1,ex)):'#1f242b','#39414c',.4,-ex*.012);ci(u,y,r*.27,'#3a424d',null,0,-ex*.02)};
+   Z(-e,y0,e,y1,'#15181c','#0b0d10',.5);
+   if(sub){for(const k of [-1,1])cone(k*.215,H*.43,.178);for(const k of [-1,1])Z(k*.215-.17,H*.86,k*.215+.17,H*.945,'#040506','#4a525d',.6)}
+   else if(t==='lamini'){cone(-.185,H/2,.066);const a=-.07,b=e-.02;Z(a,H*.17,b,H*.83,'#2a3038','#5b6672',.5);poly([pt(o,a+.015,H*.23),pt(o,b-.015,H*.23),pt(o,b-.07,H*.45),pt(o,a+.07,H*.45)],'#0c0e11');poly([pt(o,a+.015,H*.77),pt(o,b-.015,H*.77),pt(o,b-.07,H*.55),pt(o,a+.07,H*.55)],'#3d4651');Z(a+.07,H*.45,b-.07,H*.55,'#050608')}
+   else{const big=t==='laarena',r=big?.094:.088,c=big?.325:.3;for(const k of [-1,1]){cone(k*c,H/2,r);if(big)for(const y of [.27,.73])cone(k*.165,H*y,.037)}
+    const p=big?.1:.17,q=big?.035:.045; // pavillon : deux joues en V et la fente au milieu
+    for(const k of [-1,1])poly([pt(o,k*p,H*.1),pt(o,k*q,H*.2),pt(o,k*q,H*.8),pt(o,k*p,H*.9)],k<0?'#47505c':'#2c323b','#59646f',.4);Z(-q,H*.2,q,H*.8,'#050608');if(fin)for(const y of big?[.35,.5,.65]:[.4,.6])line(pt(o,-q,H*y),pt(o,q,H*y),'#3b434e',.6)}
+   Z(-e,y0,e,y1,'rgba(24,27,32,.8)'); // grille : les haut-parleurs se devinent seulement
+   if(fin){const nu=Math.round(W*24),nv=Math.max(3,Math.round(H*24));g.beginPath();for(let k=1;k<nu;k++){const u=-e+2*e*k/nu,a=pt(o,u,y0),b=pt(o,u,y1);g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1])}for(let k=1;k<nv;k++){const y=y0+(y1-y0)*k/nv,a=pt(o,-e,y),b=pt(o,e,y);g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1])}g.strokeStyle='rgba(150,163,180,.13)';g.lineWidth=.35;g.stroke()}
+   line(pt(o,-W/2+.004,.006),pt(o,W/2-.004,.006),'rgba(210,220,232,.35)',.7);
+   Z(e-.05,H*.84,e-.02,H*.92,showing?'#4cd36b':'#aeb8c4')}};
+ // bras arrière : relie le dos de deux boîtes à travers l'espace
+ const arm=i=>{const a=B[i-1],b=B[i],p=pt(a,0,H-tp-.02,DD-.03),q=pt(b,0,tp+.02,DD-.03);line(p,q,O,1.9);line(p,q,'#8b96a3',1)};
+ // --- cadre et élingues
+ const m=mountOf(it),L3=[...U,0],F3=[...f,0],Z3=[0,0,1],C0=[cx,cy,0],[fu,b0,b1,th]=K.fr,zf=top-LAR+.055,at3=(u,v,h)=>mad([cx,cy,h],L3,u,F3,v);
+ const cab=(pts,w,c)=>{g.lineCap='round';g.lineJoin='round';for(const[k,l] of [[O,w+1.2],[c,w]]){g.strokeStyle=k;g.lineWidth=k===O?w+.8:l;g.beginPath();pts.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke()}g.lineCap='butt'};
+ const loom=()=>{ // faisceau : des tubes du pont au dos de la grappe, une dérivation par boîte
+  const u=WB*.24,q=[],vb=B[0].A[0]-DD-.03;q.push(wp(u*.55,Math.max(-.2,vb+.05),top+.02),wp(u*.85,vb-.02,top-LAR*.45),wp(u,vb,top-LAR-.01));for(const o of B)q.push(pt(o,u,H*.5,DD+.012));
+  if(!dn)for(const o of B)cab([pt(o,u,H*.5-.05,DD+.01),pt(o,u*.82,H*.5+.012,DD+.02),pt(o,u*.6,H*.5+.028,DD+.02),pt(o,WB*.085,H*.5,DD+.004)],.45,'#6b7785');
+  cab(q,1.5,'#4a535f');cab(q.map(p=>[p[0]+.95,p[1]]),.55,'#2f7fd8');
+  if(!dn&&fin)B.forEach((o,i)=>{if(i%2)line(pt(o,u-.02,H*.5,DD+.014),pt(o,u+.03,H*.5,DD+.014),'#aeb8c4',.6)})};
+ const frame=()=>{const P0=[];for(const v of [b0+.05,b1-.05])P0.push([[0,v],()=>solidBox(at3(0,v,zf),L3,F3,Z3,fu+.05,th*.75,th*.7,'#59636f',.7)]);
+  for(const k of [-1,1])P0.push([[k*fu,(b0+b1)/2],()=>{const c=at3(k*fu,(b0+b1)/2,zf);solidBox(c,L3,F3,Z3,th*.5,(b1-b0)/2,th,'#7a8693',.8);if(fin&&!MASK&&k===sd)for(let i=0;i<7;i++){const q=P(...mad(at3(k*fu+k*th*.52,b0+.07+(b1-b0-.14)*i/6,zf),Z3,.008));g.fillStyle='#1b1f25';g.beginPath();g.ellipse(q[0],q[1],.42,.5,0,0,7);g.fill()}}]);
+  P0.sort((a,b)=>(a[0][0]*U[0]+a[0][1]*f[0])*SX+(a[0][0]*U[1]+a[0][1]*f[1])*SY-(b[0][0]*U[0]+b[0][1]*f[0])*SX-(b[0][0]*U[1]+b[0][1]*f[1])*SY);for(const p of P0)p[1]();
+  // quatre élingues : du longeron au collier du tube le plus proche
+  const E=[];for(const k of [-1,1])for(const v of [Math.max(b0+.1,-.22),Math.min(b1-.1,.24)]){const w=at3(k*fu,v,zf+th),da=(w[0]-cx)*m.u[0]+(w[1]-cy)*m.u[1],db=(w[0]-cx)*m.v[0]+(w[1]-cy)*m.v[1],e=mad([m.c[0],m.c[1],m.z-.03],m.u,Math.sign(da)*LAA[1],m.v,Math.sign(db)*m.g);E.push([w,e])}
+  E.sort((a,b)=>SX*a[0][0]+SY*a[0][1]-SX*b[0][0]-SY*b[0][1]);for(const[w,e] of E){const a=P(...w),b=P(...e);line(a,b,O,3);line(a,b,'#aeb9c5',1.7);solidTurn(mad(w,Z3,.012),L3,F3,Z3,[[-.012,.026,.03],[.012,.026,.03]],'#d9a516',.8)}};
+ if(dn)loom();for(let k=B.length-1;k>=0;k--){box1(B[k],k);if(k)arm(k)}if(!dn)loom();frame()}
 function ledColor(u,v){
  const p=pal(),k=beat.kick,t=T;const mode=Math.floor(beat.bar/4)%3;
  let a;if(mode===0)a=.5+.5*Math.sin(u*9-t*3+Math.sin(v*4+t));else if(mode===1)a=(Math.abs(v-.5-.35*Math.sin(u*6+t*2))<.12)?1:.08;else a=((Math.floor(u*6+t*2)+Math.floor(v*3))%2)?.9:.1;
@@ -3962,7 +3982,7 @@ function emit(k,a,bb,fn,own,ownFront){const q=lightSlot(a,bb,own,ownFront);light
 // silhouettes des objets fixes, gardées en mémoire ; les personnages et les têtes mobiles sont redessinés
 const LIVE=new Set(['platform','followspot','profile','sweepbar','security','shoulder','bcam','dolly','jib','jibxl',...Object.keys(D).filter(k=>['spot','beam','wash'].includes(D[k].light))]);let masks=new Map(),maskKey='';
 function maskOf(it){const s=Math.min(5,Math.pow(1.25,Math.ceil(Math.log(cam.z*DPR)/Math.log(1.25)))),mk=camA+'|'+s.toFixed(3);if(mk!==maskKey){maskKey=mk;masks=new Map()}
- const L=layerOf(it),nb=L==='air'||L==='hang'?[[1,0],[-1,0],[0,1],[0,-1]].map(([i,j])=>at('air',it.x+i,it.y+j)?1:0).join('')+(at('obj',it.x,it.y)?.t||'')+(ltHost(it)?.r??'')+(h=>isLamp(h)?'l':isLedFly(h)?'e'+h.r:'')(at('hang',it.x,it.y)):L==='hoist'?alongY(it.x,it.y):L==='ring'?ringSlots(it).map(q=>isLamp(at('hang',q[0],q[1]))?1:0).join(''):it.t==='barrier'?(c=>!!at('cov',it.x,it.y)+(c?c.d1+'/'+c.d2+'/'+c.s:''))(barCorner(it)):it.t==='drape'?drapeFade(it)+','+drapeF(it):'';
+ const L=layerOf(it),nb=L==='air'||L==='hang'?[[1,0],[-1,0],[0,1],[0,-1]].map(([i,j])=>at('air',it.x+i,it.y+j)?1:0).join('')+(at('obj',it.x,it.y)?.t||'')+(ltHost(it)?.r??'')+(h=>isLamp(h)?'l':isLedFly(h)?'e'+h.r:h&&D[h.t].fly?'f':'')(at('hang',it.x,it.y)):L==='hoist'?alongY(it.x,it.y):L==='ring'?ringSlots(it).map(q=>isLamp(at('hang',q[0],q[1]))?1:0).join(''):it.t==='barrier'?(c=>!!at('cov',it.x,it.y)+(c?c.d1+'/'+c.d2+'/'+c.s:''))(barCorner(it)):it.t==='drape'?drapeFade(it)+','+drapeF(it):'';
  const key=[it.t,it.r,it.mode,nb,it.an,it.ox,it.oy,it.mk].join();let c=masks.get(key);if(!c){const b=vbb(it),o=P(it.x,it.y,it.z),x0=b[0]-24,y0=b[1]-24,w=b[2]-b[0]+48,h=b[3]-b[1]+40,cv2=document.createElement('canvas');cv2.width=Math.ceil(w*s);cv2.height=Math.ceil(h*s);
   const x=cv2.getContext('2d');x.setTransform(s,0,0,s,-x0*s,-y0*s);drawInto(x,[it]);c={c:cv2,x:x0-o[0],y:y0-o[1],w:cv2.width/s,h:cv2.height/s};masks.set(key,c)}return c}
 // silhouette et place d'un objet fixe, gardées tant que la scène, l'angle et l'échelle ne changent pas
@@ -5199,7 +5219,7 @@ function dropShadow(it){if(frO(it)&&ofD!==it){const sf=['mic','spkstand'].includ
   if(!flush){ax=Math.max(ax,it.x);ay=Math.max(ay,it.y);bx=Math.min(bx,it.x+fw(it));by=Math.min(by,it.y+fd(it))}}
  poly([P(ax,ay,z),P(bx,ay,z),P(bx,by,z),P(ax,by,z)],`rgba(10,12,18,${it.t==='barrier'?.16:.28})`)}
 // emprise au sol des objets plus petits que leur case : [largeur, profondeur] à r=0
-const SHW={gtramp:[.82,.88],ampfull:[.82,.88],ampcombo:[.68,.86],ampsilver:[.82,.88],amporange:[.82,.88],ampdiam:[.76,.86],bassamp:[.7,.88],bass410:[.7,.88],bassdbl:[1.38,.88],gtrrack:[1.04,.58],keys:[1.52,.42],keys2:[1.48,.7],keysyn:[.88,.5],keysep:[1.42,.56],keysorg:[1.27,.64],modstand:[.5,.5],modrack:[.58,.5],modped:[.92,.36],pedmini:[.54,.36],pedbig:[1.04,.56],pedfx:[.86,.4],ledtube:[.3,.3],ledtubemini:[.3,.3],profile:[.4,.4],sweepbar:[.94,.2],matrix:[.92,.34],uvbar:[.9,.2],laser:[.36,.28],laserxl:[.5,.38],confetti:[.42,.36],confettixl:[.5,.56],flame:[.46,.46],column:[.56,.6],satstand:[.7,.62],groundstack:[.92,.94],imag:[1.88,.12],linearray:[.9,.7],lamini:[.76,.56],laarena:[.9,.94],riser:[1.94,1.94],...Object.fromEntries(['riser3','riserwood','riserskirt','riserled','riserxl'].map(k=>[k,[2.94,1.94]])),stairs:[.8,1],tower:[.5,.5],...Object.fromEntries(Object.keys(D).filter(k=>D[k].tot).map(k=>[k,[.58,.58]])),barrier:[.98,.96],amprack:[.72,.6],sub:[.94,.76],sub18:[.6,.6],subhorn:[.96,.96],wedgemini:[.58,.48],wedge:[.84,.64],wedge2:[.94,.74],foh:[1.94,.62],mon:[1.9,.66],lightdesk:[.9,.6],ledbar:[.9,.2],ledbarmini:[.5,.2],ledbarpix:[.96,.26],strobe:[.6,.3],strobexl:[.92,.3],blinder:[.54,.24],hazer:[.6,.48],fog:[.4,.62],sparkular:[.44,.4],co2:[.6,.4],distro:[.76,.6],generator:[1.88,.84],gtramp:[.82,.5],bassamp:[.8,.5],ledpan:[1,.72],ledpanfly:[1,.28],ledwall2:[2,.72],ledwall:[4,.72],ledwallxl:[4,.72],ledfly:[4,.28],vidreg:[1.94,.6],djmini:[1.5,.6],djbooth:[1.94,.6],djxl:[3.9,.7],djmain:[5.6,1.96],flightmini:[.6,.4],flight:[.8,.8],flightlong:[1.2,.6],flightopen:[1.2,.6],flightrack:[.6,.7]};
+const SHW={gtramp:[.82,.88],ampfull:[.82,.88],ampcombo:[.68,.86],ampsilver:[.82,.88],amporange:[.82,.88],ampdiam:[.76,.86],bassamp:[.7,.88],bass410:[.7,.88],bassdbl:[1.38,.88],gtrrack:[1.04,.58],keys:[1.52,.42],keys2:[1.48,.7],keysyn:[.88,.5],keysep:[1.42,.56],keysorg:[1.27,.64],modstand:[.5,.5],modrack:[.58,.5],modped:[.92,.36],pedmini:[.54,.36],pedbig:[1.04,.56],pedfx:[.86,.4],ledtube:[.3,.3],ledtubemini:[.3,.3],profile:[.4,.4],sweepbar:[.94,.2],matrix:[.92,.34],uvbar:[.9,.2],laser:[.36,.28],laserxl:[.5,.38],confetti:[.42,.36],confettixl:[.5,.56],flame:[.46,.46],column:[.56,.6],satstand:[.7,.62],groundstack:[.92,.94],imag:[1.88,.12],linearray:[.9,.7],lamini:[.76,.56],subfly:[.94,.76],laarena:[.9,.94],riser:[1.94,1.94],...Object.fromEntries(['riser3','riserwood','riserskirt','riserled','riserxl'].map(k=>[k,[2.94,1.94]])),stairs:[.8,1],tower:[.5,.5],...Object.fromEntries(Object.keys(D).filter(k=>D[k].tot).map(k=>[k,[.58,.58]])),barrier:[.98,.96],amprack:[.72,.6],sub:[.94,.76],sub18:[.6,.6],subhorn:[.96,.96],wedgemini:[.58,.48],wedge:[.84,.64],wedge2:[.94,.74],foh:[1.94,.62],mon:[1.9,.66],lightdesk:[.9,.6],ledbar:[.9,.2],ledbarmini:[.5,.2],ledbarpix:[.96,.26],strobe:[.6,.3],strobexl:[.92,.3],blinder:[.54,.24],hazer:[.6,.48],fog:[.4,.62],sparkular:[.44,.4],co2:[.6,.4],distro:[.76,.6],generator:[1.88,.84],gtramp:[.82,.5],bassamp:[.8,.5],ledpan:[1,.72],ledpanfly:[1,.28],ledwall2:[2,.72],ledwall:[4,.72],ledwallxl:[4,.72],ledfly:[4,.28],vidreg:[1.94,.6],djmini:[1.5,.6],djbooth:[1.94,.6],djxl:[3.9,.7],djmain:[5.6,1.96],flightmini:[.6,.4],flight:[.8,.8],flightlong:[1.2,.6],flightopen:[1.2,.6],flightrack:[.6,.7]};
 // halos chauds / froids des projecteurs accrochés (montage) : peints sur la surface qu'ils éclairent (sol, dessus de praticable), donc jamais par-dessus les objets
 const haloCv={};function haloSprite(col){if(haloCv[col])return haloCv[col];const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),gr=x.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,`rgba(${col},.12)`);gr.addColorStop(1,`rgba(${col},0)`);x.fillStyle=gr;x.fillRect(0,0,128,128);return haloCv[col]=c}
 function lightHalos(){const out=[];for(const it of items){const L=D[it.t].light;if(!L||it.mode!=='hang'||['strobe','bar','ball','matrix','uv'].includes(L))continue;const f=F[it.r];out.push({x:it.x+.5+f[0]*.9,y:it.y+.5+f[1]*.9,c:(L==='spot'||L==='par'||L==='profile')?'255,183,77':'79,195,247'})}return out}
@@ -5215,7 +5235,7 @@ const W2=()=>g.setTransform(cam.z*DPR,0,0,cam.z*DPR,cam.x*DPR,cam.y*DPR),ID=()=>
 // Pas de cache pour ce qui s'anime (ICANIM, projecteurs, lasers, subs, LIVE) : tools/tests/cache.py vérifie la liste.
 let icVer=0,icKey='',icLast='',icN=0,icM=null,icMem=new WeakMap();
 const ICANIM=new Set(['mic','foh','mon','lightdesk','vidreg','djmini','djbooth','djxl','djmain','riserxl','ledpan','ledpanfly','ledwall2','ledwall','ledwallxl','ledfly','imag','mirrorball','mirrorballxl','hazer','drape','bcam','dolly','shoulder','matrix','ledtube','ledtubemini','uvbar','lowtruss','flame','sparkular']);
-const icOk=t=>!(ICANIM.has(t)||LIVE.has(t)||D[t].light&&!D[t].tot&&!D[t].ring||D[t].laser||D[t].bass||D[t].ped||showing&&D[t].kit);
+const icOk=t=>!(ICANIM.has(t)||LIVE.has(t)||D[t].light&&!D[t].tot&&!D[t].ring||D[t].laser||D[t].bass||D[t].fly||D[t].ped||showing&&D[t].kit);
 // régies et pendrillons : leurs écrans s'animent (vumètres, spectre, voyants) ; leur image est refaite 12 fois par seconde au lieu de 60,
 // à des instants décalés d'une régie à l'autre (pas toutes dans la même image)
 const ICSLOW=new Set(['foh','mon','lightdesk','vidreg','drape','djmini','djbooth','djxl','djmain','riserxl']),ICHZ=12; // pendrillons : ondulation lente (5 s)
@@ -5270,11 +5290,11 @@ let icOn=true,fxOn=true,lvF=0;const LVSLOW=new Set(['bcam','dolly','shoulder','s
 // Le tremblement d'un caisson n'est qu'un décalage de son image.
 let spkQ=null,hzQ=null;const anMem=new WeakMap();
 const micOut=it=>showing&&!THUMB&&band.some(m=>m.micIt===it&&m.hx!=null&&(m.path&&m.path.length>0||Math.hypot(m.x-m.hx,m.y-m.hy)>.15)); // micro de ce pied parti dans la main du chanteur
-const anKey=it=>{const d=D[it.t];return it.t==='mic'?(micOut(it)?1:0):d.bass?Math.round(spkKick()*16):it.t==='hazer'?Math.floor(T*5/(Math.PI/3)*12)%12:d.laser?(showing&&fxActive('laser')?1:0):it.t==='flame'?(fxActive('flame')?1:0):it.t==='sparkular'?(fxActive('spark')?1:0):d.light==='strobe'?0:d.ped?pedKey(it):-1},pedKey=it=>{const o=pedSt(it);return(o.on+1)*PEDW+o.w};
+const anKey=it=>{const d=D[it.t];return it.t==='mic'?(micOut(it)?1:0):d.bass||d.fly?Math.round(spkKick()*16):it.t==='hazer'?Math.floor(T*5/(Math.PI/3)*12)%12:d.laser?(showing&&fxActive('laser')?1:0):it.t==='flame'?(fxActive('flame')?1:0):it.t==='sparkular'?(fxActive('spark')?1:0):d.light==='strobe'?0:d.ped?pedKey(it):-1},pedKey=it=>{const o=pedSt(it);return(o.on+1)*PEDW+o.w};
 function anDraw(it){if(!icOn||icKey!==icLast)return false;const k=anKey(it);if(k<0)return false;const M=icM,a=M.a,ik=icKey+'|'+it.x+','+it.y+','+it.r+','+it.z+','+it.mode;let q=anMem.get(it);if(!q||q.k!==ik){q={k:ik,m:[]};anMem.set(it,q)}
  let e=q.m[k];if(!e){const b=vbb(it),x0=Math.floor(a*(b[0]-24)+M.e),y0=Math.floor(a*(b[1]-24)+M.f),w=Math.ceil(a*(b[2]+24)+M.e)-x0,h=Math.ceil(a*(b[3]+16)+M.f)-y0;if(!(w>=1&&h>=1)||w*h>4e6)return false;
   const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),old=g;x.setTransform(a,0,0,a,M.e-x0,M.f-y0);x.lineJoin='round';x.lineCap='butt';
-  g=x;spkQ=D[it.t].bass?k/16:null;hzQ=k*Math.PI/36;try{drawItem(it)}finally{g=old;spkQ=hzQ=null}e=q.m[k]={c,x:x0,y:y0}}
+  g=x;spkQ=D[it.t].bass||D[it.t].fly?k/16:null;hzQ=k*Math.PI/36;try{drawItem(it)}finally{g=old;spkQ=hzQ=null}e=q.m[k]={c,x:x0,y:y0}}
  const s=D[it.t].bass&&showing?beat.kick*SPEC[0]:0,sh=s>.35&&SUBK[it.t];g.setTransform(1,0,0,1,0,0);g.drawImage(e.c,e.x+(sh?Math.round((Math.random()-.5)*s*1.6*a):0),e.y+(sh?Math.round((Math.random()-.5)*s*a):0));sT(g,M);return true}
 // ===== SALLE EN CACHE =====
 // sol (une dalle par case), murs, inscriptions : une image de l'écran entier, refaite quand la vue ou la scène change.
