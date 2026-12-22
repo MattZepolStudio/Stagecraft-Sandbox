@@ -61,7 +61,7 @@ async def main():
             await pg.evaluate("document.getElementById('show').click()"); await pg.wait_for_timeout(500); await pg.evaluate("document.getElementById('show').click()"); await pg.wait_for_timeout(200)
             await ev("(()=>{gridPick(0);items=[];cables=[];changed();rotateCam(1);return 0})()"); await pg.wait_for_timeout(350)
         # bouton Tourner (15°) et Ctrl + molette, dans les deux sens ; un geste de molette = un seul Annuler ; sans Ctrl, la molette zoome
-        await ev("(()=>{gridPick(0);for(let x=4;x<12;x+=2)for(let y=5;y<9;y++)__sc.put('deck',x,y,0);__sc.put('wedge',7,7,2);__sc.put('gtramp',9,6,0);sel=items.find(i=>i.t==='wedge');showInfo();return 0})()"); await pg.wait_for_timeout(200)
+        await ev("(()=>{gridPick(0);for(let x=4;x<12;x+=2)for(let y=5;y<9;y++)__sc.put('deck',x,y,0);__sc.put('wedge',7,7,2);__sc.put('amprack',9,6,0);sel=items.find(i=>i.t==='wedge');showInfo();return 0})()"); await pg.wait_for_timeout(200)
         A = "anOf(items.find(i=>i.t==='wedge'))"
         await pg.click('#sbRot'); ok(await ev(A) == 195, f'bouton Tourner : 15° ({await ev(A)})')
         await pg.mouse.move(640, 420); z0 = await ev('cam.z'); await pg.keyboard.down('Control')
@@ -71,8 +71,8 @@ async def main():
         await pg.wait_for_timeout(80); a2 = await ev(A); await pg.keyboard.up('Control')
         ok(a1 == 240 and a2 == 165 and await ev('cam.z') == z0, f'Ctrl + molette : 15° par cran, deux sens, sans zoom ({a1}, {a2})')
         await ev("undo()"); ok(await ev(A) == 195, f'un seul Annuler pour toute la molette ({await ev(A)})')
-        await ev("(()=>{sel=items.find(i=>i.t==='gtramp');return 0})()"); await pg.keyboard.down('Control'); await pg.mouse.wheel(0, 100); await pg.wait_for_timeout(60); r1 = await ev("sel.r"); await pg.mouse.wheel(0, -100); await pg.wait_for_timeout(60); r2 = await ev("sel.r"); await pg.keyboard.up('Control')
-        ok((r1, r2) == (1, 0), f'ampli : quart de tour dans les deux sens ({r1}, {r2})')
+        await ev("(()=>{sel=items.find(i=>i.t==='amprack');return 0})()"); await pg.keyboard.down('Control'); await pg.mouse.wheel(0, 100); await pg.wait_for_timeout(60); r1 = await ev("sel.r"); await pg.mouse.wheel(0, -100); await pg.wait_for_timeout(60); r2 = await ev("sel.r"); await pg.keyboard.up('Control')
+        ok((r1, r2) == (1, 0), f'rack d’amplis : quart de tour dans les deux sens ({r1}, {r2})')
         await ev("(()=>{pickTool('wedge');const p=P(6.5,6.5,1);hover={wx:p[0],wy:p[1]};computeGhost();return 0})()"); g0 = await ev('wAn'); await pg.keyboard.down('Control'); await pg.mouse.wheel(0, 100); await pg.keyboard.up('Control'); await pg.wait_for_timeout(60); ok((await ev('wAn')-g0) % 360 == 15, 'retour pas encore posé : la molette le tourne aussi')
         await ev("(()=>{pickTool(null);sel=null;return 0})()"); await pg.mouse.wheel(0, 100); await pg.wait_for_timeout(60); ok(await ev('cam.z') < z0, 'molette seule : zoom')
         # Ctrl + glisser : prend l'objet sans clic préalable, grille de 25 cm, puis la grille choisie revient

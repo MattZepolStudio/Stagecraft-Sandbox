@@ -30,7 +30,7 @@ async def main():
             cx, cy = (300, 230) if name == 'paysage' else (w*.45, h*.45)
             # 1. geste complet : toucher, glisser, annuler, sous les 4 angles
             for ang in range(4):
-                it = await pg.evaluate("(()=>{const i=__sc.items.find(q=>q.t==='gtramp');return{id:i.id,x:i.x,y:i.y,z:i.z}})()")
+                it = await pg.evaluate("(()=>{const i=__sc.items.find(q=>q.t==='ampfull');return{id:i.id,x:i.x,y:i.y,z:i.z}})()")
                 await pg.evaluate(cam_js(it['x']+.5, it['y']+.5, it['z'], 1.6, cx, cy)); await pg.wait_for_timeout(350)
                 c = await pg.evaluate(f"{CENTER}({it['id']})")
                 hit = [c[0], c[1]-20]

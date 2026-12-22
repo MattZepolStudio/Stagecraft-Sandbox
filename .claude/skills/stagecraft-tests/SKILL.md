@@ -24,6 +24,7 @@ Décision du propriétaire (2026-12-18) : **seulement les tests liés au changem
 | Dessin d'un objet, caméra, `drawItem`, `Rig`, sprites | `angles.py` + captures `shot.py` (4 angles), `cache.py` si l'objet s'anime | 1 min |
 | Cache de dessin : `icDraw`, `lvDraw`, `crowdDraw`, `ICANIM`, ordre de dessin de `render` | `cache.py` | 1 min |
 | Presets, `ENVS`, catalogue `D` (prix, kW, kg), `computeStats` | `presets.py` | 1 min |
+| Guitares, basses, amplis, rack, guitariste (`GTM`, `insDraw`, `drawAmp`, `gtrPairs`, `gtrPose`, `gtrStrap`, `bassPlay`) | `guitares.py`, `grille.py`, `deplacer.py`, `presets.py`, `cache.py fest` | 3 min |
 | Claviers, modules, claviériste (`isKb`, `drawKbd`, `KBK`, `kbGroups`, `kbStep`, `deskFront`) | `claviers.py`, `grille.py`, `dj.py`, `presets.py`, `cache.py fest` | 3 min |
 | Tours, moteurs, ponts, plein air (`D[t].tower`, `lift`, `drawTowerHead`, `towUnder`, `trussDrag`) | `tours.py`, `presets.py`, `angles.py`, `cache.py fest` | 2 min |
 | Murs LED, visuels (`D[t].led`, `LEDVS`, `ledOf`, `ledCf`) | `led.py`, `ambilight.py`, `presets.py`, `cache.py electro` | 2 min |

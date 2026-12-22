@@ -358,7 +358,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.69.1';
+const VERSION='3.70.0';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -484,11 +484,29 @@ const D={
  power:{n:"Câble d'alim",c:'power',tool:'power',cpm:8,desc:'Outil : touche l’armoire puis l’équipement à alimenter.'},
  ramp:{n:'Passe-câble',c:'power',w:1,d:1,h:.08,cost:60,m:'ground',paint:1,rot:1,desc:'Protège les câbles qui traversent le public.'},
  drums:{n:'Batterie',c:'deco',w:2,d:2,h:1.2,cost:1500,m:'surface',rot:1,desc:'Idéalement sur un praticable batterie.'},
- gtramp:{n:'Stack guitare',c:'deco',w:1,d:1,h:1.75,cost:1200,kw:.3,m:'surface',rot:1,desc:'Demi-stack : tête à lampes sur baffle 4×12 incliné, style ampli britannique.'},
- bassamp:{n:'Ampli basse',c:'deco',w:1,d:1,h:1.3,cost:900,kw:.5,m:'surface',rot:1,desc:'Tête + baffle 8×10.'},
+ gtramp:{n:'Demi-corps guitare',c:'deco',fam:'amp',amp:'g',w:1,d:1,h:1.26,cost:1200,kw:0.3,kg:58,m:'surface',rot:1,desc:'Tête à lampes sur un baffle 4×12 à pan coupé, façade dorée. Un musicien joue devant. Un micro est posé devant la grille. Tourne de 15° en 15°.'},
+ ampfull:{n:'Double corps guitare',c:'deco',fam:'amp',amp:'g',w:1,d:1,h:1.96,cost:2100,kw:0.4,kg:100,m:'surface',rot:1,desc:'Tête à lampes sur deux baffles 4×12 empilés : presque 2 m, pour les grosses scènes. Un musicien joue devant. Un micro est posé devant la grille. Tourne de 15° en 15°.'},
+ ampcombo:{n:'Combo guitare',c:'deco',fam:'amp',amp:'g',w:1,d:1,h:0.66,cost:750,kw:0.2,kg:22,m:'surface',rot:1,desc:'Petit ampli tout en un, habillage tissé vintage. Parfait pour un club. Un musicien joue devant. Un micro pend devant la grille. Tourne de 15° en 15°.'},
+ ampsilver:{n:'Tête et baffle argentés',c:'deco',fam:'amp',amp:'g',w:1,d:1,h:1.2,cost:1500,kw:0.3,kg:55,m:'surface',rot:1,desc:'Tissu argenté strié, bandeau noir et coins chromés : le son clair des années 60. Un musicien joue devant. Un micro pend devant la grille. Tourne de 15° en 15°.'},
+ amporange:{n:'Tête et baffle orange',c:'deco',fam:'amp',amp:'g',w:1,d:1,h:1.2,cost:1600,kw:0.3,kg:60,m:'surface',rot:1,desc:'Habillage orange, façade crème et grille brune : le gros son chaud du rock anglais. Un musicien joue devant. Un micro est posé devant la grille. Tourne de 15° en 15°.'},
+ ampdiam:{n:'Combo à losanges',c:'deco',fam:'amp',amp:'g',w:1,d:1,h:0.66,cost:1100,kw:0.2,kg:30,m:'surface',rot:1,desc:'Combo noir à deux haut-parleurs, grille à losanges et panneau bordeaux sur le dessus : la pop anglaise des années 60. Un musicien joue devant. Un micro pend devant la grille. Tourne de 15° en 15°.'},
+ bassamp:{n:'Tour basse 8×10',c:'deco',fam:'amp',amp:'b',w:1,d:1,h:1.45,cost:900,kw:0.5,kg:75,m:'surface',rot:1,desc:'Tête à vumètre sur un grand baffle à huit haut-parleurs. Un musicien joue devant. Un micro est posé devant la grille. Tourne de 15° en 15°.'},
+ bass410:{n:'Ampli basse 4×10',c:'deco',fam:'amp',amp:'b',w:1,d:1,h:0.86,cost:650,kw:0.35,kg:38,m:'surface',rot:1,desc:'Tête compacte sur un baffle carré à quatre haut-parleurs. Un musicien joue devant. Un micro est posé devant la grille. Tourne de 15° en 15°.'},
+ bassdbl:{n:'Double tour basse',c:'deco',fam:'amp',amp:'b',w:1,d:1,h:1.45,cost:1800,kw:0.9,kg:150,m:'surface',rot:1,desc:'Deux tours 8×10 côte à côte : le mur de basse des grosses scènes. Un musicien joue devant. Un micro est posé devant la grille. Tourne de 15° en 15°.'},
  mic:{n:'Micro sur pied',c:'deco',w:1,d:1,h:1.6,cost:120,m:'surface',rot:1,desc:'Le chanteur se place derrière.'},
- gtrstand:{n:'Guitare sur stand',c:'deco',w:1,d:1,h:1.45,cost:1100,m:'surface',rot:1,desc:'Guitare électrique posée sur son stand trépied.'},
- bassstand:{n:'Basse sur stand',c:'deco',w:1,d:1,h:1.65,cost:950,m:'surface',rot:1,desc:'Basse 4 cordes sur stand trépied.'},
+ gtrstand:{n:'Électrique 3 micros',c:'deco',fam:'gtr',ins:'g',w:1,d:1,h:1.3,cost:1100,kg:6,m:'surface',rot:1,desc:'Double échancrure, plaque blanche et vibrato : la plus polyvalente. Pose-la à moins de 3 m d’un ampli : pendant le show, son musicien la joue et le stand est vide. Tourne de 15° en 15°.'},
+ gtrtele:{n:'Électrique country',c:'deco',fam:'gtr',ins:'g',w:1,d:1,h:1.3,cost:1050,kg:6,m:'surface',rot:1,desc:'Un seul pan coupé, son claquant, pour la country et le rock. Pose-la à moins de 3 m d’un ampli : pendant le show, son musicien la joue et le stand est vide. Tourne de 15° en 15°.'},
+ gtrlp:{n:'Électrique table bombée',c:'deco',fam:'gtr',ins:'g',w:1,d:1,h:1.3,cost:2300,kg:6,m:'surface',rot:1,desc:'Un pan coupé, deux gros micros : le son épais du rock. Pose-la à moins de 3 m d’un ampli : pendant le show, son musicien la joue et le stand est vide. Tourne de 15° en 15°.'},
+ gtrsg:{n:'Électrique deux cornes',c:'deco',fam:'gtr',ins:'g',w:1,d:1,h:1.3,cost:1500,kg:6,m:'surface',rot:1,desc:'Corps fin à deux cornes pointues, légère et nerveuse. Pose-la à moins de 3 m d’un ampli : pendant le show, son musicien la joue et le stand est vide. Tourne de 15° en 15°.'},
+ gtrv:{n:'Électrique en V',c:'deco',fam:'gtr',ins:'g',w:1,d:1,h:1.35,cost:1400,kg:6,m:'surface',rot:1,desc:'Corps en flèche, pour le métal. Pose-la à moins de 3 m d’un ampli : pendant le show, son musicien la joue et le stand est vide. Tourne de 15° en 15°.'},
+ gtroff:{n:'Électrique offset',c:'deco',fam:'gtr',ins:'g',w:1,d:1,h:1.3,cost:1250,kg:6,m:'surface',rot:1,desc:'Corps décalé et couleurs pastel, pour la pop et l’indie. Pose-la à moins de 3 m d’un ampli : pendant le show, son musicien la joue et le stand est vide. Tourne de 15° en 15°.'},
+ gtrsemi:{n:'Demi-caisse',c:'deco',fam:'gtr',ins:'g',w:1,d:1,h:1.35,cost:2100,kg:6,m:'surface',rot:1,desc:'Grande caisse à deux ouïes, pour le blues, le jazz et le rockabilly. Pose-la à moins de 3 m d’un ampli : pendant le show, son musicien la joue et le stand est vide. Tourne de 15° en 15°.'},
+ gtraco:{n:'Acoustique',c:'deco',fam:'gtr',ins:'g',w:1,d:1,h:1.35,cost:900,kg:6,m:'surface',rot:1,desc:'Caisse en bois et rosace, pour les passages calmes. Pose-la à moins de 3 m d’un ampli : pendant le show, son musicien la joue et le stand est vide. Tourne de 15° en 15°.'},
+ bassstand:{n:'Basse classique',c:'deco',fam:'bss',ins:'b',w:1,d:1,h:1.5,cost:950,kg:6,m:'surface',rot:1,desc:'Quatre cordes, un micro en deux parties : la base du rock. Pose-la à moins de 3 m d’un ampli : pendant le show, son musicien la joue et le stand est vide. Tourne de 15° en 15°.'},
+ bassj:{n:'Basse effilée',c:'deco',fam:'bss',ins:'b',w:1,d:1,h:1.5,cost:1150,kg:6,m:'surface',rot:1,desc:'Corps décalé et deux micros fins, pour le funk et la soul. Pose-la à moins de 3 m d’un ampli : pendant le show, son musicien la joue et le stand est vide. Tourne de 15° en 15°.'},
+ bass5:{n:'Basse 5 cordes',c:'deco',fam:'bss',ins:'b',w:1,d:1,h:1.5,cost:1900,kg:6,m:'surface',rot:1,desc:'Corps sculpté en bois, une corde grave de plus. Pose-la à moins de 3 m d’un ampli : pendant le show, son musicien la joue et le stand est vide. Tourne de 15° en 15°.'},
+ bassvio:{n:'Basse violon',c:'deco',fam:'bss',ins:'b',w:1,d:1,h:1.45,cost:1300,kg:6,m:'surface',rot:1,desc:'Petite caisse en forme de violon, très années 60. Pose-la à moins de 3 m d’un ampli : pendant le show, son musicien la joue et le stand est vide. Tourne de 15° en 15°.'},
+ gtrrack:{n:'Rack de guitares',c:'deco',w:1,d:1,h:1.4,cost:4200,kg:38,m:'surface',rot:1,desc:'Support de coulisses avec cinq instruments prêts à jouer. Décor : il n’ajoute pas de musicien. Tourne de 15° en 15°.'},
  keys:{n:'Clavier de scène',c:'deco',fam:'keys',kbd:1,w:1,d:1,h:1,cost:900,kw:.1,kg:22,m:'surface',rot:1,desc:'1,5 m, écran, curseurs et pads, sur un pied en X. Pose d’autres claviers autour du musicien : il passe de l’un à l’autre. Tourne de 15° en 15°. La flèche indique l’avant, le musicien joue de l’autre côté.'},
  keys2:{n:'Double étage',c:'deco',fam:'keys',kbd:1,w:1,d:1,h:1.32,cost:1900,kw:.2,kg:38,m:'surface',rot:1,desc:'Deux claviers sur le même pied : le musicien joue parfois une main sur chacun. Tourne de 15° en 15°. La flèche indique l’avant, le musicien joue de l’autre côté.'},
  keysyn:{n:'Synthé analogique',c:'deco',fam:'keys',kbd:1,w:1,d:1,h:1.12,cost:1400,kw:.1,kg:16,m:'surface',rot:1,desc:'90 cm, flancs en bois et panneau de boutons. Idéal à côté d’un autre clavier : le musicien y passe pour ses solos. Tourne de 15° en 15°. La flèche indique l’avant, le musicien joue de l’autre côté.'},
@@ -522,7 +540,7 @@ const D={
  flightrack:{n:'Rack ouvert',c:'deco',fam:'flight',w:1,d:1,h:1.2,cost:450,m:'surface',rot:1,desc:'60 × 70 cm, appareils et voyants visibles. Rien ne se pose dessus. La flèche indique la façade.'},
 };
 // une famille = { nom de la carte, modèle montré au départ }. Nouvelle variante : une ligne dans D avec le même `fam` (ordre d'affichage = ordre dans D) ; sous-menu dès 2 modèles
-const FAMS={deck:{n:'Praticable',def:'deck'},tower:{n:'Tour alu',def:'tower'},totem:{n:'Totem',def:'totem2'},ring:{n:'Cercle suspendu',def:'ring4'},stairs:{n:'Escalier',def:'stairs'},ball:{n:'Boule à facettes',def:'mirrorball'},tube:{n:'Tube LED vertical',def:'ledtube'},spot:{n:'Lyre Spot',def:'spot'},beam:{n:'Lyre Beam',def:'beam'},wash:{n:'Lyre Wash',def:'wash'},par:{n:'PAR',def:'par'},bar:{n:'Barre LED',def:'ledbar'},strobe:{n:'Strobe & blinder',def:'strobe'},laser:{n:'Laser',def:'laser'},confetti:{n:'Confettis',def:'confetti'},linearray:{n:'Line array',def:'linearray'},spkstand:{n:'Enceinte sur pied',def:'spkstand'},sub:{n:'Caisson de basses',def:'sub'},wedge:{n:'Retour de scène',def:'wedge'},flight:{n:'Flight case',def:'flight'},dj:{n:'Cabine DJ',def:'djbooth'},led:{n:'Mur LED',def:'ledwall'},keys:{n:'Clavier',def:'keys'},kmod:{n:'Module & pédales',def:'modstand'}};
+const FAMS={deck:{n:'Praticable',def:'deck'},tower:{n:'Tour alu',def:'tower'},totem:{n:'Totem',def:'totem2'},ring:{n:'Cercle suspendu',def:'ring4'},stairs:{n:'Escalier',def:'stairs'},ball:{n:'Boule à facettes',def:'mirrorball'},tube:{n:'Tube LED vertical',def:'ledtube'},spot:{n:'Lyre Spot',def:'spot'},beam:{n:'Lyre Beam',def:'beam'},wash:{n:'Lyre Wash',def:'wash'},par:{n:'PAR',def:'par'},bar:{n:'Barre LED',def:'ledbar'},strobe:{n:'Strobe & blinder',def:'strobe'},laser:{n:'Laser',def:'laser'},confetti:{n:'Confettis',def:'confetti'},linearray:{n:'Line array',def:'linearray'},spkstand:{n:'Enceinte sur pied',def:'spkstand'},sub:{n:'Caisson de basses',def:'sub'},wedge:{n:'Retour de scène',def:'wedge'},flight:{n:'Flight case',def:'flight'},dj:{n:'Cabine DJ',def:'djbooth'},led:{n:'Mur LED',def:'ledwall'},keys:{n:'Clavier',def:'keys'},kmod:{n:'Module & pédales',def:'modstand'},gtr:{n:'Guitare',def:'gtrstand'},bss:{n:'Basse',def:'bassstand'},amp:{n:'Ampli',def:'gtramp'}};
 const variants=f=>Object.keys(D).filter(k=>D[k].fam===f);
 for(const k in D){D[k].id=k;D[k].kw=D[k].kw||0;D[k].kg=D[k].kg||0}
 
@@ -637,13 +655,13 @@ function canPlace(t,x,y,r,ignore,support){ // support=true : on vérifie seuleme
 // ================= GRILLE FINE ET ANGLE LIBRE =================
 // Grille au choix : 1 m, 50 cm ou 25 cm (bouton Grille, touche G). Les petits objets posés (isFree) gardent leur case x,y et reçoivent un décalage ox,oy depuis son centre.
 // Les retours ont en plus un angle libre an, en degrés (0 = r 0) ; r reste le quart de tour le plus proche
-const FREEK=new Set(['mic','gtrstand','bassstand','gtramp','bassamp','flightmini','flight','flightlong','flightopen','flightrack','amprack','distro','spkstand','column','satstand','sub18','sub','subhorn']),GRS=[1,.5,.25],GRN=['1 m','50 cm','25 cm'];
+const FREEK=new Set(['mic','flightmini','flight','flightlong','flightopen','flightrack','amprack','distro','spkstand','column','satstand','sub18','sub','subhorn']),GRS=[1,.5,.25],GRN=['1 m','50 cm','25 cm'];
 // Ctrl + glisser : grille de 25 cm le temps du déplacement (rebuild la rend dès que rien n'est plus en main).
 // Ctrl tenu avec un objet à poser : 25 cm tout de suite, sans bouger la souris, et la grille choisie revient au lâcher
 var gridF=false;function fineMove(on){if(on===gridF)return;gridF=on;gridS=on?.25:GRS[gridI]||1}
 var ctrlK=false;const fineTool=()=>ctrlK&&!!tool&&!D[tool].tool&&!showing;function ctrlSet(on){if(on===ctrlK)return;ctrlK=on;if(showing||drag&&drag.paint)return;if(moving){if(on){fineMove(true);if(!drag)computeGhost()}}else if(tool&&!D[tool].tool||gridF){fineMove(fineTool());computeGhost()}}
 let gridS=1,wAn=180,frL=[],frSkip=false;
-const isWdg=t=>D[t].fam==='wedge',isFree=t=>FREEK.has(t)||isWdg(t)||!!D[t].kbd||D[t].fam==='kmod',isKb=t=>!!D[t].kbd||D[t].fam==='kmod',isAng=t=>isWdg(t)||D[t].fam==='flight'||isKb(t),frO=o=>o.an!=null||!!o.ox||!!o.oy,anOf=o=>o.an==null?o.r*90:o.an,rOf=a=>Math.round(a/90)%4;
+const isWdg=t=>D[t].fam==='wedge',isFree=t=>FREEK.has(t)||isWdg(t)||!!D[t].kbd||D[t].fam==='kmod'||isGt(t),isKb=t=>!!D[t].kbd||D[t].fam==='kmod',isGt=t=>!!(D[t].ins||D[t].amp)||t==='gtrrack',isAng=t=>isWdg(t)||D[t].fam==='flight'||isKb(t)||isGt(t),frO=o=>o.an!=null||!!o.ox||!!o.oy,anOf=o=>o.an==null?o.r*90:o.an,rOf=a=>Math.round(a/90)%4;
 const nextAn=(a,fin)=>fin?(Math.round(a/15)*15+(fin<0?345:15))%360:(Math.floor(a/45+.001)+1)*45%360; // R : huitième de tour ; bouton Tourner, Maj + R et Ctrl + molette : 15° (fin = -1 : dans l'autre sens)
 const nextR=(r,fin)=>(r+(fin<0?3:1))%4;let rotU=null,rotUT=0,rotWh=false; // un coup de molette continu = un seul Annuler
 const rotUndo=it=>{const t=performance.now();if(!rotWh||rotU!==it||t-rotUT>900)pushUndo();rotU=rotWh?it:null;rotUT=t};
@@ -675,7 +693,7 @@ function fitAt(t,px,py,q,ign,ex){const X=Math.floor(px),Y=Math.floor(py),z0=surf
   return{...c,an:q.an,ox:o.ox||undefined,oy:o.oy||undefined}}
  return{ok:0,why:bad&&bad.why||'Pas la place ici',t,x:X,y:Y,r:q.r,an:q.an,z:z0,ox:px-X-.5||undefined,oy:py-Y-.5||undefined}}
 // angle qui vise le musicien le plus proche, sinon le centre de la scène (par pas de 15°)
-function aimAn(x,y){const c=items.filter(i=>['mic','drums','gtramp','bassamp'].includes(i.t)||D[i.t].kbd).map(midOf).map(p=>[Math.hypot(p[0]-x,p[1]-y),p]).filter(p=>p[0]<4.5&&p[0]>.3).sort((a,b)=>a[0]-b[0])[0],p=c?c[1]:stageCenter();return((Math.round(Math.atan2(x-p[0],p[1]-y)*12/Math.PI)*15)%360+360)%360}
+function aimAn(x,y){const c=items.filter(i=>['mic','drums'].includes(i.t)||D[i.t].amp||D[i.t].kbd).map(midOf).map(p=>[Math.hypot(p[0]-x,p[1]-y),p]).filter(p=>p[0]<4.5&&p[0]>.3).sort((a,b)=>a[0]-b[0])[0],p=c?c[1]:stageCenter();return((Math.round(Math.atan2(x-p[0],p[1]-y)*12/Math.PI)*15)%360+360)%360}
 const setOff=(k,q)=>{for(const p of ['an','ox','oy'])if(q[p]==null)delete k[p];else k[p]=q[p]};
 // emprise tournée, à la place du carré de la case
 function footO(o,col,lw,fa,z=o.z+.01){const b=obb(o),p=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>P(b.c[0]+b.u[0]*b.a*i+b.f[0]*b.b*j,b.c[1]+b.u[1]*b.a*i+b.f[1]*b.b*j,z));poly(p,col.replace(/[\d.]+\)$/,(fa||.18)+')'),col,lw||2)}
@@ -684,9 +702,10 @@ const footA=(o,col,lw,fa)=>frO(o)?footO(o,col,lw,fa):footprint(o.x,o.y,o.z+.01,f
 function fineGrid(o){if(gridS===1||!isFree(o.t))return;const c=midOf(o),z=surfH(Math.floor(c[0]),Math.floor(c[1])),n=1/gridS;for(let i=-2;i<3;i++)for(let j=-2;j<3;j++){const x=o.x+i,y=o.y+j;if(Math.abs(surfH(x,y)-z)>.01)continue;const a=.42*(1-Math.hypot(x+.5-c[0],y+.5-c[1])/3.4);if(a<=0)continue;
   for(let k=0;k<n;k++){const v=k/n,A=(k?a*.6:a).toFixed(3);line(P(x+v,y,z+.01),P(x+v,y+1,z+.01),`rgba(143,208,255,${A})`,k?.7:1.1);line(P(x,y+v,z+.01),P(x+1,y+v,z+.01),`rgba(143,208,255,${A})`,k?.7:1.1)}}}
 const budgetLeft=()=>freeMode?Infinity:envBudget-items.reduce((s,i)=>s+D[i.t].cost,0)-cables.reduce((s,c)=>s+c.cost,0);
+const finOf=t=>items.reduce((n,i)=>n+(i.t===t),0)%3; // finition d'un instrument : change à chaque exemplaire posé
 function addItem(res,skipBudget){
  const d=D[res.t];if(!skipBudget&&budgetLeft()<d.cost){toast('Budget insuffisant');return null}
- const it={id:nid++,t:res.t,x:res.x,y:res.y,r:d.rot?res.r:0,z:res.z,mode:res.mode};if(isFree(res.t))setOff(it,res);if((d.fam==='flight'||isKb(res.t))&&it.an==null)it.an=it.r*90;items.push(it);rebuild();return it;
+ const it={id:nid++,t:res.t,x:res.x,y:res.y,r:d.rot?res.r:0,z:res.z,mode:res.mode};if(isFree(res.t))setOff(it,res);if((d.fam==='flight'||isKb(res.t)||isGt(res.t))&&it.an==null)it.an=it.r*90;if(d.ins)it.fin=finOf(it.t);items.push(it);rebuild();return it;
 }
 function recomputeZ(){ // après suppression d'un praticable, recalculer les hauteurs
  let changed=true,guard=0;while(changed&&guard++<5){changed=false;rebuild();for(const it of [...items]){const c=canPlace(it.t,it.x,it.y,it.r,it,true);if(!c.ok){items=items.filter(o=>o!==it);cables=cables.filter(k=>k.a!==it.id&&k.b!==it.id);changed=true}else if(c.z!==it.z||c.mode!==it.mode){it.z=c.z;it.mode=c.mode}if(c.ok&&frO(it)){const p=clampO(it);it.ox=p[0]||undefined;it.oy=p[1]||undefined}}}
@@ -892,7 +911,7 @@ function computeStats(){
  if(has('imag')&&!vr.length)s.warn.push(['Écran IMAG sans régie vidéo',2]);
  // flammes : 2 cases de vide autour (pendrillons, postes des musiciens, public)
  const hot=items.filter(i=>i.t==='flame'),gap=(a,b)=>Math.max(b.x-a.x,a.x-(b.x+fw(b)-1),b.y-a.y,a.y-(b.y+fd(b)-1));
- if(hot.some(a=>a.y>=AUD_Y||items.some(b=>(D[b.t].dj||D[b.t].kbd||['drape','drums','mic','gtramp','bassamp'].includes(b.t))&&gap(a,b)<2)))s.warn.push(['Projecteur de flammes trop près d’un pendrillon, d’un musicien ou du public (2 cases)',12]);
+ if(hot.some(a=>a.y>=AUD_Y||items.some(b=>(D[b.t].dj||D[b.t].kbd||D[b.t].amp||['drape','drums','mic'].includes(b.t))&&gap(a,b)<2)))s.warn.push(['Projecteur de flammes trop près d’un pendrillon, d’un musicien ou du public (2 cases)',12]);
  const src=items.filter(i=>D[i.t].cap);if(src.some(i=>!cables.some(c=>c.type==='power'&&(c.a===i.id||c.b===i.id))))s.warn.push(["Source d'énergie non raccordée (câble d'alim)",5]);
  const byId=id=>items.find(i=>i.id===id);
  const bare=cables.filter(c=>{const p=cablePath(c);if(!p)return false;const a=p.pts[0],b=p.pts[p.pts.length-1];return((a[1]>=AUD_Y)!==(b[1]>=AUD_Y))&&!p.routed}).length;
@@ -903,7 +922,7 @@ function computeStats(){
  for(let y=Math.max(AUD_Y+1,rb.y0);y<rb.y1;y++)for(let x=rb.x0;x<rb.x1;x++){n++;if(!las.length)continue;const L=soundAt(x+.5,y+.5,las);sum+=L;if(L>=101)ok++}
  s.cov=n?ok/n:0;s.db=las.length?Math.round(sum/n+bass):0;
  s.lights=items.reduce((a,i)=>a+(D[i.t].light?(D[i.t].lights||1):0),0);s.haze=count('hazer')+count('fog');
- s.band=['drums','gtramp','bassamp','mic'].filter(has).length+(items.some(i=>D[i.t].kbd)?1:0)+(items.some(i=>D[i.t].dj)?3:0);
+ s.band=['drums','mic'].filter(has).length+['g','b'].filter(k=>items.some(i=>D[i.t].amp===k)).length+(items.some(i=>D[i.t].kbd)?1:0)+(items.some(i=>D[i.t].dj)?3:0);
  s.vis=s.vcams?Math.min(1,s.vcams/3)*(has('imag')||hasLed?1:.4):0;
  s.score=Math.min(1,s.cov)*26+Math.min(1,s.lights/18)*22+(s.haze?8:0)+Math.min(1,s.band/4)*16+s.safe/100*14+(hasLed?4:0)+(bass?4:0)+s.vis*6;
  stats=s;updateHud();
@@ -923,7 +942,7 @@ function updateHud(){const s=stats;
 const snap=()=>JSON.stringify({items,cables,nid,env:{id:envId,budget:envBudget,kw:envKw,free:freeMode,day:dayMode}});
 function pushUndo(){undoStack.push(snap());if(undoStack.length>60)undoStack.shift()}
 // plein air : pas de plafond, les moteurs d'une ancienne sauvegarde sont retirés (le budget se calcule d'après les objets : ils sont remboursés)
-function restore(js){moving=null;ghost=null;try{const o=JSON.parse(js);if(o.env)setEnv(o.env.id,o.env.budget,o.env.kw);else setEnv('arena');freeMode=!!(o.env&&o.env.free);dayMode=!!(o.env&&o.env.day);dayUI();items=(o.items||[]).filter(i=>D[i.t]);cables=o.cables||[];for(const i of items)if(i.t==='keys'&&i.an==null){i.an=i.r*90;if(i.r%2)i.oy=.5;else i.ox=.5}const hs=ENV().out?items.filter(i=>i.t==='hoist'):[];if(hs.length){items=items.filter(i=>i.t!=='hoist');const ids=new Set(hs.map(i=>i.id));cables=cables.filter(c=>!ids.has(c.a)&&!ids.has(c.b))}nid=o.nid||items.reduce((m,i)=>Math.max(m,i.id),0)+1;sel=null;recomputeZ();changed(false);if(hs.length)setTimeout(()=>toast('Plein air sans plafond : '+hs.length+(hs.length>1?' moteurs retirés et remboursés':' moteur retiré et remboursé')+(freeMode?'':' (+'+fmt(hs.length*D.hoist.cost)+' €)')+'. Ajoute des tours de levage pour porter tes ponts.',9000),900)}catch(e){toast('Sauvegarde illisible')}}
+function restore(js){moving=null;ghost=null;try{const o=JSON.parse(js);if(o.env)setEnv(o.env.id,o.env.budget,o.env.kw);else setEnv('arena');freeMode=!!(o.env&&o.env.free);dayMode=!!(o.env&&o.env.day);dayUI();items=(o.items||[]).filter(i=>D[i.t]);cables=o.cables||[];for(const i of items)if(isGt(i.t)&&i.an==null)i.an=i.r*90;for(const i of items)if(i.t==='keys'&&i.an==null){i.an=i.r*90;if(i.r%2)i.oy=.5;else i.ox=.5}const hs=ENV().out?items.filter(i=>i.t==='hoist'):[];if(hs.length){items=items.filter(i=>i.t!=='hoist');const ids=new Set(hs.map(i=>i.id));cables=cables.filter(c=>!ids.has(c.a)&&!ids.has(c.b))}nid=o.nid||items.reduce((m,i)=>Math.max(m,i.id),0)+1;sel=null;recomputeZ();changed(false);if(hs.length)setTimeout(()=>toast('Plein air sans plafond : '+hs.length+(hs.length>1?' moteurs retirés et remboursés':' moteur retiré et remboursé')+(freeMode?'':' (+'+fmt(hs.length*D.hoist.cost)+' €)')+'. Ajoute des tours de levage pour porter tes ponts.',9000),900)}catch(e){toast('Sauvegarde illisible')}}
 function fixRamps(){let ch=false;for(const it of items){if(it.t!=='ramp')continue;const isR=(a,b)=>at('cov',a,b);const h=isR(it.x-1,it.y)||isR(it.x+1,it.y),v=isR(it.x,it.y-1)||isR(it.x,it.y+1);const nr=v&&!h?1:h&&!v?0:it.r;if(nr%2!==it.r%2){it.r=nr;ch=true}}if(ch)rebuild()}
 function changed(save=true){rebuild();fixRamps();computeStats();if(save){try{localStorage.setItem('stagecraft-auto',snap())}catch(e){}}}
 function undo(){if(moving){cancelMove();return}lastPlaced=null;if(!undoStack.length){toast('Rien à annuler');return}const fm=freeMode;restore(undoStack.pop());freeMode=fm;computeStats();try{localStorage.setItem('stagecraft-auto',snap())}catch(e){}}
@@ -1010,7 +1029,7 @@ function presetRock(put,C){
  put('strobe',9,11);put('strobe',10,11);put('hoist',10,11);
  for(const y of [4,6,8,10]){put('par',2,y,3);put('par',17,y,1)}
  put('ledwall',7,4,0);put('drums',9,5,0);
- put('gtramp',5,5,0);put('gtramp',6,5,0);put('bassamp',14,5,0);put('keys',13,7.5,0,0);put('keysyn',11.75,6.5,0,75);put('modstand',14.3,7.5,0,330);put('modped',7.5,7.4,0,0);
+ put('ampfull',5,5,0);put('amporange',6,5,0);put('bassamp',14,5,0);put('keys',13,7.5,0,0);put('keysyn',11.75,6.5,0,75);put('modstand',14.3,7.5,0,330);put('modped',7.5,7.4,0,0);
  for(const x of [6,9,13])put('mic',x,8,0);
  for(const x of [6,9,13])put('wedge',x,9,2);
  put('hazer',4,4,0);put('hazer',15,4,0);put('fog',11,9,0);
@@ -1023,10 +1042,10 @@ function presetRock(put,C){
  put('imag',3,11,0);put('imag',15,11,0);put('hoist',3,11);put('hoist',16,11);const sh1=put('shoulder',15,10,2),cam1=put('bcam',12,11,2),plt=put('platform',13,19,2),cam2=put('bcam',14,19,2),fsp=put('followspot',13,19,2),dl=put('dolly',10,10,2),vr=put('vidreg',11,19,2);
  for(let y=10;y<=18;y++)put('ramp',9,y,1);
  const foh=put('foh',8,19,2);const ld=put('lightdesk',10,19,2);
- put('gtrstand',4,6,0);put('bassstand',15,6,0);const mon=put('mon',17,6,1);put('stairs',16,5,3);
+ put('gtrv',4,6,0,15);put('gtrlp',7,6,0,345);put('bassstand',15,6,0,345);put('gtrrack',3,1,0,0);const mon=put('mon',17,6,1);put('stairs',16,5,3);
  const dis=put('distro',18,2,2);const ar1=put('amprack',18,4,3);put('amprack',18,5,3);const gen=put('generator',15,0,0);
  for(const[t,x,y,a] of [['long',1,1,0],['',1,1,15],['open',1,2,0],['',5,1,15],['mini',6,1,330],['rack',0,5,270],['',0,6,0],['mini',0,6,30]])put('flight'+t,x,y,0,a);
- const gt=items.find(i=>i.t==='gtramp');
+ const gt=items.find(i=>D[i.t].amp==='g');
  for(const k of [cam1,cam2,dl])if(k&&vr)C(k,vr,'sdi');C(foh,mon,'snake');C(ld,mon,'snake');C(gen,dis,'power');C(dis,mon,'power');C(dis,gt,'power');C(dis,ar1,'power');
 }
 
@@ -1034,7 +1053,7 @@ function presetClub(put,C){
  for(let y=8;y<=11;y++)for(let x=5;x<=13;x+=2)put('lowdeck',x,y);
  put('lowtruss',8,8,0);for(let x=8;x<=11;x++)put(x===9?'mirrorball':'par',x,8,0); // boule à facettes au milieu
  
- put('drums',9,9,0);put('gtramp',6,9,0);put('bassamp',13,9,0);
+ put('drums',9,9,0);put('ampdiam',6,9,0);put('bass410',13,9,0);put('gtrsemi',5,10,0,15);put('bassvio',14,10,0,345);
  put('mic',7,10,0);put('mic',12,10,0);put('wedge',7,11,2);put('wedge',12,11,2);
  put('hazer',13,8,0);put('flight',5,8);put('flight',6,8);
  for(const[x,y] of [[4,11],[4,9],[15,11],[15,9]])put('spkstand',x,y,0);
@@ -1085,7 +1104,7 @@ function presetTV(put,C){
  put('hoist',9,10);
  for(const y of [4,6,8]){put('par',3,y,3);put('par',16,y,1)}
  put('ledwall',7,3,0);
- put('gtramp',6,4,0);put('bassamp',13,4,0);put('keys',12,6.5,0,0);
+ put('ampsilver',6,4,0);put('bassamp',13,4,0);put('keys',12,6.5,0,0);
  for(const x of [7,9,13])put('mic',x,7,0);
  for(const x of [7,9,13])put('wedge',x,8,2);
  put('hazer',4,3,0);put('hazer',15,3,0);
@@ -1095,11 +1114,11 @@ function presetTV(put,C){
  const vr=put('vidreg',9,15,2),jb=put('jib',7,12,2);
  for(let y=10;y<=18;y++)put('ramp',12,y,1);
  const foh=put('foh',6,19,2),ld=put('lightdesk',13,19,2);
- put('gtrstand',5,5,0);const mon=put('mon',17,6,1);
+ put('gtraco',5,5,0,15);put('bassj',14,5,0,345);const mon=put('mon',17,6,1);
  const dis=put('distro',18,2,2),gen=put('generator',15,0,0);
  for(const[t,x,y,a] of [['long',1,1,0],['mini',1,1,20],['',0,4,0],['rack',0,5,270]])put('flight'+t,x,y,0,a);
  for(const k of [dl,c1,c2,jb])C(k,vr,'sdi');
- C(foh,mon,'snake');C(ld,mon,'snake');C(gen,dis,'power');C(dis,mon,'power');C(dis,items.find(i=>i.t==='gtramp'),'power');
+ C(foh,mon,'snake');C(ld,mon,'snake');C(gen,dis,'power');C(dis,mon,'power');C(dis,items.find(i=>D[i.t].amp==='g'),'power');
 }
 // grande scène de festival (salle plein air 36×44) : scène centrée sur x = 18
 function presetFest(put,C){
@@ -1118,10 +1137,10 @@ function presetFest(put,C){
  put('strobexl',17,11);put('strobexl',18,11);put('blinder',12,11,0);put('blinder',23,11,0);
  for(const y of [4,6,8,10]){put('par',7,y,3);put('par',28,y,1)}
  for(const x of [10,14,18,22])put('ledwall',x,3,0);
- put('drums',17,5,0);put('gtramp',12,5,0);put('gtramp',13,5,0);put('bassamp',23,5,0);put('keys2',21,7.5,0,0);put('keysorg',19.6,6.4,0,75);put('modrack',22.4,7.4,0,330);put('modped',14.5,7.4,0,0);
+ put('drums',17,5,0);put('ampfull',12,5,0);put('ampfull',13,5,0);put('bassdbl',23,5,0);put('keys2',21,7.5,0,0);put('keysorg',19.6,6.4,0,75);put('modrack',22.4,7.4,0,330);put('modped',14.5,7.4,0,0);
  for(const x of [13,17,22])put('mic',x,8,0);
  for(const x of [13,17,22])put('wedge2',x,9,2);
- put('gtrstand',11,6,0);put('bassstand',24,6,0);
+ put('gtrv',11,6,0,15);put('gtrsg',14,6,0,345);put('bass5',24,6,0,345);put('gtrrack',30,7,0,90);
  put('hazer',9,4,0);put('hazer',26,4,0);put('fog',19,9,0);
  put('sparkular',11,9,0);put('sparkular',24,9,0);put('co2',9,9,0);put('co2',26,9,0);
  put('laserxl',7,6,0);put('laserxl',28,6,0);put('confettixl',9,10,0);put('confettixl',26,10,0);
@@ -1136,7 +1155,7 @@ function presetFest(put,C){
  const gen=put('generator',12,0,0),gen2=put('generator',15,0,0);const dis=put('distro',30,2,2);const ar=put('amprack',30,4,3);put('amprack',30,5,3);
  for(const[t,x,y,a] of [['long',1,1,0],['long',1,1,0],['open',1,2,0],['',3,1,15],['rack',33,1,0],['',34,1,0],['',34,1,15],['long',34,2,0]])put('flight'+t,x,y,0,a);
  for(const k of [c1,c2])if(k&&vr)C(k,vr,'sdi');
- C(foh,mon,'snake');C(ld,mon,'snake');C(gen,dis,'power');C(gen2,dis,'power');C(dis,mon,'power');C(dis,items.find(i=>i.t==='gtramp'),'power');C(dis,ar,'power');
+ C(foh,mon,'snake');C(ld,mon,'snake');C(gen,dis,'power');C(gen2,dis,'power');C(dis,mon,'power');C(dis,items.find(i=>D[i.t].amp==='g'),'power');C(dis,ar,'power');
 }
 const PRESETS=[
  {id:'rock',env:'arena',margin:65000,power:[['distro',13,1,2],['distro',11,1,2]],t:'Concert rock complet',d:'Arena / Zénith sur sol béton : grande scène, tours et ponts complets, line arrays, écrans IMAG, pendrillons, crash-barrières, régies façade et retours.',c:'#ffb020',fn:presetRock},
@@ -1279,17 +1298,10 @@ function drawItem(it){if((it.ox||it.oy)&&ofD!==it){const a=P(0,0,0),b=P(it.ox||0
   const lid=ev?[x+c0,y+.36,z+.07,c1-c0,.28,.04]:[x+.36,y+c0,z+.07,.28,c1-c0,.04];box(...lid,'#e6c229',{top:'#f2cf3a'});
   for(let i=0;i<3;i++){const u=.14+i*.3;fquad(lid,'T',ev?u:.15,ev?.15:u,ev?u+.12:.85,ev?.85:u+.12,'#1a1a1a')}break}
  case'drums':if(!drawSprite('kit',r,cx,cy,z))drawDrumKit(cx,cy,z,r);break;
- case'gtramp':drawGuitarStack(ob,ff,bkf,z,r,cx,cy);break;
- case'bassamp':{const cabs=[[0,1]];
-  for(const[z0,h] of cabs){const b=ob(.8,.5,h-.02,z0);box(...b,'#17171a');
-   if(ff){fquad(b,ff,.06,.06,.94,.94,'#24242a');for(let i=0;i<4;i++)for(let j=0;j<2;j++)fcirc(b,ff,.29+j*.42,.16+i*.227,.127,.106,'#1a1a1e','#444')}
-   else{fquad(b,bkf,.08,.08,.92,.92,'#1f1f23');fquad(b,bkf,.4,.42,.6,.52,'#0b0b0d');fquad(b,bkf,.42,.44,.58,.5,'#55555c')}}
-  const hb=ob(.8,.5,.26,1);box(...hb,'#1f1f23');
-  if(ff){fquad(hb,ff,.05,.36,.95,.64,'#9aa3ad');for(let i=0;i<9;i++){const q=FP(hb,ff,.14+i*.09,.5);g.fillStyle='#14161a';g.beginPath();g.arc(q[0],q[1],.55,0,7);g.fill()}}
-  else{fquad(hb,bkf,.1,.25,.9,.75,'#141417')}break}
+ case(d.amp?it.t:0):drawAmp(it);break;
  case'mic':if(!drawSprite(micOut(it)?'micv':'mic',r,cx,cy,z))drawMicStand(cx,cy,z,r);break;
- case'gtrstand':if(!drawSprite('gtr',r,cx,cy,z))drawInstrStand(cx,cy,z,r,0);break;
- case'bassstand':if(!drawSprite('bass',r,cx,cy,z))drawInstrStand(cx,cy,z,r,1);break;
+ case(d.ins?it.t:0):drawIns(it,insOut(it));break;
+ case'gtrrack':drawRack(it);break;
  case(d.kbd||d.fam==='kmod'?it.t:0):drawKbd(it);break;
  case(d.led?it.t:0):drawLed(it);break;
  }
@@ -1645,44 +1657,6 @@ function ringGlow(it){const{cx,cy,R}=ringGeo(it),C=P(cx,cy,it.z+.15),pp=pal(),N=
 function faceText(b,f,u,v,txt,size,col,font){const p0=FP(b,f,u,v),pu=FP(b,f,u+.1,v),pv=FP(b,f,u,v+.1);
  let ux=pu[0]-p0[0],uy=pu[1]-p0[1],l=Math.hypot(ux,uy)||1;ux/=l;uy/=l;if(ux<0){ux=-ux;uy=-uy}let vx=p0[0]-pv[0],vy=p0[1]-pv[1];l=Math.hypot(vx,vy)||1;vx/=l;vy/=l;
  g.save();g.transform(ux,uy,vx,vy,p0[0],p0[1]);g.font=font||`italic 700 ${size}px Georgia,"Times New Roman",serif`;g.fillStyle=col||'#f3efe4';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,0,0);g.restore()}
-function drawGuitarStack(ob,ff,bkf,z,r,cx,cy){
- const f=F[r],U=[-f[1],f[0]],W=.41,A=.25,H0=.08,HL=.72,HT=1.32,AT=.1;
- const wp=(u,a,h)=>P(cx+U[0]*u+f[0]*a,cy+U[1]*u+f[1]*a,z+h);
- const vis=n=>vis3(n[0],n[1],n[2]);
- const TOL='#141416',CL='#1d1d21',PIPE='#f2efe6',GOLD='#d4af37',PW=.7;
- // roulettes
- for(const[u,a] of [[-.33,-.18],[.33,-.18],[-.33,.18],[.33,.18]]){const q=wp(u,a,.04);g.fillStyle='#0b0b0d';g.beginPath();g.ellipse(q[0],q[1],2.2,2.2,0,0,7);g.fill()}
- // baffle : profil = avant vertical jusqu'à HL puis incliné jusqu'à HT (recul AT)
- const prof=[[A,H0],[A,HL],[AT,HT],[-A,HT],[-A,H0]]; // (a,h) dans le plan de côté
- const side=sg=>prof.map(([a,h])=>wp(sg*W,a,h));
- const k=(A-AT)/(HT-HL);
- const faces=[
-  {n:[-f[0],-f[1],0],p:[wp(-W,-A,H0),wp(W,-A,H0),wp(W,-A,HT),wp(-W,-A,HT)],c:'#18181b',back:1},
-  {n:[-U[0],-U[1],0],p:side(-1),c:'#121214'},{n:[U[0],U[1],0],p:side(1),c:'#0e0e10'},
-  {n:[0,0,1],p:[wp(-W,AT,HT),wp(W,AT,HT),wp(W,-A,HT),wp(-W,-A,HT)],c:'#222226'},
-  {n:[f[0],f[1],0],p:[wp(-W,A,H0),wp(W,A,H0),wp(W,A,HL),wp(-W,A,HL)],c:TOL,front:'lo'},
-  {n:[f[0],f[1],k],p:[wp(-W,A,HL),wp(W,A,HL),wp(W,AT,HT),wp(-W,AT,HT)],c:TOL,front:'hi'}];
- for(const fc of faces){if(!vis(fc.n))continue;poly(fc.p,fc.c,'#000',.8);
-  if(fc.front){const q=fc.p,G=(su,tv)=>{const a0=q[0],a1=q[1],b1=q[2],b0=q[3];const t0=[a0[0]+(a1[0]-a0[0])*su,a0[1]+(a1[1]-a0[1])*su],t1=[b0[0]+(b1[0]-b0[0])*su,b0[1]+(b1[1]-b0[1])*su];return[t0[0]+(t1[0]-t0[0])*tv,t0[1]+(t1[1]-t0[1])*tv]};
-   const lo=fc.front==='lo',v0=lo?.06:0,v1=lo?1:.92;
-   poly([G(.05,v0),G(.95,v0),G(.95,v1),G(.05,v1)],CL);
-   for(let i=1;i<10;i++){line(G(.05+.09*i,v0),G(.05+.09*i,v1),'rgba(255,255,255,.035)',.6)}
-   if(!lo)line(G(.01,.004),G(.99,.004),'rgba(190,198,210,.28)',.7); // reflet discret sur la cassure du pan coupé
-   if(!lo){ // petit logo script blanc, incliné selon la face (haut de la grille)
-    const c=G(.5,.74),e=G(.6,.74),dn=G(.5,.64);let ux=e[0]-c[0],uy=e[1]-c[1],l=Math.hypot(ux,uy)||1;ux/=l;uy/=l;if(ux<0){ux=-ux;uy=-uy}let vx=dn[0]-c[0],vy=dn[1]-c[1];l=Math.hypot(vx,vy)||1;vx/=l;vy/=l;
-    g.save();g.transform(ux,uy,vx,vy,c[0],c[1]);g.font='italic 700 1.8px Georgia,"Times New Roman",serif';g.fillStyle='#f3efe4';g.textAlign='center';g.textBaseline='middle';g.fillText('Stagecraft',0,0);g.restore()}}
-  if(fc.back){const q=fc.p;const G=(u,v)=>[q[0][0]+(q[1][0]-q[0][0])*u+(q[3][0]-q[0][0])*v,q[0][1]+(q[1][1]-q[0][1])*u+(q[3][1]-q[0][1])*v],pl=(u,v,c)=>poly([G(.5-u,.5-v),G(.5+u,.5-v),G(.5+u,.5+v),G(.5-u,.5+v)],c);pl(.22,.08,'#0b0b0d');pl(.11,.026,'#8a8f98')}}
-
- // tête : basse et compacte (≈ 1/3 du baffle), centrée
- const hb=ob(.78,A+AT-.03,.42,HT+.005,(AT-A)/2);box(...hb,TOL,{top:'#222226'}); // centrée sur le dessus du baffle (rétréci par le pan coupé)
- if(ff){fquad(hb,ff,.04,.3,.96,.94,CL);
-  faceText(hb,ff,.5,.62,'Stagecraft',2.3); // logo blanc, transformé selon la face avant de la tête
-  fquad(hb,ff,.04,.08,.96,.26,GOLD);
-  for(let i=0;i<10;i++){const q=FP(hb,ff,.3+i*.06,.17);g.fillStyle='#1a1408';g.beginPath();g.arc(q[0],q[1],.55,0,7);g.fill()}
-  const s1=FP(hb,ff,.1,.17);g.fillStyle='#c0262d';g.fillRect(s1[0]-.7,s1[1]-.9,1.4,1.8);const s2=FP(hb,ff,.16,.17);g.fillStyle='#1a1408';g.fillRect(s2[0]-.6,s2[1]-.8,1.2,1.6)}
- else{fquad(hb,bkf,.08,.15,.92,.85,'#1c1c20');fquad(hb,bkf,.1,.42,.9,.58,'#9aa3ad');for(let i=0;i<8;i++){const q=FP(hb,bkf,.18+i*.09,.5);g.fillStyle='#14161a';g.beginPath();g.arc(q[0],q[1],.55,0,7);g.fill()}}
- const hc=[hb[0]+hb[3]/2,hb[1]+hb[4]/2],t0=P(hc[0]-U[0]*.12,hc[1]-U[1]*.12,hb[2]+hb[5]),t1=P(hc[0]+U[0]*.12,hc[1]+U[1]*.12,hb[2]+hb[5]);g.strokeStyle='#0b0b0d';g.lineWidth=2.4;g.beginPath();g.moveTo(t0[0],t0[1]);g.quadraticCurveTo((t0[0]+t1[0])/2,(t0[1]+t1[1])/2-5,t1[0],t1[1]);g.stroke();
-}
 // ================= BACKLINE 3D : fûts, cymbales, pieds, micro, guitares, clavier =================
 const RX=TW/2*Math.SQRT2,RY=TH/2*Math.SQRT2; // demi-axes écran d'un cercle horizontal de rayon 1
 function ringPts(x,y,z,r,n=28){const o=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2;o.push(P(x+r*Math.cos(a),y+r*Math.sin(a),z))}return o}
@@ -1736,33 +1710,166 @@ function drawMicStand(cx,cy,z,r){const f=F[r];const b=P(cx,cy,z+.03),rx=.15*RX,r
  const t3=[cx+f[0]*.44,cy+f[1]*.44],body=P(t3[0],t3[1],z+1.47),cap=P(cx+f[0]*.52,cy+f[1]*.52,z+1.51);
  line(clip,body,'#1b1c1f',3);const cg=g.createRadialGradient(cap[0]-1,cap[1]-1,0,cap[0],cap[1],3.6);cg.addColorStop(0,'#ffffff');cg.addColorStop(.5,'#c3cad3');cg.addColorStop(1,'#6e7782');
  g.fillStyle=cg;g.beginPath();g.arc(cap[0],cap[1],3.3,0,7);g.fill();g.strokeStyle='rgba(60,66,74,.6)';g.lineWidth=.4;for(const k of [-1.4,0,1.4]){g.beginPath();g.moveTo(cap[0]-3,cap[1]+k);g.lineTo(cap[0]+3,cap[1]+k);g.stroke()}}
-// guitare / basse sur stand : trépied, corps profilé dans le plan face au public, manche, tête, cordes
-function drawInstrStand(cx,cy,z,r,bass){const f=F[r],U=[-f[1],f[0]];const lean=.28;
- const wp=(u,h)=>P(cx+U[0]*u-f[0]*(h*lean-.05),cy+U[1]*u-f[1]*(h*lean-.05),z+h);
- for(const a of [.0,2.2,4.1]){line(P(cx-f[0]*.05,cy-f[1]*.05,z+.32),P(cx+Math.cos(a)*.2-f[0]*.15,cy+Math.sin(a)*.2-f[1]*.15,z),'#1c1d21',1.8)}
- line(P(cx-f[0]*.1,cy-f[1]*.1,z+.32),P(cx-f[0]*.25,cy-f[1]*.25,z+.75),'#1c1d21',1.6);
- const out=[];const N=40;for(let i=0;i<N;i++){const t=i/N*Math.PI*2,c=Math.cos(t),s=Math.sin(t);
-  const low=s<0;const wdt=(bass?.23:.22)*(low?1:.8)*(1+.07*Math.cos(3*t));let u=c*wdt,h=.42+s*(low?.25:.2);if(!bass&&s>.55&&c>0)h+=.06*(s-.55)*6;out.push(wp(u+(bass?0:.01),h))}
- const front=f[0]*SX+f[1]*SY>0;
- let bx=1e9,by=1e9,bX=-1e9,bY=-1e9;for(const p of out){bx=Math.min(bx,p[0]);bX=Math.max(bX,p[0]);by=Math.min(by,p[1]);bY=Math.max(bY,p[1])}
- const gr=g.createRadialGradient((bx+bX)/2,(by+bY)/2+3,1,(bx+bX)/2,(by+bY)/2,Math.max(bX-bx,bY-by)*.7);
- if(bass){gr.addColorStop(0,'#2e2f35');gr.addColorStop(1,'#0c0c0e')}else{gr.addColorStop(0,'#f6b13a');gr.addColorStop(.55,'#c4561a');gr.addColorStop(1,'#3b1206')}
- poly(out,front?gr:(bass?'#141416':'#5a3216'),'rgba(0,0,0,.6)',.7);
- const neckLen=bass?.92:.68,n0=.6,n1=n0+neckLen;
- poly([wp(-.025,n0),wp(.025,n0),wp(.022,n1),wp(-.022,n1)],front?'#2b1a10':'#6b4426','rgba(0,0,0,.5)',.5);
- const hd=[wp(-.035,n1),wp(.04,n1),wp(.05,n1+.14),wp(-.02,n1+.16)];poly(hd,bass?'#141416':'#e8dcc4','rgba(0,0,0,.55)',.5);
- for(let i=0;i<(bass?4:6);i++){const q=wp(i%2?.055:-.04,n1+.03+Math.floor(i/2)*.045);g.fillStyle='#cfd6de';g.fillRect(q[0]-.8,q[1]-.8,1.6,1.6)}
- if(front){if(bass){poly([wp(-.15,.3),wp(.0,.24),wp(.1,.36),wp(.02,.52),wp(-.12,.48)],'#f1eee6','rgba(0,0,0,.3)',.4)}
-  else{poly([wp(.02,.24),wp(.15,.3),wp(.13,.44),wp(.04,.46)],'#f1eee6','rgba(0,0,0,.3)',.4)}
-  for(const h of (bass?[.4,.5]:[.34,.43,.52]))poly([wp(-.045,h),wp(.045,h),wp(.045,h+.03),wp(-.045,h+.03)],'#1d1d20');
-  for(let i=0;i<(bass?4:6);i++){const du=(i-(bass?1.5:2.5))*.008;line(wp(du,.27),wp(du*.8,n1),'rgba(235,238,242,.3)',.25)}
-  const br=[wp(-.05,.25),wp(.05,.25),wp(.05,.28),wp(-.05,.28)];poly(br,'#9aa5b2')}}
+// ================= GUITARES, BASSES ET AMPLIS (v3.70.0) =================
+// Une seule description par instrument, pour le stand, le rack et la main du musicien. Repère à plat : u le long du manche (0 = milieu du corps, u > 0 vers la tête), v en travers (v < 0 = côté des cordes graves).
+// sh contour du corps ([u,v,1] = angle vif), T épaisseur (m), hd tête, pu micros, br chevalet, pg plaque, kn boutons, F finitions : c couleurs du bord vers le centre, e tranche, p plaque, f touche, h tête
+const GNK=[[3.6,1.1,1],[3.6,-1.1,1]],symB=a=>[...a,...GNK,...a.slice().reverse().filter(p=>p[1]).map(p=>[p[0],-p[1],p[2]])];
+const GTM={
+ gtrstand:{T:.045,hd:'i6',pu:[[-2.6,0],[-.6,0],[1.5,0]],br:-4.6,vib:1,kn:[[-2.2,3],[-3.8,3.5],[-5.2,3.6]],pg:[[-5.9,3.9],[-3.4,4.5],[-.8,3.2],[1.6,3.5],[3.2,2.1],[3.2,-1.2,1],[1.2,-3.4],[-1.2,-2.6],[-3.2,-1.6],[-4.2,1.5]],
+  sh:[[-7.3,0],[-6.6,3.8],[-3.9,5.2],[-1,3.9],[1.4,4.1],[3.6,4.9],[4.7,4],[3.4,2.2],...GNK,[3.6,-2.4],[5.9,-4.3],[6,-5.4],[4,-5.3],[1.2,-4.2],[-.9,-3.8],[-3.9,-5.2],[-6.6,-3.8]],
+  F:[{c:['#2a130c','#b84a18','#f2ae3c'],e:'#4a2210',p:'#f3f0e8',f:'#3a2314',h:'#d9b583'},{c:['#c23227'],e:'#7d1c16',p:'#f3f0e8',f:'#c99b62',h:'#d9b583'},{c:['#6fb3c4'],e:'#3f7684',p:'#f3f0e8',f:'#c99b62',h:'#d9b583'}]},
+ gtrtele:{T:.045,hd:'t6',pu:[[-3.4,1],[1.4,2]],br:-4.4,kn:[[-2.6,3.3],[-4.2,3.4]],pg:[[-1.6,2.6],[.4,3.4],[2.8,2.9],[3.3,1.2,1],[3.3,-1.2,1],[2.4,-3.4],[.2,-3.6],[-2,-2.8],[-2.4,0]],
+  sh:[[-7.3,0],[-7,3.7],[-4.4,5.2],[-1,3.9],[1.6,4.4],[4.1,4.6],[4.9,3.4],[3.5,1.9],...GNK,[4.5,-2.3],[3.8,-4.2],[1.2,-4.5],[-1,-3.9],[-4.4,-5.2],[-7,-3.7]],
+  F:[{c:['#dcb36c'],e:'#a87c40',p:'#1b1c20',f:'#d2a56a',h:'#dcb888'},{c:['#23252b'],e:'#101114',p:'#f3f0e8',f:'#d2a56a',h:'#dcb888'},{c:['#5b8f6d'],e:'#315340',p:'#f3f0e8',f:'#3a2314',h:'#dcb888'}]},
+ gtrlp:{T:.055,hd:'s33',pu:[[-2.7,3],[1.4,3]],br:-4,tp:-5.4,kn:[[-3,4],[-4.6,4.1],[-3.8,2.9],[-5.4,2.9]],pg:[[-2,1.6],[.8,1.6],[2.2,2.4],[1,3.4],[-1.4,3]],bd:'#e9dcb8',
+  sh:[[-7.2,0],[-6.3,3.9],[-3.5,5.4],[-.6,3.8],[1.4,4.2],[3.6,4.6],[4.7,3.4],[3.3,1.9],...GNK,[4.5,-2.2],[3.4,-4],[1.2,-4.2],[-.6,-3.8],[-3.5,-5.4],[-6.3,-3.9]],
+  F:[{c:['#8a2f14','#cf7420','#f0b445'],e:'#4c1d12',p:'#ead9b0',f:'#38211a',h:'#17181b'},{c:['#1b1c20'],e:'#0c0d0f',p:'#1b1c20',f:'#38211a',h:'#17181b'},{c:['#b98f35','#d9b252'],e:'#5a2c1a',p:'#ead9b0',f:'#38211a',h:'#17181b'}]},
+ gtrsg:{T:.04,hd:'s33',pu:[[-2.7,3],[1.2,3]],br:-4,tp:-5.4,kn:[[-3.2,3.9],[-4.8,3.8],[-4,2.6],[-5.6,2.4]],pg:[[-2,1.8],[1.6,1.8],[2.6,3],[.6,3.4],[-1.6,3]],
+  sh:symB([[-7.1,0],[-6.2,3.7],[-3.6,4.9],[-1,3.9],[1.4,4.1],[4.4,4.9],[5.7,4.2,1],[3.9,3.2],[3,1.9]]),
+  F:[{c:['#7c1f1b'],e:'#4a100e',p:'#1b1c20',f:'#38211a',h:'#17181b'},{c:['#23252b'],e:'#101114',p:'#f3f0e8',f:'#38211a',h:'#17181b'},{c:['#ece8dc'],e:'#b9b3a2',p:'#1b1c20',f:'#38211a',h:'#17181b'}]},
+ gtrv:{T:.042,tb:[-9,-5.9],hd:'v',pu:[[-1.6,3],[1.6,3]],br:-3.2,kn:[[-4.4,2.6],[-5.8,3.5],[-7.1,4.4]],
+  sh:[[-2.9,0,1],[-9.4,4.6,1],[-9.6,6.6,1],[-8.4,7,1],[3.2,2.6,1],[4.1,1.1,1],[4.1,-1.1,1],[3.2,-2.6,1],[-8.4,-7,1],[-9.6,-6.6,1],[-9.4,-4.6,1]],
+  F:[{c:['#1b1c20'],e:'#0b0c0e',b:'#d8dce2',f:'#23201f',h:'#17181b'},{c:['#b3202a'],e:'#6a1218',b:'#17181b',f:'#23201f',h:'#17181b'},{c:['#e9ebee'],e:'#9aa3ad',b:'#17181b',f:'#23201f',h:'#e9ebee'}]},
+ gtroff:{T:.045,hd:'i6',pu:[[-2.8,2],[1.4,2]],br:-4.8,vib:1,kn:[[-3.6,4.4],[-5,4.2]],pg:[[-5.8,3.4],[-3.6,5],[-.8,4],[1.8,3.5],[3.2,1.8],[3.2,-1.4,1],[1.8,-3.8],[-.8,-3.4],[-2.6,-2],[-4,1.4]],
+  sh:[[-7.6,-1.4],[-7.9,2],[-6,5],[-3,5.4],[-.4,4.1],[1.8,4],[3.8,4.8],[4.7,3.8],[3.4,2.1],...GNK,[3.7,-2.4],[5.6,-4.2],[5.5,-5.5],[3.4,-5.4],[.6,-4.2],[-1.8,-4.3],[-4.4,-5.2],[-6.6,-4.2]],
+  F:[{c:['#8fc7b4'],e:'#548775',p:'#f3f0e8',f:'#3a2314',h:'#8fc7b4'},{c:['#e5a3ab'],e:'#a96a73',p:'#f3f0e8',f:'#3a2314',h:'#e5a3ab'},{c:['#27395c'],e:'#15213a',p:'#d8b98a',f:'#3a2314',h:'#27395c'}]},
+ gtrsemi:{T:.07,hd:'s33',pu:[[-2.6,3],[1.2,3]],br:-4.2,tp:-6,fh:1,kn:[[-4.4,5],[-6,4.6],[-5.2,3.8],[-6.8,3.3]],bd:'#e9dcb8',
+  sh:symB([[-8.8,0],[-7.8,4.6],[-4.8,6.5],[-1.4,4.9],[1.4,4.9],[4,5.4],[5.1,4.1],[3.6,2]]),
+  F:[{c:['#8d1f1c','#b8302a'],e:'#5e1311',p:'#17181b',f:'#38211a',h:'#17181b'},{c:['#3a1a0e','#b45c20','#e2a044'],e:'#5e2f16',p:'#17181b',f:'#38211a',h:'#17181b'},{c:['#d79a4a','#e6b469'],e:'#9a6528',p:'#17181b',f:'#38211a',h:'#17181b'}]},
+ gtraco:{T:.1,hd:'s33',pu:[],br:-4.8,ro:1.6,pg:[[-1.2,1.8],[1,1.7],[2,2.6],[.4,3.8],[-1.8,3.4]],bd:'#4a2a16',
+  sh:symB([[-9,0],[-8.1,4.6],[-4.9,6.4],[-1.4,4.7],[1.4,4.7],[3.6,4.2],[4.3,2.6],[4.2,1.3]]),
+  F:[{c:['#dba860','#e9c080'],e:'#7a4a26',p:'#3a1e14',f:'#38211a',h:'#7a4a26'},{c:['#2a130c','#b84a18','#f0a93c'],e:'#4a2210',p:'#1b1c20',f:'#38211a',h:'#17181b'},{c:['#1f2126'],e:'#0f1013',p:'#ece8dc',f:'#38211a',h:'#17181b'}]},
+ bassstand:{b:1,T:.045,hd:'i4',pu:[[-1.2,4]],br:-5.2,kn:[[-3.6,3.6],[-5,3.6]],pg:[[-5.6,3.6],[-3.4,4.6],[-.6,3.4],[1.8,3.6],[3.2,2],[3.2,-1.3,1],[1.6,-3.6],[-1,-2.8],[-2.6,-1.4],[-3.6,1.6]],
+  sh:[[-7.7,0],[-7,3.8],[-4.2,5.2],[-1,3.9],[1.4,4.1],[3.4,4.8],[4.4,3.8],[3.4,2.1],...GNK,[3.9,-2.3],[6.8,-3.9],[7.2,-5.2],[4.6,-5.4],[1.2,-4.2],[-1.2,-3.9],[-4.4,-5.3],[-7,-3.9]],
+  F:[{c:['#1f2126'],e:'#0e0f12',p:'#f3f0e8',f:'#3a2314',h:'#1f2126'},{c:['#2a130c','#b84a18','#f2ae3c'],e:'#4a2210',p:'#1b1c20',f:'#3a2314',h:'#d9b583'},{c:['#ece6d2'],e:'#b8b095',p:'#8c2c22',f:'#c99b62',h:'#d9b583'}]},
+ bassj:{b:1,T:.045,hd:'i4',pu:[[-3.6,5],[-.4,5]],br:-5.8,kn:[[-3.8,4.2],[-5.2,4.1],[-6.4,3.7]],pg:[[-3,2],[-1,3.4],[1.6,3.5],[3.2,2],[3.2,-1.3,1],[2,-3.8],[-.4,-3.4],[-1.4,-1.6]],
+  sh:[[-8,-1.6],[-8.2,1.8],[-6.2,4.9],[-3.2,5.3],[-.6,4],[1.6,3.9],[3.6,4.6],[4.4,3.6],[3.4,2],...GNK,[3.9,-2.3],[7,-3.9],[7.4,-5.2],[4.6,-5.5],[1.2,-4.3],[-1.6,-4.3],[-4.6,-5.3],[-7,-4.4]],
+  F:[{c:['#a8232b'],e:'#651419',p:'#f3f0e8',f:'#3a2314',h:'#d9b583'},{c:['#d8a45c','#e6bb7c'],e:'#9a6c34',p:'#1b1c20',f:'#c99b62',h:'#d9b583'},{c:['#3d6fa3'],e:'#234566',p:'#f3f0e8',f:'#3a2314',h:'#d9b583'}]},
+ bass5:{b:1,T:.042,hd:'s32',pu:[[-3.4,4],[-.4,4]],br:-5.6,st:5,kn:[[-3,3.6],[-4.3,4],[-5.6,3.8],[-6.5,3]],
+  sh:[[-7.2,-.6],[-6.9,3],[-4.6,4.8],[-1.6,3.5],[.8,3.3],[3.6,4.6],[5.6,4.4],[4,2.4],[3.6,1.2,1],[3.6,-1.2,1],[4.6,-2.5],[8,-4],[8.2,-5.2],[5,-5.2],[1.2,-3.9],[-1.4,-3.6],[-4.4,-4.9],[-6.8,-3.4]],
+  F:[{c:['#5e3a20','#8f5c33','#a9713f'],e:'#3e2412',f:'#2a1c16',h:'#5e3a20'},{c:['#1c3f3a','#2f7a68'],e:'#4a2c18',f:'#2a1c16',h:'#17181b'},{c:['#3a1f4a','#6f3f8c'],e:'#4a2c18',f:'#2a1c16',h:'#17181b'}]},
+ bassvio:{b:1,T:.06,hd:'s22',pu:[[-2.6,3],[1.2,3]],br:-4.4,tp:-6,kn:[[-4.6,3.1],[-5.8,2.5]],pg:[[-3.6,1.6],[-.6,1.6],[1.4,1.7],[.4,2.7],[-1.4,2.4],[-3.2,3.2]],bd:'#e9dcb8',
+  sh:symB([[-7.4,0],[-6.9,3.2],[-4.9,4.7],[-3,4.2],[-2.5,3.4,1],[-1.4,2.7],[-.2,3.1,1],[.6,3.9],[2.4,4],[3.8,2.8],[4,1.4]]),
+  F:[{c:['#2c140b','#a5531c','#dc9a3e'],e:'#4a2210',p:'#ead9b0',f:'#38211a',h:'#2c140b'},{c:['#1f2126'],e:'#0e0f12',p:'#ead9b0',f:'#38211a',h:'#17181b'},{c:['#7c1f1b'],e:'#4a100e',p:'#ead9b0',f:'#38211a',h:'#17181b'}]}};
+const GHD={i6:[[[0,-.8],[1.2,-1.7],[4.4,-2.1],[5.5,-1.2],[4.9,.2],[2,.7],[0,.8]],[[1.1,-2],[1.85,-2.1],[2.6,-2.2],[3.35,-2.3],[4.1,-2.4],[4.8,-2.3]]],
+ t6:[[[0,-.8],[1,-1.5],[4.9,-1.7],[5.4,-.6],[4.6,.3],[1.6,.5],[0,.8]],[[1.1,-1.85],[1.85,-1.95],[2.6,-2],[3.35,-2.05],[4.1,-2.1],[4.8,-2]]],
+ s33:[[[0,-.8],[1.1,-1.7],[4.6,-2,1],[5.1,-1],[4.6,0],[5.1,1],[4.6,2,1],[1.1,1.7],[0,.8]],[[1.4,-2.2],[2.7,-2.3],[4,-2.4],[1.4,2.2],[2.7,2.3],[4,2.4]]],
+ v:[[[0,-.8],[1.1,-2.1,1],[6.3,0,1],[1.1,2.1,1],[0,.8]],[[1.6,-2.3],[2.9,-1.8],[4.2,-1.3],[1.6,2.3],[2.9,1.8],[4.2,1.3]]],
+ i4:[[[0,-.9],[1.2,-1.9],[4.9,-2.3],[6,-1.3],[5.3,.3],[2,.8],[0,.9]],[[1.3,-2.5],[2.5,-2.65],[3.7,-2.8],[4.9,-2.8]]],
+ s22:[[[0,-.9],[1,-1.7],[4.6,-1.9],[5.3,0],[4.6,1.9],[1,1.7],[0,.9]],[[1.7,-2.4],[3.7,-2.6],[1.7,2.4],[3.7,2.6]]],
+ s32:[[[0,-1],[1,-1.8],[5,-2.1],[5.4,-.4],[4.4,1.8],[1,1.7],[0,1]],[[1.2,-2.5],[2.7,-2.6],[4.2,-2.8],[1.7,2.4],[3.4,2.5]]]};
+// contour lissé qui passe par tous les points ; les angles vifs gardent leur pointe
+const gsmM=new Map();function gsm(P0,n=5){let r=gsmM.get(P0);if(r)return r;r=[];const N=P0.length,at=i=>P0[(i+N)%N],tg=(i,o)=>{const a=at(i-1),b=at(i),c=at(i+1);return b[2]?(o?[(c[0]-b[0])*.6,(c[1]-b[1])*.6]:[(b[0]-a[0])*.6,(b[1]-a[1])*.6]):[(c[0]-a[0])*.5,(c[1]-a[1])*.5]};
+ for(let i=0;i<N;i++){const a=at(i),b=at(i+1);if(a[2]&&b[2]){r.push([a[0],a[1]]);continue}const m=tg(i,1),k=tg(i+1,0);for(let j=0;j<n;j++){const t=j/n,t2=t*t,t3=t2*t,h1=2*t3-3*t2+1,h2=t3-2*t2+t,h3=3*t2-2*t3,h4=t3-t2;r.push([0,1].map(d=>h1*a[d]+h2*m[d]+h3*b[d]+h4*k[d]))}}
+ gsmM.set(P0,r);return r}
+const gNL=G=>G.b?27:21.5;
+// dessine l'instrument ; Q(u,v,w) = point à l'écran, w = hauteur au-dessus du plan des cordes en mètres ; s : taille d'une unité à l'écran ; bk : on voit le dos
+function insDraw(id,fi,Q,s=1,bk=false,flat=false){const G=GTM[id]||GTM.gtrstand,C=G.F[(fi||0)%G.F.length],nl=gNL(G),nw=G.b?.98:.82,O='#0b0d10',T=G.T/2,fin=THUMB?1.4:cam.z*DPR*s,H=GHD[G.hd],B=gsm(G.sh),hh=gsm(H[0],3).map(p=>[p[0]+nl,p[1]]),pl=(A,w,c,st,lw)=>poly(A.map(p=>Q(p[0],p[1],w)),MASK?'#000':c,st,lw),rc=(u0,v0,u1,v1,w,c,st,lw)=>pl([[u0,v0],[u1,v0],[u1,v1],[u0,v1]],w,c,st,lw);
+ const dt=(u,v,r,w,c,st,lw)=>pl(Array.from({length:10},(_,i)=>[u+Math.cos(i*.628)*r,v+Math.sin(i*.628)*r]),w,c,st,lw),lin=(u0,v0,u1,v1,w,c,l)=>line(Q(u0,v0,w),Q(u1,v1,w),c,l*s),pegs=w=>{for(const[u,v] of H[1])dt(nl+u,v,.42,w,'#d6dbe2',fin>1.6?O:null,.3*s)};
+ const slab=(A,w0,w1,e,c,lw)=>{const f0=bk?w1:w0,f1=bk?w0:w1;if(!flat){pl(A,f0,e,O,lw*s);if(!MASK)for(let i=0;i<A.length;i++){const a=A[i],b=A[(i+1)%A.length];poly([Q(a[0],a[1],w0),Q(b[0],b[1],w0),Q(b[0],b[1],w1),Q(a[0],a[1],w1)],e,e,.3)}}pl(A,f1,c,O,lw*s)};
+ const neck=()=>{slab([[bk?1.6:3.2,-nw],[nl,-nw*.85],[nl,nw*.85],[bk?1.6:3.2,nw]],bk?-.012:.004,bk?.004:.016,'#8a6238',bk?'#b98a55':C.f,.5);pegs(-.004);slab(hh,-.012,.004,dk0(C.h,.4),bk?'#b98a55':C.h,.5)};
+ if(bk)neck();
+ slab(B,-T,T,C.e,bk?(C.c.length>1?C.e:C.c[0]):C.c[0],.65);if(MASK)return neck();
+ const ctr=[-2.4,0],sc=k=>B.map(p=>[ctr[0]+(p[0]-ctr[0])*k,p[1]*k]);
+ if(bk){pl(sc(.93),-T,lt0(bk&&C.c.length<2?C.c[0]:C.e,.09));rc(-3.4,-1,-1,1,-T,'rgba(0,0,0,.28)');return}
+ if(G.bd||C.b){pl(sc(.965),T,G.bd||C.b);pl(sc(.915),T,C.c[0])}
+ C.c.slice(1).forEach((c,i)=>{const n=C.c.length-1,k=.86-.3*i;pl(sc(k+.05),T,mx0(C.c[i],c,.5));pl(sc(k),T,c)});
+ if(C.c.length<2)pl(sc(.6).map(p=>[p[0]-.8,p[1]-1]),T,lt0(C.c[0],.1)); // reflet doux
+ if(G.fh)for(const e of [-1,1]){const z=[[-4.6,4.4],[-3.2,3.6],[-1.8,3.9]];for(let i=0;i<2;i++)lin(z[i][0],z[i][1]*e,z[i+1][0],z[i+1][1]*e,T,'#0b0d10',.75);dt(-4.7,4.3*e,.35,T,'#0b0d10');dt(-1.7,3.8*e,.35,T,'#0b0d10')}
+ if(G.pg&&C.p)pl(gsm(G.pg,3),T,C.p,'rgba(0,0,0,.4)',.4*s);
+ if(G.ro){dt(1,0,G.ro+.55,T,'#5a3018');dt(1,0,G.ro+.25,T,'#ecd9a8');dt(1,0,G.ro,T,'#120c08')}
+ neck();
+ const w=T+.004,fb=.018;for(let i=1;i<(G.b?13:12);i++){const u=nl-(nl-3.6)*(1-Math.pow(.944,i*(G.b?1.45:1.7)))/(1-Math.pow(.944,(G.b?13:12)*(G.b?1.45:1.7)));if(fin>1)lin(u,-nw*.88,u,nw*.88,fb,'rgba(232,226,208,.75)',.28);if(fin>1.5&&[2,4,6,9].includes(i))dt(u-.5,0,.22,fb,'#e9e4d6')}
+ rc(nl-.25,-nw*.85,nl+.1,nw*.85,fb,'#f3f0e8');
+ for(const[u,t] of G.pu){const q=(a,b,c,d,col)=>rc(a,b,c,d,w,col,'rgba(0,0,0,.6)',.35*s);if(t===0)q(u-.45,-1.5,u+.45,1.5,'#f3f0e8');else if(t===1){q(u-1.5,-1.9,u+1.3,1.9,'#c3cad2');q(u-.4,-1.4,u+.4,1.4,'#17181b')}else if(t===2)q(u-.6,-1.6,u+.6,1.6,G.hd==='t6'?'#d6dbe2':'#f3f0e8');else if(t===3){q(u-.95,-1.6,u+.95,1.6,C.c[0]==='#1b1c20'&&!G.bd?'#17181b':'#c9ced6');if(fin>1.4)for(let i=-2;i<3;i++)dt(u-.4,i*.55,.16,w,'#59636f')}else if(t===4){q(u-.8,-1.8,u+.8,1.8,'#17181b')}else q(u-.45,-1.9,u+.45,1.9,'#17181b')}
+ if(G.br!=null){if(G.ro)rc(G.br-.6,-2.4,G.br+.5,2.4,w,'#2a1610',O,.35*s);else rc(G.br-.7,-1.6,G.br+.5,1.6,w,'#aeb8c2',O,.35*s);if(G.tp)rc(G.tp-.35,-1.6,G.tp+.35,1.6,w,'#c3cad2',O,.35*s);if(G.vib&&!G.b)lin(G.br,1.2,G.br+3,2.7,w+.012,'#dfe5ea',.55)}
+ for(const[u,v] of G.kn||[])dt(u,v,.55,w,C.p==='#f3f0e8'&&G.hd==='i6'?'#f3f0e8':G.bd?'#d9a441':G.hd==='t6'||G.hd==='v'||G.b?'#c3cad2':'#23272e',O,.3*s);
+ if(fin>1.1){const n=G.st||(G.b?4:6);for(let i=0;i<n;i++){const k=(i/(n-1)-.5)*2;lin(G.tp||G.br,k*1.15,nl,k*nw*.68,.024,G.b?'rgba(205,210,216,.8)':'rgba(225,229,234,.6)',(G.b?.3:.2)*(1-.07*i))}}}
+const mx0=(a,b,t)=>{const h=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),A=h(a),B=h(b);return'#'+A.map((q,i)=>Math.round(q+(B[i]-q)*t).toString(16).padStart(2,'0')).join('')},dk0=(c,t)=>mx0(c,'#0a0d18',t),lt0=(c,t)=>mx0(c,'#ffffff',t);
+// stand : trépied, montant, deux bras qui portent le corps, fourche en haut du manche. out : l'instrument est dans les mains de son musicien
+function drawIns(it,out){const{S,dk,O,lc}=exRig(it),G=GTM[it.t],k=.031,le=.17,z0=.29,u0=Math.min(...G.sh.map(p=>p[0])),cs=Math.cos(le),sn=Math.sin(le),Q=(u,v,w=0)=>{const s=(u-u0)*k;return S(-v*k,.05-s*sn+w*cs,z0+s*cs+w*sn)},fr=dk(0,1)>0;
+ const tb=(p,w,c='#464e59')=>{w*=.55;const A=p.map(q=>S(...q));g.lineCap='round';g.lineJoin='round';for(const[l,x] of [[w+.8,O],[w,MASK?O:c]]){g.beginPath();A.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.strokeStyle=x;g.lineWidth=l;g.stroke()}if(!MASK){g.beginPath();A.forEach((q,i)=>i?g.lineTo(q[0]-w*.18,q[1]-w*.18):g.moveTo(q[0]-w*.18,q[1]-w*.18));g.strokeStyle='rgba(255,255,255,.3)';g.lineWidth=w*.26;g.stroke()}g.lineCap=lc};
+ const top=Math.min(gNL(G)-1.2,20.5),tz=(top-u0)*k,tp=[0,.05-tz*sn-.03,z0+tz*cs],yb=.02-.2*sn-.09;
+ const legs=()=>{for(const[a,b] of [[-.2,.14],[.2,.14],[0,-.3]])tb([[a,b,.014],[0,yb,.26]],2);tb([[0,yb,.2],[0,yb-.03,.42]],2.6,'#59636f')},back=()=>tb([[0,yb-.03,.4],tp],1.7,'#59636f'),arm=()=>{for(const e of [-1,1])tb([[0,yb-.01,.25],[e*.1,yb,z0-.035],[e*.1,.05+G.T/2+.035,z0-.035]],1.9)},tip=()=>{for(const e of [-1,1])tb([[e*.1,.05+G.T/2+.035,z0-.035],[e*.1,.05+G.T/2+.035,z0+.035]],2.3,'#23272e')},fk=()=>{for(const e of [-1,1])tb([[0,tp[1],tp[2]],[e*.042,tp[1],tp[2]+.004],[e*.042,tp[1]+.055,tp[2]+.012]],1.7,'#23272e')};
+ legs();if(fr){back();arm();if(!out)insDraw(it.t,it.fin??(THUMB||items.includes(it)?0:finOf(it.t)),Q,1,false);tip();fk()}else{tip();if(!out)insDraw(it.t,it.fin??(THUMB||items.includes(it)?0:finOf(it.t)),Q,1,true);arm();back();fk()}}
+// rack de coulisses : cinq instruments rangés de champ
+const GRK=[['gtrstand',1],['gtrlp',0],['gtrtele',0],['gtrv',1],['bassj',0]];
+function drawRack(it){const{S,dk,O,lc,tubes,bb,parts}=exRig(it),k=.031,near=dk(1,0)>0,fr=dk(0,1)>0;
+ const T=(L)=>{for(const[a,b,wt,c] of L){let w0;const w=wt*.7,A=S(...a),B=S(...b);g.lineCap='round';w0=w;line(A,B,O,w0+.9);line(A,B,MASK?O:c||'#464e59',w0);if(!MASK)line([A[0]-w*.18,A[1]-w*.18],[B[0]-w*.18,B[1]-w*.18],'rgba(255,255,255,.3)',w*.26);g.lineCap=lc}};
+ const w=.5,end=e=>T([[[e*w,-.27,.03],[e*w,.27,.03],2.6],[[e*w,-.2,.03],[e*w,-.2,1.0],2.6,'#59636f'],[[e*w,.2,.03],[e*w,-.2,.55],2]]),bot=()=>T([[[-w,.12,.09],[w,.12,.09],3.4,'#23272e'],[[-w,-.14,.09],[w,-.14,.09],3.4,'#23272e']]),top=()=>T([[[-w,-.2,.98],[w,-.2,.98],3.6,'#23272e']]);
+ end(near?-1:1);bot();if(fr)top();for(const i of near?[0,1,2,3,4]:[4,3,2,1,0]){const[id,fi]=GRK[i],a0=-.38+i*.19,G=GTM[id],u0=Math.min(...G.sh.map(p=>p[0])),Q=(u,v,q=0)=>{const s=(u-u0)*k;return S(a0+q,v*k-.02-s*.13,.13+s)};insDraw(id,fi,Q,1,!near)}if(!fr)top();end(near?1:-1)}
+// amplis : profils étirés comme les claviers ; b > 0 = côté haut-parleurs. Micro de prise de son sur petit pied devant la grille
+function drawAmp(it){const{O,k,S,part,dk,ex,bx,rc,dot,knob,led,tubes,bb,wire,edge,parts,fin,lc}=exRig(it);
+ const spk=(q,a,t,r,c='#1b1e23')=>{dot(q,a,t,r,'#0e1013','#59636f',.001,18);if(fin<1.1)return;dot(q,a,t,r*.86,c,null,.001,18);dot(q,a,t,r*.62,'#15181c',null,.001,16);dot(q,a,t,r*.3,'#2b3038',null,.001,12)};
+ const weave=(q,a0,t0,a1,t1,c,n)=>{if(fin<1.6)return;for(let i=1;i<n;i++){const t=t0+(t1-t0)*i/n;line(q(a0,t),q(a1,t),c,.3)}const m=Math.round(n*(a1-a0)/(t1-t0));for(let i=1;i<m;i++){const a=a0+(a1-a0)*i/m;line(q(a,t0),q(a,t1),c,.3)}};
+ const corners=(q,a0,a1,l,c='#aeb8c2',ts=[0,l],s=.035)=>{for(const a of [a0,a1])for(const t of ts){const e=a===a0?1:-1,h=t?-1:1;poly([q(a,t),q(a+e*s,t),q(a+e*s,t+h*s*.45),q(a+e*s*.45,t+h*s*.45),q(a+e*s*.45,t+h*s),q(a,t+h*s)],c,O,.3)}};
+ const bak=(q,L,a0,a1,l)=>{rc(q,a0+.04,.04,a1-.04,l-.04,L('#17191d'),O,.4);const cc=(a0+a1)/2;rc(q,cc-.1,l*.42,cc+.1,l*.42+.09,L('#0b0d10'),'#59636f',.4);for(const a of [cc-.045,cc+.045])dot(q,a,l*.42+.045,.016,'#aeb8c2',O);corners(q,a0,a1,l)};
+ const wh=(a,b0,b1,z=.004)=>{for(const x of [-a,a])for(const b of [b0,b1])bx(x-.02,x+.02,b-.03,b+.03,z,z+.062,'#23272e')};
+ // caisson : col habillage, fr(q,l) décor de la grille, sl hauteur du pan coupé
+ const cab=(a0,a1,z0,z1,col,fr,sl,bh)=>{const B0=-.36,B1=.08,pf=sl?[[B0,z0],[B0,z1],[B1-.11,z1],[B1,z1-sl],[B1,z0]]:[[B0,z0],[B0,z1],[B1,z1],[B1,z0]];
+  ex(pf,a0,a1,col,{0:(q,L,l)=>bak(q,L,a0,a1,l),1:(q,L,l)=>edge(q,a0,a1,l-.004),2:(q,L,l)=>fr(q,l,sl?1:0,L),3:(q,L,l)=>{if(sl)fr(q,l,0,L)}},null,(a,L)=>{const zc=(z0+z1)/2;if(bh){const h=(b0,b1,c0,c1,c,w)=>poly([S(a,b0,c0),S(a,b1,c0),S(a,b1,c1),S(a,b0,c1)],L(c),O,w);h(-.27,-.11,zc-.02,zc+.24,'#3a424d',.6);h(-.25,-.13,zc,zc+.22,'#08090b',.4);line(S(a,-.245,zc+.1),S(a,-.135,zc+.1),O,3);line(S(a,-.245,zc+.1),S(a,-.135,zc+.1),'#59636f',1.7);return}poly([S(a,-.24,zc-.035),S(a,-.06,zc-.035),S(a,-.06,zc+.035),S(a,-.24,zc+.035)],L('#0b0d10'),'#59636f',.5);line(S(a,-.21,zc),S(a,-.09,zc),'#8d98a5',1.2)})};
+ // poignée : sangle plate et souple, tenue par deux embouts de métal vissés
+ const strap=(c,b,z,col)=>part([[c-.15,b-.03,z+.003],[c+.15,b+.03,z+.05]],()=>{const n=12,hw=.023,L=.118,th=.011,pz=i=>{const t=Math.abs(i/n*2-1);return z+.012+.026*(1-t*t*t)},pa=i=>c-L+2*L*i/n,rib=(b0,b1,d0,d1)=>[...Array.from({length:n+1},(_,i)=>S(pa(i),b0,pz(i)+d0)),...Array.from({length:n+1},(_,i)=>S(pa(n-i),b1,pz(n-i)+d1))],e=dk(0,1)>0?1:-1,M=x=>MASK?'#000':x;
+  if(!MASK)poly([S(c-L,b-hw,z),S(c+L,b-hw,z),S(c+L,b+hw,z),S(c-L,b+hw,z)],'rgba(0,0,0,.45)');
+  poly(rib(b+e*hw,b+e*hw,0,th),M(dk0(col,.35)),O,.32);poly(rib(b-hw,b+hw,th,th),M(lt0(col,.2)),O,.32);
+  if(!MASK&&fin>1.3)for(const q of [-.6,.6]){const P0=Array.from({length:n-1},(_,i)=>S(pa(i+1),b+hw*q,pz(i+1)+th));g.beginPath();P0.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.strokeStyle='rgba(255,255,255,.28)';g.lineWidth=.3;g.stroke()}
+  for(const x of dk(1,0)>0?[-1,1]:[1,-1]){const a0=c+x*L-.02,a1=c+x*L+.02,b0=b-.027,b1=b+.027,h=z+.026,X=dk(1,0)>0?a1:a0,Y=e>0?b1:b0;poly([S(X,b0,z),S(X,b1,z),S(X,b1,h),S(X,b0,h)],M('#6d7884'),O,.3);poly([S(a0,Y,z),S(a1,Y,z),S(a1,Y,h),S(a0,Y,h)],M('#8d98a5'),O,.3);poly([S(a0,b0,h),S(a1,b0,h),S(a1,b1,h),S(a0,b1,h)],M('#c3cad2'),O,.3);if(!MASK&&fin>1.3)poly(Array.from({length:8},(_,i)=>S(c+x*L+Math.cos(i*.785)*.006,b+Math.sin(i*.785)*.006,h)),'#4a5461')}});
+ const head=(a0,a1,z0,z1,col,fr,bf=.05)=>{ex([[-.33,z0],[-.33,z1],[bf-.02,z1],[bf,z1-.02],[bf,z0]],a0,a1,col,{0:(q,L,l)=>{rc(q,a0+.03,.03,a1-.03,l-.03,L('#0b0d10'),'#59636f',.4);for(let i=0;i<9;i++)rc(q,a0+.07+i*(a1-a0-.14)/9,.05,a0+.09+i*(a1-a0-.14)/9,l-.05,L('#39414c'))},3:(q,L,l)=>fr(q,l,L)});strap((a0+a1)/2,bf-.19,z1,'#2b3038')};
+ // micro d'instrument, de la queue p à la tête q (écran) : prise métal, corps droit et fin, bague claire, tête grillagée ; ombré comme un cylindre
+ const micro=(p,q)=>{const l=Math.hypot(q[0]-p[0],q[1]-p[1])||1,d=[(q[0]-p[0])/l,(q[1]-p[1])/l],n=d[1]>.2||d[1]>-.2&&d[0]<0?[-d[1],d[0]]:[d[1],-d[0]],A=(t,w)=>[p[0]+(q[0]-p[0])*t+n[0]*w,p[1]+(q[1]-p[1])*t+n[1]*w],cap=(w,k)=>[-1,-.7,0,.7,1].map(u=>{const c=A(1,w*u),e=(1-u*u)*k;return[c[0]+d[0]*e,c[1]+d[1]*e]}),
+   sg=(t0,t1,w0,w1,c,hi,lo)=>{poly([A(t0,-w0),A(t0,w0),A(t1,w1),A(t1,-w1)],c);poly([A(t0,w0*.25),A(t0,w0*.7),A(t1,w1*.7),A(t1,w1*.25)],hi);poly([A(t0,-w0),A(t0,-w0*.45),A(t1,-w1*.45),A(t1,-w1)],lo)};
+  poly([A(0,-.42),A(0,.42),A(.17,.5),A(.17,.6),A(.72,.82),A(.72,.95),...cap(.95,.4).reverse(),A(.72,-.95),A(.72,-.82),A(.17,-.6),A(.17,-.5)],O,O,.75);if(MASK)return;
+  sg(0,.17,.42,.5,'#aeb8c2','#f2f4f7','#6d7884');sg(.17,.7,.6,.82,'#4a5461','#8d98a5','#2b3038');sg(.7,.76,.92,.92,'#c3cad2','#fff','#7d8894');
+  poly([A(.76,-.92),A(.76,.92),...cap(.92,.38).reverse()],'#23272e');if(fin>1.6)for(let i=1;i<5;i++)line(A(.76+i*.048,-.8),A(.76+i*.048,.8),'#7d8894',.13);poly([A(.77,.25),A(.77,.6),A(.98,.6),A(.98,.25)],'rgba(255,255,255,.22)')};
+ // micro : au bord du cône d'un haut-parleur, zf = hauteur visée, bF = face de la grille à cette hauteur
+ const mike=(a,zf,bF=.08)=>{const e=a<0?-1:1,A=a+e*.17,bs=.36;part([[A-.085,bs-.085,.002],[A+.085,bs+.085,.026]],()=>{for(const[z,c] of [[.004,'#14171b'],[.022,'#3a424d']])poly(Array.from({length:18},(_,i)=>S(A+Math.cos(i*.349)*.08,bs+Math.sin(i*.349)*.08,z)),MASK?O:c,O,.7)});
+  tubes([[[A,bs,.03],[A,bs,zf+.02],.95,'#6d7884']],[[A-.01,bs-.01,.028],[A+.01,bs+.01,zf+.02]]);tubes([[[A+e*.05,bs+.012,zf+.045],[a+e*.02,bF+.15,zf+.03],.6,'#6d7884']],[[a,bF+.14,zf+.021],[A+e*.05,bs+.02,zf+.06]]);
+  wire([[a+e*.014,bF+.255,zf],[a+e*.03,bF+.3,zf-.03],[A-e*.02,bs+.02,zf*.6],[A+e*.018,bs+.022,.12],[A+e*.03,bs+.1,.012],[A+e*.14,bs+.13,.012],[A+e*.23,bs+.05,.012],[A+e*.3,bs+.1,.012]],'#3d4651',.45);
+  part([[a-.02,bF+.02,zf-.02],[a+.02,bF+.25,zf+.02]],()=>micro(S(a+e*.014,bF+.25,zf),S(a,bF+.035,zf)))};
+ // micro suspendu : câble enroulé sur la poignée (hauteur zt, profondeur bh), qui passe par-dessus le bord et pend devant la grille. pf = points [b,z] du trajet, le dernier = haut du micro ; bk = face arrière
+ const hang=(a,zt,bh,pf,bk)=>{const run=(P0,box)=>part(box,()=>{const Q=P0.map(p=>S(...p));g.lineCap='round';g.lineJoin='round';for(const[c,l] of [[O,.95],[MASK?O:'#3d4651',.5]]){g.beginPath();g.moveTo(...Q[0]);for(let i=1;i<Q.length-1;i++){const e=i===Q.length-2?Q[i+1]:[(Q[i][0]+Q[i+1][0])/2,(Q[i][1]+Q[i+1][1])/2];g.quadraticCurveTo(...Q[i],...e)}g.strokeStyle=c;g.lineWidth=l;g.stroke()}g.lineCap=lc}),B=Math.max(...pf.map(p=>p[0]),.081)+.004,m=pf[pf.length-1],zb=pf[0][1];
+  run([[a,bk-.012,zt+.004],[a,bk+.05,zt+.012],[a-.01,bh-.05,zt+.03],[a-.012,bh-.03,zt+.056],[a,bh+.01,zt+.062],[a+.01,bh+.035,zt+.03],[a+.004,bh+.09,zt+.01],[a,pf[0][0],zt+.004]],[[a-.02,bk,zt+.051],[a+.02,pf[0][0],zt+.07]]);
+  run([[a,bk-.012,zt+.004],[a,bk-.02,zt-.05],[a+.02,bk-.022,.3],[a+.02,bk-.022,.05],[a+.05,bk-.035,.012],[a+.2,bk-.05,.012],[a+.3,bk-.03,.012]],[[a,bk-.05,.01],[a+.3,bk-.015,zt]]);
+  run(pf.map(p=>[a,p[0],p[1]]),[[a-.01,B,m[1]],[a+.01,B+.02,zb]]);
+  part([[a-.02,B,m[1]-.27],[a+.02,B+.04,m[1]-.002]],()=>{const b=m[0]+.012,z=m[1];if(!MASK)line(S(a+.028,m[0],z-.02),S(a+.028,m[0],z-.25),'rgba(0,0,0,.28)',1.3);micro(S(a,b,z+.005),S(a,b,z-.25))})};
+ // tissu argenté strié
+ const cloth=(q,a0,t0,a1,t1)=>{rc(q,a0,t0,a1,t1,'#6e685f',O,.6);if(fin<1)return;const n=Math.round((t1-t0)*110);for(let i=1;i<n;i++){const t=t0+(t1-t0)*i/n;for(let j=0;j<3;j++){const v=Math.abs(Math.sin(i*12.9+j*78.2)*43758.5)%1,u=Math.abs(Math.sin(i*39.3+j*11.1)*24634.6)%1,x=a0+(a1-a0)*v*.75,y=Math.min(a1,x+(a1-a0)*(.18+u*.4));line(q(x,t),q(y,t),(i+j)%2?'rgba(36,32,28,.5)':'rgba(214,206,190,.4)',.22)}}};
+ const GOLD='#d9a441',BC='#39414c',brit=(a0,a1)=>(q,l,sl)=>{const t0=sl?.03:0,t1=sl?l:l-.03,x0=a0+.035,x1=a1-.035;rc(q,x0,t0,x1,t1,'#2a2e34');for(const a of [-1,1])spk(q,(a0+a1)/2+a*.185,sl?l*.54:l*.46,Math.min(.145,l*.43));weave(q,x0,t0,x1,t1,'rgba(175,184,195,.2)',Math.round(l*34));for(const[a,b,c,d] of [[x0,t0,x0,t1],[x1,t0,x1,t1],sl?[x0,t0,x1,t0]:[x0,t1,x1,t1]])line(q(a,b),q(c,d),O,.8);corners(q,a0,a1,l,BC,[sl?0:l])};
+ const cab4=(z0,h,sl)=>{const w=.4;cab(-w,w,z0,z0+h,'#24272d',(q,l,s)=>{if(sl)return brit(-w,w)(q,l,s);rc(q,-w+.035,.03,w-.035,l-.03,'#2a2e34',O,.8);for(const t of [.27,.73])for(const a of [-1,1])spk(q,a*.185,l*t,.145);weave(q,-w+.035,.03,w-.035,l-.03,'rgba(175,184,195,.2)',28);corners(q,-w,w,l,BC)},sl,1)};
+ const hdB=(z,col='#24272d')=>{const bf=-.035;for(const a of [-.31,.31])for(const b of [-.29,-.08])bx(a-.022,a+.022,b-.022,b+.022,z+.001,z+.02,'#17181b');head(-.38,.38,z+.022,z+.28,col,(q,l)=>{rc(q,-.345,.012,.345,l*.42,GOLD,O,.5);line(q(-.345,.016),q(.345,.016),'rgba(255,255,255,.45)',.5);for(let i=0;i<10;i++)knob(q,-.27+i*.05,l*.21,.0155,'#17181b','#ffe9a8');led(q,-.315,l*.21,'#ff4b3e',.011);for(const a of [.265,.305])rc(q,a-.011,l*.12,a+.011,l*.3,'#17181b',O,.3);rc(q,-.345,l*.46,.345,l-.02,'#1f2227',O,.5);weave(q,-.345,l*.46,.345,l-.02,'rgba(175,184,195,.16)',7);corners(q,-.38,.38,l,BC)},bf)};
+ // grille à losanges : deux familles de diagonales, coupées au bord
+ const diam=(q,a0,t0,a1,t1)=>{rc(q,a0,t0,a1,t1,'#5a3a26',O,.6);if(fin<.8)return;const h=t1-t0,p=.052;for(const e of [-1,1])for(let c=a0-h;c<a1+h;c+=p){let u0=0,u1=h;const lo=e>0?a0-c:c-a1,hi=e>0?a1-c:c-a0;u0=Math.max(u0,lo);u1=Math.min(u1,hi);if(u1-u0<.004)continue;line(q(c+e*u0,t0+u0),q(c+e*u1,t0+u1),'#c79a62',.42);if(fin>2.5)line(q(c+e*u0,t0+u0),q(c+e*u1,t0+u1),'rgba(255,236,196,.55)',.12)}};
+ if(k==='amporange'){const OR='#e8691c',CM='#f1e7cf',BK='#23272e';wh(.33,-.29,.01);cab(-.4,.4,.07,.84,OR,(q,l)=>{rc(q,-.355,.045,.355,l-.045,CM,O,.45);rc(q,-.342,.058,.342,l-.058,'#4a3a2c',O,.4);for(const t of [.29,.71])for(const a of [-1,1])dot(q,a*.17,l*t,.14,'rgba(20,14,10,.35)','rgba(20,14,10,.5)',.001,18);weave(q,-.342,.058,.342,l-.058,'rgba(214,178,132,.34)',30);corners(q,-.4,.4,l,BK)},0,1);
+  for(const a of [-.31,.31])for(const b of [-.27,.0])bx(a-.022,a+.022,b-.022,b+.022,.841,.86,'#17181b');
+  head(-.38,.38,.862,1.13,OR,(q,l)=>{rc(q,-.345,.035,.345,l-.035,CM,O,.5);rc(q,-.333,.047,.333,l-.047,null,'#8a5a34',.3);for(let i=0;i<7;i++){const a=.2-i*.062;knob(q,a,l*.62,.021,BK,'#fff');if(fin>1.2){const t=l*.33;if(i%3===0)dot(q,a,t,.011,OR,O);else if(i%3===1)poly([q(a-.012,t+.01),q(a+.012,t+.01),q(a,t-.012)],BK);else for(const d of [-.008,0,.008])line(q(a+d,t-.01),q(a+d,t+.01),BK,.35)}}for(const a of [-.235,-.275])rc(q,a-.012,l*.5,a+.012,l*.74,BK,O,.3);led(q,-.255,l*.33,'#ff4b3e',.013);dot(q,.285,l*.62,.015,BK,'#8d98a5');corners(q,-.38,.38,l,BK)});mike(-.17,.27)}
+ else if(k==='ampdiam'){const w=.37,z=.05,BD='#7a2030',GD='#d9b25a';for(const a of [-w+.05,w-.05])for(const b of [-.17,.04])bx(a-.02,a+.02,b-.02,b+.02,.002,z-.002,'#17181b');
+  ex([[-.21,z],[-.21,z+.55],[.08,z+.55],[.08,z]],-w,w,'#24272d',{0:(q,L,l)=>{rc(q,-w+.04,.05,w-.04,l*.32,L('#17191d'),O,.4);rc(q,-w+.04,l*.35,w-.04,l*.75,'#0b0d10',O,.4);for(const a of [-.16,.16])spk(q,a,l*.55,.095,'#39414c');rc(q,-w+.04,l*.79,w-.04,l-.05,L('#17191d'),O,.4)},
+   1:(q,L,l)=>{rc(q,-w+.05,.025,w-.05,.115,L(BD),O,.45);rc(q,-w+.058,.033,w-.058,.107,null,GD,.25);for(let i=0;i<9;i++)knob(q,-.2+i*.05,.07,.016,'#17181b','#fff');led(q,-.27,.07,'#ff4b3e',.012);dot(q,.27,.07,.012,'#17181b','#c3cad2')},
+   2:(q,L,l)=>{diam(q,-w+.03,.095,w-.03,l-.03);line(q(-w+.03,.082),q(w-.03,.082),GD,.9);line(q(-w+.03,.082),q(w-.03,.082),'#fff0c0',.3);for(const[a,b,c,d] of [[-w+.03,.095,-w+.03,l-.03],[w-.03,.095,w-.03,l-.03],[-w+.03,l-.03,w-.03,l-.03]])line(q(a,b),q(c,d),GD,.45);corners(q,-w,w,l,'#39414c')}},null,(a,L)=>{const h=z+.36;poly([S(a,-.15,h),S(a,.02,h),S(a,.02,h+.06),S(a,-.15,h+.06)],L('#0b0d10'),'#59636f',.4)});
+  strap(0,0,z+.55,'#2b3038');hang(-.075,z+.55,0,[[.085,z+.55],[.092,z+.52],[.092,z+.46],[.092,z+.4]],-.21)}
+ else if(k==='ampsilver'){const CR='#d6dbe2';wh(.33,-.29,.01);cab(-.4,.4,.07,.84,'#24272d',(q,l)=>{cloth(q,-.365,.035,.365,l-.035);rc(q,-.33,.075,-.2,.1,CR,O,.35);corners(q,-.4,.4,l,CR)},0,1);
+  for(const a of [-.31,.31])for(const b of [-.27,.0])bx(a-.022,a+.022,b-.022,b+.022,.841,.86,'#17181b');
+  head(-.38,.38,.862,1.13,'#24272d',(q,l)=>{rc(q,-.35,.014,.35,l*.36,'#121418',O,.4);line(q(-.35,l*.365),q(.35,l*.365),'#e6e9ee',.7);dot(q,.315,l*.19,.013,'#59636f',CR);for(const i of [0,1,3,4,5,6,7,8])knob(q,.255-i*.05,l*.19,.019,'#c3cad2','#17181b');led(q,-.315,l*.19,'#3fb4ff',.014);cloth(q,-.35,l*.4,.35,l-.025);rc(q,-.32,l*.5,-.21,l*.58,CR,O,.35);corners(q,-.38,.38,l,CR,[l])});
+  for(const[a,z] of [[.075,.62]])hang(a,1.13,-.14,[[.045,1.13],[.068,1.1],[.07,.98],[.088,.84],[.092,.78],[.092,z+.02]],-.36)}
+ else if(k==='gtramp'){wh(.33,-.29,.01);cab4(.07,.86,.42);hdB(.935);mike(.19,.27)}
+ else if(k==='ampfull'){wh(.33,-.29,.01);cab4(.07,.78);cab4(.853,.78,.38);hdB(1.638);mike(-.19,.28)}
+ else if(k==='ampcombo'){const w=.33,c='#c9a86c',z=.05;for(const a of [-w+.05,w-.05])for(const b of [-.22,.04])bx(a-.02,a+.02,b-.02,b+.02,.002,z-.002,'#17181b');
+  ex([[-.25,z],[-.27,z+.56],[.0,z+.56],[.04,z+.46],[.08,z]],-w,w,c,{0:(q,L,l)=>{rc(q,-w+.04,.05,w-.04,l*.34,L('#3a2a1a'),O,.4);rc(q,-w+.04,l*.38,w-.04,l*.72,'#0b0d10',O,.4);spk(q,0,l*.55,.12,'#39414c');rc(q,-w+.04,l*.76,w-.04,l-.05,L('#3a2a1a'),O,.4)},
+   1:(q,L,l)=>edge(q,-w,w,l-.004),2:(q,L,l)=>{rc(q,-w+.02,.008,w-.02,l-.008,'#5a3a26',O,.4);for(let i=0;i<7;i++)knob(q,-.13+i*.055,l*.5,.017,'#f3f0e8','#17181b');led(q,-.24,l*.5,'#ff4b3e',.013);dot(q,.27,l*.5,.014,'#17181b','#c3cad2')},3:(q,L,l)=>{rc(q,-w+.03,.015,w-.03,l-.03,'#7a5230',O,.5);weave(q,-w+.03,.015,w-.03,l-.03,'rgba(240,215,160,.35)',22);dot(q,0,l*.5,.17,null,'rgba(30,18,8,.55)',.002,22);rc(q,-w+.05,l-.075,-.13,l-.045,'#d6dbe2',O,.3)}},null,(a,L)=>{for(const d of [.12,.42])line(S(a,-.24,z+d),S(a,.05,z+d),'rgba(90,60,25,.3)',.4)});
+  strap(0,-.135,z+.56,'#6b4528');hang(.07,z+.56,-.135,[[.002,z+.56],[.012,z+.53],[.045,z+.45],[.056,z+.39]],-.27)}
+ else{const tow=(a0,a1,z0,h,n)=>cab(a0,a1,z0,z0+h,'#2a2d33',(q,l)=>{const c=(a0+a1)/2,w=a1-a0;rc(q,a0+.03,.03,a1-.03,l-.03,'#c9ced4',O,.6);rc(q,a0+.045,.045,a1-.045,l-.045,'#22252a');const r=Math.min(.118,(l-.1)/n/2-.006);for(let j=0;j<n;j++)for(const e of [-1,1])spk(q,c+e*w*.225,.05+(l-.1)*(j+.5)/n,r,'#24282e');weave(q,a0+.045,.045,a1-.045,l-.045,'rgba(170,180,192,.15)',Math.round(l*30));corners(q,a0,a1,l)});
+  const hd=(a0,a1,z,col='#23272e')=>head(a0,a1,z,z+.19,col,(q,l)=>{const w=a1-a0;rc(q,a0+.02,.02,a1-.02,l-.02,'#b9c1ca',O,.5);for(let i=0;i<8;i++)knob(q,a0+w*(.22+i*.07),l*.52,.017,'#23272e','#fff');scrn2(q,a0+w*.05,l*.28,a0+w*.15,l*.74);led(q,a1-w*.09,l*.5,'#3fb4ff',.013);rc(q,a1-w*.2,l*.3,a1-w*.14,l*.7,'#17181b',O,.3)}),scrn2=(q,a,t,b,u)=>{rc(q,a,t,b,u,'#f2ead0',O,.4);line(q((a+b)/2,t+.01),q((a+b)/2+.015,u-.012),'#d4343c',.6)};
+  if(k==='bassamp'){wh(.28,-.29,.01);tow(-.34,.34,.07,1.16,4);hd(-.32,.32,1.234);mike(.16,.37)}
+  else if(k==='bass410'){for(const a of [-.27,.27])bx(a-.03,a+.03,-.3,.02,.002,.028,'#17181b');tow(-.34,.34,.032,.62,2);hd(-.25,.25,.656,'#3a424d');mike(-.16,.2)}
+  else{for(const e of [-1,1]){const a0=e<0?-.69:.012,a1=a0+.678;for(const x of [a0+.06,a1-.06])for(const b of [-.29,.01])bx(x-.02,x+.02,b-.03,b+.03,.004,.066,'#23272e');tow(a0,a1,.07,1.16,4);hd(a0+.02,a1-.02,1.234)}mike(.2,.37)}}
+ drawParts(parts,dk(1,0),dk(0,1))}
 // clavier sur stand en X double : croisillons, clavier détaillé, molettes, pupitre, câble jack
 // ================= CLAVIERS ET MODULES (v3.69.0) =================
 // Repère local : a = côté (a < 0 = gauche du musicien, donc les graves), b = vers l'avant (le musicien est en b < 0), c = hauteur.
 // Chaque pièce est un profil (b,c) étiré le long de a, trié dans le repère de l'objet (juste même tourné de 15°) : aucune ne chevauche sa voisine
 let kbF=null;// kbF : [profondeur, hauteur des mains], ne dessine que ce qui est devant des mains posées là (couvercle, panneau, étage du haut), voir deskFront
-function drawKbd(it){const hb=kbF&&kbF[0];const O='#0b0d10',k=it.t,f=dirOf(it),cx=it.x+fw(it)/2,cy=it.y+fd(it)/2,s=[-f[1],f[0]],parts=[],fin=THUMB?.9:cam.z*DPR,S=(a,b,c)=>P(cx+s[0]*a+f[0]*b,cy+s[1]*a+f[1]*b,it.z+c),part=(pts,draw,pc)=>{const q={mn:[0,1,2].map(k=>Math.min(...pts.map(q=>q[k]))-.001),mx:[0,1,2].map(k=>Math.max(...pts.map(q=>q[k]))+.001),draw};if(hb==null||pc||q.mn[1]>=hb&&q.mx[2]>kbF[1]-.06)parts.push(q)},wn=(a,b,c)=>[s[0]*a+f[0]*b,s[1]*a+f[1]*b,c],dk=(a,b)=>SX*(s[0]*a+f[0]*b)+SY*(s[1]*a+f[1]*b);
+// outils communs aux objets faits de profils étirés (claviers, modules, amplis, stands), dans le repère de l'objet
+function exRig(it){const hb=kbF&&kbF[0];const O='#0b0d10',k=it.t,f=dirOf(it),cx=it.x+fw(it)/2,cy=it.y+fd(it)/2,s=[-f[1],f[0]],parts=[],fin=THUMB?.9:cam.z*DPR,S=(a,b,c)=>P(cx+s[0]*a+f[0]*b,cy+s[1]*a+f[1]*b,it.z+c),part=(pts,draw,pc)=>{const q={mn:[0,1,2].map(k=>Math.min(...pts.map(q=>q[k]))-.001),mx:[0,1,2].map(k=>Math.max(...pts.map(q=>q[k]))+.001),draw};if(hb==null||pc||q.mn[1]>=hb&&q.mx[2]>kbF[1]-.06)parts.push(q)},wn=(a,b,c)=>[s[0]*a+f[0]*b,s[1]*a+f[1]*b,c],dk=(a,b)=>SX*(s[0]*a+f[0]*b)+SY*(s[1]*a+f[1]*b);
  const HI='rgba(255,255,255,.2)',WD='#7a4a28',lc=g.lineCap;
  // profil étiré de a0 à a1 ; dc[i](q,L,w,h) décore la face i : q(a,t) en mètres, t le long du segment ; cap décore les flancs
  const ex=(pf,a0,a1,col,dc={},cc,cap)=>{let ar=0;const n=pf.length;for(let i=0;i<n;i++){const p=pf[i],q=pf[(i+1)%n];ar+=p[0]*q[1]-q[0]*p[1]}const sg=ar>0?1:-1;
@@ -1790,6 +1897,8 @@ function drawKbd(it){const hb=kbF&&kbF[0];const O='#0b0d10',k=it.t,f=dirOf(it),c
  const xs=(w,z,b0,b1)=>{const L=[],h=w-.06;for(const b of [b0,b1])L.push([[-w,b,.03],[h,b,z],2.4],[[w,b,.03],[-h,b,z],2.4]);L.push([[0,b0,z/2],[0,b1,z/2],3.2,'#59636f']);for(const e of [-1,1])L.push([[e*w,b0-.05,.025],[e*w,b1+.05,.025],2.9],[[e*h,b0-.04,z],[e*h,b1+.04,z],2.6]);tubes(L,bb(-w,w,b0-.05,b1+.05,.01,z+.004))};
  const pedal=(a,b)=>{bx(a-.05,a+.05,b,b+.2,.002,.028,'#2a2f36');bx(a-.035,a+.035,b+.02,b+.13,.03,.05,'#c3ccd5')};
  const edge=(q,a0,a1,t)=>line(q(a0,t),q(a1,t),HI,.55);
+ return{O,k,f,s,parts,fin,S,part,wn,dk,HI,WD,lc,ex,bx,rc,dot,knob,led,keysOn,scrn,tubes,bb,wire,CG,loom,xs,pedal,edge}}
+function drawKbd(it){const{O,k,f,s,parts,fin,S,part,wn,dk,HI,WD,lc,ex,bx,rc,dot,knob,led,keysOn,scrn,tubes,bb,wire,CG,loom,xs,pedal,edge}=exRig(it);
 
  if(k==='keys'){const w=.76,z=.82,B0=-.2,B1=.19;xs(.5,z,-.1,.1);pedal(.24,-.5);loom([.48,.4,.32],.2,.92,.02,.42,-.3);
   ex([[B0,z+.005],[B0,z+.1],[-.02,z+.1],[.03,z+.115],[B1,z+.175],[B1,z+.03],[B1-.05,z+.005]],-w+.035,w-.035,'#2b3038',{0:(q,L,h)=>{rc(q,-w+.06,h*.2,w-.06,h*.34,'#d4343c');edge(q,-w+.04,w-.04,h-.004)},1:(q,L,l)=>{keysOn(q,-.6,.71,.006,l-.006,44);rc(q,-.71,.03,-.615,l-.02,'#15181c',O,.4);for(const a of [-.685,-.64])rc((x,t)=>q(x,t,.012),a-.012,.05,a+.012,.13,'#59636f',O,.4)},
@@ -1884,7 +1993,7 @@ function svgSprite(key,build,scale=5){
  img.onload=()=>{sp.ready=true;if(--spritesPending===0)spritesLoaded()};img.onerror=()=>{if(--spritesPending===0)spritesLoaded()};
  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);SPRITES[key]=sp;
 }
-function spritesLoaded(){if(typeof thumbs!=='undefined'){for(const k of ['drums','mic','gtrstand','bassstand'])delete thumbs[k];if(typeof renderItems==='function')renderItems()}}
+function spritesLoaded(){if(typeof thumbs!=='undefined'){for(const k of ['drums','mic'])delete thumbs[k];if(typeof renderItems==='function')renderItems()}}
 // dessin d'un sprite selon l'orientation de l'objet et l'angle de caméra
 function drawSprite(name,r,cx,cy,z){const f=F[r],o=P(cx,cy,z),e=P(cx+f[0],cy+f[1],z),fx=e[0]-o[0],fy=e[1]-o[1];
  const front=fy>0,mirror=front?fx>0:fx<0,spM=mirror&&SPRITES[name+(front?'F':'B')+'M'],sp=spM&&spM.ready?spM:SPRITES[name+(front?'F':'B')];if(!sp||!sp.ready)return false;
@@ -1950,40 +2059,7 @@ function buildMic(A,back,vide){const s=back?-1:1,W=(u,v,z)=>A.T(s*u,s*v,z),O='#0
  const G=q(8.3,0);A.ell(G,2.65,2.35,A.rad([G[0]-.7,G[1]-.8],3.2,[[0,CL],[.5,'#bcc6d0'],[1,'#6f7a86']]),O,.6,`transform="rotate(${A.f2(Math.atan2(uy,ux)*180/Math.PI)} ${A.f2(G[0])} ${A.f2(G[1])})"`);
  for(const k of [-1.2,-.4,.4,1.2]){const h=2.1*Math.sqrt(1-(k/2.65)**2);A.line(q(8.3+k,-h),q(8.3+k,h),'rgba(50,58,68,.45)',.22);A.line(q(8.3-h*1.1,k),q(8.3+h*1.1,k),'rgba(50,58,68,.4)',.2)}
  A.poly([q(5.9,-1.75),q(5.9,1.75),q(6.9,1.95),q(6.9,-1.95)],'#3a424c',O,.45)}
-// ---------- guitare / basse sur stand (silhouette à double échancrure en Bézier) ----------
-function buildGuitar(A,back,bass,mu=1){const s=back?-1:1,lean=.22,base=.1,k=bass?1.08:1;
- const M=(u,h)=>A.T(s*u*k*mu,s*(-h*lean+.02),base+h*k);const p=(u,h)=>A.pt(M(u,h));
- const S=(u,v,z)=>A.T(s*u,s*v,z),TB='#17181b';
- // support en A tubulaire : deux montants arrière + patins au sol + berceau qui tient le bas du corps
- const apex=S(0,-.2,.66);
- const standBack=()=>{for(const k2 of [-1,1]){A.line(S(k2*.17,-.12,0),apex,TB,1.3);A.line(S(k2*.17,-.24,0),S(k2*.17,.06,0),TB,1.5)}A.line(S(-.1,-.15,.28),S(.1,-.15,.28),TB,1)};
- const standFront=()=>{for(const k2 of [-1,1]){A.line(S(k2*.17,.06,0),S(k2*.13,.06,.1),TB,1.2);A.line(S(k2*.13,.06,.1),S(k2*.13,.1,.15),TB,1.2)}A.line(S(-.13,.06,.1),S(.13,.06,.1),TB,1.3)};
- if(!back)standBack();else standFront();
- const body=bass?
-  `M${p(0,0)}C${p(.11,0)} ${p(.19,.06)} ${p(.19,.16)}C${p(.19,.24)} ${p(.12,.25)} ${p(.12,.3)}C${p(.12,.37)} ${p(.2,.42)} ${p(.18,.5)}C${p(.16,.54)} ${p(.11,.5)} ${p(.08,.45)}C${p(.06,.41)} ${p(.04,.41)} ${p(.03,.43)}L${p(-.03,.43)}C${p(-.05,.4)} ${p(-.07,.41)} ${p(-.09,.44)}C${p(-.11,.47)} ${p(-.16,.45)} ${p(-.15,.39)}C${p(-.14,.33)} ${p(-.12,.31)} ${p(-.12,.27)}C${p(-.12,.21)} ${p(-.19,.2)} ${p(-.19,.13)}C${p(-.19,.05)} ${p(-.11,0)} ${p(0,0)}Z`:
-  `M${p(0,0)}C${p(.1,0)} ${p(.17,.05)} ${p(.17,.14)}C${p(.17,.21)} ${p(.11,.22)} ${p(.11,.27)}C${p(.11,.33)} ${p(.16,.37)} ${p(.15,.44)}C${p(.14,.47)} ${p(.1,.45)} ${p(.08,.4)}C${p(.06,.36)} ${p(.04,.36)} ${p(.03,.38)}L${p(-.03,.38)}C${p(-.05,.35)} ${p(-.07,.36)} ${p(-.08,.39)}C${p(-.1,.43)} ${p(-.15,.41)} ${p(-.14,.36)}C${p(-.13,.3)} ${p(-.11,.28)} ${p(-.11,.25)}C${p(-.11,.2)} ${p(-.17,.19)} ${p(-.17,.13)}C${p(-.17,.05)} ${p(-.1,0)} ${p(0,0)}Z`;
- const c=M(0,.2),cR=M(.17,.45);const R=Math.hypot(cR[0]-c[0],cR[1]-c[1]);
- const fill=back?(bass?'#121214':'#5a2e12'):(bass?A.rad([c[0]-3,c[1]-4],R,[[0,'#3a3b42'],[1,'#0c0c0e']]):A.rad([c[0],c[1]+2],R,[[0,'#f8c14a'],[.5,'#d0621c'],[1,'#3b1206']]));
- const nh0=bass?.42:.37,nh1=bass?.96:.8,hh=bass?.13:.12;
- // manche + tête (derrière le corps sur la vue de dos, devant sur la vue de face)
- const neck=()=>{A.poly([M(-.022,nh0),M(.022,nh0),M(.019,nh1),M(-.019,nh1)],back?'#b88a5a':'#c69c6d','rgba(60,35,15,.6)',.35);
-  if(!back)for(let i=1;i<9;i++){const h=nh0+(nh1-nh0)*Math.pow(i/9,.85);A.line(M(-.02,h),M(.02,h),'#d9dde2',.3,.8)}
-  A.raw(`M${p(-.02,nh1)}C${p(-.03,nh1+.04)} ${p(-.035,nh1+hh*.7)} ${p(-.01,nh1+hh)}C${p(.02,nh1+hh*1.05)} ${p(.045,nh1+hh*.8)} ${p(.04,nh1+hh*.55)}C${p(.035,nh1+.04)} ${p(.022,nh1+.02)} ${p(.019,nh1)}Z`,bass?'#141416':'#c69c6d','rgba(40,25,10,.7)',.35);
-  for(let i=0;i<(bass?4:6);i++){const h=nh1+.025+i*(hh-.04)/((bass?4:6)-1);A.ell(M(-.034,h),.55,.55,'#dfe5ec','#7a838e',.2)}};
- if(back)neck();
- A.raw(body,fill,'#121216',.5);
- if(!back){
-  const q=(u,h)=>bass?p(-.03+(u+.03)*.7,.3+(h-.3)*.7):p(.01+(u-.01)*.7,.22+(h-.22)*.7);
-  if(bass)A.raw(`M${q(-.15,.33)}C${q(-.12,.22)} ${q(-.02,.16)} ${q(.08,.2)}C${q(.12,.28)} ${q(.06,.4)} ${q(.03,.42)}L${q(-.04,.42)}C${q(-.08,.38)} ${q(-.12,.38)} ${q(-.15,.33)}Z`,'#f3f0e8','rgba(0,0,0,.25)',.3);
-  else A.raw(`M${q(.13,.16)}C${q(.14,.26)} ${q(.08,.36)} ${q(.03,.37)}L${q(-.06,.36)}C${q(-.1,.3)} ${q(-.12,.2)} ${q(-.07,.12)}C${q(-.02,.08)} ${q(.1,.08)} ${q(.13,.16)}Z`,'#f3f0e8','rgba(0,0,0,.25)',.3);
-  neck();
-  for(const h of (bass?[.2,.3]:[.15,.22,.3]))A.poly([M(-.04,h),M(.04,h),M(.04,h+.025),M(-.04,h+.025)],'#141416','#000',.2);
-  A.poly([M(-.045,.07),M(.045,.07),M(.045,.1),M(-.045,.1)],'#9aa5b2','#555',.2);
-  for(const[u,h] of (bass?[[.1,.12],[.12,.08]]:[[.09,.1],[.11,.06],[.12,.13]]))A.ell(M(u,h),.55,.45,'#e8e8e8','#555',.15);
-  const n=bass?4:6;for(let i=0;i<n;i++){const du=(i-(n-1)/2)*.006;A.line(M(du,.08),M(du*.8,nh1),'#eef2f6',.18,.8)}}
- if(!back)standFront();else standBack();
-}
-for(const b of [0,1]){const t=b?'B':'F';svgSprite('kit'+t,A=>buildKit(A,b));svgSprite('kit'+t+'M',A=>buildKit(A,b,1));svgSprite('mic'+t,A=>buildMic(A,b),12);svgSprite('micv'+t,A=>buildMic(A,b,1),12);for(const[m,mu] of [['',1],['M',-1]]){svgSprite('gtr'+t+m,A=>buildGuitar(A,b,0,mu),7);svgSprite('bass'+t+m,A=>buildGuitar(A,b,1,mu),7)}}
+for(const b of [0,1]){const t=b?'B':'F';svgSprite('kit'+t,A=>buildKit(A,b));svgSprite('kit'+t+'M',A=>buildKit(A,b,1));svgSprite('mic'+t,A=>buildMic(A,b),12);svgSprite('micv'+t,A=>buildMic(A,b,1),12);}
 const ltOf=it=>{const o=at('obj',it.x,it.y);return o&&o.t==='lowtruss'&&it.mode==='hang'?o:null};
 // ---------- projecteurs en volume : solides orientés, ombrés selon leurs vraies faces ----------
 const vdot=n=>n[0]*SX+n[1]*SY+n[2]*1.067,mad=(o,...q)=>{const r=[...o];for(let i=0;i<q.length;i+=2)for(let k=0;k<3;k++)r[k]+=q[i][k]*q[i+1];return r};
@@ -2234,8 +2310,8 @@ function leg(k){const w=o.fem?.92:1,J=o.seat?[[k*4.4,25.2,7],[k*4.9,15.8,8.2]]:n
 const slv=()=>o.jacket||o.top;
 // bras qui vise un point de l'écran (hs, en unités du corps) : coude trouvé à l'écran, vers le bas (la main tient ou frappe) ; eo : coude imposé, depuis l'épaule
 function reach(k,d){const a=P(k*(o.fem?5.1:5.8),41.6,0),H=[CX+d.hs[0]*S,CY+d.hs[1]*S];let dx=H[0]-a[0],dy=H[1]-a[1],l=Math.hypot(dx,dy)||1;const m=(d.m||20.4)*S,R1=m*.51;if(l>m){dx*=m/l;dy*=m/l;l=m}else if(d.mn&&l<d.mn*S){const q=d.mn*S;if(Math.abs(dy)>q*.8)dy*=q*.8/Math.abs(dy);dx=(Math.sign(a[0]-CX)||1)*Math.sqrt(q*q-dy*dy);l=q} // mn : main trop près de l'épaule à l'écran, poussée vers l'extérieur (sinon l'avant-bras se replie en moignon)
- const e=[a[0]+dx,a[1]+dy];if(d.eo)return[a,[a[0]+d.eo[0]*S,a[1]+d.eo[1]*S],e];
- if(d.sf){const c=Math.sqrt(Math.max(1,R1*R1-l*l/4))*d.sf,k=dx*.95-dy*.3*(Math.sign(a[0]-CX)||1)>=0?1:-1;return[a,[a[0]+dx/2-dy/l*c*k,a[1]+dy/2+dx/l*c*k],e]} // sf : coude souple, toujours vers le bas, peu écarté
+ const e=[a[0]+dx,a[1]+dy];const eo=d.eo&&[a[0]+d.eo[0]*S,a[1]+d.eo[1]*S],eb=d.eb||0;if(eo&&!eb)return[a,eo,e];
+ if(d.sf){const c=Math.sqrt(Math.max(1,R1*R1-l*l/4))*d.sf,k=dx*.95-dy*.3*(Math.sign(a[0]-CX)||1)>=0?1:-1;const m=[a[0]+dx/2-dy/l*c*k,a[1]+dy/2+dx/l*c*k];return[a,eo?[eo[0]+(m[0]-eo[0])*eb,eo[1]+(m[1]-eo[1])*eb]:m,e]} // sf : coude souple, toujours vers le bas, peu écarté
  const h=Math.sqrt(Math.max(0,R1*R1-l*l/4)),mx0=a[0]+dx/2,my=a[1]+dy/2,A=[mx0-dy/l*h,my+dx/l*h],B=[mx0+dy/l*h,my-dx/l*h],sd=Math.sign(a[0]-CX)||1,sc=q=>q[1]*1.6+(q[0]-a[0])*sd;return[a,sc(A)>=sc(B)?A:B,e]}
 function arm(k){let d=o.arms[k<0?0:1];if(!d)return;if(d.z===-1&&!d.hs&&dep(k,0)<-.7&&Math.cos(o.a)<0)d={...d,h:[d.h[0],d.h[1]+5,d.h[2]]}; // bras au repos du côté caché : la main ne dépasse pas sous le vêtement
  if(d.grip==='pocket'&&(o.hoodie||o.jacket))d={...d,h:[k*(o.hoodie?3.7:4.1),28.4,1.8]}; // poche ventrale du sweat, poche de la veste ; sinon poche du jean
@@ -2248,6 +2324,8 @@ function arm(k){let d=o.arms[k<0?0:1];if(!d)return;if(d.z===-1&&!d.hs&&dep(k,0)<
   if(!o.tank){const C=cut(A,0,.4);fin(tube(C,[2.45*w,2.45*w],1,1),c,{sd:.26,clipDraw(){hem(C,3,.95,dk(c,.3),.32)}})}}
  if(pk){const B=cut(A,0,.97);hem(B,1.6,-.15,dk(o.hoodie||o.jacket?c:o.pants,.55),.55)}
  if(d.fin)d.fin({...TL(),H:A[2]})}
+// haut du bras seul, et l'avant-bras jusqu'au plan de la guitare (guitariste vu de dos, bras de notre côté)
+function upArm(k){const A=reach(k,o.arms[k<0?0:1]),e=Math.abs(Math.sin(o.a))>.8?.76:.5,w=o.fem?.86:1,c=slv(),long=o.jacket||o.hoodie;if(long){fin(tube(cut(A,0,e),[2.5,2.05,1.9],1,2),c,{sd:.28});return}fin(tube(cut(A,0,e),[1.95*w,1.5*w,1.3],1,2),o.skin,{sd:.26,line:.5});if(!o.tank){const C=cut(A,0,.4);fin(tube(C,[2.45*w,2.45*w],1,1),c,{sd:.26,clipDraw(){hem(C,3,.95,dk(c,.3),.32)}})}}
 const TL=()=>({P,st,fin,tube,curve,hand,E,dk,lt})
 function phone(d,A){const W=A[2],D=[A[2][0]-A[1][0],A[2][1]-A[1][1]],l=Math.hypot(...D)||1,c=[W[0]+D[0]/l*2.4*S,W[1]+D[1]/l*2.4*S],bk=Math.cos(o.a)<0;g.save();g.translate(c[0],c[1]);g.rotate(d.ph??-.12);const w=2.4*S,h=4.4*S;g.beginPath();g.roundRect(-w,-h*.75,w*2,h*1.5,.7*S);g.fillStyle='#101319';g.fill();if(bk){const G=g.createLinearGradient(0,-h*.7,0,h*.7);G.addColorStop(0,'#2a62c8');G.addColorStop(.6,'#ff6ab0');G.addColorStop(1,'#1a1330');g.fillStyle=G;g.beginPath();g.roundRect(-w*.85,-h*.67,w*1.7,h*1.34,.4*S);g.fill();g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.arc(0,0,.5*S,0,7);g.fill();g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.moveTo(-1.2*S,-h*.6);g.lineTo(0,0);g.lineTo(1.1*S,-h*.6);g.fill()}else{g.fillStyle='#39404c';g.beginPath();g.arc(-w*.4,-h*.5,.55*S,0,7);g.arc(-w*.4,-h*.25,.55*S,0,7);g.fill()}g.restore()}
 function torso(){const f=Math.cos(o.a)>0,fm=o.fem,sw=fm?5.5:6.5,ww=fm?4:5,hw=fm?5.1:4.8,c=o.vest||slv(),lo=o.dress?15.5:o.jacket||o.hoodie?23.6:24.4,cx0=CX,sh0=(f?1:-1)*(o.ft?0:1.7)*Math.sin(o.a)*S; // sh0 : motif, zip et sac glissent vers le côté visible du buste
@@ -2332,7 +2410,7 @@ function draw(G,cx,cy,s,O,k0=1){init(G,cx,cy,s,O,k0);
  const low=()=>{shade(cx,cy+(o.air||0)*S);for(const k of(dep(1,0)>0?[-1,1]:[1,-1]))leg(k)};
  // musicien ou technicien sur place : ombre, jambes et chaussures gardées en image (même cadre que l'image de la personne, voir pvDraw)
  const lc=!o.wd&&o.lc;if(o.bust);else if(lc){const kk=(o.kn||0).toFixed(2)+'|'+o.a.toFixed(2);let c=lc.get(kk);if(!c){const w=lc.w,h=lc.h,M=g.getTransform(),old=g;c=document.createElement('canvas');c.width=w;c.height=h;g=c.getContext('2d');g.setTransform(M);g.lineCap='round';low();g=old;if(lc.size>12)lc.clear();lc.set(kk,c)}g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(c,0,0);g.restore()}else low();
- const Ra=R,hd=p=>{R=Rt;head(p);R=Ra};hd(0);for(const q of A)if(q.z<0)go(q);R=Rt;torso();R=Ra;const late=A.filter(q=>q.z>=0);
+ const Ra=R,hd=p=>{R=Rt;head(p);R=Ra};hd(0);for(const q of A)if(q.z<0)go(q);R=Rt;torso();R=Ra;for(const k of[-1,1])if(o.arms[k<0?0:1]?.up)A.push({z:.6,fn:()=>upArm(k)});A.sort((a,b)=>a.z-b.z);const late=A.filter(q=>q.z>=0);
  if(Math.cos(o.a)>0){const top=q=>q.k&&(o.arms[q.k<0?0:1].grip==='mic'||up(q)&&dep(q.k,0)>-.3); // de face : épaules et bras sous la tête, sauf la main au micro et un bras levé du côté proche
   for(const q of late)if(!top(q))go(q);hd(1);for(const q of late)if(top(q))go(q)}else{for(const q of late)if(!up(q))go(q);hd(1);for(const q of late)if(up(q))go(q)}
  if(o.over){const v=[S,K,CX,CY,R,F,Rt,o],ks=A.filter(q=>q.z>=0&&q.k&&o.arms[q.k<0?0:1].hs&&!o.arms[q.k<0?0:1].free).map(q=>q.k);const ov=(G2,k1)=>{g=G2;[S,K,CX,CY,R,F,Rt,o]=v;g.save();const M=g.getTransform(),y0=(Math.round(M.d*(CY-36*S)+M.f)-M.f)/M.d;g.beginPath();g.rect(CX-60*S,y0,120*S,60*S);if(k1!=null){const h=o.arms[k1<0?0:1].hs,t=CY+(h[1]-6)*S;if(t<y0)g.rect(CX+(h[0]-11)*S,t,22*S,y0-t)}g.clip();g.lineCap='round';for(const k of ks)if(k1==null||k===k1)arm(k);g.restore()};ov.ks=ks.map(k=>[k]);o.over(ks.length&&Math.cos(o.a)>0?ov:null)}
@@ -2376,6 +2454,30 @@ const HSN={rocker:'rock',capback:'capb'};
 const SINGG=[{e:[12.4,34.6,.4],h:[21,39.6,1],grip:'open'},{e:[13.2,35.4,0],h:[20.2,44.6,.4],grip:'fist'},{e:[10.6,33,1.6],h:[1.6,36.4,5],grip:'relax'},{e:[8.8,33,-.6],h:[8.4,24,2]},{e:[13,40.5,3.5],h:[18.5,47.5,9],grip:'open'},{e:[13.2,45,.6],h:[14.6,55.4,1],grip:'open'},{e:[13,42.6,0],h:[7.4,49.4,.4],grip:'relax'}]; // 4 : tendue vers le public, 5 : balancée en l'air, 6 : à l'oreille (micro tendu au public). // gestes de la main libre du chanteur ; le dernier : bras au repos
 // geste du DJ pour la mesure en cours, -1 : les deux mains sur les platines. Drop : deux bras en l'air, puis poing et balancement ; montée : main levée ; calme : écoute au casque
 function djGest(){const p=beat.p16,b=beat.bar%8;if(beat.drop)return p<10?2:p<11?-1:p<13?0:p<15?1:-1;if(beat.up)return p>=7&&beat.pos%4>=2?2:1;return b===1||b===2?3:b===4?0:-1}
+// guitare en main, dans le repère du corps (u côté, v hauteur, d devant) : plan des cordes devant le ventre, manche vers SA gauche et un peu vers l'avant (y). Elle tourne donc avec lui, comme le reste
+// r : point du corps -> écran (même calcul que P dans NP) ; g : point de la guitare (u le long du manche, v vers les aigus, w épaisseur) -> écran
+function gtrPose(q,o,kn,mv){const id=GTM[o.gm]?o.gm:o.bass?'bassstand':'gtrstand',G=GTM[id],y=.18,th=.5+(mv?mv.n:0),k=G.b?1.12:1,t=G.T/.07,ca=Math.cos(q.a),sa=Math.sin(q.a),ct=Math.cos(th),st=Math.sin(th),cy=Math.cos(y),sy=Math.sin(y),C=[-2.2,28.4,4+t],
+  b=(u,v,w=0)=>{const p=(u*ct+v*st)*k;return[C[0]+p*cy-w*sy,C[1]+(u*st-v*ct)*k,C[2]+p*sy+w*cy]},
+  r=(u,v,d)=>{if(kn)v-=kn*Math.min(1,v/25);d+=(q.fwd||0)*Math.max(0,v-25);return[u*ca+d*sa+(q.lean||0)*v,-(v+.36*u*sa-.5*d*ca)]};
+ return{id,G,y,t,b,r,g:(u,v,w)=>r(...b(u,v,w))}}
+// basse : la main droite reste posée au-dessus des micros et tire la corde d'un petit coup de poignet, un côté puis l'autre, sur les croches (la ligne de basse de playStep) ; jamais le va-et-vient de la guitare. Main simple, sans doigts dessinés (refusé). La main gauche change de position toutes les deux mesures. am : elle joue (1) ou se tait (0)
+const BASL=[-.7,-.7,.7,-.7,-.7,.7,-.7,.2],BASF=[18,14.5,20,16];
+function bassPlay(V,am){const e=beat.pos*2,n=Math.floor(e),k=q=>q*q*(3-2*q),t=e-n,at8=i=>BASL[(i%8+8)%8],b=beat.pos/8,i=Math.floor(b),x=k(Math.max(0,(b-i-.95)/.05)),F=j=>BASF[(j%4+4)%4],st=at8(n)+(at8(n+1)-at8(n))*k(Math.max(0,(t-.5)*2)),a=.25+.75*am,
+  c=k(Math.min(1,t/.35)),sd=(n&1?1:-1)*(2*c-1),pk=Math.sin(Math.min(1,t/.6)*Math.PI),wr=V.g(-1.6+sd*.3*a,-1.5+st*.5-pk*.55*a,V.t+.8); // sd : bascule d'un doigt à l'autre, pk : le petit coup
+ return{fr:F(i)+(F(i+1)-F(i))*x+(st>.3?-.6:0),pr:Math.exp(-t*6)*.3*a,wr,dir(E){const d=[wr[0]-E[0],wr[1]-E[1]],r=.3+sd*.13*a,q=Math.cos(r),z=Math.sin(r);return[d[0]*q-d[1]*z,d[0]*z+d[1]*q]}}}
+// sangle : une seule bande, du bouton de la corne à celui du bas de caisse, par l'épaule gauche et le dos. Chaque point suit la surface du buste ; n = sa direction vers l'extérieur, pour savoir s'il est devant ou derrière le buste
+const TRW=[[24,5],[31.5,5],[35,5.5],[40.2,6.8],[43.8,6.4],[45.5,5]];
+function gtrStrap(V,a,at,s,near){const G=V.G,up=G.sh.filter(p=>p[1]<-1.5),hn=up.reduce((m,p)=>p[0]>m[0]?p:m),lo=G.tb||G.sh.filter(p=>Math.abs(p[1])<=2).reduce((m,p)=>p[0]<m[0]?p:m),H=V.b(hn[0]-.7,hn[1]+.6,0),B=V.b(lo[0]+.3,lo[1],0),ca=Math.cos(a),sa=Math.sin(a),L=[],
+  hw=v=>{let i=0;while(i<TRW.length-2&&v>TRW[i+1][0])i++;const[a0,b0]=TRW[i],[a1,b1]=TRW[i+1];return b0+(b1-b0)*Math.max(0,Math.min(1,(v-a0)/(a1-a0)))},
+  on=(u,v,e)=>{const A=hw(v),x=Math.max(-.999,Math.min(.999,u/A)),d=Math.sqrt(1-x*x)*.62*A;L.push([[u,v,e*(d+.35)],[x*.62,e*Math.sqrt(1-x*x)]])};
+ L.push([H,[0,1]]);for(let i=1;i<=6;i++){const t=i/7;on(H[0]+(3.5-H[0])*t,H[1]+(44.2-H[1])*t,1)}L[1][0][2]=(L[1][0][2]+H[2])/2;
+ L.push([[3.6,45,0],null]);for(let i=1;i<=9;i++){const t=i/9;on(3.4-8.2*t,44-15*t,-1)}
+ L.push([[-5.5,28,0],[-1,0]],[B,[-1,0]]);
+ const vis=q=>!q[1]||q[1][1]*ca-q[1][0]*sa>0,run=[];let c=null;for(let i=0;i<L.length-1;i++){if((vis(L[i])&&vis(L[i+1]))===near&&(near||!i||i===L.length-2)){if(!c)run.push(c=[L[i]]);c.push(L[i+1])}else c=null}
+ // ruban : ses deux bords suivent la surface, il s'amincit donc en tournant autour du corps
+ const E=L.map((q,i)=>{const a0=L[Math.max(0,i-1)][0],b0=L[Math.min(L.length-1,i+1)][0],T=b0.map((x,j)=>x-a0[j]),n=q[1]?[q[1][0],0,q[1][1]]:[0,1,0],c=[n[1]*T[2]-n[2]*T[1],n[2]*T[0]-n[0]*T[2],n[0]*T[1]-n[1]*T[0]],l=Math.hypot(...c)||1;return[1,-1].map(k=>at(V.r(...q[0].map((x,j)=>x+c[j]/l*k*(i===L.length-1?.55:.85)))))});
+ g.lineJoin='round';for(const R of run){const e=R.map(q=>E[L.indexOf(q)]),p=[...e.map(q=>q[0]),...e.map(q=>q[1]).reverse()];g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.closePath();g.strokeStyle='#121216';g.lineWidth=.8*s;g.stroke();g.fillStyle='#4a3d30';g.fill()}
+ for(const[q,n]of[[H,[0,1]],[B,[-1,0]]])if(vis([q,n])===near){const c=at(V.r(...q));g.fillStyle='#0b0d10';g.beginPath();g.arc(c[0],c[1],.85*s,0,7);g.fill();g.fillStyle='#d6dbe2';g.beginPath();g.arc(c[0],c[1],.5*s,0,7);g.fill()}}
 function person(x,y,z,o){let a=pubA({x,y,z,fx:o.fx??0,fy:o.fy??1});const[sx,sy]=P(x,y,z),s=o.s||1,f=Math.cos(a)>0,ro=o.role,seat=ro==='drum',by=sy-(o.jump||0)*ZH,mv=o.mv,kn=seat?0:Math.round(Math.max(0,o.knee||0)*5)*.3*(mv?1-mv.k:1)+(mv?mv.b*(1-mv.k)+11.5*mv.k:0),bang=o.bang||0,w=o.wave||0,L=PUBB;
  const desk=ro==='tech'||ro==='keys'||ro==='dj';const gx=desk&&o.s==null&&Math.min(Math.abs(o.fx||0),Math.abs(o.fy||0))<.02;if(gx)a=Math.sign(a)*(f?Math.PI/4:Math.PI*.75); // debout à un meuble : corps exactement dans l'axe de la grille
  const M=g.getTransform(),K=Math.hypot(M.a,M.b),scr=k=>(f?k:-k),kAt=d=>scr(d<0?-1:1); // bras (u) situé du côté d'écran d
@@ -2384,14 +2486,16 @@ function person(x,y,z,o){let a=pubA({x,y,z,fx:o.fx??0,fy:o.fy??1});const[sx,sy]=
  const two=(l,r2)=>[r2,l],zf=f?3:-1; // [sa droite, sa gauche]
  const hsAt=(p,e)=>({hs:p,el:e||'low',grip:'fist',z:zf}),pair=(d1,d2)=>{const t=[d1||[-5,-29],d2||[5,-29]].sort((p,r)=>p[0]-r[0]),A=[];A[kAt(-1)<0?0:1]=hsAt(t[0]);A[kAt(1)<0?0:1]=hsAt(t[1]);return A};
  if(o.arms==='up')q.arms=[L.up(-1,.8+w*.1,.2,'open'),L.up(1,.8-w*.1,.2,'open')];
- else if(ro==='gtr'){const ns=scr(1),hy=-25+kn,C=[-ns*1.6,hy-3.5],th=.5+(mv?mv.n:0),n=[ns*Math.cos(th),-Math.sin(th)],m=[Math.sin(th),ns*Math.cos(th)],k=o.bass?1.12:1,W=(u,v)=>[C[0]+(n[0]*u+m[0]*v)*k,C[1]+(n[1]*u+m[1]*v)*k];
-  const fr=W(o.bass?17:14+Math.sin(T*(1.3+(mv&&mv.n>.1?3:0)))*1.5,-.2),sm=W(-1.4,.4+w*1.8);
-  q.arms=two({hs:fr,el:'low',eo:[scr(1)*3.2,9.6],grip:'none',z:f?1:-2},{hs:sm,el:'low',grip:'fist',z:f?3:-2});
+ else if(ro==='gtr'){const V=gtrPose(q,o,kn,mv),r3=V.r,sh=k=>r3(k*(o.fem?5.1:5.8),41.6,0),el=(k,u,v,d)=>{const e=r3(k*u,v,d),b=sh(k);return[e[0]-b[0],e[1]-b[1]]},B=o.bass?bassPlay(V,o.pl??1):null,fr=V.g(B?B.fr:14+Math.sin(T*(1.3+(mv&&mv.n>.1?3:0)))*1.5,B?-.2+B.pr:-.2,.4),sm=B?B.wr:V.g(-1.4,.4+w*1.8,V.t+.7),sa=Math.sin(a);
+  // vu de dos : l'avant-bras droit passe derrière la guitare, le haut du bras proche est reposé sur le buste (up)
+  q.arms=two({hs:fr,el:'low',eo:el(1,o.bass?10.5:10,32.8,-.6),grip:'none',z:f?(sa>.8?-1:1):-2,up:!f&&sa<-.2},{hs:sm,el:'low',eo:el(-1,10.6,B?33.4:32.6,-.4),grip:'fist',dir:B&&!(mv&&mv.up>.15)?B.dir(r3(-10.6,33.4,-.4)):null,z:f?3:-4,up:!f&&sa>.2});
   if(mv&&mv.up>.02){const A=q.arms[0],r=mv.up*mv.up*(3-2*mv.up),mo=o.act==='moulin',ph=beat.pos%1*6.2832,x0=mo?-6.5-(Math.sin(ph)>0?14:5)*Math.sin(ph):-12,y0=mo?41-14*Math.cos(ph):54+4*Math.cos(ph),c=Math.cos(a),z=Math.sin(a),v=y0-kn; // bras droit levé : moulinet (la main repasse sur les cordes à chaque temps) ou poing
-   A.hs=[A.hs[0]+(x0*c+3*z-A.hs[0])*r,A.hs[1]+(-(v+.36*x0*z-1.5*c)-A.hs[1])*r];A.sf=.3;if(v>46&&r>.4){A.z=4;A.top=1}}
-  q.ex.push({z:f?2:-3,fn:t=>{const p=t.P(4.2,43.4,1.6),e=W(5,-5.2);t.st(p,[sx+e[0]*s,by+e[1]*s],'#17161a',1.9);t.st(p,[sx+e[0]*s,by+e[1]*s],'#3a332c',1.2);guitarDraw(sx,by,s,W,m,n,o.bass,o.guitar);
-   t.hand([sx+fr[0]*s,by+(fr[1]+.9)*s],[n[0]*-.25,-1],'fret',o.skin,1)}});
-  if(!f)q.ex.push({z:.5,fn:t=>{const p=t.P(4.2,43.6,-1.6),e=t.P(-4.8,27.5,-1.6);t.st(p,e,'#17161a',1.9);t.st(p,e,'#3a332c',1.2)}})}
+   const hd=Math.max(0,Math.min(1,(y0-30)/7)),ou=f?-1:1,xt=ou*Math.max(ou*(x0*c+3*z),12*hd*hd*(3-2*hd)),bl=ou*(f?9:7)*Math.sin(Math.PI*r); // la main monte à l'extérieur de l'épaule : jamais sur la tête, ni sur l'épaule (bras replié en moignon)
+   A.hs=[A.hs[0]+(xt-A.hs[0])*r+bl,A.hs[1]+(-(v+.36*x0*z-1.5*c)-A.hs[1])*r];A.sf=.3;A.eb=r;if(r>.05){A.up=0;if(!f&&z>-.3)A.z=.6}if(v>46&&r>.4&&(f||z>-.75)){A.z=4;A.top=1}}
+  const at=c=>[sx+c[0]*s,by+c[1]*s];
+  q.ex.push({z:f?2:-3,fn:t=>{insDraw(V.id,o.gf||0,(u,v,w=0)=>at(V.g(u,v,w/.035)),s,Math.cos(a-V.y)<0,false);const h=at(fr),n=V.g(10,0,0),m=V.g(16,0,0),l=Math.hypot(m[0]-n[0],m[1]-n[1])||1;t.hand([h[0],h[1]+.9*s],[-(m[0]-n[0])/l*.25,-1],'fret',o.skin,1)}},
+   {z:-2.5,fn:()=>gtrStrap(V,a,at,s,false)},{z:.4,fn:()=>gtrStrap(V,a,at,s,true)});
+ }
  else if(seat){const st=(t0,lf)=>{const sd=scr(lf?1:-1),{d,l}=t0||{d:[sd*6,-3],l:0},vx=sd*10.8-d[0],vy=-14.5-d[1],n=Math.hypot(vx,vy)||1,H=[d[0]+vx/n*10+sd*l*1.5,d[1]+vy/n*10.5-l*4.5],S0=[sd*5.8,-16.6];
    let hx=H[0]-S0[0],hy=H[1]-S0[1],q=Math.hypot(hx,hy)||1;if(q<12){H[0]=S0[0]+hx*12/q;H[1]=S0[1]+hy*12/q;hx*=12/q;hy*=12/q;q=12} // main jamais trop près de l'épaule : l'avant-bras se replierait sur la manche et la cacherait
    const dx=d[0]-H[0],dy=d[1]-H[1]-l*4.5,th=Math.atan2(Math.abs(dx),dy)+l*1.7,k=dx<0?-1:1,tx=k*Math.sin(th),ty=Math.cos(th),c=Math.sqrt(Math.max(1,108-q*q/4))*.42,nk=(-hy*sd+hx)>=0?1:-1; // coude vers l'extérieur et vers le bas
@@ -2424,24 +2528,12 @@ function person(x,y,z,o){let a=pubA({x,y,z,fx:o.fx??0,fy:o.fy??1});const[sx,sy]=
  else q.arms=[L.dn(-1),L.dn(1)];
  if(o.radio&&f)q.ex.push({z:.2,fn:t=>{const p=t.P(-5.6,28,1.6);t.fin(t.curve([[p[0]-1.5*s,p[1]-2.4*s],[p[0]+1.5*s,p[1]-2.4*s],[p[0]+1.5*s,p[1]+2.6*s],[p[0]-1.5*s,p[1]+2.6*s]]),'#2a2e35',{line:.4});t.st([p[0]+.8*s,p[1]-2*s],[p[0]+.8*s,p[1]-5*s],'#15171b',.6)}});
  NP(g,sx,by,s,q,o.lod?Math.min(K,o.lod/s):K)}
-// guitare et basse dans le repère de l'instrument : W(u,v) = le long du manche, en travers ; n et m : ses axes à l'écran
-function guitarDraw(sx,by,s,W,M,N,bass,col){const pt=(u,v)=>[sx+u*s,by+v*s],Pc=(u,v)=>pt(...W(u,v)),nl=bass?27:21.5,nw=bass?.95:.8,o={guitar:col};g.lineJoin='round';
-  // manche + tête
-  const nk=(u0,u1,w)=>{const p=[Pc(u0,-w),Pc(u1,-w),Pc(u1,w),Pc(u0,w)];poly(p,null,OLP,.8*s)};
-  poly([Pc(3.6,-nw),Pc(nl,-nw*.85),Pc(nl,nw*.85),Pc(3.6,nw)],'#c69c6d',OLP,.75*s);poly([Pc(4,-nw*.55),Pc(nl-.2,-nw*.5),Pc(nl-.2,nw*.5),Pc(4,nw*.55)],bass?'#3b2516':'#5a3a22',null);
-  for(let f=1;f<9;f++){const u=4+f*(nl-4)/9;line(Pc(u,-nw*.55),Pc(u,nw*.55),'#d8d1c2',.35*s)}
-  poly([Pc(nl,-nw*.9),Pc(nl+3.4,-nw*1.5),Pc(nl+3.6,nw*.6),Pc(nl,nw*.9)],bass?'#1d1d22':o.guitar,OLP,.75*s);
-  for(let i=0;i<(bass?2:3);i++){const p=Pc(nl+.9+i*1,-nw*1.55);g.fillStyle='#d6dbe2';g.fillRect(p[0]-.6*s,p[1]-.6*s,1.2*s,1.2*s)}
-  // caisse double échancrure
-  const B=[['M',-7.2,0],['C',-7.4,4.8,-2.6,5.6,-.4,4.2],['C',1.2,3.4,2.4,5.2,4.4,4.6],['C',5.6,4.2,4.2,2.4,4,1.4],['L',4,-1.4],['C',4.4,-2.6,6.4,-4.4,5,-5.4],['C',3.2,-5.9,1.4,-3.4,-.4,-4],['C',-2.6,-5.6,-7.4,-4.8,-7.2,0]];
-  g.beginPath();for(const c of B){const[kk,...q]=c;const m=[];for(let i=0;i<q.length;i+=2)m.push(...Pc(q[i],q[i+1]));if(kk==='M')g.moveTo(...m);else if(kk==='L')g.lineTo(...m);else g.bezierCurveTo(...m)}g.closePath();
-  g.fillStyle=o.guitar;g.fill();g.strokeStyle=OLP;g.lineWidth=.9*s;g.stroke();
-  g.save();g.clip();g.fillStyle='rgba(255,255,255,.16)';const hl=Pc(-3,-2.6);g.beginPath();g.ellipse(hl[0],hl[1],3.4*s,1.6*s,Math.atan2(N[1],N[0]),0,7);g.fill();g.fillStyle='rgba(0,0,0,.25)';const dk=Pc(-2,3.6);g.beginPath();g.ellipse(dk[0],dk[1],5*s,1.8*s,Math.atan2(N[1],N[0]),0,7);g.fill();g.restore();
-  if(!bass)poly([Pc(-5,2.6),Pc(-.6,3),Pc(2.6,1.4),Pc(2.4,-2),Pc(-1,-2.8),Pc(-4.6,-1.2)],'#f2f2f0',OLP,.5*s);
-  for(const u of bass?[-1]:[-2,1.2])poly([Pc(u-.5,-1.3),Pc(u+.5,-1.3),Pc(u+.5,1.3),Pc(u-.5,1.3)],'#15161a',null);
-  poly([Pc(-4.8,-1.6),Pc(-4,-1.6),Pc(-4,1.6),Pc(-4.8,1.6)],'#aab3bd',null);for(const[u,v] of [[-5,3],[-3.4,3.6]]){const p=Pc(u,v);g.fillStyle='#e3c46a';g.beginPath();g.arc(p[0],p[1],.6*s,0,7);g.fill()}
-  for(const v of [-.35,.35])line(Pc(-4.4,v),Pc(nl,v*.8),'rgba(235,235,235,.55)',.25*s);
-}
+// qui joue quoi : chaque ampli prend l'instrument de son type le plus proche (moins de 3 m) ; un stand ne sert qu'à un musicien ; sans stand, un modèle qui va avec l'ampli, toujours le même
+const AMPGM={gtramp:['gtrlp','gtrstand','gtrsg'],ampfull:['gtrv','gtrlp','gtrsg'],ampcombo:['gtrtele','gtrsemi','gtroff'],ampsilver:['gtroff','gtrtele','gtrsemi'],amporange:['gtrsg','gtrlp','gtrv'],ampdiam:['gtrsemi','gtrtele','gtroff'],bassamp:['bassstand','bassj'],bass410:['bassj','bassvio'],bassdbl:['bass5','bassstand']};
+function gtrPairs(add){const L=add?items.filter(i=>!isMoving(i)).concat(add):items,A=L.filter(i=>D[i.t].amp).slice(0,3),S=L.filter(i=>D[i.t].ins),C=[],R=new Map();
+ for(const a of A)for(const b of S)if(D[a.t].amp===D[b.t].ins&&Math.abs(a.z-b.z)<1.3){const p=midOf(a),q=midOf(b),d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(d<3)C.push([d,a,b])}
+ C.sort((p,q)=>p[0]-q[0]);const us=new Set();for(const[,a,b] of C)if(!R.has(a)&&!us.has(b)){R.set(a,b);us.add(b)}
+ return A.map((a,i)=>{const b=R.get(a),m=AMPGM[a.t];return{amp:a,st:b,gm:b?b.t:m[i%m.length],gf:b?b.fin||0:i%3}})}
 let crowd=[],band=[],crew=[];const LOOKS=[];
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 function buildShowPeople(){
@@ -2499,10 +2591,10 @@ function buildShowPeople(){
   for(const k of [-.25,.25]){if(Math.random()>dens+.1)continue;const a=k+(Math.random()-.5)*.1,b=.17+Math.random()*.06,c=fan(it.x+.5-f[1]*a+f[0]*b,it.y+.5+f[0]*a+f[1]*b);
    c.z=.045;c.fx=-f[0];c.fy=-f[1];if(Math.random()<.6){c.role='rail';c.kb=[-.2,.2].map(h=>[c.x-f[1]*h-f[0]*(b+.08),c.y+f[0]*h-f[1]*(b+.08),1.21])}crowd.push(c)}}
  const P1=(it,dx,dy,o)=>{const f=F[it.r];band.push({x:it.x+dx+(it.ox||0),y:it.y+dy+(it.oy||0),z:it.z,fx:f[0],fy:f[1],shirt:rnd(['#26282f','#34363f','#5a2a2e','#e8eaee','#9a2a34','#2f4a5a']),jacket:Math.random()<.45?rnd(['#2b2c34','#2b2c34','#4a2f28']):null,torn:Math.random()<.35,fem:Math.random()<.35,pants:rnd(['#24272f','#33405a','#3a3b42']),skin:rnd(SKINS),hair:rnd(HAIRS),hs:rnd(['long','rocker','mohawk','short','afro','pony','buzz']),shades:Math.random()<.3,beard:Math.random()<.3,sneak:Math.random()<.4,ph:Math.random()*6,...o})};
- for(const it of items){const f=F[it.r],sd=[-f[1],f[0]];
+ const GP=gtrPairs();for(const it of items){const f=F[it.r],sd=[-f[1],f[0]];
   if(it.t==='drums'){const c=[it.x+fw(it)/2,it.y+fd(it)/2],dz=it.z,Lf=[f[1],-f[0]],K=(l,v,zz)=>[c[0]+Lf[0]*l+f[0]*v,c[1]+Lf[1]*l+f[1]*v,dz+zz];P1(it,fw(it)/2-f[0]*.5,fd(it)/2-f[1]*.5,{role:'drum',arms:'play',z:it.z+.45,
    kit:{sn:K(.34,-.24,.62),hh:K(.64,-.12,.97),cr:K(.5,.4,1.24),tm:K(.15,.05,.78),rd:K(-.5,.06,1.13),tr:K(-.15,.05,.78),ft:K(-.46,-.24,.5)}})}
-  if(it.t==='gtramp'||it.t==='bassamp'){if(band.filter(b=>b.role==='gtr').length<3){const mi=midOf(it),gx=mi[0]+f[0]*1.1,gy=mi[1]+f[1]*1.1;P1(it,.5+f[0]*1.1,.5+f[1]*1.1,{role:'gtr',arms:'play',bass:it.t==='bassamp',guitar:it.t==='gtramp'?rnd(['#c0392b','#f2f2f2','#1f6fb2','#e3b341','#151515']):rnd(['#3a2a1a','#7a1b1b','#20252d']),z:surfH(Math.floor(gx),Math.floor(gy))})}}
+  if(D[it.t].amp){const G=GP.find(q=>q.amp===it);if(G){const v=dirOf(it),mi=midOf(it),gx=mi[0]+v[0]*1.1,gy=mi[1]+v[1]*1.1;P1(it,.5+v[0]*1.1,.5+v[1]*1.1,{fx:v[0],fy:v[1],role:'gtr',arms:'play',bass:D[it.t].amp==='b',gm:G.gm,gf:G.gf,stIt:G.st||null,z:surfH(Math.floor(gx),Math.floor(gy))})}}
   if(it.t==='mic'&&!band.some(b=>Math.abs(b.x-(midOf(it)[0]-f[0]*.52))<.6&&Math.abs(b.y-(midOf(it)[1]-f[1]*.52))<.6))P1(it,.5-f[0]*.52,.5-f[1]*.52,{role:'sing',arms:'down',micIt:it,mic:[midOf(it)[0]-f[0]*.3,midOf(it)[1]-f[1]*.3,it.z+1.42]});
   if(D[it.t].dj){const C=DJK[it.t],c=[it.x+fw(it)/2,it.y+fd(it)/2],up=C.up||0;P1(it,fw(it)/2-f[0]*C.bk,fd(it)/2-f[1]*C.bk,{role:'dj',arms:'play',phones:1,deskIt:it,z:it.z+up,kb:[-1,1].map(q=>[c[0]+sd[0]*q*C.d-f[0]*.12,c[1]+sd[1]*q*C.d-f[1]*.12,it.z+C.z])})}
  }
@@ -3498,14 +3590,14 @@ function lightBegin(){if(!order)computeOrder();
   ordBox={o:order,at,l:order.map((o,j)=>{at.set(o._p||o,j);return o._p?{e:pe(o._p,.14,o._p.role==='drum'?1.1:1.75),b:sbb(pe(o._p,.35,2.2))}:{e:lightExt(o),b:vbb(o)}})};ordGrid(ordBox)}
  const n=order.length;LB={n,q:[0,1,2].map(()=>Array.from({length:n+1},()=>null)),m:[0,1,2].map(()=>new Uint8Array(n))}}
 // taille réelle (et non la case entière) : sinon un faisceau qui frôle un objet mince serait cru « dedans » et brillerait à travers
-const LSZ={followspot:[.7,.9],mirrorball:[.5,.5],mirrorballxl:[.78,.78],ledtube:[.12,.12],ledtubemini:[.12,.12],profile:[.4,.5],sweepbar:[.94,.2],matrix:[.92,.14],uvbar:[.9,.2],spot:[.5,.45],beam:[.45,.4],wash:[.5,.45],par:[.4,.4],hoist:[.4,.4],truss:[1,1],security:[.5,.4],shoulder:[.7,.7],bcam:[.7,.7],jib:[1.7,2.6],jibxl:[1.7,2.6],gtrstand:[.45,.35],bassstand:[.45,.35],sparkular:[.4,.4],drums:[1.7,1.5]};
+const LSZ={followspot:[.7,.9],mirrorball:[.5,.5],mirrorballxl:[.78,.78],ledtube:[.12,.12],ledtubemini:[.12,.12],profile:[.4,.5],sweepbar:[.94,.2],matrix:[.92,.14],uvbar:[.9,.2],spot:[.5,.45],beam:[.45,.4],wash:[.5,.45],par:[.4,.4],hoist:[.4,.4],truss:[1,1],security:[.5,.4],shoulder:[.7,.7],bcam:[.7,.7],jib:[1.7,2.6],jibxl:[1.7,2.6],sparkular:[.4,.4],drums:[1.7,1.5]};
 function lightExt(o){if(o.t==='truss'){const X=at('air',o.x-1,o.y)||at('air',o.x+1,o.y),Y=at('air',o.x,o.y-1)||at('air',o.x,o.y+1);return[o.x+(X||!Y?0:.3),o.y+(Y?0:.3),TZ,o.x+(X||!Y?1:.7),o.y+(Y?1:.7),TZ+.42]}
  const q=LSZ[o.t];if(!q)return tightExt(o);const e=ext(o),w=o.r%2?q[1]:q[0],d=o.r%2?q[0]:q[1],[cx,cy]=midOf(o);return[cx-w/2,cy-d/2,e[2],cx+w/2,cy+d/2,e[5]]}
 const behind=(a,b)=>(SX>0?a[3]<=b[0]+1e-6:a[0]>=b[3]-1e-6)||(SY>0?a[4]<=b[1]+1e-6:a[1]>=b[4]-1e-6)||a[5]<=b[2]+1e-6;
 // place de la lueur de volume a (bb : rectangle écran) : après tout ce qui est derrière elle, avant ce qui est devant.
 // own : l'appareil qui éclaire, ownFront s'il nous tourne le dos ; src : point de départ d'un cône.
 // Si un objet DEVANT a été dessiné avant un objet DERRIÈRE (ex. bord de scène / rideau), sa silhouette est découpée à part (clip).
-const BOXY=new Set(['deck','deck1','deck22','lowdeck','riser','imag','ledpan','ledpanfly','ledwall2','ledwall','ledwallxl','ledfly','sub','sub18','subhorn','generator','amprack','distro','foh','mon','vidreg','djmini','djbooth','gtramp','bassamp']);
+const BOXY=new Set(['deck','deck1','deck22','lowdeck','riser','imag','ledpan','ledpanfly','ledwall2','ledwall','ledwallxl','ledfly','sub','sub18','subhorn','generator','amprack','distro','foh','mon','vidreg','djmini','djbooth']);
 // index par zones de l'écran : une lueur ne consulte que les objets et les gens dont le rectangle touche le sien,
 // au lieu de toute la salle (le coût grandissait comme projecteurs × objets × public)
 const OGC=96;
@@ -4751,14 +4843,15 @@ function prism(x,y,z,w,d,h,fill,stroke,lw){const t=[P(x,y,z+h),P(x+w,y,z+h),P(x+
  poly([P(x,yy,z),P(x+w,yy,z),P(x+w,yy,z+h),P(x,yy,z+h)],fill,stroke,lw);poly([P(xx,y,z),P(xx,y+d,z),P(xx,y+d,z+h),P(xx,y,z+h)],fill,stroke,lw);poly(t,fill,stroke,lw)}
 function footprint(x,y,z,w,d,col,lw,fa){poly([P(x,y,z),P(x+w,y,z),P(x+w,y+d,z),P(x,y+d,z)],col.replace(/[\d.]+\)$/,(fa||.18)+')'),col,lw||2)}
 // ombre douce sous les objets posés (ancrage au sol)
-function dropShadow(it){if(frO(it)&&ofD!==it){const sf=['mic','gtrstand','bassstand','spkstand'].includes(it.t);if(sf){const a=P(0,0,0),b=P(it.ox||0,it.oy||0,0);g.save();g.translate(b[0]-a[0],b[1]-a[1]);ofD=it;try{dropShadow(it)}finally{ofD=null;g.restore()}return}
-  const b=obb(it),q0=unrotW(0,0),q1=unrotW(1,0),l=Math.min(.45,.1+D[it.t].h*.12),C=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>[b.c[0]+b.u[0]*b.a*i+b.f[0]*b.b*j,b.c[1]+b.u[1]*b.a*i+b.f[1]*b.b*j]);let S=C;
+const insOut=it=>showing&&!THUMB&&band.some(m=>m.stIt===it);
+function dropShadow(it){if(frO(it)&&ofD!==it){const sf=['mic','spkstand'].includes(it.t)||D[it.t].ins;if(sf){const a=P(0,0,0),b=P(it.ox||0,it.oy||0,0);g.save();g.translate(b[0]-a[0],b[1]-a[1]);ofD=it;try{dropShadow(it)}finally{ofD=null;g.restore()}return}
+  const b=obb(it),jb=D[it.t].amp?.08/b.b:1,ja=D[it.t].amp?-.36/b.b:-1,q0=unrotW(0,0),q1=unrotW(1,0),l=Math.min(.45,.1+D[it.t].h*.12),C=[[-1,ja],[1,ja],[1,jb],[-1,jb]].map(([i,j])=>[b.c[0]+b.u[0]*b.a*i+b.f[0]*b.b*j,b.c[1]+b.u[1]*b.a*i+b.f[1]*b.b*j]);let S=C;
   for(const k of [1,.7,.4,.15]){const D2=C.map(p=>[p[0]+(q1[0]-q0[0])*l*k,p[1]+(q1[1]-q0[1])*l*k]);if(it.z<.01||D2.every(p=>Math.abs(surfH(Math.floor(p[0]),Math.floor(p[1]))-it.z)<.01)){S=C.concat(D2);break}}
   poly(hull2(S.map(p=>P(p[0],p[1],it.z+.005))),'rgba(10,12,18,.28)');return}
  const L=layerOf(it);if(L==='air'||L==='hang'||L==='hoist'||L==='cov'||L==='drape'||L==='ring'||it.t==='security'||it.t==='shoulder')return;
  if(it.t==='bcam'||it.t==='followspot'){softShadow(it.x+.5,it.y+.5,it.z+.005,.42);return}if(it.t==='dolly')return;if(D[it.t].arm){const q=jibPv(it);softShadow(q[0],q[1],it.z+.005,1.05,.4);return}
  if(FIX[it.t]){if(!at('tot',it.x,it.y))softShadow(it.x+.5,it.y+.5,it.z+.005,.24*(FIX[it.t].k||1));return}
- if(['drums','mic','gtrstand','bassstand'].includes(it.t)){const cx=it.x+fw(it)/2,cy=it.y+fd(it)/2,z=it.z+.005,f=F[it.r],U=[-f[1],f[0]],Lq=(u,v)=>[cx+U[0]*u+f[0]*v,cy+U[1]*u+f[1]*v];
+ if(['drums','mic'].includes(it.t)||D[it.t].ins){const cx=it.x+fw(it)/2,cy=it.y+fd(it)/2,z=it.z+.005,f=F[it.r],U=[-f[1],f[0]],Lq=(u,v)=>[cx+U[0]*u+f[0]*v,cy+U[1]*u+f[1]*v];
   const pts=it.t==='drums'?[[0,.12,.42],[-.34,-.24,.18],[.46,-.24,.22],[0,-.62,.17],[-.64,-.12,.17],[-.5,.4,.17],[.62,.22,.17],[0,-.36,.1]]:it.t==='mic'?[[0,0,.2]]:[[0,-.08,.2],[0,.06,.12]];
   for(const[u,v,rr] of pts){const q=Lq(u,v);softShadow(q[0],q[1],z,rr)}return}
  if(it.t==='djmain'){const f=F[it.r],s=[-f[1],f[0]],cx=it.x+fw(it)/2,cy=it.y+fd(it)/2,q0=unrotW(0,0),q1=unrotW(1,0),C=[[-2.8,-.35],[-1.9,-.98],[2.45,-.93],[2.8,-.35],[2.8,-.05],[1.2,.55],[-1.2,.55],[-2.8,-.05]].map(([a,b])=>[cx+s[0]*a+f[0]*b,cy+s[1]*a+f[1]*b]);
@@ -4773,7 +4866,7 @@ function dropShadow(it){if(frO(it)&&ofD!==it){const sf=['mic','gtrstand','bassst
   if(!flush){ax=Math.max(ax,it.x);ay=Math.max(ay,it.y);bx=Math.min(bx,it.x+fw(it));by=Math.min(by,it.y+fd(it))}}
  poly([P(ax,ay,z),P(bx,ay,z),P(bx,by,z),P(ax,by,z)],`rgba(10,12,18,${it.t==='barrier'?.16:.28})`)}
 // emprise au sol des objets plus petits que leur case : [largeur, profondeur] à r=0
-const SHW={keys:[1.52,.42],keys2:[1.48,.7],keysyn:[.88,.5],keysep:[1.42,.56],keysorg:[1.27,.64],modstand:[.5,.5],modrack:[.58,.5],modped:[.84,.36],ledtube:[.3,.3],ledtubemini:[.3,.3],profile:[.4,.4],sweepbar:[.94,.2],matrix:[.92,.34],uvbar:[.9,.2],laser:[.36,.28],laserxl:[.5,.38],confetti:[.42,.36],confettixl:[.5,.56],flame:[.46,.46],column:[.56,.6],satstand:[.7,.62],groundstack:[.92,.94],imag:[1.88,.12],linearray:[.9,.7],lamini:[.76,.56],laarena:[.9,.94],riser:[1.94,1.94],stairs:[.8,1],tower:[.5,.5],...Object.fromEntries(Object.keys(D).filter(k=>D[k].tot).map(k=>[k,[.58,.58]])),barrier:[.98,.96],amprack:[.72,.6],sub:[.94,.76],sub18:[.6,.6],subhorn:[.96,.96],wedgemini:[.58,.48],wedge:[.84,.64],wedge2:[.94,.74],foh:[1.94,.62],mon:[1.9,.66],lightdesk:[.9,.6],ledbar:[.9,.2],ledbarmini:[.5,.2],ledbarpix:[.96,.26],strobe:[.6,.3],strobexl:[.92,.3],blinder:[.54,.24],hazer:[.6,.48],fog:[.4,.62],sparkular:[.44,.4],co2:[.6,.4],distro:[.76,.6],generator:[1.88,.84],gtramp:[.82,.5],bassamp:[.8,.5],ledpan:[1,.72],ledpanfly:[1,.28],ledwall2:[2,.72],ledwall:[4,.72],ledwallxl:[4,.72],ledfly:[4,.28],vidreg:[1.94,.6],djmini:[1.5,.6],djbooth:[1.94,.6],djxl:[3.9,.7],djmain:[5.6,1.96],flightmini:[.6,.4],flight:[.8,.8],flightlong:[1.2,.6],flightopen:[1.2,.6],flightrack:[.6,.7]};
+const SHW={gtramp:[.82,.88],ampfull:[.82,.88],ampcombo:[.68,.86],ampsilver:[.82,.88],amporange:[.82,.88],ampdiam:[.76,.86],bassamp:[.7,.88],bass410:[.7,.88],bassdbl:[1.38,.88],gtrrack:[1.04,.58],keys:[1.52,.42],keys2:[1.48,.7],keysyn:[.88,.5],keysep:[1.42,.56],keysorg:[1.27,.64],modstand:[.5,.5],modrack:[.58,.5],modped:[.84,.36],ledtube:[.3,.3],ledtubemini:[.3,.3],profile:[.4,.4],sweepbar:[.94,.2],matrix:[.92,.34],uvbar:[.9,.2],laser:[.36,.28],laserxl:[.5,.38],confetti:[.42,.36],confettixl:[.5,.56],flame:[.46,.46],column:[.56,.6],satstand:[.7,.62],groundstack:[.92,.94],imag:[1.88,.12],linearray:[.9,.7],lamini:[.76,.56],laarena:[.9,.94],riser:[1.94,1.94],stairs:[.8,1],tower:[.5,.5],...Object.fromEntries(Object.keys(D).filter(k=>D[k].tot).map(k=>[k,[.58,.58]])),barrier:[.98,.96],amprack:[.72,.6],sub:[.94,.76],sub18:[.6,.6],subhorn:[.96,.96],wedgemini:[.58,.48],wedge:[.84,.64],wedge2:[.94,.74],foh:[1.94,.62],mon:[1.9,.66],lightdesk:[.9,.6],ledbar:[.9,.2],ledbarmini:[.5,.2],ledbarpix:[.96,.26],strobe:[.6,.3],strobexl:[.92,.3],blinder:[.54,.24],hazer:[.6,.48],fog:[.4,.62],sparkular:[.44,.4],co2:[.6,.4],distro:[.76,.6],generator:[1.88,.84],gtramp:[.82,.5],bassamp:[.8,.5],ledpan:[1,.72],ledpanfly:[1,.28],ledwall2:[2,.72],ledwall:[4,.72],ledwallxl:[4,.72],ledfly:[4,.28],vidreg:[1.94,.6],djmini:[1.5,.6],djbooth:[1.94,.6],djxl:[3.9,.7],djmain:[5.6,1.96],flightmini:[.6,.4],flight:[.8,.8],flightlong:[1.2,.6],flightopen:[1.2,.6],flightrack:[.6,.7]};
 // halos chauds / froids des projecteurs accrochés (montage) : peints sur la surface qu'ils éclairent (sol, dessus de praticable), donc jamais par-dessus les objets
 const haloCv={};function haloSprite(col){if(haloCv[col])return haloCv[col];const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),gr=x.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,`rgba(${col},.12)`);gr.addColorStop(1,`rgba(${col},0)`);x.fillStyle=gr;x.fillRect(0,0,128,128);return haloCv[col]=c}
 function lightHalos(){const out=[];for(const it of items){const L=D[it.t].light;if(!L||it.mode!=='hang'||['strobe','bar','ball','matrix','uv'].includes(L))continue;const f=F[it.r];out.push({x:it.x+.5+f[0]*.9,y:it.y+.5+f[1]*.9,c:(L==='spot'||L==='par'||L==='profile')?'255,183,77':'79,195,247'})}return out}
@@ -5006,7 +5099,7 @@ function render(){fxBuilt=0;crAtlas();
   else if(kind==='crew'){bandTargets(m,1);person(m.x,m.y,m.z,{...m,bang:.18+.18*Math.tanh(3*Math.sin(T*.3+m.ph))})}
   else{const a=insAct(m),en=bandEn(),gv=.5+.5*Math.cos((beat.pos-(m.ph%1)*.08)*Math.PI*2),bang=m.role==='sing'?0:gv*gv*(m.role==='drum'?.12+.2*en:.25+.35*en)*a,sg=m.role==='sing',idle=sg&&INS.on&&INS.idle,away=m.hx!=null&&Math.hypot(m.x-m.hx,m.y-m.hy)>.15,wk=m.v>.08?Math.abs(Math.sin((m.wph||0)*6.2832))*(.02+.03*Math.max(0,m.v-1)):0;let wd=null;if(m.v>.05&&m.path&&m.path[0]){const q=m.path[0],dx=q[0]-m.x,dy=q[1]-m.y,d=Math.hypot(dx,dy)||1,A=(.15+.09*m.v)*Math.min(1,m.v/.4),p0=P(m.x,m.y,m.z),p1=P(m.x+dx/d*A,m.y+dy/d*A,m.z);wd=[p1[0]-p0[0],p1[1]-p0[1]]}bandTargets(m,1);
    const dg=m.role==='dj'?djGest():m.role==='keys'&&en>.55&&!(m.kt<1)?[-1,0,-1,1,-1,-1,0,-1][beat.bar%8]:sg&&m.gz>=0?m.gz:-1;if(dg>=0&&!(m._rz>.02))m._ge=dg;const up=m.role==='dj'||m.role==='keys'||dg>=0?dg>=0&&dg===m._ge:sg&&m._ge>3?false:sg&&m.v>.4?false:!idle&&sg&&(INS.on&&sg?INS.vox>.7:beat.drop?beat.bar%4<2:beat.bar%4===3);if(sg&&up&&dg<0&&!(m._rz>.02))m._ge=((m._ge??Math.floor(m.ph))+1)%3;else if(sg&&dg<0&&m._ge>3&&!(m._rz>.02))m._ge=0;m._rz=Math.max(0,Math.min(1,(m._rz||0)+(up?1:-1)*Math.max(0,Math.min(.1,T-(m._rt??T)))*2.4));m._rt=T;
-   if(sg)m._hand=null;person(m.x,m.y,m.z,{...m,hk:m,wd,act:m.act&&m.act.k,wp:m.wph||0,mv:m.g?{...m.pz,tk:m.tk,tu:m.tu,air:m.J*ZH,run:m.v>1.2?Math.min(1,m.v-1.2):0}:null,mic:away||m.path&&m.path.length?null:m.mic,bang,knee:gv*.7*a,wave:Math.sin(beat.pos*Math.PI*4)*(INS.on&&!sg?.2+.8*a:1),jump:(sg&&!idle?(1-gv)*.025:m.role==='dj'&&m._ge===2?(1-gv)*.05*m._rz:0)+wk+(m.J||0),sing:sg&&!idle?(INS.on?INS.vox:.3+.7*Math.abs(Math.sin(T*5.3))):0,raise:m._rz*m._rz*(3-2*m._rz),gest:m._ge||0,arms:m.arms})}};
+   if(sg)m._hand=null;person(m.x,m.y,m.z,{...m,hk:m,wd,act:m.act&&m.act.k,wp:m.wph||0,mv:m.g?{...m.pz,tk:m.tk,tu:m.tu,air:m.J*ZH,run:m.v>1.2?Math.min(1,m.v-1.2):0}:null,mic:away||m.path&&m.path.length?null:m.mic,bang,knee:gv*.7*a,wave:Math.sin(beat.pos*Math.PI*4)*(INS.on&&!sg?.2+.8*a:1),pl:INS.on?a:1,jump:(sg&&!idle?(1-gv)*.025:m.role==='dj'&&m._ge===2?(1-gv)*.05*m._rz:0)+wk+(m.J||0),sing:sg&&!idle?(INS.on?INS.vox:.3+.7*Math.abs(Math.sin(T*5.3))):0,raise:m._rz*m._rz*(3-2*m._rz),gest:m._ge||0,arms:m.arms})}};
  const fadeT=frontTrussFade();
  const ltAfter=new Map();{const last=new Map();for(const o of order)if(o.mode==='hang'&&!isMoving(o)){const l=ltOf(o);if(l)last.set(l,o)}for(const[l,o] of last)ltAfter.set(o,l)}
  if(showing)for(const b of items)if(plateApart(b)){dropShadow(b);drawBarrier(b,true)}
@@ -5058,12 +5151,16 @@ function updHover(){if(!hovAt)return;const[x,y]=hovAt;hovAt=null;const can=!show
 // pont en main : l'emplacement de chaque tour encore nue s'allume à 6 m ; sur une tour, un trait pointillé mène aux tours alignées
 function towerSlots(){const k=.5+.5*Math.sin(T*4);for(const o of items)if(D[o.t].tower&&!at('air',o.x,o.y)&&!isMoving(o)&&!(ghost&&ghost.ok&&ghost.x===o.x&&ghost.y===o.y))prism(o.x+.1,o.y+.1,TZ,.8,.8,.45,`rgba(255,207,63,${.16+.16*k})`,`rgba(255,207,63,${.7+.3*k})`,1.8);
  const l=drag&&drag.paint&&drag.to||ghost&&[ghost.x,ghost.y];if(!l||!(drag&&drag.paint)&&!towAt(...l))return;const c=P(l[0]+.5,l[1]+.5,TZ+.2);g.setLineDash([7,5]);g.lineDashOffset=-T*20;for(const[dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])for(let n=1,gap=0;n<GH;n++){const x=l[0]+dx*n,y=l[1]+dy*n;if(x<0||y<0||x>=GW||y>=GH)break;if(!at('air',x,y))gap=1;if(towAt(x,y)){if(gap)line(c,P(x+.5,y+.5,TZ+.2),'rgba(255,207,63,.85)',1.8);break}}g.setLineDash([]);g.lineDashOffset=0}
+const hintMan=c=>{g.beginPath();g.ellipse(c[0],c[1],12,6,0,0,7);g.fillStyle='rgba(255,207,63,.22)';g.fill();g.strokeStyle='#ffcf3f';g.lineWidth=1.6;g.stroke();g.globalAlpha=.8;g.fillStyle='#ffcf3f';g.beginPath();g.arc(c[0],c[1]-15,3.6,0,7);g.fill();g.beginPath();g.moveTo(c[0]-6,c[1]);g.quadraticCurveTo(c[0]-6,c[1]-10,c[0],c[1]-10);g.quadraticCurveTo(c[0]+6,c[1]-10,c[0]+6,c[1]);g.closePath();g.fill();g.globalAlpha=1}; // petit bonhomme jaune : place d'un musicien
 // clavier en main : où se tiendra le claviériste, et quels claviers il jouera
 function kbHint(){const t=moving?moving.it.t:tool;if(!t||!D[t]||!D[t].kbd||!ghost||!ghost.ok)return;const me={...ghost,t,id:-1},G=kbGroups([me]).find(q=>q.all.some(k=>k.it===me));if(!G)return;const k=G.st[0],c=P(k.p[0],k.p[1],k.z+.01);
  if(G.st.length>1){g.setLineDash([5,4]);for(const q of G.st)line(c,P(q.c[0],q.c[1],q.z+.01),'rgba(255,207,63,.85)',1.5);g.setLineDash([])}
- g.beginPath();g.ellipse(c[0],c[1],12,6,0,0,7);g.fillStyle='rgba(255,207,63,.22)';g.fill();g.strokeStyle='#ffcf3f';g.lineWidth=1.6;g.stroke();g.globalAlpha=.8;g.fillStyle='#ffcf3f';g.beginPath();g.arc(c[0],c[1]-15,3.6,0,7);g.fill();g.beginPath();g.moveTo(c[0]-6,c[1]);g.quadraticCurveTo(c[0]-6,c[1]-10,c[0],c[1]-10);g.quadraticCurveTo(c[0]+6,c[1]-10,c[0]+6,c[1]);g.closePath();g.fill();g.globalAlpha=1}
+ hintMan(c)}
+// ampli ou instrument en main : qui jouera quoi (trait entre l'ampli et son stand), et place du musicien
+function gtHint(){const t=moving?moving.it.t:tool;if(!t||!D[t]||!(D[t].ins||D[t].amp)||!ghost||!ghost.ok)return;const me={...ghost,t,id:-1},G=gtrPairs([me]).find(q=>q.amp===me||q.st===me);if(!G)return;const a=midOf(G.amp),v=dirOf(G.amp),x=a[0]+v[0]*1.1,y=a[1]+v[1]*1.1,c=P(x,y,surfH(Math.floor(x),Math.floor(y))+.01);
+ if(G.st){const b=midOf(G.st);g.setLineDash([5,4]);line(P(a[0],a[1],G.amp.z+.01),P(b[0],b[1],G.st.z+.01),'rgba(255,207,63,.9)',1.6);line(c,P(b[0],b[1],G.st.z+.01),'rgba(255,207,63,.9)',1.6);g.setLineDash([])}hintMan(c)}
 function editOverlays(){
- kbHint();
+ kbHint();gtHint();
  if(tool==='truss'&&!moving)towerSlots();
  if(placedIt&&T-placedAt<.6&&items.includes(placedIt)){const it=placedIt,k=1-(T-placedAt)/.6;if(frO(it))footO(it,`rgba(255,236,150,${k})`,2.5,.35*k);else prism(it.x,it.y,it.z,fw(it),fd(it),Math.min(D[it.t].h,3.2),`rgba(255,255,255,${.35*k})`,`rgba(255,236,150,${k})`,2)}
  if(tool&&lastPlaced&&items.includes(lastPlaced)){const it=lastPlaced;if(!frO(it))footprint(it.x,it.y,it.z,fw(it),fd(it),'rgba(143,208,255,.5)',1,.0001)}
@@ -5101,7 +5198,7 @@ function thumb0(t){const c=document.createElement('canvas');c.width=144;c.height
  const old=g;g=c.getContext('2d');THUMB=true;const it={id:0,t,x:0,y:0,r:d.rot?(d.arm||isKb(t)||['foh','mon','lightdesk','vidreg'].includes(t)?2:0):0,z:0,mode:'surf'};if(d.m==='hang'||d.m==='hoist'||d.m==='truss')it.z=d.m==='truss'?TZ:d.m==='hoist'?TZ+.45:TZ-d.h;
  const w=d.w,dd=d.d,h=d.h+(t==='hoist'?1.2:d.rail?.8:d.lift?TWH:0);const pts=[];for(const[a,b,cc] of [[0,0,0],[w,0,0],[0,dd,0],[w,dd,0],[0,0,h],[w,0,h],[0,dd,h],[w,dd,h]])pts.push(P(a,b,it.z+cc));
  let x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1]));const TB={spot:[.27,.86],beam:[.27,.86],wash:[.27,.86],par:[.19,.4],bar:[.42,.2],strobe:[.36,.42],profile:[.3,.62],sweep:[.42,.5],matrix:[.5,1.05],uv:[.42,.34]}[d.light]||{laser:[.22,.34],confetti:[.25,.8]}[d.fam]||{flame:[.23,.42],sparkular:[.23,.5],co2:[.28,.6],hazer:[.28,.36],fog:[.27,.44]}[t]; // projecteurs : cadrage serré, identique pour toute la famille (les tailles se comparent)
- if(TB){const c=P(.5,.5,0),e=P(.5,.5,TB[1]);x0=c[0]-TB[0]*90;x1=c[0]+TB[0]*90;y0=e[1]-TB[0]*18;y1=c[1]+TB[0]*36}if(t==='truss'){x0-=20;x1+=20}if(t==='platform'){const b=drawnBox(it);x0=b[0];y0=b[1];x1=b[2];y1=b[3]}if(d.fam==='flight'||isKb(t)){const S=SHW[t],b=sbb([.5-S[0]/2,.5-S[1]/2,0,.5+S[0]/2,.5+S[1]/2,d.h]);[x0,y0,x1,y1]=b}if(d.arm){const b=drawnBox(it);x0=b[0];y0=b[1]+14;x1=b[2];y1=b[3]-6}
+ if(TB){const c=P(.5,.5,0),e=P(.5,.5,TB[1]);x0=c[0]-TB[0]*90;x1=c[0]+TB[0]*90;y0=e[1]-TB[0]*18;y1=c[1]+TB[0]*36}if(t==='truss'){x0-=20;x1+=20}if(t==='platform'){const b=drawnBox(it);x0=b[0];y0=b[1];x1=b[2];y1=b[3]}if(d.fam==='flight'||isKb(t)||isGt(t)){const S=SHW[t]||[.46,.46],b=sbb([.5-S[0]/2,.5-S[1]/2,0,.5+S[0]/2,.5+S[1]/2,d.h]);[x0,y0,x1,y1]=b}if(d.arm){const b=drawnBox(it);x0=b[0];y0=b[1]+14;x1=b[2];y1=b[3]-6}
  const s=Math.min(124/(x1-x0),104/(y1-y0),TB?5:2.4);g.setTransform(s,0,0,s,72-(x0+x1)/2*s,60-(y0+y1)/2*s);g.lineJoin='round';const wasShow=showing;showing=false;try{drawItem(it)}catch(e){console.error(e)}showing=wasShow;THUMB=false;g=old;return c}
 const thumbs={};
 function renderCats(){$('cats').innerHTML=CATS.map(c=>`<button class="cat${c.id===cat?' on':''}" data-c="${c.id}">${c.ic}<span>${c.n}</span></button>`).join('');

@@ -2,6 +2,7 @@
 
 Une ligne par version publiée (la plus récente en haut). Format des commits : `vX.Y.Z : résumé`.
 
+- **v3.70.0** : guitares (8 modèles), basses (4) et amplis (9) en familles, rack de guitares. Le musicien joue l'instrument posé sur le stand le plus proche de son ampli (moins de 3 m, trait jaune à la pose) et le stand reste vide pendant le show. Un micro de prise de son par ampli. Trois finitions par modèle. Guitare en volume dans les mains, sangle attachée aux deux bouts, geste propre au bassiste, bras levés refaits de face et de dos. Scènes prêtes mises à jour.
 - **v3.69.1** : tenir Ctrl passe tout de suite à la grille de 25 cm quand on pose un objet, et Ctrl + clic pose l'objet en main au lieu de prendre celui de derrière ; un clic qui tremble un peu pose quand même
 - **v3.69.0** : claviers en famille de 5 modèles (clavier de scène, double étage, synthé analogique, piano vintage, orgue en bois) et 3 modules (module sur pied, rack, pédales d'effet), à poser sur la grille fine et à tourner de 15° en 15° ; un seul claviériste pour plusieurs claviers proches, qui passe de l'un à l'autre et joue une main sur chaque étage ; les guitaristes vont jouer devant leurs pédales ; coin claviers enrichi dans les scènes Rock et Festival
 - **v3.68.1** : poser un pont alu sur une tour devient simple : on vise la tour n'importe où (pied, mât ou tête), les emplacements libres s'allument en jaune, et un glisser d'une tour à l'autre pose un pont bien droit.
