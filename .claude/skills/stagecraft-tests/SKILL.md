@@ -24,6 +24,8 @@ Décision du propriétaire (2026-12-18) : **seulement les tests liés au changem
 | Dessin d'un objet, caméra, `drawItem`, `Rig`, sprites | `angles.py` + captures `shot.py` (4 angles), `cache.py` si l'objet s'anime | 1 min |
 | Cache de dessin : `icDraw`, `lvDraw`, `crowdDraw`, `ICANIM`, ordre de dessin de `render` | `cache.py` | 1 min |
 | Presets, `ENVS`, catalogue `D` (prix, kW, kg), `computeStats` | `presets.py` | 1 min |
+| Murs LED, visuels (`D[t].led`, `LEDVS`, `ledOf`, `ledCf`) | `led.py`, `ambilight.py`, `presets.py`, `cache.py electro` | 2 min |
+| Piste Écrans, vidéos, hauteur des pistes (`ve`, `#scr`, `VL`, `tlHFit`) | `ecrans.py`, `led.py` | 2 min |
 | Cabines DJ (`D[t].dj`, `DJK`, `drawDJ`, `djScreen`, `djFront`) | `dj.py`, `presets.py`, `cache.py electro` | 2 min |
 | Flight cases, empilage (`stk`, `wantStk`), `isAng`, `obbSep` | `flight.py`, `grille.py`, `deplacer.py` | 2 min |
 | Grille, `isFree`, `fitAt`, angle des retours, `rotate`, Ctrl + glisser | `grille.py`, `deplacer.py` | 1 min |

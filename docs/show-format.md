@@ -65,6 +65,18 @@ Quand le morceau est chargé dans le jeu, les temps `b` sont calés sur **le ryt
 | `flash` | `on` : 1 ou 0 | tout à fond (touche Espace) ; penser à remettre `on: 0` |
 | `speed` | `v` de 0,25 à 4 | vitesse des mouvements (1 = normal) |
 | `follow` | `who` : `sing`, `gtr`, `bass`, `keys`, `dj`, `drum`, `auto` | artiste suivi par la poursuite |
+| `screen` | `v` : `auto`, `off`, `cam`, `video`, `clip`, ou un visuel : `nuages`, `vagues`, `etoiles` (calme), `egal`, `lignes`, `triangles`, `flammes` (rythme), `tunnel`, `damier` (montée), `anneaux`, `eclats`, `logo`, `mots` (drop) ; options ci-dessous | visuel des murs LED ; `auto` suit la musique, `off` éteint, `cam` montre les caméras, `video` passe la vidéo du morceau |
+
+**Options de `screen`** (toutes facultatives) :
+
+- `bars` (mesures) ou `len` (secondes) : durée. Sans durée, le visuel reste jusqu'au prochain `screen` du même groupe d'écrans. Là où il n'y a rien, l'écran est en automatique.
+- `zone` : `all` (tous les écrans, par défaut), `fond` (le plus large écran posé), `cotes` (les autres écrans posés), `fly` (les écrans suspendus). Un groupe passe devant `all`.
+- `c` : 2 couleurs `["#rrggbb", "#rrggbb"]` ; sans `c`, les couleurs du show (conseillé).
+- `speed` : 0.5, 1, 2 ou 4. `level` : intensité de 0.1 à 1.5.
+- `text` : pour `logo` (texte entier) et `mots` (un mot après l'autre), 24 caractères au plus, lettres et chiffres.
+- `video` : pour `clip`, le nom d'une vidéo que le joueur a ajoutée dans l'éditeur. Une IA ne peut pas en fournir : ne pas utiliser `clip`.
+
+Exemple : `{"b": "33.1", "do": "screen", "v": "mots", "bars": 8, "text": "MERCI PARIS"}`.
 
 Un effet spécial ne part que si l'objet est posé sur la scène (machine à flammes, canon à confettis…). Sinon, l'événement ne fait rien.
 
@@ -200,6 +212,7 @@ Dans un groupe, les projecteurs sont rangés de gauche à droite. `u` = place da
 - Couplets et intro : cues `calm`, `speed` 0,7 à 0,9. Refrains : `mid` ou `high`, `speed` 1 à 1,1. Jamais plus de 1,1.
 - **Flash, CO2, confettis, flammes** : seulement sur les 2 ou 3 plus gros drops du morceau, pas à chaque refrain.
 - **Avant un drop** : `montee` ou `monteeV` 2 mesures avant, puis `black` sur le dernier temps (par ex. `"32.4"`). Au drop (`"33.1"`) : un cue `drop`, `flash` d'un temps, CO2 ou confettis.
+- **Murs LED** (`screen`) : un visuel par passage, choisi selon son énergie (calme, rythme, montée, drop), changé au plus toutes les 8 mesures.
 - Pont ou break : `warm` ou `centre`, fumée (`fog`).
 - Fin : un cue `calm` qui ralentit, puis `black` sur le dernier temps.
 - `follow` sur le soliste pendant un solo, puis retour à `sing`.
