@@ -105,16 +105,39 @@ async def pas(b, errs, k):
     await pg.context.close()
 
 
+async def styles(b, errs, k):
+    """Les 4 styles de praticable : pose à la souris, hauteur de la batterie, petits objets, déplacement, rotation, annuler, sauvegarde."""
+    pg, ev = await page(b, errs)
+    for t, h in [('riserwood', .2), ('riserskirt', .4), ('riserled', .4), ('riserxl', .8)]:
+        await ev(f"(()=>{{setEnv('fest',1e6);items=[];cables=[];rebuild();for(let x=4;x<20;x+=2)for(let y=4;y<14;y++)__sc.put('deck',x,y,0);gridPick(0);curRot=0;camA={k};setView();cam.z=1.6;const p=P(10,9,1);cam.x=VW/2-p[0]*1.6;cam.y=VH/2-p[1]*1.6;changed();return 0}})()")
+        async def clic(o, x, y, z):
+            await ev(f"(()=>{{pickTool('{o}');curRot=0;return 0}})()"); p = await ev(f"(()=>{{const p=P({x},{y},{z}),r=cv.getBoundingClientRect();return[r.left+cam.x+p[0]*cam.z,r.top+cam.y+p[1]*cam.z]}})()")
+            await pg.mouse.move(*p); await pg.wait_for_timeout(50); await pg.mouse.click(*p); await pg.wait_for_timeout(50); return await ev("(()=>{const o=items[items.length-1];pickTool(null);return[o.t,o.x,o.y,Math.round(o.z*100)/100]})()")
+        r = await clic(t, 9.5, 8, 1); ok(r[0] == t and r[3] == 1, f'{t} angle {k} : posé à la souris {r}'); x, y = r[1], r[2]
+        m = await clic('mic', x+.5, y+.5, 1+h); ok(m == ['mic', x, y, round(1+h, 2)], f'{t} angle {k} : micro dessus {m}'); await pg.keyboard.press('Control+z'); await pg.wait_for_timeout(50)
+        d = await clic('drums', x+1.5, y+1, 1+h); ok(d == ['drums', x, y, round(1+h, 2)], f'{t} angle {k} : batterie à {h} m {d}'); s = await ev(SNAP)
+        v = await ev(f"""(()=>{{const o=items.find(i=>i.t==='{t}'),d=items.find(i=>D[i.t].kit),R=[];sel=o;startMove(o);const h0=hoverOf(o),a=P(0,0,0),b=P(1.5,-1,0);gridS=.5;hover={{wx:h0.wx+b[0]-a[0],wy:h0.wy+b[1]-a[1]}};computeGhost();R.push(!!(ghost&&ghost.ok&&commitMove()));gridS=1;R.push(o.x==={x}+1.5,o.y==={y}-1,d.x===o.x,d.y===o.y,Math.abs(d.z-{1+h})<1e-9);const z=d.z;recomputeZ();R.push(items.includes(d)&&d.z===z);R.push(surfP(o.x+.1,o.y+.1)===z,surfP(o.x-.1,o.y+.1)===1);R.push(rotItem(o),fw(o)===2,d.r===1,d.z===z);const q=snap();restore(q);R.push(snap()===q);return R}})()"""); ok(all(v), f'{t} angle {k} : 50 cm, batterie qui suit, rotation, sauvegarde {v}')
+        await pg.keyboard.press('Control+z'); await pg.keyboard.press('Control+z'); await pg.wait_for_timeout(60); ok(await ev(SNAP) == s, f'{t} angle {k} : Ctrl+Z')
+    if k == 0:
+        v = await ev("""(()=>{items=items.filter(i=>D[i.t].stage);rebuild();const N=items.length;__sc.put('riserwood',5.5,6,0);__sc.put('riserxl',8.5,6,0);rebuild();gridS=.25;const R=[items.length===N+2,surfP(8.4,7)===1.2,surfP(8.6,7)===1.8,surfH(8,6)===1.8,halfC(8,6),!canPlace('mic',8,7,0).ok];
+         const f=fitAt('mic',6.5,7,{r:0});R.push(!!f.ok,Math.abs(f.z-1.2)<1e-9);const a=fitAt('gtramp',11.9,7,{r:0,an:0});R.push(!a.ok||a.z===1&&midOf({...a,t:'gtramp'})[0]-.41>=11.49);
+         const w=items.find(i=>i.t==='riserwood');__sc.put('drumjazz',5.5,6,0);items.push({...items.pop(),z:1.2});rebuild();R.push(carried(w).length===1);__sc.put('mic',6,8,0);R.push(!carried(w).some(o=>o.t==='mic'));gridS=1;return R})()"""); ok(all(v), f'styles : deux hauteurs côte à côte {v}')
+        ok(sorted((await ev("variants('riser').join()")).split(',')) == sorted(['riser', 'riser3', 'riserwood', 'riserskirt', 'riserled', 'riserxl']), 'carte Praticable batterie : 6 modèles')
+    await pg.context.close()
+
+
 async def main():
     errs = []
     async with async_playwright() as p:
         b = await launch(p)
-        # sans argument : tout. Sinon une partie, pour lancer en parallèle : 0..3 (angle), pas ou show
+        # sans argument : tout. Sinon une partie, pour lancer en parallèle : 0..3 (angle), pas, styles ou show
         A = sys.argv[1:]
         for k in range(4):
             if not A or str(k) in A: await montage(b, errs, k)
         for k in range(4):
             if not A or 'pas' in A: await pas(b, errs, k)
+        for k in range(4):
+            if not A or 'styles' in A: await styles(b, errs, k)
         for t in K:
             if not A or 'show' in A: await show(b, errs, t)
         await b.close()
