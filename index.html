@@ -287,6 +287,7 @@ body.showing #showHud{display:flex}
  <button class="pad" data-s="warm" style="--c:#ffb74d"><i></i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="#ffb74d"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="#ffcf6e" stroke-width="1.8" stroke-linecap="round"/></svg><span>Chaud</span></button>
  <button class="pad" data-s="electro" style="--c:#00e5ff"><i></i><svg viewBox="0 0 24 24"><path d="M3 20 10 4" stroke="#00e5ff" stroke-width="2.6" stroke-linecap="round"/><path d="M21 20 14 4" stroke="#ff1744" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="9" r="2" fill="#fff"/></svg><span>Électro</span></button>
  <button class="pad" data-s="follow" style="--c:#ffffff"><i></i><svg viewBox="0 0 24 24"><path d="M12 3 5 20h14z" fill="rgba(255,255,255,.35)"/><circle cx="12" cy="4" r="2.2" fill="#fff"/><ellipse cx="12" cy="20" rx="7" ry="2" fill="#fff"/></svg><span>Poursuite</span></button>
+ <button class="pad" id="padFol" data-key="F" style="--c:#ffcf3f;display:none" title="Choisir le musicien suivi par la poursuite (touche F) : clique pour passer au suivant, jusqu’à « Cible auto » (chanteur, solos)"><i></i><svg viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.1" fill="#ffcf3f"/><path d="M6.5 18.5c0-3.6 2.4-5.8 5.5-5.8s5.5 2.2 5.5 5.8z" fill="#ffcf3f"/><path d="M2.5 7V3.5H6M18 3.5h3.5V7M21.5 17v3.500H18M6 20.500H2.500V17" stroke="#fff" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Cible auto</span></button>
  <button class="pad" data-s="strobe" style="--c:#ffe14d"><i></i><svg viewBox="0 0 24 24"><path d="M13 2 5 13.5h6L9.5 22 19 9.5h-6.2z" fill="#ffe14d" stroke="#fff3b0" stroke-width=".8"/></svg><span>Climax</span></button>
  <button class="pad" data-s="imag" id="padImag" style="--c:#ff4b8b"><i></i><svg viewBox="0 0 24 24"><rect x="2.5" y="7" width="13" height="10" rx="1.5" fill="#1d1f24" stroke="#ff8ab0" stroke-width="1.4"/><path d="M15.5 10.5 21.5 7v10l-6-3.5z" fill="#ff8ab0"/><circle cx="6" cy="4.5" r="2" fill="#ff3b30"/></svg><span>Caméras</span></button>
  <button class="pad" data-s="black" style="--c:#ff3b30"><i></i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="#0b0d10" stroke="#ff3b30" stroke-width="2"/><path d="M12 6.5v6" stroke="#ff3b30" stroke-width="2.4" stroke-linecap="round"/></svg><span>Blackout</span></button>
@@ -348,7 +349,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.61.1';
+const VERSION='3.61.2';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -433,7 +434,7 @@ const D={
  ledbarpix:{n:'Barre LED pixel (24 LED)',fam:'bar',c:'light',w:1,d:1,h:.24,cost:900,kw:.4,kg:9,lm:6000,pw:1.3,lights:1.5,m:'both',rot:1,light:'bar',desc:'Deux rangées de 12 LED pilotées une par une : la lumière court le long de la barre.'},
  sweepbar:{n:'Lyre barre (rideau)',c:'light',w:1,d:1,h:.48,cost:2200,kw:.4,kg:21,lm:14000,lights:1.8,m:'both',rot:1,light:'sweep',desc:'Barre motorisée à huit faisceaux fins qui bascule : mets-en plusieurs côte à côte pour former un mur de lumière.'},
  profile:{n:'Découpe',c:'light',w:1,d:1,h:.62,cost:550,kw:.75,kg:9,lm:11000,lights:.9,m:'both',rot:1,light:'profile',desc:'Projecteur fixe au bord bien net. Tourné vers un musicien, il l’éclaire ; sinon, il projette un motif au sol.'},
- followspot:{n:'Poursuite avec opérateur',c:'light',w:1,d:1,h:1.8,cost:3800,kw:1.5,kg:48,lm:60000,lights:2,m:'surface',rot:1,light:'follow',desc:'Gros projecteur sur pied et son technicien : il garde le chanteur dans la lumière pendant tout le show. Tourne la flèche vers la scène. Pour passer au-dessus du public, pose-le sur une plateforme surélevée.'},
+ followspot:{n:'Poursuite avec opérateur',c:'light',w:1,d:1,h:1.8,cost:3800,kw:1.5,kg:48,lm:60000,lights:2,m:'surface',rot:1,light:'follow',desc:'Gros projecteur sur pied et son technicien : il garde un musicien dans la lumière pendant tout le show (touche F : choisir lequel). Avec plusieurs poursuites, chacune suit un musicien différent. Tourne la flèche vers la scène. Pour passer au-dessus du public, pose-le sur une plateforme surélevée.'},
  mirrorball:{n:'Boule à facettes 50 cm',fam:'ball',c:'light',w:1,d:1,h:.95,cost:280,kw:.05,kg:7,lights:.8,m:'hang',light:'ball',desc:'Suspendue sous un pont, elle tourne et couvre la salle de petits points de lumière.'},
  mirrorballxl:{n:'Boule à facettes 80 cm',fam:'ball',c:'light',w:1,d:1,h:1.25,cost:750,kw:.1,kg:18,lights:1.4,m:'hang',light:'ball',desc:'Grande boule, avec davantage de points de lumière, pour les salles plus vastes.'},
  ledtubemini:{n:'Tube LED 1 m',fam:'tube',c:'light',w:1,d:1,h:1.15,cost:160,kw:.04,kg:4,lm:1200,lights:.4,m:'surface',light:'tube',desc:'Tube court à poser devant un ampli ou au bord de la scène.'},
@@ -2384,7 +2385,11 @@ function bandSort(){if(!order||!showing||!band.some(m=>m.path&&(m._ox==null||Mat
  order=rest}
 // poursuite : touche F (chanteur, guitaristes… puis automatique), enregistrée dans la conduite
 const folWho=()=>folSel>=0?band[folSel]||null:null,FOLN={sing:'chanteur',gtr:'guitariste',bass:'bassiste',keys:'claviériste',dj:'DJ',drum:'batteur'};
-function folSet(i){folSel=i;cueRec(['fo',i]);const m=folWho();toast('Poursuite : '+(m?FOLN[m.bass?'bass':m.role]||'musicien':'automatique (chanteur, solos)'))}
+const FOLC2={sing:'chant',gtr:'guitare',bass:'basse',keys:'clavier',dj:'DJ',drum:'batterie'}; // noms courts : une seule ligne sur le bouton
+const folNm=(i,sh)=>{const m=band[i];if(!m)return'';const k=m.bass?'bass':m.role,n=(sh?FOLC2:FOLN)[k]||'musicien',L=band.filter(q=>(q.bass?'bass':q.role)===k);return n[0].toUpperCase()+n.slice(1)+(L.length>1?' '+(L.indexOf(m)+1):'')};
+function folSet(i){folSel=i;cueRec(['fo',i]);toast('Poursuite : '+(folWho()?folNm(i):'automatique (chanteur, solos)'))}
+// bouton « qui suivre » du pupitre (touche F) : visible seulement avec une poursuite et des musiciens ; son nom suit la cible choisie
+function folUI(n){const on=n>0&&band.length>0,k=on+'|'+folSel;if(k===folUK)return;folUK=k;const b=$('padFol');b.style.display=on?'':'none';b.classList.toggle('cueon',on&&folSel>=0);b.lastElementChild.textContent=folWho()?folNm(folSel,1):'Cible auto'}
 function folNext(){if(!items.some(i=>i.t==='followspot')||!band.length){toast('Pas de poursuite ou pas de musicien sur scène');return}folSet(folSel+1>=band.length?-1:folSel+1)}
 
 // ================= VIDÉO & BROADCAST =================
@@ -3162,7 +3167,7 @@ function lightFlush(k,x,blend,drawPerson,fadeT){const old=g,{q,m,n}=LB;g=x;MASK=
   x.globalCompositeOperation='destination-out';if(o._p){if(!pvMask(o._p,x))drawPerson(o.kind,o._p)}else{x.globalAlpha=fadeT.has(o)?.35:1;if(o._arm||LIVE.has(o.t)){if(!lvMask(o,x))drawOne(o)}else{const q=mkOf(o);x.drawImage(q.c,q.x,q.y,q.w,q.h)}x.globalAlpha=1}
   x.globalCompositeOperation=blend}}finally{g=old;MASK=false;x.globalCompositeOperation='source-over'}}
 function layerCtx(c,LW,LH,M){if(c.width!==LW||c.height!==LH){c.width=LW;c.height=LH}const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.clearRect(0,0,LW,LH);x.setTransform(M);return x}
-function drawLights(LW,LH,lights,drawPerson,fadeT){lightBegin();emitFrontLight();drawBeams(lights);emitLasers();emitLedGlow();emitFX();emitOvation();emitFire();emitConf();const M=g.getTransform(),FWd=LW,FHt=LH,M2=DOMMatrix.fromMatrix(M);LW=Math.round(LW*lightQ);LH=Math.round(LH*lightQ);const kx=LW/FWd,ky=LH/FHt;M2.a*=kx;M2.e*=kx;M2.d*=ky;M2.f*=ky;
+function drawLights(LW,LH,lights,drawPerson,fadeT){lightBegin();emitFrontLight(drawPerson);drawBeams(lights);emitLasers();emitLedGlow();emitFX();emitOvation();emitFire();emitConf();const M=g.getTransform(),FWd=LW,FHt=LH,M2=DOMMatrix.fromMatrix(M);LW=Math.round(LW*lightQ);LH=Math.round(LH*lightQ);const kx=LW/FWd,ky=LH/FHt;M2.a*=kx;M2.e*=kx;M2.d*=ky;M2.f*=ky;
  if(!shadeCv)shadeCv=document.createElement('canvas');if(!lightCv)lightCv=document.createElement('canvas');
  let x=layerCtx(shadeCv,LW,LH,M2);lightFlush(1,x,'source-over',drawPerson,fadeT);
  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-out';x.fillStyle=`rgba(4,5,14,${isDay()?(scene==='black'?.14:.03):scene==='black'?.88:scene==='follow'?.72:.55-beat.kick*.05})`;x.fillRect(0,0,LW,LH);x.globalCompositeOperation='source-over';
@@ -3175,13 +3180,20 @@ function poolOn(c,ax,rho,stops,box){const z=c[2],u=ax===0?[0,1,0]:[1,0,0],v=ax==
   if(cut&&ok.length){g.beginPath();for(const[i,j] of ok){const q=[P(i,j,z),P(i+1,j,z),P(i+1,j+1,z),P(i,j+1,z)];q.forEach((p,n)=>n?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath()}g.clip()}}
  else if(box){const q=ax===0?[[c[0],box[1],box[2]],[c[0],box[4],box[2]],[c[0],box[4],box[5]],[c[0],box[1],box[5]]]:[[box[0],c[1],box[2]],[box[3],c[1],box[2]],[box[3],c[1],box[5]],[box[0],c[1],box[5]]];g.beginPath();q.forEach((w,n)=>{const p=P(...w);n?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])});g.closePath();g.clip()}
  g.transform(U[0]-o[0],U[1]-o[1],V[0]-o[0],V[1]-o[1],o[0],o[1]);const gr=g.createRadialGradient(0,0,0,0,0,rho);for(const[t,k] of stops)gr.addColorStop(t,k);g.fillStyle=gr;g.beginPath();g.arc(0,0,rho,0,7);g.fill();g.restore()}
-// ---- lumière de face (poursuites) : le noir du show est percé autour des musiciens
-function emitFrontLight(){const solo=scene==='follow'?soloTarget()[3]:null,n=LB.n,
+// ---- lumière de face : le noir du show n'est percé autour d'un musicien que si une poursuite ou une découpe est vraiment sur lui (v3.61.2).
+// Les autres gardent seulement leur silhouette un peu plus lisible (BLIS), sans halo ni tache au sol
+const BLIS=.55;
+function litBy(m){let v=0;for(const it of items){const L=D[it.t].light;if(L!=='follow'&&L!=='profile')continue;if(!(it._lv>0)||T-it._lt>.2)continue;const on=L==='follow'?it._on&&it._fp?Math.max(0,Math.min(1,(1.15-Math.hypot(m.x-it._fp[0],m.y-it._fp[1]))/.6)):0:it._mus&&bmOf.get(it)===m?1:0;if(on)v=Math.max(v,on*Math.min(1,it._lv*1.6))}return v}
+// silhouette d'un seul tenant quand l'image du musicien n'est pas en mémoire (très gros plan) : dessinée à part, puis posée avec sa transparence
+let silCv=null;function litSil(m,drawPerson){if(!silCv)silCv=document.createElement('canvas');const old=g,M=g.getTransform(),x=layerCtx(silCv,g.canvas.width,g.canvas.height,M);x.lineJoin='round';g=x;try{drawPerson('band',m)}finally{g=old}g.save();ID();g.drawImage(silCv,0,0);g.restore()}
+function emitFrontLight(drawPerson){const solo=scene==='follow'?soloTarget()[3]:null,n=LB.n,
  rad=(c,r,rx,ry,stops)=>()=>{const gr=g.createRadialGradient(c[0],c[1],0,c[0],c[1],r);for(const[t,k] of stops)gr.addColorStop(t,k);g.fillStyle=gr;g.beginPath();g.ellipse(c[0],c[1],rx,ry,0,0,7);g.fill()},
  put=(k,j,c,r,rx,ry,stops)=>lightPut(k,j,[c[0]-rx,c[1]-ry,c[0]+rx,c[1]+ry],rad(c,r,rx,ry,stops)),K=a=>`rgba(0,0,0,${a})`;
- if(scene!=='black')for(const m of band){const j=(ordBox.at.get(m)??n-1)+1,fo=scene!=='follow'?1:m===solo?1.15:.3,f1=Math.min(1,fo),c=P(m.x,m.y,m.z+(m.role==='drum'?.45:.85)),f=P(m.x,m.y,m.z),R=(m.role==='sing'?40:34)*(m===solo?1.2:1);
-  put(1,j,c,R*1.25,R*.85,R*1.25,[[0,K(Math.min(1,.9*fo))],[.55,K(.6*f1)],[1,K(0)]]);put(1,j,f,44,44,22,[[0,K(.6*f1)],[1,K(0)]]);
-  if(scene==='follow'&&m!==solo)continue;const w=m.role==='sing'?'255,244,230':'255,214,160',c2=P(m.x,m.y,m.z+.9);put(0,j,c2,34,26,36,[[0,`rgba(${w},.14)`],[1,`rgba(${w},0)`]]);put(0,j,f,38,38,19,[[0,`rgba(${w},.16)`],[1,`rgba(${w},0)`]])}
+ if(scene!=='black')for(const m of band){const j=(ordBox.at.get(m)??n-1)+1,fo=scene!=='follow'?1:m===solo?1.15:.3,f1=Math.min(1,fo),f=P(m.x,m.y,m.z);
+  const sp=litBy(m),lt=m===solo?1:sp,li=m._li=m._li==null?lt:m._li+(lt-m._li)*Math.min(1,Math.max(0,Math.min(.1,T-(m._lit??T)))*7);m._lit=T;
+  // le musicien visé est éclairé lui-même (sa propre image, ravivée) ; la tache au sol vient de l'appareil (followPool, goboPool). Pas de bulle autour de lui (refusé)
+  const bb=sbb([m.x-.5,m.y-.5,m.z,m.x+.5,m.y+.5,m.z+2.2]),b0=BLIS*Math.min(1,.4+.6*f1),sil=a=>()=>{g.globalAlpha=a;if(!pvMask(m,g))litSil(m,drawPerson);g.globalAlpha=1};
+  lightPut(1,j,bb,sil(b0+(.97-b0)*li));if(li<.03)continue;lightPut(0,j,bb,sil(.24*li));if(sp<.03)put(1,j,f,44,44,22,[[0,K(.6*li)],[1,K(0)]])}
  for(const it of items){if(it.t!=='ledwall'&&it.t!=='imag')continue;const ev=it.r%2===0,w=fw(it),dd=fd(it),top=TZ-.35;const b=it.t==='imag'?(ev?[it.x+.06,it.y+.44,top-1.5,w-.12,.12,1.5]:[it.x+.44,it.y+.06,top-1.5,.12,dd-.12,1.5]):ev?[it.x,it.y+.36,it.z,w,.28,3.2]:[it.x+.36,it.y,it.z,.28,dd,3.2],f=frontFace(it.r);if(!f||!faceVis(f))continue;
   const q=[FP(b,f,0,0),FP(b,f,1,0),FP(b,f,1,1),FP(b,f,0,1)],X=q.map(p=>p[0]),Y=q.map(p=>p[1]);
   lightPut(1,ordBox.at.get(it)+1,[Math.min(...X),Math.min(...Y),Math.max(...X),Math.max(...Y)],()=>poly(q,scene==='black'?K(.5):scene==='follow'?K(.55):K(.92)))}
@@ -3509,7 +3521,7 @@ function drawBeams(lights){lights=lsPrism(lights);const lse=lsOn()&&!ambOn();
   const hit=rayHit(sw,tw,it,it._host,fol?OVERLOW:L==='profile'&&it._mus?STAGEY:null);tw=hit.p;const hitVis=hit.vis,hAx=hit.ax,hBox=hit.box;
   const S=P(...sw),Tt=P(...tw),dist=Math.hypot(tw[0]-sw[0],tw[1]-sw[1],tw[2]-sw[2])||1,host=it._host||it,bar=L==='bar'?barGeo(it):null,away=bar?!bar.vis:((tw[0]-sw[0])*SX+(tw[1]-sw[1])*SY+(tw[2]-sw[2])*1.067)/dist<-.35; // away : l'appareil nous tourne le dos, il cache sa propre optique
   const spread={spot:.09,beam:.022,wash:.32,par:.2,bar:.35,sweep:.02,profile:it._mus?.085:.13,follow:30/(dist*32)}[L]*sp*(lse&&(L==='spot'||L==='beam'||L==='wash')?lsZoom(it._host||it):1);const W=Math.max(2,dist*spread*TW*.5);
-  let inten={spot:.5,beam:.85,wash:.26,par:.3,bar:.28,sweep:.5,profile:.42,follow:.62}[L]*(L==='follow'?(bandEn()<.25?.55:1):moodOn()?moodLv(L,i):L==='profile'?1:.65+.55*k)*pw*(amb&&L!=='follow'?AMB.k*(AMB.calm&&(L==='beam'||L==='spot')?.5:1):1);if(lse){const lv=lsInt(it._host||it,it._hi??i);if(lv!=null)inten*=lv/(moodOn()?1:.65+.55*k)*(it._pri?.55:1)}if(flashOn)inten=Math.max(inten*1.6,.6*pw);inten*=tlG;if(!it._pri){it._lv=inten/((pw||1)*(LVBASE[L]||1));it._lt=T}if(inten<.012)return;if(L==='beam'&&beat.drop)inten*=1.3;
+  let inten={spot:.5,beam:.85,wash:.26,par:.3,bar:.28,sweep:.5,profile:.42,follow:.62}[L]*(L==='follow'?(bandEn()<.25?.55:1)*(it._fk??1):moodOn()?moodLv(L,i):L==='profile'?1:.65+.55*k)*pw*(amb&&L!=='follow'?AMB.k*(AMB.calm&&(L==='beam'||L==='spot')?.5:1):1);if(lse){const lv=lsInt(it._host||it,it._hi??i);if(lv!=null)inten*=lv/(moodOn()?1:.65+.55*k)*(it._pri?.55:1)}if(flashOn)inten=Math.max(inten*1.6,.6*pw);inten*=tlG;if(!it._pri){it._lv=inten/((pw||1)*(LVBASE[L]||1));it._lt=T}if(inten<.012)return;if(L==='beam'&&beat.drop)inten*=1.3;
   if(scene==='follow'){if(L==='follow')inten*=1.35;else if(L==='par'||L==='bar'||L==='sweep'||L==='profile')inten*=.25;else inten*=(L==='wash'?.55:.5)*(fsOn?.45:1)}else if(scene==='auto'&&envId==='tv'){inten*=L==='follow'||L==='profile'?.7:L==='wash'?.38:L==='spot'?.42:.6}else if(scene==='strobe')inten*=1.35;else if(scene==='warm')inten*=.85;
   // PAR au sol (face / contre-jour) : grand halo radial très diffus au lieu d'un cône à bord net
   if(L==='par'&&it.mode!=='hang'){const lv=(moodOn()?.3+.4*mood.e+.35*mood.b[0]:.75+.25*k)*(scene==='follow'?.35:1),c=[S[0],S[1]-34],Rr=130;emit(0,[...sw,...sw],[c[0]-85,c[1]-72,c[0]+85,c[1]+72],()=>{const gr=g.createRadialGradient(c[0],c[1],0,c[0],c[1],Rr);gr.addColorStop(0,rgba(col,.22*lv));gr.addColorStop(.4,rgba(col,.1*lv));gr.addColorStop(.75,rgba(col,.03*lv));gr.addColorStop(1,rgba(col,0));g.fillStyle=gr;g.beginPath();g.ellipse(c[0],c[1],Rr,Rr*.85,0,0,7);g.fill();
@@ -3519,7 +3531,7 @@ function drawBeams(lights){lights=lsPrism(lights);const lse=lsOn()&&!ambOn();
   const w0=LR?Math.max(1,...LR.map(q=>Math.abs((q[0]-S[0])*nx+(q[1]-S[1])*ny))):(L==='sweep'?.9:L==='beam'?1.2:L==='wash'?5:2.5)*(L==='beam'?sp:(FIX[it.t]||{}).k||1);
   const lay=[],cone=(wf,a0,a1)=>lay.push([wf,a0,a1]);
   if(L==='sweep'){cone(2.1,inten*hz*.15,inten*hz*.04);cone(1,inten*hz,inten*hz*.3);cone(.4,inten*hz*.8,inten*hz*.25)}
-  else if(L==='follow'){cone(1.12,inten*hz*.16,.5);cone(1,inten*hz*.38,.5);cone(.82,inten*hz*.2,.5);cone(.5,inten*hz*.14,.5)} // bords doux, voir le dégradé plus bas
+  else if(L==='follow'){for(const[w,a] of FOLC)cone(w,inten*hz*a,.5)} // bords doux, voir le dégradé plus bas
   else if(L==='profile'){cone(1,inten*hz*.6,inten*hz*.3);cone(.93,inten*hz*.25,inten*hz*.12)}
   else if(L==='beam'){cone(2.2,inten*hz*.25,inten*hz*.05);cone(1,inten*hz,inten*hz*.35);cone(.35,inten*hz*.8,inten*hz*.3)}
   else if(L==='spot'){cone(1.6,inten*hz*.17,inten*hz*.03);cone(1,inten*hz*.75,inten*hz*.18)}
@@ -3548,8 +3560,8 @@ function drawBeams(lights){lights=lsPrism(lights);const lse=lsOn()&&!ambOn();
    if(hitVis&&hAx===2){const e=[tw[0]-.4,tw[1]-.4,tw[2],tw[0]+.4,tw[1]+.4,tw[2]];emit(0,e,[Tt[0]-40,Tt[1]-24,Tt[0]+40,Tt[1]+24],()=>{const h=hp(1),rr=SWC?Math.max(2,SWC.sp*1.35*.5):W;h.forEach((q,i)=>{const c=SWC?SWC.cols[i]:col;for(const[k,a] of [[1.8,inten*.22],[1,Math.min(.85,inten)]]){g.fillStyle=rgba(c,a);g.beginPath();g.ellipse(q[0],q[1],rr*k,rr*k*.5,0,0,7);g.fill()}})},host)}
    emit(0,[...sw,...sw],[S[0]-36,S[1]-30,S[0]+36,S[1]+30],()=>{const h=hp(0),r=SWC?Math.max(1.2,SWC.sp*.34):2.4;h.forEach((q,i)=>{const c=SWC?SWC.cols[i]:col;g.fillStyle=rgba(c,.95);g.beginPath();g.ellipse(q[0],q[1],r,r*.8,0,0,7);g.fill();g.fillStyle=rgba('#ffffff',.85);g.beginPath();g.ellipse(q[0],q[1],r*.45,r*.36,0,0,7);g.fill()})},host,away);return}
   if(L==='profile'||L==='follow'){const q0=it._tgt,c=it._mus?[q0[0],q0[1],surfH(Math.floor(q0[0]),Math.floor(q0[1]))+.004]:[tw[0],tw[1],tw[2]+.004];
-   if(fol)followPool(fol,tw[0]-sw[0],tw[1]-sw[1],col,Math.min(.34,inten*.4),host);
-   else if(it._mus||hAx===2&&it.mode==='hang'){const r=it._mus?.7:W/45,q=P(...c),e=[c[0]-r*.6,c[1]-r*.6,c[2],c[0]+r*.6,c[1]+r*.6,c[2]];emit(0,e,[q[0]-r*48,q[1]-r*25,q[0]+r*48,q[1]+r*25],()=>goboPool(c,r,col,Math.min(.6,inten*(it._mus?.6:1.2)),it._mus?null:it.id%3),host)}
+   if(fol)followPool(fol,tw[0]-sw[0],tw[1]-sw[1],col,Math.min(.4,inten*.48),host);
+   else if(it._mus||hAx===2&&it.mode==='hang'){const r=it._mus?.7:W/45,q=P(...c),e=[c[0]-r*.6,c[1]-r*.6,c[2],c[0]+r*.6,c[1]+r*.6,c[2]];emit(0,e,[q[0]-r*48,q[1]-r*25,q[0]+r*48,q[1]+r*25],()=>goboPool(c,r,col,Math.min(.6,inten*(it._mus?.6:1.2)),it._mus?null:it.id%3),host);if(it._mus)emit(1,e,[q[0]-r*48,q[1]-r*25,q[0]+r*48,q[1]+r*25],()=>goboPool(c,r,'#000000',Math.min(.6,inten*1.5),null),host)}
    else if(hitVis&&hAx!==2)emit(0,[...tw,...tw],[Tt[0]-W,Tt[1]-W,Tt[0]+W,Tt[1]+W],()=>poolOn(tw,hAx,W/45,[[0,rgba(col,.5*inten)],[.92,rgba(col,.45*inten)],[1,rgba(col,0)]],hBox),host);
    const gR=L==='follow'?5:3.5;emit(0,[...sw,...sw],[S[0]-gR,S[1]-gR,S[0]+gR,S[1]+gR],()=>lensDot(S,gR,col,1),host,away);return}
   if(hitVis){const R=W*(L==='wash'?1.3:1.1),rho=R/45,pf=scene==='follow'?.35:(scene==='auto'&&envId==='tv')?.3:1,e=[...tw,...tw];for(let a=0;a<3;a++)if(a!==hAx){e[a]-=rho*.6;e[a+3]+=rho*.6}
@@ -3562,7 +3574,7 @@ function drawBeams(lights){lights=lsPrism(lights);const lse=lsOn()&&!ambOn();
 }
 
 // ================= EFFETS LUMIÈRE : poursuite, boule à facettes, tubes, matrice, rideau de faisceaux, lumière noire =================
-const starOf=()=>folWho()||soloM()||band.find(m=>m._solo)||band.find(m=>m.role==='sing')||band.find(m=>m.role==='dj')||band[0]||null; // l'artiste suivi par les poursuites
+const starOf=()=>folWho()||soloM()||band.find(m=>m._solo)||band.find(m=>m.role==='sing'&&m.lead)||band.find(m=>m.role==='sing')||band.find(m=>m.role==='dj')||band[0]||null; // l'artiste suivi par les poursuites
 const fr1=v=>v-Math.floor(v),rnd1=n=>fr1(Math.sin(n*127.1+11.7)*43758.55),UP3=[0,0,1];
 // pastille floue gardée en mémoire (un dégradé par lampe serait trop lent sur mobile)
 const dotCv={};function dotSprite(col){if(dotCv[col])return dotCv[col];const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,rgba(col,1));gr.addColorStop(.35,rgba(col,.45));gr.addColorStop(1,rgba(col,0));x.fillStyle=gr;x.fillRect(0,0,64,64);return dotCv[col]=c}
@@ -3600,7 +3612,17 @@ function drawPlatRail(it,k){const{H,tube,E}=platKit(it),e=E[k],t=H+1,m=H+.52,gap
 function platRails(it){const out=[],z=it.z+D.platform.h,x=it.x,y=it.y;for(const{k,n} of platKit(it).E){const c=n[0]?[0,1].map(i=>[n[0]>0?x+2:x-1,y+i]):[0,1].map(i=>[x+i,n[1]>0?y+2:y-1]);if(c.every(([a,b])=>isPlat(at('deck',a,b))&&at('deck',a,b)!==it))continue;
   const X=n[0]>0?x+2:x,Y=n[1]>0?y+2:y;out.push({_arm:it,rail:1,k,e:n[0]?[X,y,z,X,y+2,z+1]:[x,Y,z,x+2,Y,z+1]})}return out}
 function drawPlatform(it){const l=THUMB?[0,1,2,3].map(k=>({k})):platRails(it),E=platKit(it).E;drawPlatBase(it);for(const v of [false,true])for(const o of l)if(E[o.k].vis===v)drawPlatRail(it,o.k)}
-function followAim(it){const f0=F[it.r],m=showing?starOf():null,ox=it.x+.5+f0[0]*FS_F,oy=it.y+.5+f0[1]*FS_F,oz=it.z+FS_H,b0=Math.atan2(f0[1],f0[0]);let pan=b0,tl=-.03,on=false;
+// plusieurs poursuites : chacune son musicien. L'artiste principal d'abord (touche F, solo, chanteur), puis les autres par ordre d'importance ;
+// une poursuite garde son musicien tant qu'il reste dans la liste (les faisceaux ne se croisent pas pour rien) ; celles en trop doublent l'artiste principal
+let folT=-1,folB=null,folM=new Map(),folUK='';const folMem=new WeakMap();
+const folCan=(it,m)=>{const f=F[it.r];return Math.abs(angLerp(0,Math.atan2(m.y-it.y-.5-f[1]*FS_F,m.x-it.x-.5-f[0]*FS_F)-Math.atan2(f[1],f[0]),1))<1.25};
+function folMap(){if(folT===T&&folB===band)return folM;folT=T;folB=band;const S=items.filter(i=>i.t==='followspot'),st=starOf();folM=new Map();folUI(S.length);if(!S.length||!st)return folM;
+ const by=f=>band.filter(f),L=[...new Set([st,soloM(),...by(m=>m._solo),...by(m=>m.role==='sing'&&m.lead),...by(m=>m.role==='sing'),...by(m=>m.role==='gtr'&&!m.bass),...by(m=>m.role==='gtr'),...by(m=>m.role==='dj'),...by(m=>m.role==='keys'),...band])].filter(m=>m&&S.some(i=>folCan(i,m))).slice(0,S.length),got=new Set();
+ for(const it of S){const m=folMem.get(it);if(m&&L.includes(m)&&!got.has(m)&&folCan(it,m)){folM.set(it,m);got.add(m)}}
+ for(const m of L){if(got.has(m))continue;let b=null,bd=1e9;for(const it of S){if(folM.has(it)||!folCan(it,m))continue;const p=it._fp,d=p?Math.hypot(p[0]-m.x,p[1]-m.y):Math.hypot(it.x-m.x,it.y-m.y);if(d<bd){bd=d;b=it}}if(b){folM.set(b,m);got.add(m)}}
+ let main=false;for(const it of S){let m=folM.get(it);const dbl=!m;if(dbl)folM.set(it,m=st);folMem.set(it,m);it._fk=m!==st?.75:main||dbl&&got.has(st)?.4:1;if(m===st&&!dbl)main=true} // l'artiste principal est le plus éclairé
+ return folM}
+function followAim(it){const f0=F[it.r],m=showing?folMap().get(it)||starOf():null,ox=it.x+.5+f0[0]*FS_F,oy=it.y+.5+f0[1]*FS_F,oz=it.z+FS_H,b0=Math.atan2(f0[1],f0[0]);let pan=b0,tl=-.03,on=false;
  const dt=Math.min(.1,T-(it._at??T));it._at=T;if(!showing||!m)it._fp=null;
  if(m){if(!it._fp)it._fp=[m.x,m.y,m.z];else{const k=Math.min(1,dt*2.4);it._fp[0]+=(m.x-it._fp[0])*k;it._fp[1]+=(m.y-it._fp[1])*k;it._fp[2]+=(m.z-it._fp[2])*k} // l'opérateur rattrape l'artiste
   const fp=it._fp,dx=fp[0]-ox,dy=fp[1]-oy,da=angLerp(b0,Math.atan2(dy,dx),1)-b0;on=Math.abs(da)<1.25;if(on){pan=b0+da+Math.sin(T*1.3)*.012;tl=Math.max(-.6,Math.min(.6,Math.atan2(fp[2]+1.05-oz,Math.hypot(dx,dy))))}}
@@ -3706,15 +3728,17 @@ function uvGlow(it,first,all){const{b,ff,c}=uvGeo(it),f=F[it.r],S=P(...c),lv=(sc
 const GLOW={ball:(it,col,L)=>ballGlow(it,L.find(i=>D[i.t].light==='ball')===it),tube:it=>tubeGlow(it),matrix:(it,col)=>matGlow(it,col),uv:(it,col,L)=>{const u=L.filter(i=>D[i.t].light==='uv');uvGlow(it,u[0]===it,u)}};
 const GLOWC={ball:it=>ballGeo(it).c,tube:it=>[it.x+.5,it.y+.5,it.z+1],matrix:it=>matGeo(it).c,uv:it=>uvGeo(it).c};
 // découpe : le musicien le plus proche dans son axe (chacun le sien), sinon un motif projeté au sol
+const bmOf=new WeakMap(); // musicien visé par chaque découpe : jamais rangé dans l'objet (snap le sauvegarderait)
 function profileTarget(it,used){const f=F[it.r],cx=it.x+.5,cy=it.y+.5;let bm=null,bs=1e9;for(const m of band){const dx=m.x-cx,dy=m.y-cy,d=Math.hypot(dx,dy)||1,q=(dx*f[0]+dy*f[1])/d;if(q<.45||d>9)continue;const s=d*.12+(1-q)*2+(used.get(m)||0)*3;if(s<bs){bs=s;bm=m}}
- it._mus=!!bm;if(bm){used.set(bm,(used.get(bm)||0)+1);return[bm.x,bm.y,bm.z+(it.mode==='hang'?.6:1)]}if(it.mode!=='hang')return[cx+f[0]*3,cy+f[1]*3,it.z+3.2];const tx=cx+f[0]*2.6,ty=cy+f[1]*2.6;return[tx,ty,surfH(Math.floor(tx),Math.floor(ty))]}
+ it._mus=!!bm;bmOf.set(it,bm);if(bm){used.set(bm,(used.get(bm)||0)+1);return[bm.x,bm.y,bm.z+(it.mode==='hang'?.6:1)]}if(it.mode!=='hang')return[cx+f[0]*3,cy+f[1]*3,it.z+3.2];const tx=cx+f[0]*2.6,ty=cy+f[1]*2.6;return[tx,ty,surfH(Math.floor(tx),Math.floor(ty))]}
 const OVERLOW=o=>!(o.t==='imag'||o.t==='ledwall'||D[o.t].fly); // la poursuite passe au-dessus des barrières, des enceintes et des gens
 const STAGEY=o=>o.t==='mic'||o.t==='drums'||o.t==='keys'||D[o.t].fam==='wedge'; // ce que tient ou entoure l'artiste n'arrête pas la lumière qui le vise
 // tache à bord net, pleine ou en forme de motif (gobo)
 // tache de la poursuite : ovale allongé dans le sens de la lumière, un peu derrière l'artiste, bords doux
-function followPool(m,vx,vy,col,a,host){const l=Math.hypot(vx,vy)||1,ux=vx/l,uy=vy/l,z=m.z+.004,A=1.02,B=.66,c=[m.x+ux*.3,m.y+uy*.3],o=P(c[0],c[1],z),U=P(c[0]+ux*A,c[1]+uy*A,z),V=P(c[0]-uy*B,c[1]+ux*B,z),hx=Math.hypot(U[0]-o[0],V[0]-o[0]),hy=Math.hypot(U[1]-o[1],V[1]-o[1]);
- emit(0,[c[0]-.6,c[1]-.6,z,c[0]+.6,c[1]+.6,z],[o[0]-hx,o[1]-hy,o[0]+hx,o[1]+hy],()=>{g.save();g.beginPath();for(let i=Math.floor(c[0]-A);i<=c[0]+A;i++)for(let j=Math.floor(c[1]-A);j<=c[1]+A;j++)if(Math.abs(surfH(i,j)-m.z)<.03)[P(i,j,z),P(i+1,j,z),P(i+1,j+1,z),P(i,j+1,z)].forEach((p,n)=>n?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.clip();
-  g.transform(U[0]-o[0],U[1]-o[1],V[0]-o[0],V[1]-o[1],o[0],o[1]);const gr=g.createRadialGradient(0,0,0,0,0,1);gr.addColorStop(0,rgba(col,a));gr.addColorStop(.6,rgba(col,a*.8));gr.addColorStop(.84,rgba(col,a*.4));gr.addColorStop(1,rgba(col,0));g.fillStyle=gr;g.beginPath();g.arc(0,0,1,0,7);g.fill();g.restore()},host)}
+const FOLC=[[1.16,.05],[1.06,.07],[.95,.09],[.8,.09],[.62,.07],[.42,.05]]; // faisceau de la poursuite : discret (v3.61.2), six épaisseurs pour un bord fondu sans marches
+function followPool(m,vx,vy,col,a,host){const l=Math.hypot(vx,vy)||1,ux=vx/l,uy=vy/l,zs=surfH(Math.floor(m.x),Math.floor(m.y)),z=zs+.004,A=1.08,B=.74,c=[m.x+ux*.3,m.y+uy*.3],o=P(c[0],c[1],z),U=P(c[0]+ux*A,c[1]+uy*A,z),V=P(c[0]-uy*B,c[1]+ux*B,z),hx=Math.hypot(U[0]-o[0],V[0]-o[0]),hy=Math.hypot(U[1]-o[1],V[1]-o[1]);
+ for(const k of [1,0])emit(k,[c[0]-.6,c[1]-.6,z,c[0]+.6,c[1]+.6,z],[o[0]-hx,o[1]-hy,o[0]+hx,o[1]+hy],()=>{g.save();g.beginPath();for(let i=Math.floor(c[0]-A);i<=c[0]+A;i++)for(let j=Math.floor(c[1]-A);j<=c[1]+A;j++)if(Math.abs(surfH(i,j)-zs)<.03)[P(i,j,z),P(i+1,j,z),P(i+1,j+1,z),P(i,j+1,z)].forEach((p,n)=>n?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.clip();
+  g.transform(U[0]-o[0],U[1]-o[1],V[0]-o[0],V[1]-o[1],o[0],o[1]);const gr=g.createRadialGradient(0,0,0,0,0,1);const v=k?Math.min(.85,a*3.4):a;for(const[t,q] of [[0,1],[.45,.9],[.78,.7],[.9,.38],[1,0]])gr.addColorStop(t,rgba(col,v*q));g.fillStyle=gr;g.beginPath();g.arc(0,0,1,0,7);g.fill();g.restore()},host)}
 function goboPool(c,rho,col,a,pat){const z=c[2],o=P(...c),U=P(c[0]+1,c[1],z),V=P(c[0],c[1]+1,z);g.save();g.beginPath();for(let i=Math.floor(c[0]-rho);i<=c[0]+rho;i++)for(let j=Math.floor(c[1]-rho);j<=c[1]+rho;j++)if(Math.abs(surfH(i,j)-z)<.03)[P(i,j,z),P(i+1,j,z),P(i+1,j+1,z),P(i,j+1,z)].forEach((p,n)=>n?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.clip();
  g.transform(U[0]-o[0],U[1]-o[1],V[0]-o[0],V[1]-o[1],o[0],o[1]);const disc=(x,y,r)=>{g.moveTo(x+r,y);g.arc(x,y,r,0,7)};
  g.fillStyle=rgba(col,a*(pat==null?.28:.16));g.beginPath();g.arc(0,0,rho*1.05,0,7);g.fill();g.fillStyle=rgba(col,a);g.beginPath();
@@ -4695,8 +4719,8 @@ function deskDown(e){const c=e.code,k=e.key;if(e.ctrlKey||e.metaKey||e.altKey)re
 addEventListener('keyup',e=>{if(!showing)return;const c=e.code;if(c==='Space')flashSet(false);else if(FXKEYS[c]){const q=FXKEYS[c];if(document.querySelector(`.fxp[data-k="${q}"].on`)){fxUp(q);fxBtn(q,false)}}});
 addEventListener('blur',()=>{if(!showing)return;flashSet(false);for(const q of Object.values(FXKEYS))if(document.querySelector(`.fxp[data-k="${q}"].on`)){fxUp(q);fxBtn(q,false)}}); // fenêtre quittée : rien ne reste enfoncé
 // chiffres : les boutons visibles du pupitre, numérotés de gauche à droite sans trou (Caméras n'apparaît qu'avec une régie vidéo)
-const deskPads=()=>[...document.querySelectorAll('#dmx .pad')].filter(b=>b.style.display!=='none');
-function deskKeys(){deskPads().forEach((b,i)=>b.dataset.key=i+1);for(const b of document.querySelectorAll('#dmx .pad'))if(b.style.display==='none')delete b.dataset.key}
+const deskPads=()=>[...document.querySelectorAll('#dmx .pad')].filter(b=>b.style.display!=='none'&&b.id!=='padFol'); // padFol a sa propre touche (F) : les chiffres ne bougent pas
+function deskKeys(){deskPads().forEach((b,i)=>b.dataset.key=i+1);for(const b of document.querySelectorAll('#dmx .pad'))if(b.style.display==='none'&&b.id!=='padFol')delete b.dataset.key}
 deskKeys();
 // lettres des effets : celles du clavier du joueur (A Z E R T en AZERTY, Q W E R T en QWERTY)
 function fxKeyLabels(map){for(const[c,q] of Object.entries(FXKEYS)){const b=document.querySelector(`.fxp[data-k="${q}"]`);if(b)b.dataset.key=((map&&map.get(c))||{KeyQ:'A',KeyW:'Z',KeyE:'E',KeyR:'R',KeyT:'T'}[c]).toUpperCase()}}
@@ -4735,7 +4759,7 @@ function cueStep(){tlG=cue.mode==='play'&&!tlPrev?tlGainAt(cueNow()):1;LXS.fx=LX
  if(tlPrev){cue.last=now;return} // aperçu dans la frise : la conduite attend Valider ou Annuler
  if(now<cue.last-.25||now>cue.last+2){cueSeek(now);return}
  const e=cue.ev;while(cue.i<e.length&&e[cue.i][0]<=now)cueApply(e[cue.i++]);cue.last=now}
-$('padRec').onclick=cueRecToggle;$('padPlay').onclick=cuePlayToggle;
+$('padRec').onclick=cueRecToggle;$('padPlay').onclick=cuePlayToggle;$('padFol').onclick=folNext;
 // ===== SHOW LUMIÈRE : importer un show.json (rangé comme conduite du morceau), exporter la conduite =====
 function showAuto(){cueGet();if(cue.memo.a.imp&&cue.memo.e.length)setTimeout(()=>{if(showing&&!cue.mode)cuePlayToggle()},400)} // un show importé se joue tout seul
 // retour visible sur le bouton cliqué : ✓ en vert ou ✗ en rouge pendant 1,8 s, puis le texte d'origine
