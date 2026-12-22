@@ -77,7 +77,7 @@ async def main():
         await ev("(()=>{pickTool(null);sel=null;return 0})()"); await pg.mouse.wheel(0, 100); await pg.wait_for_timeout(60); ok(await ev('cam.z') < z0, 'molette seule : zoom')
         # Ctrl + glisser : prend l'objet sans clic préalable, grille de 25 cm, puis la grille choisie revient
         pt = lambda x, y, z=1: ev(f"(()=>{{const q=P({x},{y},{z});return[q[0]*cam.z+cam.x,q[1]*cam.z+cam.y]}})()")
-        for first in ('', "pickTool('wedge')"):
+        for first in ('',):
             await ev("(()=>{restore(snap());fit();sel=null;%s;return 0})()" % (first or '0')); await pg.wait_for_timeout(120)
             m = await ev("midOf(items.find(i=>i.t==='wedge'))"); p0 = await pt(m[0], m[1], 1.25); d0 = await pt(m[0], m[1]); d1 = await pt(5.25, 6.75); n0 = await ev('items.length')
             await pg.mouse.move(*p0); await pg.keyboard.down('Control'); await pg.mouse.down()
@@ -86,6 +86,16 @@ async def main():
             r = await ev("[midOf(items.find(i=>i.t==='wedge')),gridS,!!moving,items.length,tool]")
             ok(g == .25 and near(r[0][0], 5.25) and near(r[0][1], 6.75) and r[1:] == [1, False, n0, None], f'Ctrl + glisser{" avec un outil en main" if first else ""} : 25 cm, puis grille 1 m {r}')
             await ev("undo()")
+        # objet à poser en main : Ctrl passe à 25 cm sans bouger la souris, et Ctrl + clic pose l'objet au lieu de prendre celui de derrière
+        await ev("(()=>{sel=null;pickTool('mic');return 0})()")
+        for vis in ('libre', 'devant un objet'):
+            w = await ev("midOf(items.find(i=>i.t==='wedge'))"); X, Y = (5.75, 8.25) if vis == 'libre' else (w[0], w[1])
+            q = await pt(X, Y) if vis == 'libre' else [v+5*(1-i) for i, v in enumerate(await pt(w[0], w[1], 1.35))]; n0 = await ev('items.length'); await pg.mouse.move(*q); await pg.wait_for_timeout(50); g0 = await ev('gridS')
+            await pg.keyboard.down('Control'); await pg.wait_for_timeout(50); g1 = await ev("[gridS,!!ghost&&!!ghost.ok]"); hid = await ev(f"(()=>{{const h=pickItem({q[0]},{q[1]},8);return h&&h.t}})()")
+            await pg.mouse.down(); await pg.mouse.move(q[0]+5, q[1]); await pg.mouse.up(); await pg.wait_for_timeout(50)
+            m = await ev("(()=>{const i=items[items.length-1];return[i.t,...midOf(i),tool,items.length,gridS]})()"); await pg.keyboard.up('Control'); await pg.wait_for_timeout(50)
+            ok(g0 == 1 and g1 == [.25, True] and m[0] == 'mic' and abs(m[1]-X) < (.3 if vis == 'libre' else 1.6) and abs(m[2]-Y) < (.3 if vis == 'libre' else 1.6) and (vis == 'libre' or hid == 'wedge') and m[4] == n0+1 and m[5] == .25 and await ev('gridS') == 1, f'Ctrl + clic pour poser ({vis}, sous la souris : {hid}) : 25 cm, posé, outil gardé {m}')
+        await ev("(()=>{undo();undo();pickTool(null);return 0})()")
         await ev("(()=>{sel=null;return 0})()"); await pg.keyboard.down('Control'); await pg.mouse.move(*p0); await pg.mouse.down(); await pg.mouse.up(); await pg.keyboard.up('Control'); ok(await ev("sel&&sel.t") == 'wedge' and await ev('gridS') == 1 and not await ev('!!moving'), 'Ctrl + clic sans bouger : sélectionne seulement')
         ok(not errs, f'erreurs de page : {errs[:2] or "aucune"}')
         await b.close()

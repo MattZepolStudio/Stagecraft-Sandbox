@@ -358,7 +358,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.69.0';
+const VERSION='3.69.1';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -590,7 +590,7 @@ function layerOf(it){if(it.mode==='stack')return'stk';if(it.t==='ramp')return'co
 const isMoving=it=>!!moving&&moving.list.includes(it);
 let wantStk=false; // true : une caisse peut se poser sur la caisse fermée qui occupe déjà la case
 let keepSurf=false; // true : un objet posé reste posé, même sous un pont
-function rebuild(){if(gridF&&!moving)fineMove(false);order=null;icVer++;occ={};drapeC.clear();frL=[];for(const it of items){if(isMoving(it))continue;if(frO(it))frL.push(it);const L=layerOf(it);for(let i=0;i<fw(it);i++)for(let j=0;j<fd(it);j++)occ[L+(it.x+i)+','+(it.y+j)]=it}
+function rebuild(){if(gridF&&!moving&&!fineTool())fineMove(false);order=null;icVer++;occ={};drapeC.clear();frL=[];for(const it of items){if(isMoving(it))continue;if(frO(it))frL.push(it);const L=layerOf(it);for(let i=0;i<fw(it);i++)for(let j=0;j<fd(it);j++)occ[L+(it.x+i)+','+(it.y+j)]=it}
  for(const it of items)if(it.mode==='stack'&&!isMoving(it)){const h=at('obj',it.x,it.y);if(h&&D[h.t].stk){it.z=h.z+D[h.t].h;setOff(it,{an:it.an,ox:h.ox,oy:h.oy})}}} // la caisse du dessus suit celle du dessous
 const at=(L,x,y)=>occ[L+x+','+y];
 // côté du pont où pend un pendrillon : celui de sa flèche, sauf si des projecteurs partagent le pont. Il passe alors derrière eux (côté opposé à la scène), sinon il boucherait leurs faisceaux
@@ -638,8 +638,10 @@ function canPlace(t,x,y,r,ignore,support){ // support=true : on vérifie seuleme
 // Grille au choix : 1 m, 50 cm ou 25 cm (bouton Grille, touche G). Les petits objets posés (isFree) gardent leur case x,y et reçoivent un décalage ox,oy depuis son centre.
 // Les retours ont en plus un angle libre an, en degrés (0 = r 0) ; r reste le quart de tour le plus proche
 const FREEK=new Set(['mic','gtrstand','bassstand','gtramp','bassamp','flightmini','flight','flightlong','flightopen','flightrack','amprack','distro','spkstand','column','satstand','sub18','sub','subhorn']),GRS=[1,.5,.25],GRN=['1 m','50 cm','25 cm'];
-// Ctrl + glisser : grille de 25 cm le temps du déplacement (rebuild la rend dès que rien n'est plus en main)
+// Ctrl + glisser : grille de 25 cm le temps du déplacement (rebuild la rend dès que rien n'est plus en main).
+// Ctrl tenu avec un objet à poser : 25 cm tout de suite, sans bouger la souris, et la grille choisie revient au lâcher
 var gridF=false;function fineMove(on){if(on===gridF)return;gridF=on;gridS=on?.25:GRS[gridI]||1}
+var ctrlK=false;const fineTool=()=>ctrlK&&!!tool&&!D[tool].tool&&!showing;function ctrlSet(on){if(on===ctrlK)return;ctrlK=on;if(showing||drag&&drag.paint)return;if(moving){if(on){fineMove(true);if(!drag)computeGhost()}}else if(tool&&!D[tool].tool||gridF){fineMove(fineTool());computeGhost()}}
 let gridS=1,wAn=180,frL=[],frSkip=false;
 const isWdg=t=>D[t].fam==='wedge',isFree=t=>FREEK.has(t)||isWdg(t)||!!D[t].kbd||D[t].fam==='kmod',isKb=t=>!!D[t].kbd||D[t].fam==='kmod',isAng=t=>isWdg(t)||D[t].fam==='flight'||isKb(t),frO=o=>o.an!=null||!!o.ox||!!o.oy,anOf=o=>o.an==null?o.r*90:o.an,rOf=a=>Math.round(a/90)%4;
 const nextAn=(a,fin)=>fin?(Math.round(a/15)*15+(fin<0?345:15))%360:(Math.floor(a/45+.001)+1)*45%360; // R : huitième de tour ; bouton Tourner, Maj + R et Ctrl + molette : 15° (fin = -1 : dans l'autre sens)
@@ -5136,7 +5138,7 @@ $('aL').onclick=()=>$('items').scrollBy({left:-220,behavior:'smooth'});$('aR').o
 $('bRot').onclick=e=>rotate(e.shiftKey);$('bDel').onclick=()=>{if(sel||(tool&&lastPlaced&&items.includes(lastPlaced)))deleteSel();else toast('Touche d’abord l’objet à supprimer')};
 $('bHand').onclick=()=>{const had=!!tool;dropTool();if(had)toast('Touche un objet pour le sélectionner, puis fais-le glisser pour le déplacer')};
 // 1 m → 50 cm → 25 cm → masquée
-var gridI=0;function gridPick(i,say){gridI=i;showGrid=i<3;gridS=GRS[i]||1;const b=$('bGrid');b.classList.toggle('on',showGrid);b.dataset.k=GRN[i]||'G';b.title='Grille (G) : '+(GRN[i]||'masquée')+' · Ctrl + glisser un objet : 25 cm';try{localStorage.setItem('stagecraft-grid',i)}catch(e){}computeGhost();if(say)toast(i===0?'Grille 1 m':i<3?'Grille '+GRN[i]+' : retours, micros, amplis, enceintes…':'Grille masquée')}
+var gridI=0;function gridPick(i,say){gridI=i;showGrid=i<3;gridS=gridF?.25:GRS[i]||1;const b=$('bGrid');b.classList.toggle('on',showGrid);b.dataset.k=GRN[i]||'G';b.title='Grille (G) : '+(GRN[i]||'masquée')+' · Ctrl tenu en posant ou en déplaçant : 25 cm';try{localStorage.setItem('stagecraft-grid',i)}catch(e){}computeGhost();if(say)toast(i===0?'Grille 1 m':i<3?'Grille '+GRN[i]+' : retours, micros, amplis, enceintes…':'Grille masquée')}
 {let i=0;try{i=+localStorage.getItem('stagecraft-grid')||0}catch(e){}gridPick(i>=0&&i<4?i:0)}$('bGrid').onclick=()=>gridPick((gridI+1)%4,1);
 $('bDb').onclick=()=>{showDb=!showDb;$('bDb').classList.toggle('on',showDb);if(showDb&&!items.some(i=>D[i.t].la))toast('Aucune enceinte de façade placée')};
 $('bUndo').onclick=undo;
@@ -5198,8 +5200,8 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('pointerdown',e=>{lastTouch=e.pointerType!=='mouse';cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(ptrs.size===2){if(drag&&drag.direct)cancelMove();const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,my:(a.y+b.y)/2,z:cam.z,cx:cam.x,cy:cam.y};drag=null;return}
  const tg=touchPlacing(e);hovAt=null;if(e.pointerType!=='mouse')hovIt=null;
- // Ctrl + glisser : prend directement l'objet visé, sans clic préalable, même avec un outil en main
- const fin=e.ctrlKey&&e.button===0&&e.pointerType==='mouse'&&!showing;if(fin&&!moving&&!(tool&&D[tool].tool)){const h=pickItem(e.clientX,e.clientY,8);if(h){if(tool)dropTool();sel=h}}
+ // Ctrl + glisser : prend directement l'objet visé, sans clic préalable. Jamais avec un objet à poser en main : Ctrl + clic le pose (sinon il était perdu au profit de celui de derrière). L'objet déjà choisi passe avant ses voisins
+ const fin=e.ctrlKey&&e.button===0&&e.pointerType==='mouse'&&!showing;if(e.pointerType==='mouse')ctrlSet(e.ctrlKey);if(fin&&!moving&&!tool&&!(sel&&hitDist([sel],e.clientX,e.clientY,6)===0)){const h=pickItem(e.clientX,e.clientY,8);if(h)sel=h}
  // objet en main ou sélectionné : le glisser le déplace ; partout ailleurs il déplace la vue
  if(!showing&&(moving||(sel&&!tool))){const grab=e.button===0&&!(moving&&e.pointerType==='mouse')&&(moving?ghost&&ghost.parts&&withOcc(ghost.parts,()=>hitDist(ghost.parts,e.clientX,e.clientY,22))<Infinity:hitDist([sel,...carried(sel)],e.clientX,e.clientY,lastTouch?22:6)<Infinity);
   drag={sx:e.clientX,sy:e.clientY,px:e.clientX,py:e.clientY,cx:cam.x,cy:cam.y,moved:false,btn:e.button,mouse:e.pointerType==='mouse',fin,grab,h0:grab?hoverOf(moving?ghost:sel):null,w0:toWorld(e.clientX,e.clientY)};return}
@@ -5217,7 +5219,7 @@ function trussDrag(){const p=drag.pl,tw=towUnder(hover.wx,hover.wy,drag.add);let
  for(let k=0;k<=n;k++){const c=canPlace('truss',p[0]+sx*k,p[1]+sy*k,0);if(!c.ok)continue;if(budgetLeft()<D.truss.cost)break;lastPlaced=addItem(c);drag.add.add(lastPlaced.id)}
  changed()}
 function paintAt(){if(drag.pl)return trussDrag();if(ghost&&ghost.ok){const k=ghost.x+','+ghost.y;if(!drag.painted.has(k)&&budgetLeft()>=D[ghost.t].cost){lastPlaced=addItem(ghost);drag.painted.add(k);changed();computeGhost()}}}
-cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(p){p.x=e.clientX;p.y=e.clientY}
+cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')ctrlSet(e.ctrlKey);const p=ptrs.get(e.pointerId);if(p){p.x=e.clientX;p.y=e.clientY}
  if(pinch&&ptrs.size===2){const[a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;const nz=Math.max(.3,Math.min(3,pinch.z*d/pinch.d));
   cam.z=nz;cam.x=mx-(pinch.mx-pinch.cx)*nz/pinch.z;cam.y=my-(pinch.my-pinch.cy)*nz/pinch.z;return}
  if(e.pointerType!=='mouse'&&!drag)return;
@@ -5227,7 +5229,7 @@ cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(p){p.x=e.
   if(drag.moved){if(drag.grab){if(moving)dragMove(e.clientX,e.clientY)}else{cam.x=drag.cx+dx;cam.y=drag.cy+dy}}return}
  if(moving){if(e.ctrlKey)fineMove(true);const[wx,wy]=toWorld(e.clientX,e.clientY);hover={wx,wy};computeGhost();return}
  if(!(drag&&drag.tg)){const[wx,wy]=toWorld(e.clientX,e.clientY);hover={wx,wy}}
- if(drag){const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;if(!drag.moved&&Math.hypot(dx,dy)>(drag.mouse?4:10))drag.moved=true;
+ if(drag){const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;if(!drag.moved&&Math.hypot(dx,dy)>(drag.mouse?tool&&!drag.paint?8:4:10))drag.moved=true;
   if(drag.moved){if(drag.tg){const[wx,wy]=toWorld(e.clientX,e.clientY-TOUCH_LIFT);hover={wx,wy};computeGhost();return}
    if(drag.paint){computeGhost();paintAt();return}cam.x=drag.cx+dx;cam.y=drag.cy+dy;return}}
  computeGhost();
@@ -5251,6 +5253,7 @@ cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){hovIt=null;ho
 let whA=0,whT=0;addEventListener('wheel',e=>{if(!e.ctrlKey||showing||document.querySelector('.modal.open')||e.target!==cv&&!sb.contains(e.target))return;const t=moving?moving.it.t:sel?sel.t:tool&&!D[tool].tool?tool:null;if(!t||!D[t].rot){if(e.target!==cv)e.preventDefault();return}
  e.preventDefault();e.stopPropagation();const n=performance.now(),st=isAng(t)?40:90;if(n-whT>300||whA*e.deltaY<0)whA=0;whT=n;whA+=e.deltaMode?e.deltaY*40:e.deltaY;if(Math.abs(whA)<st)return;const d=Math.sign(whA);whA=0;rotWh=true;try{rotate(d)}finally{rotWh=false}},{passive:false,capture:true});
 cv.addEventListener('wheel',e=>{e.preventDefault();if(showing&&e.altKey){speedSet(lsSpeed*(e.deltaY<0?1.12:1/1.12));return}const nz=Math.max(.3,Math.min(3,cam.z*Math.exp(-e.deltaY*.0015)));cam.x=e.clientX-(e.clientX-cam.x)*nz/cam.z;cam.y=e.clientY-(e.clientY-cam.y)*nz/cam.z;cam.z=nz;if(hover&&!(drag&&drag.direct)){const[wx,wy]=toWorld(e.clientX,e.clientY);hover={wx,wy};computeGhost()}},{passive:false});
+addEventListener('keydown',e=>{if(e.key==='Control')ctrlSet(true)});addEventListener('keyup',e=>{if(e.key==='Control')ctrlSet(false)});addEventListener('blur',()=>ctrlSet(false));
 addEventListener('keydown',e=>{if(document.querySelector('.modal.open')||e.target&&e.target.closest&&e.target.closest('input[type=text],textarea'))return;const k=e.key.toLowerCase();
  if(studio&&!(e.target&&e.target.closest&&e.target.closest('input[type=text],textarea,select'))){if(k==='tab'&&SCR.t==null&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!(e.target&&e.target.closest&&e.target.closest('input:not([type=range]):not([type=color]):not([type=checkbox]),textarea,select,[contenteditable]'))){e.preventDefault();ADV.tab=ADV.tab==='lib'?'set':'lib';if(ADV.on)advDraw();return}if(k==='escape'&&$('tlHelpM').classList.contains('on')){e.preventDefault();tlHelpT(false);return}if(k==='escape'&&tlDesel()){e.preventDefault();return}if(k==='enter'){const ok=tlEd.pv&&$('tlM').querySelector('[data-a="ok"]');if(ok){e.preventDefault();ok.click();return}if(SCR.t!=null){e.preventDefault();const d=SCR.dirty;scrEnd();toast(d?'✓ Bloc validé':'Bloc fermé');return}if(ADV.bt!=null){e.preventDefault();const d=ADV.bdirty;advBlockEnd();toast(d?'✓ Bloc validé':'Bloc fermé');return}}if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();tlUndo();return}if((e.ctrlKey||e.metaKey)&&k==='c'&&!(getSelection()+'')){e.preventDefault();tlCopy();return}if((e.ctrlKey||e.metaKey)&&k==='v'){e.preventDefault();tlPaste();return}if(k==='delete'||k==='backspace'){e.preventDefault();tlDelSel();return}}
  if(showing&&deskDown(e))return;

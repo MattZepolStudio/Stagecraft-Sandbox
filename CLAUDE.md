@@ -196,6 +196,8 @@ API de debug dans la page : `window.__sc = {buildExample, cam, P, put(t,x,y,r), 
 
 50. **Claviers et modules** (v3.69.0, familles `keys` et `kmod`) : teste `D[t].kbd` ou `isKb(t)`, jamais `t==='keys'`. Une case, vraie taille dans `SHW`, `an` toujours posé. Dessin `drawKbd` (profils étirés, triés dans le repère de l'objet). Cotes de jeu dans `KBK` : recul court, car le bras est limité à 22 (demande du propriétaire : pas de bras trop longs). `kbGroups` = un musicien par groupe (places à moins de 1,4 m, passage libre), `kbStep` = changement de clavier à la mesure ; sur deux étages, une main par étage (demande du propriétaire). `m.kb[0]` = sa main gauche, `m.kb[1]` = sa main droite : ne jamais les réattribuer selon l'ordre à l'écran. Mains vues du public : `deskFront` les repose une par une, puis recopie ce qui est devant (`kbF` : couvercle, panneau, étage du haut) ; toujours par `drawItem`, qui applique `ox,oy`. Bras : celui du fond d'abord (sinon ils semblent croisés) ; de dos, la main glisse le long des touches plutôt que de pousser le bras hors du clavier. Prises des câbles (`loom`) : contre la face arrière réelle. Vérifier par des gros plans des 5 modèles, à 0° et 30°, sous les 4 angles.
 
+51. **Ctrl pendant la pose** (v3.69.1) : `ctrlSet` suit la touche (clavier et souris) ; avec un objet à poser (`fineTool`), 25 cm tant que Ctrl est tenu, puis la grille choisie. Un clic avec un objet en main (`tool`) ne doit jamais prendre un autre objet : seul Échap ou un changement d'outil le lâche. Ctrl + glisser sans outil : l'objet choisi, s'il est sous la souris, passe avant ses voisins.
+
 ## 7. Où ajouter quoi
 
 - **Nouvel équipement ou projecteur** → skill `stagecraft-iso-art` (section 8 : dans quel cache le ranger pour rester fluide).

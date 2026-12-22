@@ -2,6 +2,7 @@
 
 Une ligne par version publiée (la plus récente en haut). Format des commits : `vX.Y.Z : résumé`.
 
+- **v3.69.1** : tenir Ctrl passe tout de suite à la grille de 25 cm quand on pose un objet, et Ctrl + clic pose l'objet en main au lieu de prendre celui de derrière ; un clic qui tremble un peu pose quand même
 - **v3.69.0** : claviers en famille de 5 modèles (clavier de scène, double étage, synthé analogique, piano vintage, orgue en bois) et 3 modules (module sur pied, rack, pédales d'effet), à poser sur la grille fine et à tourner de 15° en 15° ; un seul claviériste pour plusieurs claviers proches, qui passe de l'un à l'autre et joue une main sur chaque étage ; les guitaristes vont jouer devant leurs pédales ; coin claviers enrichi dans les scènes Rock et Festival
 - **v3.68.1** : poser un pont alu sur une tour devient simple : on vise la tour n'importe où (pied, mât ou tête), les emplacements libres s'allument en jaune, et un glisser d'une tour à l'autre pose un pont bien droit.
 - **v3.68.0** : nouvelle tour de levage (pied lesté, moteur et chaînes en tête, 2 000 kg) ; en plein air, les moteurs seuls ne se posent plus, faute de plafond : la scène Festival repose sur 6 tours de levage, et les moteurs des festivals déjà sauvegardés sont retirés et remboursés ; fixation des écrans LED suspendus refaite (colliers sur les tubes du pont, barres en acier, poutre posée sur l'écran)
