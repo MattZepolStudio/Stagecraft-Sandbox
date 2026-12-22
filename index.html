@@ -349,7 +349,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.61.2';
+const VERSION='3.62.0';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -1352,33 +1352,46 @@ function drawWedge(cx,cy,z,r,big){ // big : double 15", plus large, grille à ba
    if(big){for(const v of [.3,.7])poly([G(.05,v-.018),G(.95,v-.018),G(.95,v+.018),G(.05,v+.018)],'#79828e','#1a1d22',.5);poly([G(.482,.07),G(.518,.07),G(.518,.93),G(.482,.93)],'#8a939e','#1a1d22',.5)} // barres de renfort
   }}
 }
-// Pont alu : même section (0,4 m), mêmes tubes et mêmes teintes que la tour, 100 % ajouré
-const TR={back:'#4a5568',mid:'#9fadbd',front:'#dfe7f0',zf:'#c3cfdc'};
-function sqTruss(x0,y0,z0,lx,ly,lz,axis,diag,lamp){
- const len=axis==='x'?lx:ly,pt=(u,a,b)=>axis==='x'?P(x0+u*lx,y0+(SY<0?1-a:a)*ly,z0+b*lz):P(x0+(SX<0?1-a:a)*lx,y0+u*ly,z0+b*lz);
- const ch=(a,b,c,w)=>line(pt(0,a,b),pt(1,a,b),c,w);
- const n=Math.max(1,Math.round(len/.5));
- const zig=(a0,b0,a1,b1,c,w)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();for(let k=0;k<n;k++){const u0=k/n,u1=(k+1)/n;const p0=k%2?pt(u0,a1,b1):pt(u0,a0,b0),p1=k%2?pt(u1,a0,b0):pt(u1,a1,b1);g.moveTo(...p0);g.lineTo(...p1)}g.stroke()};
- const fr=(u,back)=>{if(back){line(pt(u,0,0),pt(u,0,1),TR.back,1);line(pt(u,0,0),pt(u,1,0),TR.back,1)}else{line(pt(u,0,1),pt(u,1,1),TR.front,1.2);line(pt(u,1,0),pt(u,1,1),TR.front,1.2)}};
- const us=[];for(let k=0;k<=n;k++)us.push(k/n);
- if(diag){zig(0,0,0,1,TR.back,.9);zig(0,0,1,0,TR.back,.9)}
- ch(0,0,TR.back,1.4);for(const u of [0,1])fr(u,true);if(diag)for(const u of us)fr(u,true);
- if(lamp)drawCollar(mountOf(lamp),false);
- ch(0,1,TR.mid,1.9);ch(1,0,TR.mid,1.9);
- for(const u of (diag?us:[0,1]))fr(u,false);
- if(diag){zig(0,1,1,1,TR.zf,1.1);zig(1,0,1,1,'#aebbc9',1.1)}
+// Structure alu (ponts, tours, pont bas) : tubes ronds cernés de noir avec un reflet, croisillons plus fins, manchons aux raccords (v3.62.0).
+// Tous les gros tubes d'un même plan ont la même épaisseur, dans les deux sens : sinon un côté des angles paraît plus fin
+const AL={ol:'#0b0d10',f:'#bcc6d0',m:'#aeb8c2',b:'#7b8590',w:'#98a2ad',wb:'#626c77',hi:'#f3f6f9',W:2.3,Wb:1.6,ww:1.05,wb2:.8,sl:'#7f8a96'};
+// jn : tube soudé à un nœud déjà dessiné, son contour s'arrête net pour ne pas marquer le nœud d'un croissant noir
+function aluTube(a,b,c,w,flat,jn){const lc=g.lineCap;if(jn)g.lineCap='butt';line(a,b,AL.ol,w+1.2);g.lineCap=lc;line(a,b,c,w);if(flat)return;const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;let nx=-dy/l,ny=dx/l;if(ny>.01||(Math.abs(ny)<=.01&&nx>0)){nx=-nx;ny=-ny}const o=w*.2;line([a[0]+nx*o,a[1]+ny*o],[b[0]+nx*o,b[1]+ny*o],AL.hi,w*.3)}
+// lot de croisillons [a,b,couleur,épaisseur] : tous les contours d'abord, puis tous les tubes, pour que les soudures se fondent
+function aluWeb(L,jn){const lc=g.lineCap;g.lineCap=jn?'butt':'round';for(const[a,b,,w] of L)line(a,b,AL.ol,w+1.2);g.lineCap='round';for(const[a,b,c,w] of L)line(a,b,c,w);g.lineCap=lc}
+// manchon : bague un peu plus large que le tube, reflet compris
+function aluSleeve(a,b,w){aluTube(a,b,AL.sl,w+1);const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,k=(w+1.9)/2;for(const q of [a,b])line([q[0]-dy/l*k,q[1]+dx/l*k],[q[0]+dy/l*k,q[1]-dx/l*k],AL.ol,.55)}
+// s0, s1 : manchon au début, à la fin de la longueur ; nk : bout collé à un nœud (0 début, 1 fin), dont le cadre est dessiné par le nœud
+function sqTruss(x0,y0,z0,lx,ly,lz,axis,lamp,s0,s1,nk){
+ const len=axis==='x'?lx:ly,pt=(u,a,b)=>axis==='x'?P(x0+u*lx,y0+(SY<0?1-a:a)*ly,z0+b*lz):P(x0+(SX<0?1-a:a)*lx,y0+u*ly,z0+b*lz),n=Math.max(1,Math.round(len/.5)),e=.075/len;
+ const zig=(a0,b0,a1,b1,c,w,L)=>{for(let k=0;k<n;k++){const u0=k/n,u1=(k+1)/n;L.push([k%2?pt(u0,a1,b1):pt(u0,a0,b0),k%2?pt(u1,a0,b0):pt(u1,a1,b1),c,w])}};
+ const bk=[],ft=[],ch=(a,b,c,w,flat)=>{aluTube(pt(0,a,b),pt(1,a,b),c,w,flat,nk!=null);if(s0)aluSleeve(pt(0,a,b),pt(e,a,b),w);if(s1)aluSleeve(pt(1-e,a,b),pt(1,a,b),w)};
+ for(let k=0;k<=n;k++){const u=k/n;if(u===nk)continue;bk.push([pt(u,0,0),pt(u,0,1),AL.wb,AL.wb2],[pt(u,0,0),pt(u,1,0),AL.wb,AL.wb2]);ft.push([pt(u,0,1),pt(u,1,1),AL.w,AL.ww],[pt(u,1,0),pt(u,1,1),AL.w,AL.ww])}
+ zig(0,0,0,1,AL.wb,AL.wb2,bk);zig(0,0,1,0,AL.wb,AL.wb2,bk);zig(0,1,1,1,AL.w,AL.ww,ft);zig(1,0,1,1,AL.w,AL.ww,ft);
+ aluWeb(bk,nk!=null);ch(0,0,AL.b,AL.Wb,1);if(lamp)drawCollar(mountOf(lamp),false);
+ aluWeb(ft,nk!=null);ch(0,1,AL.m,AL.W);ch(1,0,AL.m,AL.W);
  if(lamp)drawCollar(mountOf(lamp),true); // après les montants : ils entrent dans le collier
- ch(1,1,TR.front,2.3);
-}
-// tuile de pont : longueur droite continue, ou nœud (angle / T / croix / sommet de tour) sans croisillons + bras
+ ch(1,1,AL.f,AL.W)}
+// nœud (angle, T, croix, sommet de tour) : cube de tubes ; kx, ky : gros tubes dans ce sens (bras de pont ou tour), sinon simple cadre
+function trussNode(x0,y0,z0,S,kx,ky,kz,lamp){const V=(i,j,k)=>P(x0+(SX<0?1-i:i)*S,y0+(SY<0?1-j:j)*S,z0+k*S),lc=g.lineCap;g.lineCap='round';
+ const E=(p,q,big,c,cw,w)=>big?aluTube(V(...p),V(...q),c,w,w===AL.Wb):aluWeb([[V(...p),V(...q),cw,w===AL.Wb?AL.wb2:AL.ww]]);
+ E([0,0,0],[1,0,0],kx,AL.b,AL.wb,AL.Wb);E([0,0,0],[0,1,0],ky,AL.b,AL.wb,AL.Wb);E([0,0,0],[0,0,1],kz,AL.b,AL.wb,AL.Wb);if(lamp)drawCollar(mountOf(lamp),false);
+ E([1,0,0],[1,0,1],kz,AL.m,AL.w,AL.W);E([0,1,0],[0,1,1],kz,AL.m,AL.w,AL.W);E([0,0,1],[1,0,1],kx,AL.m,AL.w,AL.W);E([0,0,1],[0,1,1],ky,AL.m,AL.w,AL.W);
+ E([0,1,0],[1,1,0],kx,AL.m,AL.w,AL.W);E([1,0,0],[1,1,0],ky,AL.m,AL.w,AL.W);if(lamp)drawCollar(mountOf(lamp),true);
+ E([1,1,0],[1,1,1],kz,AL.f,AL.w,AL.W);E([0,1,1],[1,1,1],kx,AL.f,AL.w,AL.W);E([1,0,1],[1,1,1],ky,AL.f,AL.w,AL.W);g.lineCap=lc}
+const trussStr=(x,y)=>{if(!hasAir(x,y)||at('obj',x,y)?.t==='tower')return'';const L=hasAir(x-1,y),R=hasAir(x+1,y),U=hasAir(x,y-1),D=hasAir(x,y+1);return L&&R&&!U&&!D?'x':U&&D&&!L&&!R?'y':''};
+// manchon entre la case précédente et (x,y), dans le sens ax : de part et d'autre de chaque nœud, puis tous les 2 m quand la longueur le permet
+const trussSlv=(x,y,ax)=>{const dx=ax==='x'?1:0,dy=1-dx,s=k=>trussStr(x+dx*k,y+dy*k)===ax;if(!hasAir(x,y)||!hasAir(x-dx,y-dy))return false;if(!s(0)||!s(-1))return true;return(dx?x:y)%2===0&&s(1)&&s(-2)};
+// tuile de pont : longueur droite continue, ou nœud sans croisillons + bras
 function drawTrussTile(x,y){const A=(a,b)=>hasAir(a,b),z0=TZ,S=.4,o=.3;
- if(THUMB){sqTruss(x-.4,y+o,z0,1.8,S,S,'x',1);return}
- const L=A(x-1,y),Rt=A(x+1,y),U=A(x,y-1),Dn=A(x,y+1),tower=at('obj',x,y)?.t==='tower';
- const h0=at('hang',x,y),lamp=isLamp(h0)&&!ltOf(h0)?h0:null,straightX=L&&Rt&&!U&&!Dn&&!tower,straightY=U&&Dn&&!L&&!Rt&&!tower;
- if(straightX){sqTruss(x,y+o,z0,1,S,S,'x',1,lamp);return}
- if(straightY){sqTruss(x+o,y,z0,S,1,S,'y',1,lamp);return}
- const pcs=[[x+o/2,y+.5,()=>L&&sqTruss(x,y+o,z0,o,S,S,'x',1)],[x+.5,y+o/2,()=>U&&sqTruss(x+o,y,z0,S,o,S,'y',1)],[x+.5,y+.5,()=>sqTruss(x+o,y+o,z0,S,S,S,alongY(x,y)?'y':'x',0,lamp)],
-  [x+1-o/2,y+.5,()=>Rt&&sqTruss(x+o+S,y+o,z0,o,S,S,'x',1)],[x+.5,y+1-o/2,()=>Dn&&sqTruss(x+o,y+o+S,z0,S,o,S,'y',1)]];
+ if(THUMB){sqTruss(x-.4,y+o,z0,1.8,S,S,'x');return}
+ const L=A(x-1,y),Rt=A(x+1,y),U=A(x,y-1),Dn=A(x,y+1),tower=at('obj',x,y)?.t==='tower',st=trussStr(x,y);
+ const h0=at('hang',x,y),lamp=isLamp(h0)&&!ltOf(h0)?h0:null,sv=trussSlv;
+ if(st==='x'){sqTruss(x,y+o,z0,1,S,S,'x',lamp,sv(x,y,'x'),sv(x+1,y,'x'));return}
+ if(st==='y'){sqTruss(x+o,y,z0,S,1,S,'y',lamp,sv(x,y,'y'),sv(x,y+1,'y'));return}
+ const one=!tower&&(L+Rt+U+Dn)<2,kx=L||Rt||tower||(!U&&!Dn),ky=U||Dn||tower;
+ const pcs=[[x+o/2,y+.5,()=>L&&sqTruss(x,y+o,z0,o,S,S,'x',null,sv(x,y,'x'),0,1)],[x+.5,y+o/2,()=>U&&sqTruss(x+o,y,z0,S,o,S,'y',null,sv(x,y,'y'),0,1)],[x+.5,y+.5,()=>trussNode(x+o,y+o,z0,S,kx,ky,!one,lamp)],
+  [x+1-o/2,y+.5,()=>Rt&&sqTruss(x+o+S,y+o,z0,o,S,S,'x',null,0,sv(x+1,y,'x'),0)],[x+.5,y+1-o/2,()=>Dn&&sqTruss(x+o,y+o+S,z0,S,o,S,'y',null,0,sv(x,y+1,'y'),0)]];
  pcs.sort((a,b)=>(SX*a[0]+SY*a[1])-(SX*b[0]+SY*b[1]));for(const pc of pcs)pc[2]();
 }
 // Moteur de levage : 4 élingues sur les membrures du pont, crochet, carter, chaîne qui sort du MILIEU du dessus (dessinée après le carter)
@@ -1390,27 +1403,18 @@ function drawHoist(cx,cy,z){const O='#0b0d10',hk=z+.17,b=[cx-.18,cy-.18,z+.24,.3
  const c0=P(cx,cy,top),c1=P(cx,cy,top+2.9);g.fillStyle='#0b0d10';g.beginPath();g.ellipse(c0[0],c0[1],4,2,0,0,7);g.fill();
  const fade=(r,G,B)=>{const q=g.createLinearGradient(0,c0[1],0,c1[1]);q.addColorStop(0,`rgb(${r},${G},${B})`);q.addColorStop(.7,`rgb(${r},${G},${B})`);q.addColorStop(1,`rgba(${r},${G},${B},0)`);return q};
  const lc=g.lineCap;g.lineCap='butt';const lk=(col,w,d)=>{g.setLineDash(d);line(c0,c1,col,w);g.setLineDash([])};lk(fade(11,13,16),3.4,[]);lk(fade(122,132,143),1.1,[]);lk(fade(190,198,206),2.3,[3.2,2.6]);g.lineCap=lc}
-// Tour alu : truss carré 100 % ajouré — 4 membrures, cadres tous les mètres, croisillons, embase fine boulonnée
+// Tour alu : truss carré ajouré — 4 membrures, cadres tous les mètres, croisillons, embase en acier boulonnée
 function drawTower(x,y){
  const s0=.4,X=x+.3,Y=y+.3,z0=.07,z1=TZ;
- const bp=[x+.14,y+.14,0,.72,.72,.05];box(...bp,'#6b7686',{top:'#a7b2bf'});
- for(const[a,b2] of [[.2,.2],[.8,.2],[.2,.8],[.8,.8]]){const q=P(x+a,y+b2,.05);g.fillStyle='#2a303a';g.beginPath();g.ellipse(q[0],q[1],2.2,1.2,0,0,7);g.fill();g.fillStyle='#d5dde6';g.fillRect(q[0]-1,q[1]-1.6,1.6,.9)}
- const C=(i,j,zz)=>P(X+(SX<0?1-i:i)*s0,Y+(SY<0?1-j:j)*s0,zz),L=(a,b2,c,w)=>line(a,b2,c,w);
- const n=Math.round(z1-z0),hz=k=>z0+(z1-z0)*k/n;
- const zig=(i0,j0,i1,j1,c,w)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();for(let k=0;k<n;k++){const a=k%2?C(i1,j1,hz(k)):C(i0,j0,hz(k)),b2=k%2?C(i0,j0,hz(k+1)):C(i1,j1,hz(k+1));g.moveTo(...a);g.lineTo(...b2)}g.stroke()};
- const back='#4a5568',mid='#9fadbd',front='#dfe7f0';
- // 1. faces arrière (y=Y et x=X) : croisillons + membrure arrière, fines et sombres
- zig(0,0,1,0,back,.9);zig(0,0,0,1,back,.9);L(C(0,0,z0),C(0,0,z1),back,1.4);
- // 2. cadres horizontaux : arêtes arrière d'abord
- for(let k=0;k<=n;k++){const zz=hz(k);L(C(0,0,zz),C(1,0,zz),back,1);L(C(0,0,zz),C(0,1,zz),back,1)}
- // 3. membrures latérales (silhouette)
- L(C(1,0,z0),C(1,0,z1),mid,1.9);L(C(0,1,z0),C(0,1,z1),mid,1.9);
- // 4. cadres : arêtes avant claires
- for(let k=0;k<=n;k++){const zz=hz(k);L(C(1,0,zz),C(1,1,zz),front,1.2);L(C(0,1,zz),C(1,1,zz),front,1.2)}
- // 5. faces avant : croisillons clairs + membrure avant la plus brillante
- zig(0,1,1,1,'#c3cfdc',1.1);zig(1,0,1,1,'#aebbc9',1.1);L(C(1,1,z0),C(1,1,z1),front,2.3);
- // manchons au pied des 4 membrures
- for(const[i,j] of [[0,0],[1,0],[0,1],[1,1]]){const a=C(i,j,.05),b2=C(i,j,.22);line(a,b2,'#2a303a',3.2);line([a[0]+.6,a[1]],[b2[0]+.6,b2[1]],'#8f9cab',1)}
+ box(x+.14,y+.14,0,.72,.72,.05,'#263238',{top:'#3a4a52'});
+ for(const[a,b2] of [[.2,.2],[.8,.2],[.2,.8],[.8,.8]]){const q=P(x+a,y+b2,.05);g.fillStyle='#0d0f12';g.beginPath();g.ellipse(q[0],q[1],2.2,1.2,0,0,7);g.fill();g.fillStyle='#d5dde6';g.beginPath();g.ellipse(q[0],q[1]-.5,1.1,.65,0,0,7);g.fill()}
+ const C=(i,j,zz)=>P(X+(SX<0?1-i:i)*s0,Y+(SY<0?1-j:j)*s0,zz),n=Math.round(z1-z0),hz=k=>z0+(z1-z0)*k/n;
+ const zig=(i0,j0,i1,j1,c,w,L)=>{for(let k=0;k<n;k++)L.push([k%2?C(i1,j1,hz(k)):C(i0,j0,hz(k)),k%2?C(i0,j0,hz(k+1)):C(i1,j1,hz(k+1)),c,w])};
+ const bk=[],ft=[];zig(0,0,1,0,AL.wb,AL.wb2,bk);zig(0,0,0,1,AL.wb,AL.wb2,bk);zig(0,1,1,1,AL.w,AL.ww,ft);zig(1,0,1,1,AL.w,AL.ww,ft);
+ for(let k=0;k<=n;k++){const zz=hz(k);bk.push([C(0,0,zz),C(1,0,zz),AL.wb,AL.wb2],[C(0,0,zz),C(0,1,zz),AL.wb,AL.wb2]);ft.push([C(1,0,zz),C(1,1,zz),AL.w,AL.ww],[C(0,1,zz),C(1,1,zz),AL.w,AL.ww])}
+ const v=(i,j,c,w,flat)=>{aluTube(C(i,j,z0),C(i,j,z1),c,w,flat);for(const k of [2,4])aluSleeve(C(i,j,hz(k)-.07),C(i,j,hz(k)+.07),w); // membrure et ses raccords tous les 2 m
+  const a=C(i,j,.05),b2=C(i,j,.24);line(a,b2,AL.ol,w+2.4);line(a,b2,'#3a424c',w+1.2);line([a[0]-.7,a[1]],[b2[0]-.7,b2[1]],'#8f9cab',.7)};
+ aluWeb(bk);v(0,0,AL.b,AL.Wb,1);aluWeb(ft);v(1,0,AL.m,AL.W);v(0,1,AL.m,AL.W);v(1,1,AL.f,AL.W)
 }
 // Demi-stack guitare : baffle 4×12 au haut incliné + tête à lampes, toile noire, bandeau doré, écritures blanches (logo du jeu)
 function faceText(b,f,u,v,txt,size,col,font){const p0=FP(b,f,u,v),pu=FP(b,f,u+.1,v),pv=FP(b,f,u,v+.1);
@@ -1736,7 +1740,7 @@ function mountOf(it){const lt=ltOf(it),cx=it.x+.5,cy=it.y+.5;if(lt){const{f,sd}=
 const alongY=(x,y)=>!!((at('air',x,y-1)||at('air',x,y+1))&&!(at('air',x-1,y)||at('air',x+1,y)));
 const mountZ=it=>mountOf(it).z-MDROP; // dessous des tubes : là où commence l'appareil
 function drawCollar(m,near){const s=vdot(m.v)>0?1:-1,o=mad([m.c[0],m.c[1],m.z],m.v,m.g*(near?s:-s)),Z=[0,0,1];solidTurn(o,m.v,m.u,Z,[[-.035,.04,.04],[.035,.04,.04]],'#5b6570',1.2);
- if(!MASK){const k=vdot(m.u)>0?1:-1,e0=P(...mad(o,m.u,k*.036)),e1=P(...mad(o,m.u,k*.13)),w=m.lt?1.5:near?1.9:1.4,lc=g.lineCap;g.lineCap='round';g.fillStyle='#0b0d10';g.beginPath();g.arc(e0[0],e0[1],w/2+.55,0,7);g.fill();g.lineCap='butt';line(e0,P(...mad(o,m.u,k*.075)),'#0b0d10',w+1.1);g.lineCap='round';line(e0,e1,m.lt?'#cfd6de':near?TR.mid:TR.back,w);g.lineCap=lc} // le tube ressort du collier
+ if(!MASK){const k=vdot(m.u)>0?1:-1,e0=P(...mad(o,m.u,k*.036)),e1=P(...mad(o,m.u,k*.13)),w=m.lt?1.5:near?1.9:1.4,lc=g.lineCap;g.lineCap='round';g.fillStyle='#0b0d10';g.beginPath();g.arc(e0[0],e0[1],w/2+.55,0,7);g.fill();g.lineCap='butt';line(e0,P(...mad(o,m.u,k*.075)),'#0b0d10',w+1.1);g.lineCap='round';line(e0,e1,m.lt?'#cfd6de':near?AL.m:AL.b,w);g.lineCap=lc} // le tube ressort du collier
 
  if(near)solidBox(mad(o,m.v,s*.045),m.v,m.u,Z,.014,.016,.014,'#6f7a85',.5)} // écrou de serrage
 function drawMount(it){const m=mountOf(it),Z=[0,0,1],c=[m.c[0],m.c[1],m.z-MDROP],s=vdot(m.v)>0?1:-1;
@@ -2903,7 +2907,7 @@ function drawLowTruss(it){const{f}=ltFrame(it),R=Rig(it.x+fw(it)/2,it.y+fd(it)/2
  R.flush();if(THUMB||!items.some(h=>h.mode==='hang'&&!isMoving(h)&&ltOf(h)===it))ltTrussLines(it,'front')}
 // lignes de la poutre : 'back' = tube supérieur + côté éloigné ; 'front' = tube inférieur proche, ses diagonales et les traverses
 function ltTrussLines(lt,part){const{f,W}=ltFrame(lt),SP=(a,b,c)=>P(...W(a,b,c)),HB=LT_HB,HT=HB+.24,L=1.98,OL='#0b0d10',bn=(f[0]*SX+f[1]*SY)>0?.11:-.11,fr=part==='front';g.lineCap='round';
- const chord=(b,c)=>{line(SP(-L,b,c),SP(L,b,c),OL,2.6);line(SP(-L,b,c),SP(L,b,c),'#cfd6de',1.5)};
+ const chord=(b,c)=>aluTube(SP(-L,b,c),SP(L,b,c),AL.f,1.7);
  if(!fr){chord(0,HT);chord(-bn,HB)}
  const web=[];for(let k=0;;k++){const a=-1.875+k*.25,a2=a+.25;if(a2>L)break;const b=k%2?.11:-.11;
   if((b===bn)===fr)web.push([SP(a,b,HB),SP(a2,0,HT)]);
