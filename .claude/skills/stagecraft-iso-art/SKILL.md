@@ -48,7 +48,7 @@ blitQuad(canvas,TL,TR,BL,grid);                // pour une image (écrans, flux 
 
 ## 4. Sprites SVG (objets très détaillés)
 
-`svgSprite(nom,builder)` construit l'image une fois ; `drawSprite(nom,r,cx,cy,z)` choisit avant/arrière et **retourne en miroir** selon l'angle. **Objet asymétrique** (gauche ≠ droite) → construire aussi `nom+'F'+'M'`/`'B'+'M'` avec la géométrie inversée (voir `buildKit(A,back,mu)`), sinon il change de sens quand on tourne la caméra.
+`svgSprite(nom,builder)` construit l'image une fois ; `drawSprite(nom,r,cx,cy,z)` choisit avant/arrière et **retourne en miroir** selon l'angle. **Objet asymétrique** (gauche ≠ droite) → construire aussi `nom+'F'+'M'`/`'B'+'M'` avec la géométrie inversée (ou, mieux, dessiner en volume avec `exRig` et `drawParts`, comme la batterie `drawKit`), sinon il change de sens quand on tourne la caméra.
 
 ## 5. Lumières, accroche, faisceaux
 

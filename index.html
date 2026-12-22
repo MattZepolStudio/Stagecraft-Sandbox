@@ -271,6 +271,7 @@ body.showing #showHud{display:flex}
 <div id="selBar"><div class="sh"><b id="sbN"></b><span id="sbC"></span><button id="sbX" title="Désélectionner (Échap)">✕</button></div><div class="sr">
  <button id="sbMove" title="Déplacer (M) · Ctrl + glisser : grille de 25 cm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>Déplacer</button>
  <button id="sbRot" title="Tourner (R)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M18 2v5h-5"/></svg>Tourner</button>
+ <button id="sbMic" title="Ajouter ou enlever les micros de la batterie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2M8.5 21.2h7"/></svg><span></span></button><button id="sbPad" title="Ajouter ou enlever un pad à échantillons sur pied, à gauche du batteur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M3 10h18M9 4v12M15 4v12M12 16v5"/></svg><span></span></button>
  <button id="sbNext" title="Sélectionner l'objet placé derrière"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="8" y="3" width="13" height="13" rx="2" stroke-dasharray="3 2.4"/><rect x="3" y="8" width="13" height="13" rx="2" fill="#2f4762"/></svg>Derrière</button>
  <button id="sbDel" title="Supprimer (Suppr)"><svg viewBox="0 0 24 24" fill="none" stroke="#ff8a80" stroke-width="2.2"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v8M14 10v8"/></svg>Supprimer</button></div></div>
 <div id="clapB">👏 Applaudissements détectés !</div>
@@ -358,7 +359,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.71.0';
+const VERSION='3.72.0';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -399,7 +400,8 @@ const D={
  deck22:{n:'Grand plateau 2×2',fam:'deck',stage:1,c:'struct',w:2,d:2,h:1,cost:480,m:'deck',paint:1,one:1,desc:"Plateau de 2 m × 2 m d'une seule pièce, sans jointure sur le dessus, 1 m de haut. S'aimante aux praticables voisins."},
  lowdeck:{n:'Praticable bas 2×1',c:'struct',w:2,d:1,h:.5,cost:200,m:'deck',paint:1,desc:'Plateau bas de 50 cm en bois, pour les petites salles et les cafés-concerts.'},
  platform:{n:'Plateforme surélevée 2×2',c:'struct',w:2,d:2,h:1.2,cost:900,kg:140,m:'deck',rot:1,desc:'Échafaudage de 1,20 m avec garde-corps et échelle, au-dessus du public. Pose dessus une poursuite, une caméra ou une régie. L’échelle est à l’opposé de la flèche.'},
- riser:{n:'Praticable batterie',c:'struct',w:2,d:2,h:.4,cost:300,m:'riser',desc:'Estrade 2×2 à poser sur les praticables.'},
+ riser3:{n:'Praticable batterie 3×2',c:'struct',fam:'riser',w:3,d:2,h:.4,cost:420,m:'riser',rot:1,desc:'Grande estrade de 3 m × 2 m : une batterie et ses pieds de micros tiennent dessus. Se pose sur les praticables.'},
+ riser:{n:'Praticable batterie 2×2',c:'struct',fam:'riser',w:2,d:2,h:.4,cost:300,m:'riser',desc:'Petite estrade de 2 m × 2 m, pour la batterie électronique. Se pose sur les praticables.'},
  stairs:{n:'Escalier avec rampe',fam:'stairs',stair:1,rail:1,c:'struct',w:1,d:1,h:1,cost:150,m:'ground',rot:1,desc:"Accès scène, à coller contre un praticable, avec deux mains courantes. La flèche indique la descente."},
  stairsopen:{n:'Escalier sans rampe',fam:'stairs',stair:1,c:'struct',w:1,d:1,h:1,cost:110,m:'ground',rot:1,desc:"Accès scène sans main courante, plus discret (fond de scène, côté coulisses). À coller contre un praticable. La flèche indique la descente."},
  tower:{n:'Tour alu + embase',fam:'tower',tower:1,c:'struct',w:1,d:1,h:TZ,cost:600,kg:0,m:'ground',sup:400,desc:'Pied de structure : porte le pont à 6 m et supporte 400 kg.'},
@@ -483,7 +485,12 @@ const D={
  snake:{n:'Multipaire (signal)',c:'power',tool:'snake',cpm:12,desc:'Outil : touche un équipement puis un autre pour tirer un multipaire (ex. régie façade → scène).'},
  power:{n:"Câble d'alim",c:'power',tool:'power',cpm:8,desc:'Outil : touche l’armoire puis l’équipement à alimenter.'},
  ramp:{n:'Passe-câble',c:'power',w:1,d:1,h:.08,cost:60,m:'ground',paint:1,rot:1,desc:'Protège les câbles qui traversent le public.'},
- drums:{n:'Batterie',c:'deco',w:2,d:2,h:1.2,cost:1500,m:'surface',rot:1,desc:'Idéalement sur un praticable batterie.'},
+ drums:{n:'Batterie rock',c:'deco',fam:'kit',kit:1,w:3,d:2,h:1.3,cost:1500,kg:45,m:'surface',rot:1,desc:'Deux toms, un tom basse, trois cymbales : la batterie à tout faire. Idéalement sur un praticable batterie 3×2. La flèche va vers le public.'},
+ drumjazz:{n:'Batterie jazz',c:'deco',fam:'kit',kit:1,w:3,d:2,h:1.2,cost:1900,kg:35,m:'surface',rot:1,desc:'Petite et chaleureuse, finition nacrée : pour un club ou un café-concert. La flèche va vers le public.'},
+ drummetal:{n:'Batterie metal',c:'deco',fam:'kit',kit:1,w:3,d:2,h:1.6,cost:3800,kg:85,m:'surface',rot:1,desc:'Deux grosses caisses, trois toms, deux toms basse et des chinas : pour les gros riffs. La flèche va vers le public.'},
+ drumrack:{n:'Batterie sur rack',c:'deco',fam:'kit',kit:1,w:3,d:2,h:1.6,cost:4600,kg:80,m:'surface',rot:1,desc:'Quatre toms et sept cymbales tenus par un rack en tubes chromés. La flèche va vers le public.'},
+ drumpad:{n:'Batterie électronique',c:'deco',fam:'kit',kit:1,w:2,d:2,h:1.4,cost:3600,kw:.05,kg:55,m:'surface',rot:1,desc:'Peaux blanches presque silencieuses, cymbales en caoutchouc noir, rack noir et module à écran : elle se branche directement, sans micros. La flèche va vers le public.'},
+ drumxl:{n:'La Colossale',c:'deco',fam:'kit',kit:1,w:3,d:2,h:1.9,cost:12000,kg:170,m:'surface',rot:1,desc:'La plus grosse : deux grosses caisses, trois toms en arc, trois toms basse et dix cymbales sur un rack chromé à barres carrées. Trois mètres de large. La flèche va vers le public.'},
  gtramp:{n:'Demi-corps guitare',c:'deco',fam:'amp',amp:'g',w:1,d:1,h:1.26,cost:1200,kw:0.3,kg:58,m:'surface',rot:1,desc:'Tête à lampes sur un baffle 4×12 à pan coupé, façade dorée. Un musicien joue devant. Un micro est posé devant la grille. Tourne de 15° en 15°.'},
  ampfull:{n:'Double corps guitare',c:'deco',fam:'amp',amp:'g',w:1,d:1,h:1.96,cost:2100,kw:0.4,kg:100,m:'surface',rot:1,desc:'Tête à lampes sur deux baffles 4×12 empilés : presque 2 m, pour les grosses scènes. Un musicien joue devant. Un micro est posé devant la grille. Tourne de 15° en 15°.'},
  ampcombo:{n:'Combo guitare',c:'deco',fam:'amp',amp:'g',w:1,d:1,h:0.66,cost:750,kw:0.2,kg:22,m:'surface',rot:1,desc:'Petit ampli tout en un, habillage tissé vintage. Parfait pour un club. Un musicien joue devant. Un micro pend devant la grille. Tourne de 15° en 15°.'},
@@ -543,8 +550,8 @@ const D={
  flightrack:{n:'Rack ouvert',c:'deco',fam:'flight',w:1,d:1,h:1.2,cost:450,m:'surface',rot:1,desc:'60 × 70 cm, appareils et voyants visibles. Rien ne se pose dessus. La flèche indique la façade.'},
 };
 // une famille = { nom de la carte, modèle montré au départ }. Nouvelle variante : une ligne dans D avec le même `fam` (ordre d'affichage = ordre dans D) ; sous-menu dès 2 modèles
-const FAMS={deck:{n:'Praticable',def:'deck'},tower:{n:'Tour alu',def:'tower'},totem:{n:'Totem',def:'totem2'},ring:{n:'Cercle suspendu',def:'ring4'},stairs:{n:'Escalier',def:'stairs'},ball:{n:'Boule à facettes',def:'mirrorball'},tube:{n:'Tube LED vertical',def:'ledtube'},spot:{n:'Lyre Spot',def:'spot'},beam:{n:'Lyre Beam',def:'beam'},wash:{n:'Lyre Wash',def:'wash'},par:{n:'PAR',def:'par'},bar:{n:'Barre LED',def:'ledbar'},strobe:{n:'Strobe & blinder',def:'strobe'},laser:{n:'Laser',def:'laser'},confetti:{n:'Confettis',def:'confetti'},linearray:{n:'Line array',def:'linearray'},spkstand:{n:'Enceinte sur pied',def:'spkstand'},sub:{n:'Caisson de basses',def:'sub'},wedge:{n:'Retour de scène',def:'wedge'},flight:{n:'Flight case',def:'flight'},dj:{n:'Cabine DJ',def:'djbooth'},led:{n:'Mur LED',def:'ledwall'},keys:{n:'Clavier',def:'keys'},kmod:{n:'Module de clavier',def:'modstand'},ped:{n:'Pédales',def:'modped'},gtr:{n:'Guitare',def:'gtrstand'},bss:{n:'Basse',def:'bassstand'},amp:{n:'Ampli',def:'gtramp'}};
-const variants=f=>Object.keys(D).filter(k=>D[k].fam===f);
+const FAMS={riser:{n:'Praticable batterie',def:'riser3'},kit:{n:'Batterie',def:'drums'},deck:{n:'Praticable',def:'deck'},tower:{n:'Tour alu',def:'tower'},totem:{n:'Totem',def:'totem2'},ring:{n:'Cercle suspendu',def:'ring4'},stairs:{n:'Escalier',def:'stairs'},ball:{n:'Boule à facettes',def:'mirrorball'},tube:{n:'Tube LED vertical',def:'ledtube'},spot:{n:'Lyre Spot',def:'spot'},beam:{n:'Lyre Beam',def:'beam'},wash:{n:'Lyre Wash',def:'wash'},par:{n:'PAR',def:'par'},bar:{n:'Barre LED',def:'ledbar'},strobe:{n:'Strobe & blinder',def:'strobe'},laser:{n:'Laser',def:'laser'},confetti:{n:'Confettis',def:'confetti'},linearray:{n:'Line array',def:'linearray'},spkstand:{n:'Enceinte sur pied',def:'spkstand'},sub:{n:'Caisson de basses',def:'sub'},wedge:{n:'Retour de scène',def:'wedge'},flight:{n:'Flight case',def:'flight'},dj:{n:'Cabine DJ',def:'djbooth'},led:{n:'Mur LED',def:'ledwall'},keys:{n:'Clavier',def:'keys'},kmod:{n:'Module de clavier',def:'modstand'},ped:{n:'Pédales',def:'modped'},gtr:{n:'Guitare',def:'gtrstand'},bss:{n:'Basse',def:'bassstand'},amp:{n:'Ampli',def:'gtramp'}};
+const variants=f=>Object.keys(D).filter(k=>D[k].fam===f&&!D[k].hid);for(const t of ['drums','drumjazz','drummetal','drumrack'])D[t+'2']={...D[t],w:2,hid:1};
 for(const k in D){D[k].id=k;D[k].kw=D[k].kw||0;D[k].kg=D[k].kg||0}
 
 // ================= ÉTAT =================
@@ -608,17 +615,30 @@ function fd(it){return it.r%2?D[it.t].w:D[it.t].d}
 
 // ================= OCCUPATION & RÈGLES =================
 function layerOf(it){if(it.mode==='stack')return'stk';if(it.t==='ramp')return'cov';if(it.t==='drape')return'drape';const m=D[it.t].m;return m==='deck'?'deck':m==='riser'?'riser':m==='truss'?'air':m==='hoist'?'hoist':m==='totem'?'tot':m==='ring'?'ring':(m==='hang'||(m==='both'&&it.mode==='hang'))?'hang':'obj'}
+// Praticables batterie et batteries (isHF) : x,y au pas de 50 cm. Le calque riser est rangé par quarts de case (clés à ,5) : surfP donne la hauteur exacte en un point, surfH la plus haute de la case.
+// Une batterie décalée n'occupe une case à moitié couverte que si personne d'autre n'y est (soft) ; la vraie distance est vérifiée par obbHit
+const isHF=t=>D[t].m==='riser'||!!D[t].kit,halfO=o=>isHF(o.t)&&(o.x%1!==0||o.y%1!==0);let riF=false; // riF : un praticable est décalé
+function occK(it,put){const L=layerOf(it),w=fw(it),d=fd(it);
+ if(L==='riser'){if(halfO(it))riF=true;for(let i=0;i<w;i+=.5)for(let j=0;j<d;j+=.5)put(L+(it.x+i)+','+(it.y+j),it)}
+ else if(halfO(it))for(let i=Math.floor(it.x);i<it.x+w;i++)for(let j=Math.floor(it.y);j<it.y+d;j++)put(L+i+','+j,it,i<it.x||j<it.y||i+1>it.x+w||j+1>it.y+d);
+ else for(let i=0;i<w;i++)for(let j=0;j<d;j++)put(L+(it.x+i)+','+(it.y+j),it)}
+const riQ=(x,y)=>at('riser',x,y)||(riF?at('riser',x+.5,y)||at('riser',x,y+.5)||at('riser',x+.5,y+.5):undefined);
+const halfC=(x,y)=>riF&&!!riQ(x,y)&&!(at('riser',x,y)&&at('riser',x+.5,y)&&at('riser',x,y+.5)&&at('riser',x+.5,y+.5)); // case à moitié couverte par un praticable
+const surfP=(x,y)=>{const dk=at('deck',Math.floor(x),Math.floor(y));return dk?D[dk.t].h+(at('riser',Math.floor(x*2)/2,Math.floor(y*2)/2)?.4:0):0};
+const flatC=(i,j,z,e)=>halfC(i,j)?[[i,j,.5],[i+.5,j,.5],[i,j+.5,.5],[i+.5,j+.5,.5]].filter(q=>Math.abs(surfP(q[0],q[1])-z)<e):Math.abs(surfH(i,j)-z)<e?[[i,j,1]]:[]; // morceaux de la case à la hauteur z
+const flatQ=([a,b,s],z)=>[P(a,b,z),P(a+s,b,z),P(a+s,b+s,z),P(a,b+s,z)];
+let htP=null; // point exact visé par fitAt (hauteur d'un petit objet sur une case à moitié couverte)
 const isMoving=it=>!!moving&&moving.list.includes(it);
 let wantStk=false; // true : une caisse peut se poser sur la caisse fermée qui occupe déjà la case
 let keepSurf=false; // true : un objet posé reste posé, même sous un pont
-function rebuild(){if(gridF&&!moving&&!fineTool())fineMove(false);order=null;icVer++;occ={};drapeC.clear();frL=[];for(const it of items){if(isMoving(it))continue;if(frO(it))frL.push(it);const L=layerOf(it);for(let i=0;i<fw(it);i++)for(let j=0;j<fd(it);j++)occ[L+(it.x+i)+','+(it.y+j)]=it}
+function rebuild(){if(gridF&&!moving&&!fineTool())fineMove(false);order=null;icVer++;occ={};riF=false;drapeC.clear();frL=[];const put=(k,o,soft)=>{if(!soft||!occ[k])occ[k]=o},sf=[];for(const it of items){if(isMoving(it))continue;if(frO(it))frL.push(it);if(halfO(it)&&D[it.t].kit)sf.push(it);else occK(it,put)}for(const it of sf)occK(it,put)
  for(const it of items)if(it.mode==='stack'&&!isMoving(it)){const h=at('obj',it.x,it.y);if(h&&D[h.t].stk){it.z=h.z+D[h.t].h;setOff(it,{an:it.an,ox:h.ox,oy:h.oy})}}} // la caisse du dessus suit celle du dessous
 const at=(L,x,y)=>occ[L+x+','+y];
 // côté du pont où pend un pendrillon : celui de sa flèche, sauf si des projecteurs partagent le pont. Il passe alors derrière eux (côté opposé à la scène), sinon il boucherait leurs faisceaux
 const drapeC=new Map();function drapeF(it){const f=F[it.r],key=it.x+','+it.y+','+it.r;let q=drapeC.get(key);if(q)return q;const ax=it.r%2,dx=ax?0:1,dy=ax?1:0;let lamp=false;
  for(const s of [1,-1])for(let n=s>0?0:1;n<GH&&at('air',it.x+dx*n*s,it.y+dy*n*s);n++)if(isLamp(at('hang',it.x+dx*n*s,it.y+dy*n*s)))lamp=true;
  const c=stageCenter(),off=ax?it.x+.5-c[0]:it.y+.5-c[1];q=lamp&&Math.abs(off)>.6?(ax?[Math.sign(off),0]:[0,Math.sign(off)]):f;drapeC.set(key,q);return q}
-const surfH=(x,y)=>{const dk=at('deck',x,y);return dk?D[dk.t].h+(at('riser',x,y)?.4:0):0};
+const surfH=(x,y)=>{const dk=at('deck',x,y);return dk?D[dk.t].h+(riQ(x,y)?.4:0):0};
 // Totems (calque « tot ») : un seul projecteur dessus. Cercles (calque « ring », RGZ m) : les projecteurs y ont des coordonnées à virgule, une par emplacement
 const isHead=t=>!!D[t].laser||['spot','beam','wash','par','strobe','profile'].includes(D[t].light),RGZ=4.6;
 const topH=(x,y)=>{const o=at('tot',x,y);return o?o.z+D[o.t].h:surfH(x,y)}; // dessus du totem ; la lumière au sol, elle, lit surfH
@@ -631,22 +651,23 @@ function canPlace(t,x,y,r,ignore,support){ // support=true : on vérifie seuleme
  const d=D[t],w=r%2?d.d:d.w,dd=r%2?d.w:d.d;
  if(x<0||y<0||x+w>GW||y+dd>GH)return{ok:0,why:'Hors du terrain'};
  {const rb=RB();if(x<rb.x0||y<rb.y0||x+w>rb.x1||y+dd>rb.y1)return{ok:0,why:'Hors de la salle'}}
- const tiles=[];for(let i=0;i<w;i++)for(let j=0;j<dd;j++)tiles.push([x+i,y+j]);
- const free=L=>support||tiles.every(([a,b])=>{const o=at(L,a,b),q=L==='obj'&&!isHead(t)?at('tot',a,b):null;return(!o||o===ignore)&&(!q||q===ignore)});
+ const HF=isHF(t),tiles=[],qs=[];if(HF){for(let i=Math.floor(x);i<x+w;i++)for(let j=Math.floor(y);j<y+dd;j++)tiles.push([i,j]);for(let i=0;i<w;i+=.5)for(let j=0;j<dd;j+=.5)qs.push([x+i,y+j])}else for(let i=0;i<w;i++)for(let j=0;j<dd;j++)tiles.push([x+i,y+j]);
+ const me=HF&&(x%1||y%1)?1:0,box={c:[x+w/2,y+dd/2],f:[0,1],u:[1,0],a:w/2,b:dd/2},hit=o=>me||halfO(o)?!(frSkip&&halfO(o))&&obbHit(box,obbO(o)):true; // objets au demi-pas : vraie place, pas la case
+ const free=L=>support||tiles.every(([a,b])=>{const o=at(L,a,b),q=L==='obj'&&!isHead(t)?at('tot',a,b):null;return(!o||o===ignore||!hit(o))&&(!q||q===ignore||!hit(q))});
  const all=L=>tiles.every(([a,b])=>at(L,a,b));
  let m=d.m,mode=null,z=0;
  if(d.stk&&(wantStk||ignore&&ignore.mode==='stack')){const h=at('obj',x,y);if(h&&h!==ignore&&D[h.t].stk){const o=at('stk',x,y),why=!stkFit(t,h.t)?D[t].n+' : trop grande pour tenir sur '+D[h.t].n.toLowerCase():!support&&o&&o!==ignore?'Deux caisses au maximum':'';z=h.z+D[h.t].h;return why?{ok:0,why}:{ok:1,x,y,r,z,mode:'stack',t,ox:h.ox,oy:h.oy}}}
- if(x%1||y%1){const rg=ringOf(x,y),q=rg&&isHead(t)?ringSlots(rg).find(p=>Math.abs(p[0]-x)<.03&&Math.abs(p[1]-y)<.03):null;if(!q)return{ok:0,why:'S’accroche sur un cercle'};const o=at('hang',q[0],q[1]);if(!support&&o&&o!==ignore)return{ok:0,why:'Déjà accroché ici'};return{ok:1,x:q[0],y:q[1],r,z:rg.z-d.h,mode:'hang',t}}
+ if(!HF&&(x%1||y%1)){const rg=ringOf(x,y),q=rg&&isHead(t)?ringSlots(rg).find(p=>Math.abs(p[0]-x)<.03&&Math.abs(p[1]-y)<.03):null;if(!q)return{ok:0,why:'S’accroche sur un cercle'};const o=at('hang',q[0],q[1]);if(!support&&o&&o!==ignore)return{ok:0,why:'Déjà accroché ici'};return{ok:1,x:q[0],y:q[1],r,z:rg.z-d.h,mode:'hang',t}}
  const lt0=at('obj',x,y),onLT=!!(lt0&&lt0.t==='lowtruss'&&lt0!==ignore&&t!=='drape'&&tiles.every(([a,b])=>at('obj',a,b)===lt0));
  if(m==='both'){const hok=all('air')||onLT;if(support?(ignore&&ignore.mode==='hang'&&hok):(hok&&!keepSurf&&free('hang'))){m='hang';mode='hang'}else{m='surface';mode='surf'}}
  if(m==='deck'){if(!free('deck'))return{ok:0,why:'Déjà un praticable ici'};if(!free('obj'))return{ok:0,why:'Un objet gêne au sol'};if(!free('cov'))return{ok:0,why:'Un passe-câble passe ici'};z=0}
- else if(m==='riser'){if(!all('deck'))return{ok:0,why:'À poser sur des praticables'};if(tiles.some(([a,b])=>isPlat(at('deck',a,b))))return{ok:0,why:'Se pose sur la scène, pas sur une plateforme'};if(!free('riser')||!free('obj'))return{ok:0,why:'Emplacement occupé'};z=D[at('deck',x,y).t].h}
+ else if(m==='riser'){if(!all('deck'))return{ok:0,why:'À poser sur des praticables'};if(tiles.some(([a,b])=>isPlat(at('deck',a,b))))return{ok:0,why:'Se pose sur la scène, pas sur une plateforme'};if(!support&&(qs.some(([a,b])=>{const o=at('riser',a,b);return o&&o!==ignore})||!free('obj')))return{ok:0,why:'Emplacement occupé'};z=D[at('deck',...tiles[0]).t].h;if(!support&&tiles.some(([a,b])=>D[at('deck',a,b).t].h!==z))return{ok:0,why:'Surface non plane'}}
  else if(t==='ramp'){if(tiles.some(([a,b])=>at('deck',a,b)))return{ok:0,why:'Se pose au sol, pas sur la scène'};if(!free('cov'))return{ok:0,why:'Déjà un passe-câble ici'};z=0}
  else if(m==='ground'){if(tiles.some(([a,b])=>at('deck',a,b)))return{ok:0,why:'Se pose au sol, pas sur la scène'};if(!free('obj'))return{ok:0,why:'Emplacement occupé'};z=0;
   if(D[t].stair){const f=F[r];if(isPlat(at('deck',x-f[0],y-f[1])))return{ok:0,why:'La plateforme a déjà son échelle'};if(!at('deck',x-f[0],y-f[1]))return{ok:0,why:"L'escalier se colle contre le bord d'un praticable"}}}
  else if(m==='ring'){if(!free('ring'))return{ok:0,why:'Déjà un cercle ici'};z=RGZ;if(!support)for(const[a,b] of tiles){const o=at('obj',a,b)||at('tot',a,b),h=at('hang',a,b);if(o&&o.z+D[o.t].h>z-.6)return{ok:0,why:D[o.t].n+' : trop haut sous le cercle'};if(at('drape',a,b)||h&&h.z<z+.6)return{ok:0,why:'Un objet accroché au pont gêne le cercle'}}}
- else if(m==='totem'){if(!free('obj')||!free('tot'))return{ok:0,why:'Emplacement occupé'};z=surfH(x,y)}
- else if(m==='surface'){if(!isHead(t)&&!support&&tiles.some(([a,b])=>at('tot',a,b)))return{ok:0,why:'Seul un projecteur se pose sur un totem'};if(!free('obj'))return{ok:0,why:'Emplacement occupé'};const hs=tiles.map(([a,b])=>topH(a,b));if(hs.some(v=>v!==hs[0]))return{ok:0,why:'Surface non plane'};z=hs[0];const pl=at('deck',x,y);if(!support&&isPlat(pl)&&(t==='bcam'||t==='followspot')&&at('deck',x-F[r][0],y-F[r][1])!==pl)return{ok:0,why:'Le technicien serait dans le vide : tourne l’appareil ou avance d’une case'}}
+ else if(m==='totem'){if(!free('obj')||!free('tot'))return{ok:0,why:'Emplacement occupé'};if(halfC(x,y))return{ok:0,why:'À cheval sur le bord du praticable batterie'};z=surfH(x,y)}
+ else if(m==='surface'){if(!isHead(t)&&!support&&tiles.some(([a,b])=>at('tot',a,b)))return{ok:0,why:'Seul un projecteur se pose sur un totem'};if(!free('obj'))return{ok:0,why:'Emplacement occupé'};const hp=htP||(ignore&&isFree(t)&&ignore.x===x&&ignore.y===y?midOf(ignore):null),hs=D[t].kit?qs.map(([a,b])=>surfP(a,b)):tiles.map(([a,b])=>halfC(a,b)?hp?surfP(...hp):NaN:topH(a,b));if(hs.some(v=>v!==hs[0]))return{ok:0,why:!D[t].kit&&tiles.some(([a,b])=>halfC(a,b))?'À cheval sur le bord du praticable batterie':D[t].kit&&tiles.some(([a,b])=>riQ(a,b))?'Il faut un praticable batterie de '+d.w+'×2 m':'Surface non plane'};z=hs[0];const pl=at('deck',x,y);if(!support&&isPlat(pl)&&(t==='bcam'||t==='followspot')&&at('deck',x-F[r][0],y-F[r][1])!==pl)return{ok:0,why:'Le technicien serait dans le vide : tourne l’appareil ou avance d’une case'}}
  else if(m==='truss'){if(!free('air'))return{ok:0,why:'Déjà un pont ici'};z=TZ}
  else if(m==='hoist'){if(ENV().out)return{ok:0,why:NOROOF};if(!all('air'))return{ok:0,why:"Un moteur s'accroche sur un pont alu"};if(!free('hoist'))return{ok:0,why:'Déjà un moteur ici'};z=TZ+.45}
  else if(m==='hang'){const HL=t==='drape'?'drape':'hang';if(!all('air')&&!onLT)return{ok:0,why:"S'accroche sous un pont alu"};if(t!=='drape'&&!support&&!onLT&&tiles.some(([a,b])=>{const o=at('obj',a,b);return o&&D[o.t].tower}))return{ok:0,why:'Une tour alu est dessous : accroche à côté'};if(!free(HL))return{ok:0,why:'Déjà accroché ici'};z=onLT?lt0.z+LT_HB-LT_DROP-d.h:TZ-d.h;if(onLT&&z<lt0.z)return{ok:0,why:'Trop long pour un pont bas'}}
@@ -671,7 +692,7 @@ const rotUndo=it=>{const t=performance.now();if(!rotWh||rotU!==it||t-rotUT>900)p
 const dirOf=o=>{if(o.an==null)return F[o.r];const a=o.an*Math.PI/180;return[-Math.sin(a),Math.cos(a)]},midOf=o=>[o.x+fw(o)/2+(o.ox||0),o.y+fd(o)/2+(o.oy||0)];
 // emprise au sol tournée : centre c, axes u (largeur, demi a) et f (profondeur, demi b), demi-boîte hx,hy
 function obb(o){const f=dirOf(o),u=[-f[1],f[0]],S=SHW[o.t]||{mic:[.4,.4],spkstand:[.5,.5]}[o.t]||[.45,.35],a=S[0]/2,b=S[1]/2;return{c:midOf(o),f,u,a,b,hx:Math.abs(u[0])*a+Math.abs(f[0])*b,hy:Math.abs(u[1])*a+Math.abs(f[1])*b}}
-const obbE=e=>({c:[(e[0]+e[3])/2,(e[1]+e[4])/2],f:[0,1],u:[1,0],a:(e[3]-e[0])/2,b:(e[4]-e[1])/2}),obbO=o=>frO(o)?obb(o):obbE(D[o.t].m==='deck'?ext(o):tightExt(o));
+const obbE=e=>({c:[(e[0]+e[3])/2,(e[1]+e[4])/2],f:[0,1],u:[1,0],a:(e[3]-e[0])/2,b:(e[4]-e[1])/2}),obbO=o=>frO(o)?obb(o):halfO(o)?{c:midOf(o),f:[0,1],u:[1,0],a:fw(o)/2,b:fd(o)/2}:obbE(D[o.t].m==='deck'?ext(o):tightExt(o));
 const obbHit=(A,B)=>{const dx=B.c[0]-A.c[0],dy=B.c[1]-A.c[1],pr=(q,x)=>q.a*Math.abs(q.u[0]*x[0]+q.u[1]*x[1])+q.b*Math.abs(q.f[0]*x[0]+q.f[1]*x[1]);return[A.u,A.f,B.u,B.f].every(x=>Math.abs(dx*x[0]+dy*x[1])<pr(A,x)+pr(B,x)-.02)};
 // objets tournés : -1 = A est derrière B, 1 = devant, 0 = indécis (axe qui les sépare, vu par la caméra)
 function obbSep(A,B){const dx=B.c[0]-A.c[0],dy=B.c[1]-A.c[1],pr=(q,x)=>q.a*Math.abs(q.u[0]*x[0]+q.u[1]*x[1])+q.b*Math.abs(q.f[0]*x[0]+q.f[1]*x[1]);let v=0;for(const x of [A.u,A.f,B.u,B.f]){const s=dx*x[0]+dy*x[1],k=x[0]*SX+x[1]*SY;if(Math.abs(k)<.05||Math.abs(s)<pr(A,x)+pr(B,x)-.02)continue;const w=s*k>0?-1:1;if(v&&v!==w)return 0;v=w}return v}
@@ -679,36 +700,39 @@ const zHit=(z,h,o)=>z<o.z+D[o.t].h-.01&&z+h>o.z+.01;
 // objet décalé ou tourné qui déborde sur la place voulue par un autre
 const frBlock=(o,ign)=>{if(!frL.length)return null;const A=obbO(o);return frL.find(q=>q!==ign&&!isMoving(q)&&zHit(o.z,D[o.t].h,q)&&obbHit(A,obb(q)))};
 // ramène l'objet sur sa surface : il s'arrête au ras du bord de la scène au lieu de dépasser dans le vide
-function clampO(o){const b=obb(o),z=surfH(o.x,o.y),rb=RB(),e=.01,bad=(i,j)=>i<rb.x0||j<rb.y0||i>=rb.x1||j>=rb.y1||Math.abs(surfH(i,j)-z)>.01;let[px,py]=b.c;
+function clampO(o){const b=obb(o),z=halfC(o.x,o.y)?surfP(...b.c):surfH(o.x,o.y),rb=RB(),e=.01,bad=(i,j)=>i<rb.x0||j<rb.y0||i>=rb.x1||j>=rb.y1||!halfC(i,j)&&Math.abs(surfH(i,j)-z)>.01;let[px,py]=b.c;
  const lim=(p,c,h,lo,hi)=>{const L=lo?c+h+e:-1e9,H=hi?c+1-h-e:1e9;return L>H?c+.5:Math.max(L,Math.min(H,p))};
  px=lim(px,o.x,b.hx,bad(o.x-1,o.y),bad(o.x+1,o.y));py=lim(py,o.y,b.hy,bad(o.x,o.y-1),bad(o.x,o.y+1));
  for(const i of [-1,1])for(const j of [-1,1]){if(!bad(o.x+i,o.y+j))continue;if(!obbHit({...b,c:[px,py]},{c:[o.x+i+.5,o.y+j+.5],f:[0,1],u:[1,0],a:.5,b:.5}))continue;
   const ex=i>0?px+b.hx-o.x-1:o.x-px+b.hx,ey=j>0?py+b.hy-o.y-1:o.y-py+b.hy;if(ex<ey)px-=i*(ex+e);else py-=j*(ey+e)}
+ if(riF){const S=new Set();for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)if(halfC(o.x+i,o.y+j))S.add(riQ(o.x+i,o.y+j)); // praticable décalé : dessus sans dépasser, ou à côté sans toucher
+  for(const R of S){const X0=R.x,X1=R.x+fw(R),Y0=R.y,Y1=R.y+fd(R);if(z>R.z+.2){px=Math.max(X0+b.hx+e,Math.min(X1-b.hx-e,px));py=Math.max(Y0+b.hy+e,Math.min(Y1-b.hy-e,py))}
+   else if(obbHit({...b,c:[px,py]},{c:[(X0+X1)/2,(Y0+Y1)/2],f:[0,1],u:[1,0],a:(X1-X0)/2,b:(Y1-Y0)/2})){const M=[[X0-b.hx-e-px,0],[X1+b.hx+e-px,0],[0,Y0-b.hy-e-py],[0,Y1+b.hy+e-py]].sort((m,n)=>Math.abs(m[0]+m[1])-Math.abs(n[0]+n[1]))[0];px+=M[0];py+=M[1]}}}
  const q=v=>Math.round(v*1000)/1000;return[q(px-o.x-.5),q(py-o.y-.5)]}
 // place un petit objet au plus près du point visé (px,py) : points de la grille choisie, sans déborder ni toucher un voisin. q : {r,an,x,y} ; ex : 1 = essaie d'abord la place exacte, 2 = elle seule
-function fitAt(t,px,py,q,ign,ex){const X=Math.floor(px),Y=Math.floor(py),z0=surfH(q.x??X,q.y??Y),C=[],s=gridS;let bad=null;
+function fitAt(t,px,py,q,ign,ex){const X=Math.floor(px),Y=Math.floor(py),z0=halfC(q.x??X,q.y??Y)?surfP(px,py):surfH(q.x??X,q.y??Y),C=[],s=gridS;let bad=null;
  if(ex)C.push([-1,px,py,q.x??X,q.y??Y]);
  if(ex!==2){if(s===1)C.push([0,X+.5,Y+.5,X,Y]);else for(let i=Math.ceil((px-.4)/s);i*s<=px+.4;i++)for(let j=Math.ceil((py-.4)/s);j*s<=py+.4;j++){const a=i*s,b=j*s;C.push([Math.hypot(a-px,b-py),a,b,a%1?Math.floor(a):px<a?a-1:a,b%1?Math.floor(b):py<b?b-1:b])}}
- for(const[,a,b,x,y] of C.sort((m,n)=>m[0]-n[0])){if(surfH(x,y)!==z0)continue;frSkip=true;const c=canPlace(t,x,y,q.r,ign);frSkip=false;if(!c.ok){bad=bad||c;continue}if(c.mode==='stack')return{...c,an:q.an};
-  const o={t,x,y,r:q.r,an:q.an,ox:a-x-.5,oy:b-y-.5,z:c.z};[o.ox,o.oy]=clampO(o);const A=obb(o);let no=null;
+ for(const[,a,b,x,y] of C.sort((m,n)=>m[0]-n[0])){if((halfC(x,y)?surfP(a,b):surfH(x,y))!==z0)continue;frSkip=true;htP=[a,b];const c=canPlace(t,x,y,q.r,ign);frSkip=false;htP=null;if(!c.ok){bad=bad||c;continue}if(c.mode==='stack')return{...c,an:q.an};
+  const o={t,x,y,r:q.r,an:q.an,ox:a-x-.5,oy:b-y-.5,z:c.z};[o.ox,o.oy]=clampO(o);if(riF&&(Math.abs(o.ox)>.5||Math.abs(o.oy)>.5)){bad=bad||{why:'Pas la place à côté du praticable'};continue}const A=obb(o);let no=null;
   for(let i=-2;i<3&&!no;i++)for(let j=-2;j<3&&!no;j++)for(const L of ['obj','tot']){const n=at(L,x+i,y+j);if(n&&n!==ign&&zHit(c.z,D[t].h,n)&&obbHit(A,obbO(n))){no=n;break}}
   if(no){bad=bad||{why:'Trop près : '+D[no.t].n};continue}
   return{...c,an:q.an,ox:o.ox||undefined,oy:o.oy||undefined}}
  return{ok:0,why:bad&&bad.why||'Pas la place ici',t,x:X,y:Y,r:q.r,an:q.an,z:z0,ox:px-X-.5||undefined,oy:py-Y-.5||undefined}}
 // angle qui vise le musicien le plus proche, sinon le centre de la scène (par pas de 15°)
-function aimAn(x,y){const c=items.filter(i=>['mic','drums'].includes(i.t)||D[i.t].amp||D[i.t].kbd).map(midOf).map(p=>[Math.hypot(p[0]-x,p[1]-y),p]).filter(p=>p[0]<4.5&&p[0]>.3).sort((a,b)=>a[0]-b[0])[0],p=c?c[1]:stageCenter();return((Math.round(Math.atan2(x-p[0],p[1]-y)*12/Math.PI)*15)%360+360)%360}
+function aimAn(x,y){const c=items.filter(i=>i.t==='mic'||D[i.t].kit||D[i.t].amp||D[i.t].kbd).map(midOf).map(p=>[Math.hypot(p[0]-x,p[1]-y),p]).filter(p=>p[0]<4.5&&p[0]>.3).sort((a,b)=>a[0]-b[0])[0],p=c?c[1]:stageCenter();return((Math.round(Math.atan2(x-p[0],p[1]-y)*12/Math.PI)*15)%360+360)%360}
 const setOff=(k,q)=>{for(const p of ['an','ox','oy'])if(q[p]==null)delete k[p];else k[p]=q[p]};
 // emprise tournée, à la place du carré de la case
 function footO(o,col,lw,fa,z=o.z+.01){const b=obb(o),p=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>P(b.c[0]+b.u[0]*b.a*i+b.f[0]*b.b*j,b.c[1]+b.u[1]*b.a*i+b.f[1]*b.b*j,z));poly(p,col.replace(/[\d.]+\)$/,(fa||.18)+')'),col,lw||2)}
 const footA=(o,col,lw,fa)=>frO(o)?footO(o,col,lw,fa):footprint(o.x,o.y,o.z+.01,fw(o),fd(o),col,lw,fa);
 // grille fine autour de l'objet tenu, sur la surface où il se pose
-function fineGrid(o){if(gridS===1||!isFree(o.t))return;const c=midOf(o),z=surfH(Math.floor(c[0]),Math.floor(c[1])),n=1/gridS;for(let i=-2;i<3;i++)for(let j=-2;j<3;j++){const x=o.x+i,y=o.y+j;if(Math.abs(surfH(x,y)-z)>.01)continue;const a=.42*(1-Math.hypot(x+.5-c[0],y+.5-c[1])/3.4);if(a<=0)continue;
+function fineGrid(o){const HF=isHF(o.t),R=HF?4:2;if(gridS===1||!HF&&!isFree(o.t))return;const c=midOf(o),z=surfP(c[0],c[1]),n=HF?2:1/gridS,ox=HF?Math.floor(c[0]):o.x,oy=HF?Math.floor(c[1]):o.y;for(let i=-R;i<=R;i++)for(let j=-R;j<=R;j++){const x=ox+i,y=oy+j;if(Math.abs(surfH(x,y)-z)>.01)continue;const a=.42*(1-Math.hypot(x+.5-c[0],y+.5-c[1])/(HF?4.6:3.4));if(a<=0)continue;
   for(let k=0;k<n;k++){const v=k/n,A=(k?a*.6:a).toFixed(3);line(P(x+v,y,z+.01),P(x+v,y+1,z+.01),`rgba(143,208,255,${A})`,k?.7:1.1);line(P(x,y+v,z+.01),P(x+1,y+v,z+.01),`rgba(143,208,255,${A})`,k?.7:1.1)}}}
 const budgetLeft=()=>freeMode?Infinity:envBudget-items.reduce((s,i)=>s+D[i.t].cost,0)-cables.reduce((s,c)=>s+c.cost,0);
 const finOf=t=>items.reduce((n,i)=>n+(i.t===t),0)%3; // finition d'un instrument : change à chaque exemplaire posé
 function addItem(res,skipBudget){
  const d=D[res.t];if(!skipBudget&&budgetLeft()<d.cost){toast('Budget insuffisant');return null}
- const it={id:nid++,t:res.t,x:res.x,y:res.y,r:d.rot?res.r:0,z:res.z,mode:res.mode};if(isFree(res.t))setOff(it,res);if((d.fam==='flight'||isKb(res.t)||isGt(res.t))&&it.an==null)it.an=it.r*90;if(d.ins)it.fin=finOf(it.t);items.push(it);rebuild();return it;
+ const it={id:nid++,t:res.t,x:res.x,y:res.y,r:d.rot?res.r:0,z:res.z,mode:res.mode};if(isFree(res.t))setOff(it,res);if((d.fam==='flight'||isKb(res.t)||isGt(res.t))&&it.an==null)it.an=it.r*90;if(d.ins||d.kit)it.fin=finOf(it.t);if(d.kit){if(it.t==='drumpad')it.pd=1;else it.mk=1;if(D[it.t+'2'])it.lg=1}items.push(it);rebuild();return it;
 }
 function recomputeZ(){ // après suppression d'un praticable, recalculer les hauteurs
  let changed=true,guard=0;while(changed&&guard++<5){changed=false;rebuild();for(const it of [...items]){const c=canPlace(it.t,it.x,it.y,it.r,it,true);if(!c.ok){items=items.filter(o=>o!==it);cables=cables.filter(k=>k.a!==it.id&&k.b!==it.id);changed=true}else if(c.z!==it.z||c.mode!==it.mode){it.z=c.z;it.mode=c.mode}if(c.ok&&frO(it)){const p=clampO(it);it.ox=p[0]||undefined;it.oy=p[1]||undefined}}}
@@ -726,7 +750,7 @@ function computeGhost0(){
  if(moving){const m=moving.it,h=hoverOf(m);if(moving.r===m.r&&(moving.an==null||moving.an===anOf(m))&&Math.hypot(hover.wx-h.wx,hover.wy-h.wy)<5){ghost={ok:1,t:m.t,x:m.x,y:m.y,r:m.r,z:m.z,mode:m.mode,an:m.an,ox:m.ox,oy:m.oy};return}}
  const surf=moving&&moving.it.mode==='surf';
  const d=D[gt],r=d.rot?cr:0,w=r%2?d.d:d.w,dd=r%2?d.w:d.d;
- const anchor=(fx,fy)=>[Math.round(fx-w/2),Math.round(fy-dd/2)];
+ const HF=isHF(gt),st=HF&&gridS<1?.5:1,anchor=(fx,fy)=>[Math.round((fx-w/2)/st)*st,Math.round((fy-dd/2)/st)*st];
  const near=(fx,fy,R)=>{const c=[];for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const x=Math.floor(fx)+i,y=Math.floor(fy)+j,dist=Math.hypot(x+.5-fx,y+.5-fy);if(dist<=R)c.push([dist,x,y])}return c.sort((a,b)=>a[0]-b[0])};
  if(isHead(gt)){ // le dessus d'un totem ou un emplacement de cercle, s'il est visé de près
   let bd=30,best=null;const tr=(px,py,z,kp)=>{const p=P(px+.5,py+.5,z),q=Math.hypot(p[0]-hover.wx,p[1]-hover.wy);if(q>=bd)return;keepSurf=kp;const c=canPlace(gt,px,py,r);keepSurf=false;if(c.ok){bd=q;best=c}};
@@ -760,27 +784,29 @@ function computeGhost0(){
   for(const[,cx2,cy2] of cand){const x=Math.round(cx2+.5-w/2),y=Math.round(cy2+.5-dd/2),c=canPlace(gt,x,y,r);if(c.ok){ghost={...c,snap:onDeck?1:0};return}}
   if(onDeck){const x=Math.round(fx-w/2),y=Math.round(fy-dd/2);ghost={ok:0,x,y,r,t:gt,z:1,why:d.n+' : se pose au sol, pas sur la scène'};return}
  }
- if(d.m==='surface'||d.m==='both'||d.m==='totem'){const i=Math.floor(fx),j=Math.floor(fy),h=at('deck',i,j)?surfH(i,j):1; // hauteur réelle : praticable bas, praticable batterie
-  if(h!==1){const[f2,g2]=tileAt(hover.wx,hover.wy,h);if(surfH(Math.floor(f2),Math.floor(g2))===h)[fx,fy]=[f2,g2]}}
+ if(d.m==='surface'||d.m==='both'||d.m==='totem'){const i=Math.floor(fx),j=Math.floor(fy),h=at('deck',i,j)?surfP(fx,fy):1; // hauteur réelle : praticable bas, praticable batterie
+  if(h!==1){const[f2,g2]=tileAt(hover.wx,hover.wy,h);if(surfP(f2,g2)===h)[fx,fy]=[f2,g2]}}
  if(d.m==='deck'||d.m==='ground'||!at('deck',Math.floor(fx),Math.floor(fy)))[fx,fy]=tileAt(hover.wx,hover.wy,0);
  if(isAng(gt)||gridS<1&&isFree(gt)){let an;if(isAng(gt)){if(!moving&&!manualRot)wAn=isWdg(gt)?aimAn(fx,fy):0;an=moving?moving.an:wAn}ghost=fitAt(gt,fx,fy,{r:an==null?r:rOf(an),an});return}
+ if(d.kit){let R=null,k=-1e9;for(const o of items){if(D[o.t].m!=='riser'||isMoving(o))continue;const[a,b]=tileAt(hover.wx,hover.wy,o.z+.4),v=SX*o.x+SY*o.y;if(v>k&&a>=o.x&&b>=o.y&&a<=o.x+fw(o)&&b<=o.y+fd(o)){R=o;k=v}}
+  if(R&&w<=fw(R)&&dd<=fd(R)){const c=canPlace(gt,R.x+(fw(R)-w)/2,R.y+(fd(R)-dd)/2,r);if(c.ok){ghost={...c,snap:1};return}}}
  const[x,y]=anchor(fx,fy);let c;if(surf){keepSurf=true;c=canPlace(gt,x,y,r);keepSurf=false}if(!c||!c.ok)c=canPlace(gt,x,y,r);
  if(!c.ok&&(d.m==='deck'||d.m==='riser')){ // aimantation magnétique sur les voisins
-  for(const[dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){const c2=canPlace(gt,x+dx,y+dy,r);if(c2.ok){c={...c2,snap:1};break}}
+  for(const[dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){const c2=canPlace(gt,x+dx*st,y+dy*st,r);if(c2.ok){c={...c2,snap:1};break}}
  }
- ghost={...c,x:c.ok?c.x:x,y:c.ok?c.y:y,r,t:gt,z:c.ok?c.z:(d.m==='surface'||d.m==='totem'?surfH(x,y):d.m==='riser'?1:0)};
+ ghost={...c,x:c.ok?c.x:x,y:c.ok?c.y:y,r,t:gt,z:c.ok?c.z:(d.kit?surfP(x+w/2,y+dd/2):d.m==='surface'||d.m==='totem'?surfH(x,y):d.m==='riser'?1:0)};
  if(gt==='ramp'){const h=at('cov',x-1,y)||at('cov',x+1,y),v=at('cov',x,y-1)||at('cov',x,y+1);if(v&&!h)ghost.r=1;else if(h&&!v)ghost.r=0}
 }
 // ================= DÉPLACER UN OBJET =================
 // ce que l'objet porte et qui part avec lui : posé dessus (praticables) ou accroché (ponts)
 const ltHost=it=>{const o=layerOf(it)==='hang'?at('obj',it.x,it.y):null;return o&&o.t==='lowtruss'?o:null}; // pont bas qui porte l'objet
-function carried(it){const L=layerOf(it),inside=o=>o!==it&&o.x>=it.x&&o.y>=it.y&&o.x+fw(o)<=it.x+fw(it)&&o.y+fd(o)<=it.y+fd(it);
+function carried(it){const L=layerOf(it),inside=o=>o!==it&&L==='riser'&&!D[o.t].kit?(p=>o.z>it.z+.3&&p[0]>it.x&&p[1]>it.y&&p[0]<it.x+fw(it)&&p[1]<it.y+fd(it))(midOf(o)):o!==it&&o.x>=it.x&&o.y>=it.y&&o.x+fw(o)<=it.x+fw(it)&&o.y+fd(o)<=it.y+fd(it);
  const rank={riser:0,tot:.5,obj:1,stk:1.5,hoist:2,hang:3,drape:3},want=L==='deck'?['riser','tot','obj','stk']:L==='riser'?['tot','obj','stk']:L==='obj'&&D[it.t].stk?['stk']:L==='tot'?['obj']:L==='air'?['hoist','hang','drape']:null;
  if(it.t==='lowtruss')return items.filter(o=>ltHost(o)===it);if(L==='ring')return items.filter(o=>ringHost(o)===it);if(!want)return[];
  return items.filter(o=>want.includes(layerOf(o))&&inside(o)&&!ltHost(o)&&!ringHost(o)).sort((a,b)=>rank[layerOf(a)]-rank[layerOf(b)])}
 // fait comme si ces objets étaient en place, le temps d'un calcul ou d'un dessin
-function withOcc(list,fn){const old=[];for(const it of list){const L=layerOf(it);for(let i=0;i<fw(it);i++)for(let j=0;j<fd(it);j++){const k=L+(it.x+i)+','+(it.y+j);old.push([k,occ[k]]);occ[k]=it}}
- try{return fn()}finally{for(const[k,v] of old.reverse()){if(v)occ[k]=v;else delete occ[k]}}}
+function withOcc(list,fn){const old=[],f0=riF;for(const it of list)occK(it,(k,o,soft)=>{if(soft&&occ[k])return;old.push([k,occ[k]]);occ[k]=o});
+ try{return fn()}finally{for(const[k,v] of old.reverse()){if(v)occ[k]=v;else delete occ[k]}riF=f0}}
 const held=o=>{const c=canPlace(o.t,o.x,o.y,o.r,o,true);return c.ok&&(c.mode||null)===(o.mode||null)};
 // point écran (repère monde) qui correspond au centre d'un objet là où il est
 function hoverOf(o){const d=D[o.t],w=o.r%2?d.d:d.w,dd=o.r%2?d.w:d.d,hg=o.mode==='hang'||d.m==='hang',lt=hg?at('obj',o.x,o.y):null;
@@ -790,7 +816,7 @@ function startMove(it){if(moving)cancelMove();const list=[it,...carried(it)],ok0
 // vérifie que tout ce qui est porté tient à la nouvelle place, et que rien de ce qui reste ne perd son appui
 function fitMove(){const m=moving,it=m.it,gh=ghost;if(!gh)return;if(gh.mode===undefined)gh.mode=it.mode;
  const dx=gh.x-it.x,dy=gh.y-it.y,dz=(gh.z||0)-it.z,parts=[{...it,x:gh.x,y:gh.y,r:gh.r,z:gh.z||0,mode:gh.mode,an:gh.an,ox:gh.ox,oy:gh.oy}];
- for(const k of m.list.slice(1)){let c=null;if(gh.ok)c=withOcc(parts,()=>{keepSurf=k.mode==='surf';wantStk=k.mode==='stack';try{if(frO(k)){const p=midOf(k);return fitAt(k.t,p[0]+dx,p[1]+dy,{r:k.r,an:k.an,x:k.x+dx,y:k.y+dy},null,2)}return canPlace(k.t,k.x+dx,k.y+dy,k.r)}finally{keepSurf=wantStk=false}});
+ for(const k of m.list.slice(1)){let c=null;if(gh.ok)c=withOcc(parts,()=>{keepSurf=k.mode==='surf';wantStk=k.mode==='stack';try{const h5=dx%1||dy%1;if(frO(k)||h5&&isFree(k.t)){const p=midOf(k);return fitAt(k.t,p[0]+dx,p[1]+dy,{r:k.r,an:k.an,x:h5?undefined:k.x+dx,y:h5?undefined:k.y+dy},null,2)}if(h5&&!isHF(k.t))return{ok:0,why:'se déplace case par case (1 m)'};return canPlace(k.t,k.x+dx,k.y+dy,k.r)}finally{keepSurf=wantStk=false}});
   if(c&&c.ok&&(c.mode||null)===(k.mode||null))parts.push({...k,x:c.x,y:c.y,z:c.z,r:c.r,ox:c.ox,oy:c.oy});
   else{if(c){gh.ok=0;gh.why=D[k.t].n+' : '+(c.ok?'ne tiendrait plus ici':c.why)}parts.push({...k,x:k.x+dx,y:k.y+dy,z:k.z+dz})}}
  if(gh.ok&&(dx||dy||gh.r!==it.r||frO(gh))){const o=withOcc(parts,()=>m.orph.find(o=>!held(o)));if(o){gh.ok=0;gh.why=D[o.t].n+' repose aussi dessus : déplace-le d’abord'}}
@@ -847,7 +873,7 @@ function tightExt(it){if(!it._arm&&frO(it))return ext(it);if(it.t==='barrier'){c
 // ordre de dessin : tri topologique des objets ET des personnages du show (entrées {_p:personnage,kind}), positions fixes donc recalculé seulement si la scène ou la caméra change
 var bsM={c:new WeakMap()}; // repères de tri gardés pour bandSort (vidés à chaque calcul complet)
 function computeOrder(){bsM.c=new WeakMap();
- const ppl=showing?[['crowd',crowd],['crew',crew],['band',band]].flatMap(([kind,l])=>l.map(q=>({_p:q,kind}))):[],its=items.concat(items.filter(o=>isJib(o)&&!isMoving(o)).flatMap(jibArms),items.filter(o=>isPlat(o)&&!isMoving(o)).flatMap(platRails)),L=its.concat(ppl),n=L.length,ni=its.length,eps=1e-6;
+ const ppl=showing?[['crowd',crowd],['crew',crew],['band',band]].flatMap(([kind,l])=>l.map(q=>({_p:q,kind}))):[],its=items.concat(items.filter(o=>isJib(o)&&!isMoving(o)).flatMap(jibArms),items.filter(o=>isPlat(o)&&!isMoving(o)).flatMap(platRails),showing?items.filter(o=>D[o.t].kit&&kitMan(o)).map(kitArm):[]),L=its.concat(ppl),n=L.length,ni=its.length,eps=1e-6;
  const pe=(q,r,h)=>[q.x-r,q.y-r,q.z,q.x+r,q.y+r,q.z+h],gk=e=>SX*(e[0]+e[3])/2+SY*(e[1]+e[4])/2;
  const E=L.map(o=>o._p?pe(o._p,.14,o._p.role==='drum'?1.1:1.75):ext(o)),TT=ppl.length>0||items.some(frO),TE=its.map(o=>TT?tightExt(o):null),S=L.map((o,i)=>o._p?sbb(pe(o._p,.35,2.1)):vbb(o)),K=L.map((o,i)=>o._p?gk(E[i])*10+1.3:sortKey(o)),beh=L.map(()=>[]);
  const flat=its.map(o=>{if(o._arm)return false;const l=layerOf(o);return l==='deck'||l==='riser'||l==='cov'});
@@ -859,6 +885,7 @@ function computeOrder(){bsM.c=new WeakMap();
   // un praticable se dessine avant tout ce qui se trouve à sa hauteur ou au-dessus, même sur le praticable voisin (pieds, ombres et câbles qui débordent)
   if(!pi&&flat[i]&&E[j][2]>=E[i][5]-eps&&!(!pj&&flat[j]))return true;if(!pj&&flat[j]&&E[i][2]>=E[j][5]-eps&&!(!pi&&flat[i]))return false;
   {const ha=A._arm||A,hb=B._arm||B;if(ha===hb&&isJib(ha)){const ka=A._arm?A.k:-1,kb=B._arm?B.k:-1;return(ka<kb)===jibTo(ha)}} // tronçons d'une même girafe
+  if(A.kit&&A._arm===B)return false;if(B.kit&&B._arm===A)return true;if(pi!==pj){const o=pi?B:A,p=pi?A._p:B._p;if(p.kitIt&&p.kitIt===(o._arm||o))return o._arm?pi:!pi} // batterie : moitié du fond, batteur, moitié de devant
   if(A.t==='lowtruss'&&B.mode==='hang'&&ltOf(B)===A)return true;if(B.t==='lowtruss'&&A.mode==='hang'&&ltOf(A)===B)return false;
   const fr=!pi&&!pj&&(frO(A)||frO(B)),ea=fr||pj&&!pi?TE[i]:E[i],eb=fr||pi&&!pj?TE[j]:E[j],ab=sep(ea,eb),ba=sep(eb,ea);
   if(pi!==pj){const o=pi?B:A;if(o.t&&D[o.t].ped&&onPed(pi?A._p:B._p,o))return!pi;if(o.t&&isKb(o.t)&&frO(o)){const q=obbSep(pBox(pi?A._p:B._p),obb(o));if(q)return(q<0)===pi}}
@@ -914,7 +941,7 @@ function computeStats(){
  if(has('imag')&&!vr.length)s.warn.push(['Écran IMAG sans régie vidéo',2]);
  // flammes : 2 cases de vide autour (pendrillons, postes des musiciens, public)
  const hot=items.filter(i=>i.t==='flame'),gap=(a,b)=>Math.max(b.x-a.x,a.x-(b.x+fw(b)-1),b.y-a.y,a.y-(b.y+fd(b)-1));
- if(hot.some(a=>a.y>=AUD_Y||items.some(b=>(D[b.t].dj||D[b.t].kbd||D[b.t].amp||['drape','drums','mic'].includes(b.t))&&gap(a,b)<2)))s.warn.push(['Projecteur de flammes trop près d’un pendrillon, d’un musicien ou du public (2 cases)',12]);
+ if(hot.some(a=>a.y>=AUD_Y||items.some(b=>(D[b.t].dj||D[b.t].kbd||D[b.t].amp||D[b.t].kit||['drape','mic'].includes(b.t))&&gap(a,b)<2)))s.warn.push(['Projecteur de flammes trop près d’un pendrillon, d’un musicien ou du public (2 cases)',12]);
  const src=items.filter(i=>D[i.t].cap);if(src.some(i=>!cables.some(c=>c.type==='power'&&(c.a===i.id||c.b===i.id))))s.warn.push(["Source d'énergie non raccordée (câble d'alim)",5]);
  const byId=id=>items.find(i=>i.id===id);
  const bare=cables.filter(c=>{const p=cablePath(c);if(!p)return false;const a=p.pts[0],b=p.pts[p.pts.length-1];return((a[1]>=AUD_Y)!==(b[1]>=AUD_Y))&&!p.routed}).length;
@@ -925,7 +952,7 @@ function computeStats(){
  for(let y=Math.max(AUD_Y+1,rb.y0);y<rb.y1;y++)for(let x=rb.x0;x<rb.x1;x++){n++;if(!las.length)continue;const L=soundAt(x+.5,y+.5,las);sum+=L;if(L>=101)ok++}
  s.cov=n?ok/n:0;s.db=las.length?Math.round(sum/n+bass):0;
  s.lights=items.reduce((a,i)=>a+(D[i.t].light?(D[i.t].lights||1):0),0);s.haze=count('hazer')+count('fog');
- s.band=['drums','mic'].filter(has).length+['g','b'].filter(k=>items.some(i=>D[i.t].amp===k)).length+(items.some(i=>D[i.t].kbd)?1:0)+(items.some(i=>D[i.t].dj)?3:0);
+ s.band=(has('mic')?1:0)+(items.some(i=>D[i.t].kit)?1:0)+['g','b'].filter(k=>items.some(i=>D[i.t].amp===k)).length+(items.some(i=>D[i.t].kbd)?1:0)+(items.some(i=>D[i.t].dj)?3:0);
  s.vis=s.vcams?Math.min(1,s.vcams/3)*(has('imag')||hasLed?1:.4):0;
  s.score=Math.min(1,s.cov)*26+Math.min(1,s.lights/18)*22+(s.haze?8:0)+Math.min(1,s.band/4)*16+s.safe/100*14+(hasLed?4:0)+(bass?4:0)+s.vis*6;
  stats=s;updateHud();
@@ -945,7 +972,7 @@ function updateHud(){const s=stats;
 const snap=()=>JSON.stringify({items,cables,nid,env:{id:envId,budget:envBudget,kw:envKw,free:freeMode,day:dayMode}});
 function pushUndo(){undoStack.push(snap());if(undoStack.length>60)undoStack.shift()}
 // plein air : pas de plafond, les moteurs d'une ancienne sauvegarde sont retirés (le budget se calcule d'après les objets : ils sont remboursés)
-function restore(js){moving=null;ghost=null;try{const o=JSON.parse(js);if(o.env)setEnv(o.env.id,o.env.budget,o.env.kw);else setEnv('arena');freeMode=!!(o.env&&o.env.free);dayMode=!!(o.env&&o.env.day);dayUI();items=(o.items||[]).filter(i=>D[i.t]);cables=o.cables||[];for(const i of items)if(isGt(i.t)&&i.an==null)i.an=i.r*90;for(const i of items)if(i.t==='keys'&&i.an==null){i.an=i.r*90;if(i.r%2)i.oy=.5;else i.ox=.5}const hs=ENV().out?items.filter(i=>i.t==='hoist'):[];if(hs.length){items=items.filter(i=>i.t!=='hoist');const ids=new Set(hs.map(i=>i.id));cables=cables.filter(c=>!ids.has(c.a)&&!ids.has(c.b))}nid=o.nid||items.reduce((m,i)=>Math.max(m,i.id),0)+1;sel=null;recomputeZ();changed(false);if(hs.length)setTimeout(()=>toast('Plein air sans plafond : '+hs.length+(hs.length>1?' moteurs retirés et remboursés':' moteur retiré et remboursé')+(freeMode?'':' (+'+fmt(hs.length*D.hoist.cost)+' €)')+'. Ajoute des tours de levage pour porter tes ponts.',9000),900)}catch(e){toast('Sauvegarde illisible')}}
+function restore(js){moving=null;ghost=null;try{const o=JSON.parse(js);if(o.env)setEnv(o.env.id,o.env.budget,o.env.kw);else setEnv('arena');freeMode=!!(o.env&&o.env.free);dayMode=!!(o.env&&o.env.day);dayUI();items=(o.items||[]).filter(i=>D[i.t]);cables=o.cables||[];for(const i of items)if(D[i.t].kit&&D[i.t+'2']&&!i.lg)i.t+='2';for(const i of items)if(isGt(i.t)&&i.an==null)i.an=i.r*90;for(const i of items)if(i.t==='keys'&&i.an==null){i.an=i.r*90;if(i.r%2)i.oy=.5;else i.ox=.5}const hs=ENV().out?items.filter(i=>i.t==='hoist'):[];if(hs.length){items=items.filter(i=>i.t!=='hoist');const ids=new Set(hs.map(i=>i.id));cables=cables.filter(c=>!ids.has(c.a)&&!ids.has(c.b))}nid=o.nid||items.reduce((m,i)=>Math.max(m,i.id),0)+1;sel=null;recomputeZ();changed(false);if(hs.length)setTimeout(()=>toast('Plein air sans plafond : '+hs.length+(hs.length>1?' moteurs retirés et remboursés':' moteur retiré et remboursé')+(freeMode?'':' (+'+fmt(hs.length*D.hoist.cost)+' €)')+'. Ajoute des tours de levage pour porter tes ponts.',9000),900)}catch(e){toast('Sauvegarde illisible')}}
 function fixRamps(){let ch=false;for(const it of items){if(it.t!=='ramp')continue;const isR=(a,b)=>at('cov',a,b);const h=isR(it.x-1,it.y)||isR(it.x+1,it.y),v=isR(it.x,it.y-1)||isR(it.x,it.y+1);const nr=v&&!h?1:h&&!v?0:it.r;if(nr%2!==it.r%2){it.r=nr;ch=true}}if(ch)rebuild()}
 function changed(save=true){rebuild();fixRamps();computeStats();if(save){try{localStorage.setItem('stagecraft-auto',snap())}catch(e){}}}
 function undo(){if(moving){cancelMove();return}lastPlaced=null;if(!undoStack.length){toast('Rien à annuler');return}const fm=freeMode;restore(undoStack.pop());freeMode=fm;computeStats();try{localStorage.setItem('stagecraft-auto',snap())}catch(e){}}
@@ -962,7 +989,10 @@ function deleteItem(it){if(!it)return;pushUndo();{const dr=D[it.t].ring?carried(
 function deleteSel(){cancelMove();if(sel)deleteItem(sel);else if(tool&&lastPlaced&&items.includes(lastPlaced))deleteItem(lastPlaced)}
 function rotItem(it,fin){if(isAng(it.t)||frO(it)){const[px,py]=midOf(it),w=isAng(it.t);let an=anOf(it),r=it.r,c;for(let k=0;k<8;k++){if(w)r=rOf(an=nextAn(an,fin));else r=nextR(r,fin);c=fitAt(it.t,px,py,{r,an:w?an:undefined,x:it.x,y:it.y},it,1);if(c.ok)break}
   if(!c.ok){toast('Pas la place pour tourner');return false}rotUndo(it);it.x=c.x;it.y=c.y;it.r=c.r;it.z=c.z;setOff(it,c);changed();return true}
- if(it.t==='lowtruss'&&carried(it).length){toast('Décroche d’abord ses projecteurs pour le tourner');return false}const nr=nextR(it.r,fin);const c=canPlace(it.t,it.x,it.y,nr,it);if(!c.ok){toast('Pas la place pour tourner');return false}rotUndo(it);it.r=nr;it.z=c.z;it.mode=c.mode;changed();return true}
+ if(it.t==='lowtruss'&&carried(it).length){toast('Décroche d’abord ses projecteurs pour le tourner');return false}let nr=nextR(it.r,fin),c;const kt=D[it.t].m==='riser'?carried(it):[];
+ if(kt.length===1&&D[kt[0].t].kit){const o=kt[0],n={...it,r:nr},q={...o,r:nextR(o.r,fin)};q.x=n.x+(fw(n)-fw(q))/2;q.y=n.y+(fd(n)-fd(q))/2;moving={it,list:[it,o]};rebuild();c=canPlace(it.t,it.x,it.y,nr);const c2=c.ok&&withOcc([{...n,z:c.z}],()=>canPlace(q.t,q.x,q.y,q.r));moving=null;rebuild();
+  if(!c2||!c2.ok){toast('Pas la place pour tourner');return false}rotUndo(it);it.r=nr;it.z=c.z;Object.assign(o,{x:q.x,y:q.y,r:q.r,z:c2.z});changed();return true}
+ c=canPlace(it.t,it.x,it.y,nr,it);if(!c.ok&&D[it.t].kit){nr=nextR(nr,fin);c=canPlace(it.t,it.x,it.y,nr,it)}if(!c.ok){toast('Pas la place pour tourner');return false}rotUndo(it);it.r=nr;it.z=c.z;it.mode=c.mode;changed();return true}
 function rotate(fin){
  if(moving){if(!D[moving.it.t].rot)toast('Cet objet ne se tourne pas');else if(moving.list.length>1)toast('Impossible de tourner un objet chargé');else{const h=ghost&&hoverOf(ghost);if(moving.an!=null)moving.r=rOf(moving.an=nextAn(moving.an,fin));else moving.r=nextR(moving.r,fin);if(h)hover=h;computeGhost()}return}
  if(sel&&!D[sel.t].rot){toast('Cet objet ne se tourne pas');return}
@@ -991,12 +1021,12 @@ function playRect(){const m=layoutMode();return m==='L'?[6,48,VW-360,VH-6]:m==='
 // barre d'actions de l'objet sélectionné
 const sb=$('selBar');let sbKey='';
 function updSelBar(){const show=sel&&!tool&&!moving&&!showing&&!(drag&&drag.moved)&&!document.querySelector('.modal.open');sb.style.display=show?'block':'none';document.body.classList.toggle('hassel',!!sel&&!tool);if(!show)return;
- const n=carried(sel).length,more=hits.length>1&&hits.includes(sel),k=[sel.id,n,more].join();
- if(k!==sbKey){sbKey=k;$('sbN').textContent=D[sel.t].n;$('sbC').textContent=n?`emporte ${n} objet${n>1?'s':''}`:'';$('sbRot').style.display=D[sel.t].rot?'':'none';$('sbRot').title=isAng(sel.t)?'Tourner de 15° (R : 45° · Ctrl + molette : ajuster)':'Tourner (R ou Ctrl + molette)';$('sbNext').style.display=more?'':'none'}
+ const n=carried(sel).length,more=hits.length>1&&hits.includes(sel),k=[sel.id,n,more,sel.mk,sel.pd].join();
+ if(k!==sbKey){sbKey=k;$('sbN').textContent=D[sel.t].n;$('sbC').textContent=n?`emporte ${n} objet${n>1?'s':''}`:'';$('sbRot').style.display=D[sel.t].rot?'':'none';$('sbRot').title=isAng(sel.t)?'Tourner de 15° (R : 45° · Ctrl + molette : ajuster)':'Tourner (R ou Ctrl + molette)';$('sbNext').style.display=more?'':'none';const mc=D[sel.t].kit&&sel.t!=='drumpad';$('sbMic').style.display=mc?'':'none';if(mc)$('sbMic').lastElementChild.textContent=sel.mk?'Sans micros':'Avec micros';$('sbPad').style.display=D[sel.t].kit?'':'none';$('sbPad').lastElementChild.textContent=sel.pd?'Sans pad':'Avec pad'}
  const b=drawnBox(sel),a=playRect(),w=sb.offsetWidth/2,h=sb.offsetHeight,X=v=>v*cam.z+cam.x,Y=v=>v*cam.z+cam.y;
  const x=Math.max(a[0]+w,Math.min(a[2]-w,(X(b[0])+X(b[2]))/2));let y=Y(b[1])-h-16;if(y<a[1])y=Y(b[3])+16;y=Math.max(a[1],Math.min(a[3]-h,y));sb.style.left=x+'px';sb.style.top=y+'px'}
 $('sbMove').onclick=()=>{if(!sel)return;startMove(sel);toast(lastTouch?'Fais glisser l’objet, ou touche sa nouvelle place':'Clique à sa nouvelle place · R ou Ctrl + molette : tourner · Échap : annuler')};
-$('sbRot').onclick=()=>rotate(1);$('sbDel').onclick=()=>deleteSel();$('sbX').onclick=()=>{sel=null;showInfo()};
+$('sbRot').onclick=()=>rotate(1);for(const[b,q] of [['sbMic','mk'],['sbPad','pd']])$(b).onclick=()=>{if(!sel||!D[sel.t].kit)return;pushUndo();if(sel[q])delete sel[q];else sel[q]=1;rebuild();changed();showInfo()};$('sbDel').onclick=()=>deleteSel();$('sbX').onclick=()=>{sel=null;showInfo()};
 $('sbNext').onclick=()=>{const i=hits.indexOf(sel);sel=hits[(i+1)%hits.length];showInfo()};
 $('pbNo').onclick=()=>cancelMove();
 $('pbOk').onclick=()=>moving?commitMove():placeAndAdvance();$('pbRot').onclick=()=>{if(moving){rotate();return}curRot=(curRot+1)%4;wAn=nextAn(wAn);manualRot=true;if(ghost){ghostCenterTo(ghost)}computeGhost()};
@@ -1021,7 +1051,7 @@ function cableTap(it){
 // ================= SCÈNES PRÊTES (PRESETS) =================
 function presetRock(put,C){
  for(let y=4;y<=9;y++)for(let x=4;x<=14;x+=2)put('deck',x,y);
- put('riser',9,5);
+ put('riser3',8,5);
  for(const[x,y] of [[2,2],[17,2],[2,11],[17,11]])put('tower',x,y);
  for(let x=2;x<=17;x++)put('truss',x,2);
  for(let x=0;x<=19;x++)put('truss',x,11);
@@ -1031,7 +1061,7 @@ function presetRock(put,C){
  for(const x of [5,7,8,11,12,14])put('wash',x,11,0);
  put('strobe',9,11);put('strobe',10,11);put('hoist',10,11);
  for(const y of [4,6,8,10]){put('par',2,y,3);put('par',17,y,1)}
- put('ledwall',7,4,0);put('drums',9,5,0);
+ put('ledwall',7,4,0);put('drums',8,5,0);
  put('ampfull',5,5,0);put('amporange',6,5,0);put('bassamp',14,5,0);put('keys',13,7.5,0,0);put('keysyn',11.75,6.5,0,75);put('modstand',14.3,7.5,0,330);put('pedbig',5.3,7.4,0,0);
  for(const x of [6,9,13])put('mic',x,8,0);
  for(const x of [6,9,13])put('wedge',x,9,2);
@@ -1056,12 +1086,12 @@ function presetClub(put,C){
  for(let y=8;y<=11;y++)for(let x=5;x<=13;x+=2)put('lowdeck',x,y);
  put('lowtruss',8,8,0);for(let x=8;x<=11;x++)put(x===9?'mirrorball':'par',x,8,0); // boule à facettes au milieu
  
- put('drums',9,9,0);put('ampdiam',6,9,0);put('bass410',13,9,0);put('gtrsemi',5,10,0,15);put('bassvio',14,10,0,345);put('pedmini',6.5,11.15,0,0);
+ put('drumjazz',8,9,0);put('ampdiam',6,9,0);put('bass410',13,9,0);put('gtrsemi',5,10,0,15);put('bassvio',14,10,0,345);put('pedmini',6.5,11.15,0,0);
  put('mic',7,10,0);put('mic',12,10,0);put('wedge',7,11,2);put('wedge',12,11,2);
  put('hazer',13,8,0);put('flight',5,8);put('flight',6,8);
  for(const[x,y] of [[4,11],[4,9],[15,11],[15,9]])put('spkstand',x,y,0);
  const foh=put('foh',9,19,2);for(let y=12;y<=18;y++)put('ramp',11,y,1);
- C(foh,items.find(i=>i.t==='drums'),'snake');
+ C(foh,items.find(i=>D[i.t].kit),'snake');
 }
 function presetElectro(put,C){
  for(let y=4;y<=8;y++)for(let x=5;x<=13;x+=2)put('deck',x,y);
@@ -1095,7 +1125,7 @@ function presetElectro(put,C){
 }
 function presetTV(put,C){
  for(let y=4;y<=8;y++)for(let x=5;x<=13;x+=2)put('deck',x,y);
- put('riser',9,4);put('drums',9,4,0);
+ put('riser3',8,4);put('drumrack',8,4,0);
  for(const[x,y] of [[3,2],[16,2],[3,10],[16,10]])put('tower',x,y);
  for(let x=3;x<=16;x++)put('truss',x,2);
  for(let x=0;x<=19;x++)put('truss',x,10);
@@ -1126,7 +1156,7 @@ function presetTV(put,C){
 // grande scène de festival (salle plein air 36×44) : scène centrée sur x = 18
 function presetFest(put,C){
  for(let y=4;y<=9;y++)for(let x=9;x<=25;x+=2)put('deck',x,y);
- put('riser',17,5);
+ put('riser3',17,5);
  for(const[x,y] of [[7,2],[28,2],[7,11],[28,11],[2,11],[33,11]])put('towerlift',x,y); // plein air : pas de plafond, tout repose sur des tours de levage
  for(let x=7;x<=28;x++)put('truss',x,2);
  for(let x=2;x<=33;x++)put('truss',x,11);
@@ -1140,7 +1170,7 @@ function presetFest(put,C){
  put('strobexl',17,11);put('strobexl',18,11);put('blinder',12,11,0);put('blinder',23,11,0);
  for(const y of [4,6,8,10]){put('par',7,y,3);put('par',28,y,1)}
  for(const x of [10,14,18,22])put('ledwall',x,3,0);
- put('drums',17,5,0);put('ampfull',12,5,0);put('ampfull',13,5,0);put('bassdbl',23,5,0);put('keys2',21,7.5,0,0);put('keysorg',19.6,6.4,0,75);put('modrack',22.4,7.4,0,330);put('pedbig',12.3,7.4,0,0);
+ put('drumxl',17,5,0);put('ampfull',12,5,0);put('ampfull',13,5,0);put('bassdbl',23,5,0);put('keys2',21,7.5,0,0);put('keysorg',20.4,6.4,0,75);put('modrack',22.4,7.4,0,330);put('pedbig',12.3,7.4,0,0);
  for(const x of [13,17,22])put('mic',x,8,0);
  for(const x of [13,17,22])put('wedge2',x,9,2);
  put('gtrv',11,6,0,15);put('gtrsg',14,6,0,345);put('bass5',24,6,0,345);put('gtrrack',30,7,0,90);
@@ -1232,7 +1262,7 @@ function drawItem(it){if((it.ox||it.oy)&&ofD!==it){const a=P(0,0,0),b=P(it.ox||0
  case(d.tot?it.t:0):drawTotem(it);break;
  case(d.ring?it.t:0):drawRing(it);break;
  case(d.fam==='flight'?it.t:0):drawFlight(it);break;
- case'riser':drawDeck(x+.03,y+.03,z,w-.06,dd-.06,.4,'#5a3b34');break;
+ case'riser3':case'riser':drawDeck(x+.03,y+.03,z,w-.06,dd-.06,.4,'#5a3b34');break;
  case'stairs':case'stairsopen':{const R=Rig(cx,cy,z,F[r]),SP=(a,b,c)=>P(...R.Lw(a,b,c)),tube=(p,q,c,lw)=>R.custom([p,q],()=>{const A=SP(...p),B=SP(...q);g.lineCap='round';line(A,B,'#0b0d10',lw+1.2);line(A,B,c,lw);g.lineCap='butt'});
   for(let k=0;k<3;k++)R.box(-.4,.4,-.5+k/3,-.5+(k+1)/3,0,1-k/3,'#5a5e66',{top:'#6d727b',stroke:'rgba(0,0,0,.45)',deco:v=>{if(v.top)R.rq(v.top,0,.84,1,1,'#8b9099')}}); // marches + nez de marche
   if(d.rail)for(const a of [-.38,.38]){tube([a,-.45,1],[a,-.45,1.78],'#8f979f',1.5);tube([a,.45,1/3],[a,.45,1.1],'#8f979f',1.5);tube([a,-.45,1.8],[a,.45,1.12],'#c3c9d0',1.8)}
@@ -1300,7 +1330,7 @@ function drawItem(it){if((it.ox||it.oy)&&ofD!==it){const a=P(0,0,0),b=P(it.ox||0
   const b=ev?[x+c0,y+.22,z,c1-c0,.56,.07]:[x+.22,y+c0,z,.56,c1-c0,.07];box(...b,'#151517',{top:'#222326'});
   const lid=ev?[x+c0,y+.36,z+.07,c1-c0,.28,.04]:[x+.36,y+c0,z+.07,.28,c1-c0,.04];box(...lid,'#e6c229',{top:'#f2cf3a'});
   for(let i=0;i<3;i++){const u=.14+i*.3;fquad(lid,'T',ev?u:.15,ev?.15:u,ev?u+.12:.85,ev?.85:u+.12,'#1a1a1a')}break}
- case'drums':if(!drawSprite('kit',r,cx,cy,z))drawDrumKit(cx,cy,z,r);break;
+ case(d.kit?it.t:0):drawKit(it);break;
  case(d.amp?it.t:0):drawAmp(it);break;
  case'mic':if(!drawSprite(micOut(it)?'micv':'mic',r,cx,cy,z))drawMicStand(cx,cy,z,r);break;
  case(d.ins?it.t:0):drawIns(it,insOut(it));break;
@@ -1692,19 +1722,6 @@ function cymbal(x,y,z,r){const c=P(x,y,z),rx=r*RX,ry=r*RY;const gr=g.createRadia
  const b=P(x,y,z+.025);g.fillStyle='#e9c75a';g.beginPath();g.ellipse(b[0],b[1],rx*.2,ry*.24,0,0,7);g.fill();g.fillStyle='#b8902c';g.beginPath();g.ellipse(b[0],b[1]+.6,rx*.08,ry*.08,0,0,7);g.fill()}
 // pied chromé : tige + trépied au sol
 function stand(x,y,z,h,col='#b0bec5'){for(let i=0;i<3;i++){const a=i*2.094+.5;line(P(x,y,z+.22),P(x+Math.cos(a)*.17,y+Math.sin(a)*.17,z),'#5f6b75',1.2)}line(P(x,y,z+.05),P(x,y,z+h),col,1.4)}
-function drawDrumKit(cx,cy,z,r){const f=F[r],U=[f[1],-f[0]],L=(u,v)=>[cx+U[0]*u+f[0]*v,cy+U[1]*u+f[1]*v];const RED='#8e1b22';
- const parts=[];const add=(u,v,zz,fn)=>{const q=L(u,v);parts.push({d:SX*q[0]+SY*q[1]+zz*.35,fn:()=>fn(q)})};
- add(0,-.6,.3,q=>{stand(q[0],q[1],z,.45,'#5f6b75');vDrum(q[0],q[1],z+.45,.16,.08,'#222226')}); // tabouret
- add(-.32,-.22,.5,q=>{stand(q[0],q[1],z,.48);vDrum(q[0],q[1],z+.48,.17,.16,'#c9ced6')}); // caisse claire
- add(.46,-.22,.4,q=>{for(let i=0;i<3;i++){const a=i*2.094;line(P(q[0]+Math.cos(a)*.15,q[1]+Math.sin(a)*.15,z+.25),P(q[0]+Math.cos(a)*.2,q[1]+Math.sin(a)*.2,z),'#b0bec5',1.2)}vDrum(q[0],q[1],z+.12,.2,.42,RED)}); // tom basse
- add(0,.12,.3,q=>{for(const s of [-1,1]){const a=L(s*.3,.3),b=L(s*.38,.42);line(P(a[0],a[1],z+.12),P(b[0],b[1],z),'#b0bec5',1.3)}kickDrum(q[0],q[1],z,.28,-.2,.25,f,U,RED)}); // grosse caisse + pieds pique
- add(-.16,.0,.9,q=>{line(P(q[0],q[1],z+.56),P(q[0],q[1],z+.68),'#b0bec5',1.4);vDrum(q[0],q[1],z+.66,.12,.17,RED)}); // tom médium 1
- add(.16,.0,.9,q=>{line(P(q[0],q[1],z+.56),P(q[0],q[1],z+.66),'#b0bec5',1.4);vDrum(q[0],q[1],z+.64,.13,.18,RED)}); // tom médium 2
- add(-.62,-.12,1.1,q=>{stand(q[0],q[1],z,.98);cymbal(q[0],q[1],z+.95,.17);cymbal(q[0],q[1],z+1.0,.17)}); // charleston
- add(-.5,.38,1.4,q=>{stand(q[0],q[1],z,1.25);cymbal(q[0],q[1],z+1.25,.21)}); // crash
- add(.6,.22,1.3,q=>{stand(q[0],q[1],z,1.12);cymbal(q[0],q[1],z+1.12,.24)}); // ride
- parts.sort((a,b)=>a.d-b.d);for(const p of parts)p.fn()}
-// micro sur pied : socle fonte, tube chromé, perche, pince, capsule type dynamique
 function drawMicStand(cx,cy,z,r){const f=F[r];const b=P(cx,cy,z+.03),rx=.15*RX,ry=.15*RY;
  g.fillStyle='#0f1012';g.beginPath();g.ellipse(b[0],b[1]+1,rx,ry,0,0,7);g.fill();g.fillStyle='#24262b';g.beginPath();g.ellipse(b[0],b[1],rx,ry,0,0,7);g.fill();g.strokeStyle='#3a3d44';g.lineWidth=.6;g.stroke();
  const top=P(cx,cy,z+1.22);line(b,top,'#5f6b75',2.6);line([b[0]+.5,b[1]],[top[0]+.5,top[1]],'#dfe6ee',1.1);
@@ -2022,6 +2039,228 @@ function drawPed(it){const{O,k,parts,fin,S,part,dk,HI,ex,bx,rc,dot,knob,led,wire
   K.P.forEach(ped);wah(K.W[0],K.W[1],.047,.112);
   const big=k==='pedbig',e=w0+.095,y=big?.25:.16,z=big?.05:.062;tail(e,z,y,big?.3:k==='pedmini'?.2:.26,big?.12:.1,'#59636f',.42)}
  drawParts(parts,dk(1,0),dk(0,1))}
+// ================= BATTERIES (v3.72.0) =================
+// Repère local, en mètres : a = côté (a > 0 : sa droite), b = vers le public (il est assis en b = -.5), c = hauteur. Tout vient de DRK : dessin, ombre, points frappés.
+// B grosses caisses [a, b arrière, rayon, longueur, angle] · T fûts [id, a, b, c du dessous, rayon, hauteur, pente vers lui, 'f' pieds | 's' stand | '' suspendu | 'r' au rack]
+// C cymbales [id, a, b, c, rayon, pente, sorte, pied [a, b] (sol) ou [a, b, c] (sur le rack)] · R rack : [tubes ronds, barres carrées, pieds] · fin finitions [bord, milieu, cercles, pailleté]
+const DRK={
+ drums:{B:[[0,-.1,.28,.46,0]],T:[['sn',-0.24,-0.2,.52,.17,.12,3,'s'],['t1',-0.2,0.07,.68,.125,.14,16,''],['t2',0.12,0.07,.67,.14,.15,16,''],['f1',0.4,-0.24,.18,.2,.36,3,'f']],
+  C:[['hh',-0.6,-0.2,.93,.17,0,'hat',[-0.6,-0.2]],['c1',-0.5,0.12,1.16,.24,14,'crash',[-.6,.42]],['rd',0.56,0.06,1.08,.27,12,'ride',[.72,.34]]],
+  fin:[['#8e1b22','#8e1b22','#d6dde5'],['#1c3f73','#1c3f73','#d6dde5'],['#17181b','#17181b','#d6dde5']],head:'#16161a',txt:'#e8ecf0',dy:'rock'},
+ drumjazz:{B:[[0,-.06,.23,.36,0]],T:[['sn',-0.24,-0.2,.52,.17,.11,3,'s'],['t1',-0.07,0.05,.58,.125,.15,14,''],['f1',0.38,-0.24,.2,.175,.32,3,'f']],
+  C:[['hh',-0.6,-0.2,.92,.17,0,'hat',[-0.6,-0.2]],['c1',-0.46,0.12,1.08,.23,10,'crash',[-.52,.4]],['rd',0.48,0.07,1.04,.27,8,'ride',[.62,.34]]],
+  fin:[['#e9e2cf','#f6f1e2','#c9b06a',1],['#7fb7ae','#a6d3cb','#d6dde5',1],['#8a5a33','#b27a48','#c9b06a']],head:'#f3ecd9',txt:'#5a4326',dy:'jazz'},
+ drummetal:{B:[[-.31,-.04,.27,.46,-6],[.31,-.04,.27,.46,6]],T:[['sn',-0.22,-0.2,.52,.17,.13,3,'s'],['t1',-0.34,0.07,.7,.115,.13,20,''],['t2',-0.04,0.1,.71,.125,.14,20,''],['t3',0.27,0.07,.69,.14,.15,20,''],['f1',0.56,-0.22,.18,.19,.36,3,'f'],['f2',0.64,-0.62,.16,.2,.38,3,'f']],
+  C:[['hh',-0.6,-0.18,.94,.17,0,'hat',[-0.6,-0.18]],['c1',-0.5,0.15,1.18,.23,16,'crash',[-.68,.5]],['c2',0.36,0.17,1.2,.23,16,'crash',[.6,.54]],['rd',0.66,0.02,1.09,.26,12,'ride',[.76,.3]],['s1',0,.34,1.17,.11,10,'splash',[0,.56]],['x1',-.8,.02,1.48,.21,22,'china',[-.76,.2]],['x2',0.78,-0.3,1.48,.21,22,'china',[.76,.0]]],
+  fin:[['#0f1114','#262a30','#59626d'],['#5c0f14','#16080a','#59626d'],['#cfd4da','#eef1f4','#59626d']],head:'#0f1013',txt:'#c0392b',dy:'metal'},
+ drumrack:{B:[[0,-.08,.28,.46,0]],T:[['sn',-0.24,-0.2,.52,.17,.12,3,'s'],['t1',-0.44,0.07,.76,.11,.12,20,'r'],['t2',-0.17,0.1,.75,.12,.13,20,'r'],['t3',0.12,0.1,.74,.135,.14,20,'r'],['t4',0.41,0.06,.72,.15,.15,20,'r'],['f1',0.42,-0.27,.18,.2,.36,3,'f']],
+  C:[['hh',-0.6,-0.18,.94,.17,0,'hat',[-0.6,-0.18]],['c1',-0.54,0.16,1.2,.23,16,'crash',[-.7,.36,.93]],['c2',0.4,0.17,1.22,.23,16,'crash',[.66,.38,.93]],['rd',0.66,-0.04,1.12,.26,12,'ride',[.8,.12,.93]],['s1',-.28,.34,1.22,.11,10,'splash',[-.28,.46,.93]],['s2',.27,.34,1.22,.11,10,'splash',[.27,.46,.93]],['x1',-.84,-.12,1.5,.2,22,'china',[-.88,.0,.93]]],
+  R:{t:[[[-.88,-.34,.93],[-.84,.2,.93]],[[-.84,.2,.93],[-.45,.46,.93]],[[-.45,.46,.93],[.45,.46,.93]],[[.45,.46,.93],[.84,.2,.93]],[[.84,.2,.93],[.88,-.34,.93]]],p:[[-.88,-.34],[-.45,.46],[.45,.46],[.88,-.34]],h:1.0},
+  fin:[['#143d2c','#2f8a5c','#d6dde5',1],['#2a1a4a','#6b4aa0','#d6dde5',1],['#a5611a','#e09a3a','#d6dde5',1]],head:'#e9ecef',txt:'#23272e',dy:'rock'},
+ drumpad:{pad:1,B:[[0,-.06,.235,.3,0]],T:[['sn',-0.24,-0.2,.54,.17,.11,3,'s'],['t1',-0.21,0.07,.74,.125,.1,20,'r'],['t2',0.09,0.08,.74,.125,.1,20,'r'],['f1',0.36,-0.03,.67,.125,.1,16,'r'],['f2',0.42,-0.31,.62,.14,.11,12,'r']],
+  C:[['hh',-0.6,-0.18,.94,.165,0,'hat',[-0.6,-0.18]],['c1',-0.54,0.16,1.16,.21,14,'crash',[-.74,.44]],['c3',-.28,.44,1.36,.19,12,'crash',[-.44,.3,.7]],['s1',-.08,.38,1.06,.11,14,'splash',[-.08,.3,.7]],['s2',.2,.38,1.06,.11,14,'splash',[.2,.3,.7]],['c2',0.42,0.26,1.3,.19,14,'crash',[.52,.3,.7]],['x1',.78,.24,1.2,.21,12,'crash',[.76,.46]],['rd',0.76,-0.16,1.04,.26,10,'ride',[.71,-.2,.7]]],
+  R:{th:1,t:[[[-.74,-.3,.7],[-.62,.3,.7]],[[-.62,.3,.7],[.62,.3,.7]],[[.62,.3,.7],[.74,-.34,.7]]],p:[[-.74,-.3],[-.62,.3],[.62,.3],[.74,-.34]],h:.8},
+  fin:[['#1b1d22','#2c3038','#c3ccd5','#3fb4ff'],['#3a1216','#6b1f26','#c3ccd5','#ff5a4f'],['#12263f','#22497a','#c3ccd5','#4cd36b']],head:'#16161a',txt:'#e8ecf0',dy:'rock'},
+ drumxl:{B:[[-.44,-.02,.34,.5,-9],[.44,-.02,.34,.5,9]],T:[['sn',-0.22,-0.2,.52,.175,.13,3,'s'],['t1',-0.36,0.06,.8,.135,.16,24,'r'],['t2',-0.03,0.12,.82,.145,.17,24,'r'],['t3',0.31,0.06,.79,.155,.18,24,'r'],['f1',0.58,-0.26,.2,.2,.38,4,'f'],['f2',1.02,-.44,.2,.215,.4,4,'f'],['f3',-1.0,-.42,.2,.2,.38,4,'f']],
+  C:[['hh',-0.6,-0.2,.96,.175,0,'hat',[-0.6,-0.2]],['s1',-.27,.4,1.4,.105,8,'splash',[-.32,.6,1.0]],['s2',0,.44,1.42,.095,8,'splash',[0,.6,1.0]],['s3',.27,.4,1.4,.105,8,'splash',[.32,.6,1.0]],['c1',-0.54,0.14,1.28,.27,18,'crash',[-.8,.6,1.0]],['c2',0.48,0.14,1.3,.27,18,'crash',[.8,.6,1.0]],['x1',-1.14,.16,1.74,.26,26,'china',[-1.24,.3,1.0]],['x2',1.1,0.06,1.74,.26,26,'china',[1.24,.3,1.0]],['rd',0.72,-0.08,1.14,.26,12,'ride',[1.24,.02,1.0]],['c3',-1.02,-.1,1.22,.2,12,'crash',[-1.24,-.04,1.0]]],
+  R:{q:[[[-1.24,.6,1.0],[1.24,.6,1.0]],[[-1.24,-.5,1.0],[-1.24,.56,1.0]],[[1.24,-.5,1.0],[1.24,.56,1.0]]],p:[[-1.24,.6],[-.2,.6],[.2,.6],[1.24,.6],[-1.24,-.5],[1.24,-.5]],h:1.13},
+  fin:[['#0c0d10','#8f8a78','#23272e',1],['#120a24','#6f58b0','#23272e',1],['#1a0608','#a83a3a','#23272e',1]],mc:[[-1.36,-.25],[1.36,-.25]],head:'#eef0f2',txt:'#17181b',dy:'metal'}};
+for(const[t,mc] of [['drums'],['drumjazz'],['drummetal',[[-.86,-.32],[.86,.56]]],['drumrack',[[-.85,.5],[.85,.5]]]])DRK[t+'2']={...DRK[t],mc:mc||[[-.86,.1],[.86,-.08]]}; // batterie d'une ancienne scène : 2 m de large
+const KPD=[-.72,-.68],DRN='STAGECRAFT',KSA=-.09,KSB=.58,KSZ=.5; // place du batteur : recul et hauteur du bassin
+// axe d'un fût ou d'une cymbale penché de d degrés vers le batteur
+const kitAx=(a,b,d)=>{const x=KSA-a,y=-KSB-b,l=Math.hypot(x,y)||1,s=Math.sin(d*Math.PI/180);return[x/l*s,y/l*s,Math.cos(d*Math.PI/180)]};
+const kitV=(o,n,t)=>[o[0]+n[0]*t,o[1]+n[1]*t,o[2]+n[2]*t];
+// half : rien = tout ; 0 = ce qui est derrière le batteur, 1 = devant lui (il est dessiné entre les deux pendant le show) ; st = état du jeu
+function drawKit(it,half,st,pick){const{O,k,S,parts,wn,dk,fin,lc,bx,dot,rc}=exRig(it),K=DRK[k],F3=K.fin[(it.fin||0)%3],CH='#c3ccd5',CK=THUMB?.45:.42;st=st||{};
+ const W=p=>S(...p),V=n=>vdot(wn(...n)),add=(pts,draw,pad=0)=>{const q={mn:[0,1,2].map(i=>Math.min(...pts.map(p=>p[i]))-pad),mx:[0,1,2].map(i=>Math.max(...pts.map(p=>p[i]))+pad),draw,id:tg};parts.push(q)};let tg=null;const tag=(i,fn)=>{const n=parts.length;tg=i;fn();for(let j=n;j<parts.length;j++)parts[j].id=i;tg=null};
+ const basis=n=>{let u=Math.abs(n[2])>.9?[1,0,0]:[-n[1],n[0],0];const d=u[0]*n[0]+u[1]*n[1]+u[2]*n[2];u=u.map((v,i)=>v-n[i]*d);const l=Math.hypot(...u);u=u.map(v=>v/l);return[u,[n[1]*u[2]-n[2]*u[1],n[2]*u[0]-n[0]*u[2],n[0]*u[1]-n[1]*u[0]]]};
+ const ring=(o,[u,v],r,n=28)=>Array.from({length:n},(_,i)=>{const t=i/n*6.2832,c=Math.cos(t)*r,s=Math.sin(t)*r;return[o[0]+u[0]*c+v[0]*s,o[1]+u[1]*c+v[1]*s,o[2]+u[2]*c+v[2]*s]});
+ const tube=(p,q,w,c=CH,cp='round')=>{const A=W(p),B=W(q);g.lineCap=cp;line(A,B,O,w+.75);line(A,B,MASK?O:c,w);if(!MASK&&w>.7)line([A[0]-w*.17,A[1]-w*.1],[B[0]-w*.17,B[1]-w*.1],'rgba(255,255,255,.65)',w*.28);g.lineCap=lc};
+ const T=(p,q,w,c,cp)=>add([p,q],()=>tube(p,q,w,c,cp),.008);
+ const pole=(a,b,c0,c1,w,c)=>T([a,b,c0],[a,b,c1],w,c);
+ const knobs=(p,c='#23272e')=>add([p],()=>{const q=W(p);g.fillStyle=O;g.beginPath();g.arc(q[0],q[1],1.35,0,7);g.fill();g.fillStyle=MASK?O:c;g.beginPath();g.arc(q[0],q[1],.95,0,7);g.fill()},.014);
+ // fût : cylindre d'axe n ; flanc en facettes (dégradé du bord au milieu), cercles, tirants, peau
+ const shell=(o,n,r,h,opt={})=>{const e=kitV(o,n,h),B=basis(n),N=32,R0=ring(o,B,r,N),R1=ring(e,B,r,N),up=V(n)>0,two=F3[0]!==F3[1],glit=F3[3]===1;
+  add([...R0,...R1],()=>{const nr=i=>{const t=i/N*6.2832,c=Math.cos(t),s=Math.sin(t);return[0,1,2].map(j=>B[0][j]*c+B[1][j]*s)},far=up?R0:R1,near=up?R1:R0,ho=opt.hoop||F3[2];
+   poly(hull2([...R0,...R1].map(W)),MASK?O:lit(F3[0],[0,0,1]),O,CK*2);if(MASK)return;
+   for(let i=0;i<N;i++){const m=wn(...nr(i+.5));if(vdot(m)<=0)continue;const j=(i+1)%N,L=c=>lit(c,m),bd=(t0,t1,c)=>{const q=[kitV(R0[i],n,h*t0),kitV(R0[j],n,h*t0),kitV(R0[j],n,h*t1),kitV(R0[i],n,h*t1)].map(W);poly(q,c,c,.18)};
+    if(two){const A=W(R0[i]),Z=W(R1[i]);if(Math.hypot(A[0]-Z[0],A[1]-Z[1])<.5){bd(0,1,L(F3[1]));continue}const G=g.createLinearGradient(...A,...Z);for(let b=0;b<=8;b++)G.addColorStop(b/8,L(mixHex(F3[0],F3[1],Math.sin(b/8*Math.PI)**(glit?2.2:1.3))));bd(0,1,G)}else bd(0,1,L(F3[0]))}
+   if(glit&&fin>1.2){for(let i=0;i<46;i++){const t=rnd1(i*7+r*90)*6.2832,x=.12+.76*rnd1(i*3+h*50),d=[0,1,2].map(j=>B[0][j]*Math.cos(t)+B[1][j]*Math.sin(t));if(V(d)<.12)continue;const q=W(kitV(kitV(o,d,r),n,h*x));g.fillStyle='rgba(255,255,255,'+(.2+.4*rnd1(i))+')';g.fillRect(q[0]-.14,q[1]-.14,.28,.28)}}
+   // tirants
+   const nl=opt.lugs||6;for(let i=0;i<nl;i++){const t=(i+.5)/nl*6.2832,d=[0,1,2].map(j=>B[0][j]*Math.cos(t)+B[1][j]*Math.sin(t));if(V(d)<.06)continue;const p=kitV(o,d,r*1.02);line(W(p),W(kitV(p,n,h)),'rgba(11,13,16,.75)',.6);line(W(p),W(kitV(p,n,h)),opt.lh||ho,.32);line(W(kitV(p,n,h*.36)),W(kitV(p,n,h*.64)),opt.lh||ho,.95)}
+   const hoop=(L,w)=>{const Q=L.map(W);poly(Q,null,O,w+.6);poly(Q,null,ho,w)};
+   {const Q=far.map((p,i)=>[W(p),V(nr(i))]);for(const[c,w] of [[O,opt.hw?opt.hw+.6:1.25],[ho,opt.hw||.7]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();let on=false;for(let i=0;i<=N;i++){const[q,v]=Q[i%N];if(v>0){on?g.lineTo(...q):g.moveTo(...q);on=true}else on=false}g.stroke()}}
+   const hd=opt.head&&up?opt.head:up?'#f1eee6':'#dcdfe3',H=near.map(W);poly(H,lit(hd,wn(...n.map(v=>up?v:-v))),null);
+   if(!opt.head){const i=ring(up?e:o,B,r*.8,N).map(W);poly(i,'rgba(255,255,255,.35)');}
+   if(opt.mark&&up){const c=kitV(e,B[1],0);opt.mark(e)}
+   hoop(near,opt.hw||.7);if(opt.lh&&up){poly(ring(e,B,r*1.012,N).map(W),null,'rgba(190,204,220,.45)',.22);if(opt.glow)poly(ring(e,B,r*.93,N).map(W),null,opt.glow,.75)}})};
+ // cymbale : disque penché, sillons, reflet en deux secteurs, dôme ; china : bord relevé ; pad : caoutchouc noir
+ const cym=(o,n,r,kd,g2=0,un0)=>{const B=basis(n),up=V(n)>0,N=36,rg=ring(o,B,r,N),pd=K.pad,Au=pd?'#24262b':kd==='china'?'#c79a3c':'#d9b045';
+  add(rg,()=>{if(up&&un0)for(const q of un0)q.draw();const base=lit(up?Au:pd?'#1d1f23':'#8a6a26',wn(...n.map(v=>up?v:-v))),R=rg.map(W);poly(R,MASK?O:base,O,CK*1.7);if(MASK)return;
+   const c=W(o),sec=(t0,t1,cl)=>{const q=[c];for(let i=0;i<=6;i++){const t=t0+(t1-t0)*i/6;q.push(W(kitV(kitV(o,B[0],Math.cos(t)*r*.97),B[1],Math.sin(t)*r*.97)))}poly(q,cl)};
+   for(const t of [.7,.7+Math.PI]){if(pd){sec(t,t+.6,'rgba(210,224,240,.07)');sec(t+.16,t+.42,'rgba(210,224,240,.07)');continue}sec(t,t+.55,'rgba(255,246,206,.34)');sec(t+.14,t+.4,'rgba(255,252,232,.4)');sec(t+1.5,t+2.1,'rgba(70,45,5,.16)')}
+   if(fin>1.1)for(const x of kd==='splash'?[.7]:[.55,.7,.85])poly(ring(o,B,r*x,N).map(W),null,pd?'rgba(190,205,222,.13)':'rgba(90,62,12,.38)',.3);
+   if(kd==='china')poly(ring(o,B,r*.8,N).map(W),null,'rgba(70,45,5,.7)',.6);
+   poly(R,null,pd?'rgba(200,214,230,.4)':'rgba(255,240,190,.5)',.25);
+   if(up){const h=kitV(o,n,r*.11);poly(hull2([...ring(o,B,r*.24,16),...ring(h,B,r*.13,12)].map(W)),lit(pd?'#3b3f46':'#e6c25a',wn(...n)),pd?'rgba(8,10,14,.8)':'rgba(80,55,10,.8)',.35);const z=r*.11,q=(t,k)=>ring(kitV(o,n,z+t),B,k,10).map(W);poly(hull2([...q(0,.017),...q(.026,.016)]),GO,O,.35);poly(q(.026,.016),'#3a3f48');const t=W(kitV(o,n,z+.06)),m=W(kitV(o,n,z+.026));line(m,t,O,.85);line(m,t,CH,.4);const w0=W(kitV(kitV(o,n,z+.042),B[0],.022)),w1=W(kitV(kitV(o,n,z+.042),B[0],-.022));line(w0,w1,O,1);line(w0,w1,CH,.5)}else if(un0)for(const q of un0)q.draw()},.004)};
+ const sub=(a,b)=>a.map((v,i)=>v-b[i]),un=v=>{const l=Math.hypot(...v)||1;return v.map(x=>x/l)},GO='#1c1f25',CR='#a9b3bd';
+ // pièce tournée autour d'un axe : S = [distance, rayon, couleur jusqu'à la suivante, grille]
+ const rev=(o,ax,S,cap)=>{const n=un(ax),B=basis(n),R=S.map(q=>ring(kitV(o,n,q[0]),B,q[1],18));add(R.flat(),()=>{const up=V(n)>0,Q=R.map(r=>r.map(W)),ix=S.slice(1).map((_,i)=>i);if(!up)ix.reverse();
+  for(const i of ix)poly(hull2([...Q[i],...Q[i+1]]),O,O,CK*1.9);if(MASK)return;
+  for(const i of ix){const H=hull2([...Q[i],...Q[i+1]]),A=W(kitV(o,n,S[i][0])),Z=W(kitV(o,n,S[i+1][0]+.0001));let dx=Z[0]-A[0],dy=Z[1]-A[1];const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;if(dx<0||dx===0&&dy>0){dx=-dx;dy=-dy}const r=Math.max(S[i][1],S[i+1][1])*37,G=g.createLinearGradient(A[0]+dy*r,A[1]-dx*r,A[0]-dy*r,A[1]+dx*r),c=S[i][2];G.addColorStop(0,sh(c,.05));G.addColorStop(.28,sh(c,.38));G.addColorStop(.55,c);G.addColorStop(1,sh(c,-.42));poly(H,G,G,.12);
+   if(S[i][3]&&fin2)for(const k of [.33,.67]){const m=ring(kitV(o,n,S[i][0]+(S[i+1][0]-S[i][0])*k),B,S[i][1]+(S[i+1][1]-S[i][1])*k,18).filter((_,j)=>V([0,1,2].map(e=>B[0][e]*Math.cos(j/18*6.2832)+B[1][e]*Math.sin(j/18*6.2832)))>0).map(W);if(m.length>1)for(let e=1;e<m.length;e++)if(Math.hypot(m[e][0]-m[e-1][0],m[e][1]-m[e-1][1])<r)line(m[e-1],m[e],'rgba(40,48,58,.5)',.2)}}
+  const e=up?Q.length-1:0;poly(Q[e],up&&cap?cap:sh(S[Math.min(e,S.length-2)][2],up?.12:-.2),'rgba(11,13,16,.55)',.22)})},fin2=THUMB||cam.z*DPR>1.6;
+ // accastillage chromé : papillon, bague de serrage, articulation, trépied à jambes doubles renforcées, embouts en caoutchouc
+ const wing=(p,t)=>{const x=Math.cos(t),y=Math.sin(t),q=e=>[p[0]+x*e,p[1]+y*e,p[2]];T(p,q(.042),.42);T([q(.042)[0],q(.042)[1],p[2]-.013],[q(.05)[0],q(.05)[1],p[2]+.017],.62)};
+ const ringC=(a,b,z,r=.022,t=-.9)=>{rev([a,b,z-.022],[0,0,1],[[0,r*.86,CR],[.01,r,CR],[.034,r,CR],[.044,r*.86,CR]]);wing([a,b,z],t)};
+ const tilt=(p,ax,t=-.9)=>{const n=un(ax);rev(kitV(p,n,-.024),n,[[0,.015,CR],[.01,.024,CR],[.038,.024,CR],[.048,.015,CR]]);wing(p,t)};
+ // embout de caoutchouc : base à plat au sol sous le bout du tube, resserré autour de lui ; q = point au sol, p = vers le haut du tube
+ const flat=(p,q,k)=>{const l=(p[2]-q[2])||1,at=z=>{const t=(z-q[2])/l;return[q[0]+(p[0]-q[0])*t,q[1]+(p[1]-q[1])*t,z]},R=(o,r)=>ring(o,[[1,0,0],[0,1,0]],r,18),c=[q[0],q[1],.002],A=R(c,.027*k),B=R([q[0],q[1],.014],.026*k),t=at(.046),C=R(t,.0165*k);
+  add([...A,...C],()=>{poly(hull2([...A,...B,...C].map(W)),MASK?O:'#1d2127',O,.42);if(MASK)return;const b=B.map(W),y=b.map(v=>v[1]),m=W([q[0],q[1],.014]);g.strokeStyle='rgba(150,164,180,.5)';g.lineWidth=.22;g.beginPath();b.filter(v=>v[1]>=m[1]).sort((u,v)=>u[0]-v[0]).forEach((v,n)=>n?g.lineTo(...v):g.moveTo(...v));g.stroke()})};
+ const foot=(p,q)=>flat(p,q,1),up=(p,q,z)=>{const t=(z-q[2])/((p[2]-q[2])||1);return[q[0]+(p[0]-q[0])*t,q[1]+(p[1]-q[1])*t,z]};
+ const tripod=(a,b,w=.2,y=.26,ro=.4)=>{const zl=.055;for(let i=0;i<3;i++){const t=i*2.094+ro,x=Math.cos(t),z=Math.sin(t),P0=[a+x*.02,b+z*.02,y],P1=[a+x*w*.52,b+z*w*.52,y*.6],P2=[a+x*w,b+z*w,.016],s2=(p,e)=>[p[0]-z*e,p[1]+x*e,p[2]];
+   T([a+x*.016,b+z*.016,zl],P1,.5,'#b4bec8');
+   add([P0,P1,up(P1,P2,.034)],()=>{const L=[[-1,1],[1,1]].map(([e])=>[s2(P0,e*.007),s2(P1,e*.013),s2(up(P1,P2,.034),e*.005)].map(W)),go=(c,v,d)=>{g.strokeStyle=c;g.lineWidth=v;g.lineCap=g.lineJoin='round';for(const q of L){g.beginPath();q.forEach((p,k)=>k?g.lineTo(p[0]+d,p[1]+d):g.moveTo(p[0]+d,p[1]+d));g.stroke()}g.lineCap=lc};go(O,1.12,0);if(!MASK){go(CH,.5,0);go('rgba(255,255,255,.75)',.15,-.08)}},.012);foot(P1,P2)}
+  rev([a,b,y-.02],[0,0,1],[[0,.022,CR],[.03,.026,CR],[.038,.02,CR]]);rev([a,b,zl-.018],[0,0,1],[[0,.02,CR],[.03,.02,CR]])};
+ // pédale : t = bout côté fût, v = direction du talon ; semelle inclinée et nervurée, talon au sol, bielles, chaîne
+ const pedal=(t,v,up,no)=>tag('S',()=>{const s=[-v[1],v[0]],w=.043,L=.27,z1=.075+.03*up,at=(x,y,z)=>[t[0]+v[0]*x+s[0]*y,t[1]+v[1]*x+s[1]*y,z],e=.2;add([at(0,-w,.004),at(L,w,z1)],()=>{const Q=q=>q.map(W),hx=Q([at(-.01,-.034,.006),at(-.01,.034,.006),at(L,.034,.006),at(L,-.034,.006)]);poly(hx,MASK?O:'#59636f',O,.35);
+   const hl=[at(e,-w,.02),at(e,w,.02),at(L,w,.02),at(L,-w,.02)],bd=[at(0,-w*.8,z1),at(0,w*.8,z1),at(e,w,.026),at(e,-w,.026)],dn=q=>[q[0],q[1],q[2]-.014];
+   for(const q of [hl,bd]){poly(hull2(Q([...q,...q.map(dn)])),MASK?O:'#6d7884',O,.6);if(!MASK)poly(Q(q),'#c3ccd5','rgba(11,13,16,.55)',.2)}
+   if(MASK)return;for(let i=1;i<6;i++){const x=e*i/6.2,k=z1+(.026-z1)*x/e;line(W(at(x,-w*.68,k)),W(at(x,w*.68,k)),'rgba(40,48,58,.65)',.3)}line(W(at(e,-w,.024)),W(at(e,w,.024)),O,.4)});
+  if(!no)T(at(-.004,0,z1),at(-.035,0,.2),.35,'#8d98a5')});
+ // mât à étages, de plus en plus fin
+ const mast=(a,b,z0,z1,n=3,t=-.9)=>{const w=[1.3,1,.74].slice(3-n);for(let i=0;i<n;i++){const u=z0+(z1-z0)*i/n,v=z0+(z1-z0)*(i+1)/n;T([a,b,u],[a,b,v],w[i],CH,i?'butt':'round');if(i)ringC(a,b,u,.026-.003*i,t)}};
+ // siège
+ tag('U',()=>{tripod(KSA,-KSB,.19,.24,-1.57);mast(KSA,-KSB,.04,KSZ-.08,2)});tag('U',()=>{const o=[KSA,-KSB,KSZ-.08],B=basis([0,0,1]);add([...ring(o,B,.16),...ring([KSA,-KSB,KSZ-.02],B,.16)],()=>{poly(hull2([...ring(o,B,.16),...ring([KSA,-KSB,KSZ-.02],B,.16)].map(W)),MASK?O:'#1b1d22',O,CK*2);if(!MASK){poly(ring([KSA,-KSB,KSZ-.02],B,.155).map(W),'#33373f',O,.3);poly(ring([KSA,-KSB,KSZ-.019],B,.1).map(W),null,'rgba(255,255,255,.12)',.3)}})});
+ // rack : tubes ronds, ou barres carrées chromées avec colliers
+ if(K.R){const R=K.R,th=R.th?1.55:1.7,cl=R.th?'#2c323a':CH;for(const[p,q] of R.t||[]){const n=Math.max(1,Math.round(Math.hypot(q[0]-p[0],q[1]-p[1])/.3));for(let i=0;i<n;i++){const L=t=>p.map((v,j)=>v+(q[j]-v)*t);T(L(i/n-(i?.012:0)),L((i+1)/n),th,cl,'butt')}if(!R.th)knobs(q,'#59636f')}
+  // rack carré : brides autour de la barre (montants et bras) ; la barre s'arrête de chaque côté d'une bride, donc rien ne se croise
+  // petit bloc droit à contour fin ; gl = reflet au milieu des faces
+  const bb=(a,b,p,q,z0,z1,col,gl)=>add([[a-p,b-q,z0],[a+p,b+q,z1]],()=>{const F=[[[0,0,1],[[-1,-1],[1,-1],[1,1],[-1,1]]],...[[1,0],[-1,0],[0,1],[0,-1]].map(([x,y])=>[[x,y,0],x?[[x,-1],[x,1]]:[[-1,y],[1,y]]])].filter(f=>V(f[0])>0).map(([m,c])=>[m,(m[2]?c.map(([x,y])=>[a+x*p,b+y*q,z1]):[[...c[0],z0],[...c[1],z0],[...c[1],z1],[...c[0],z1]].map(([x,y,z])=>[a+x*p,b+y*q,z])).map(W)]);
+   poly(hull2(F.flatMap(f=>f[1])),O,O,.8);if(MASK)return;for(const[m,Q] of F){const f=lit(col,wn(...m));poly(Q,f,'rgba(11,13,16,.6)',.2);if(gl&&!m[2]){const c=(i,j)=>[Q[i][0]*.68+Q[j][0]*.32,Q[i][1]*.68+Q[j][1]*.32];line(c(0,1),c(3,2),'rgba(255,255,255,.5)',.32)}}});
+  const cl2=R.q?[...R.p.map(p=>[p[0],p[1],.041]),...K.C.filter(q=>q[7].length>2).map(q=>[q[7][0],q[7][1],.022]),...K.T.filter(q=>q[7]==='r').map(q=>[q[1]+.09*Math.sign(q[1]||1),.6,.022])]:[];
+  for(const[p,q] of R.q||[]){const l=Math.hypot(q[0]-p[0],q[1]-p[1]),h=.026,d=[(q[0]-p[0])/l,(q[1]-p[1])/l],sd=[-d[1],d[0]],P=t=>[p[0]+d[0]*t,p[1]+d[1]*t],hits=cl2.map(c=>[(c[0]-p[0])*d[0]+(c[1]-p[1])*d[1],Math.abs((c[0]-p[0])*sd[0]+(c[1]-p[1])*sd[1]),c[2]]).filter(c=>c[1]<.01&&c[0]>-.05&&c[0]<l+.05).sort((x,y)=>x[0]-y[0]);
+   let t0=0;const seg=[];for(const c of [...hits,[l,0,0]]){if(c[0]-c[2]>t0+.005)seg.push([t0,c[0]-c[2]]);t0=Math.max(t0,c[0]+c[2])}
+   for(const[u,v] of seg){const n=Math.max(1,Math.round((v-u)/.3));for(let i=0;i<n;i++){const A=P(u+(v-u)*i/n),Z=P(u+(v-u)*(i+1)/n);add([[...A,p[2]-h],[...Z,p[2]+h]],()=>{for(const m of [[0,0,1],[sd[0],sd[1],0],[-sd[0],-sd[1],0]]){if(V(m)<=0)continue;const C=(o,k)=>m[2]?W([o[0]+sd[0]*k*h,o[1]+sd[1]*k*h,p[2]+h]):W([o[0]+m[0]*h,o[1]+m[1]*h,p[2]+k*h]),Q=[C(A,-1),C(Z,-1),C(Z,1),C(A,1)],f=MASK?O:lit('#d3dae1',wn(...m)),mx=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];poly(Q,f);if(i<n-1)line(mx(Q[1],Q[2],.15),mx(Q[1],Q[2],.85),f,.4);if(i)line(mx(Q[0],Q[3],.15),mx(Q[0],Q[3],.85),f,.4);line(Q[0],Q[1],O,.5);line(Q[3],Q[2],O,.5);if(!MASK&&m[2])line(mx(Q[0],Q[3],.5),mx(Q[1],Q[2],.5),'rgba(255,255,255,.55)',.4)}})}}}
+  if(R.q){for(const[a,b,k] of cl2){if(k>.04){bb(a,b,.038,.038,.004,.05,GO);bb(a,b,.03,.03,.05,.062,CR);bb(a,b,.025,.025,.062,.955,'#d3dae1',1);bb(a,b,.04,.04,.957,1.043,'#bcc5ce');bb(a,b,.027,.027,1.044,1.056,GO)}
+    else{const x=Math.abs(a)>1.2;bb(a,b,x?.034:k,x?k:.034,.966,1.034,'#bcc5ce');}}}
+  else for(const[a,b] of R.p){const zb=.93-(R.th?.23:0);foot([a,b,.09],[a,b,.004]);pole(a,b,.036,zb-.03,R.th?1.55:1.7,cl);if(R.th){pole(a,b,zb+.03,R.h,1.55,cl);rev([a,b,zb-.04],[0,0,1],[[0,.03,GO],[.008,.036,GO],[.072,.036,GO],[.08,.03,GO]],'#343b45')}else{rev([a,b,zb-.045],[0,0,1],[[0,.026,CR],[.012,.034,CR],[.078,.034,CR],[.09,.026,CR],[.1,.022,GO],[.115,.02,GO]]);wing([a,b,zb],b<0?(a>0?0:3.14):1.57)}}}
+ // grosses caisses et pédales
+ K.B.forEach(([a,b,r,L,an],i)=>{const t=an*Math.PI/180,n=[Math.sin(t),Math.cos(t),0],hit=st.k&&st.k[i]||0;
+  {const o=[a,b,r+.012];shell(o,n,r,L,{lugs:8,hw:1.5,hoop:F3[2],head:K.head,mark:e=>{const B=[[-n[1],n[0],0],[0,0,-1]],c=W(e),x=W(kitV(e,B[0],r)),y=W(kitV(e,B[1],r)),dr=K.head==='#eef0f2'||K.head==='#e9ecef'||K.head==='#f3ecd9';
+    g.save();g.transform((x[0]-c[0])/50,(x[1]-c[1])/50,(y[0]-c[0])/50,(y[1]-c[1])/50,c[0],c[1]);g.beginPath();g.arc(0,0,41,0,7);g.strokeStyle=dr?'rgba(30,34,42,.14)':'rgba(255,255,255,.12)';g.lineWidth=1.4;g.stroke();g.fillStyle=K.txt;g.textAlign='center';g.textBaseline='middle';g.font='italic 700 12.5px Georgia,serif';g.fillText(DRN,0,-20,70);if(!dr||K.B.length<2){g.beginPath();g.arc(24,18,9,0,7);g.fillStyle='#050506';g.fill();g.lineWidth=1.2;g.strokeStyle='#8d98a5';g.stroke()}g.restore()}});
+   for(const e of [-1,1]){const p=kitV(o,n,L*.72);const A=[p[0]+e*r*.86,p[1],r*.62],Z=[p[0]+e*(r+.1),p[1]+.09,.012];T(A,up(A,Z,.036),1.1);flat(A,Z,1.2)}}
+  const px=a*.88,py=b-.09;pedal([px+n[0]*.02,py-.005],[-n[0],-n[1]],hit?0:1);
+  T([px-.06,py+.02,.02],[px-.06,py+.02,.2],.8);T([px+.06,py+.02,.02],[px+.06,py+.02,.2],.8);const bz=r*.98,be=hit?[px,b-.02,bz]:[px,b-.13,bz*.86];tag('K:'+i,()=>{T([px,py+.02,.19],be,.6);add([be],()=>{const q=W(be);g.fillStyle=MASK?O:'#f1eee6';g.strokeStyle=O;g.lineWidth=.45;g.beginPath();g.arc(q[0],q[1],1.7,0,7);g.fill();g.stroke()},.02)})});
+ // toms, caisse claire, toms basse
+ K.T.forEach(([id,a,b,c,r,h,d,m])=>{const p0=parts.length,fs=()=>{if(id==='sn')for(let i=p0;i<parts.length;i++)parts[i].sn=1};const n=kitAx(a,b,d),o=[a,b,c],nb=F3,sn=id==='sn';
+  if(K.pad){const on=st.hit===id;tag('P:'+id,()=>shell(o,n,r,h,{lugs:sn?8:6,hw:.95,hoop:'#24282f',lh:'#c3ccd5',glow:on?F3[3]:0}))}
+  else tag('T',()=>shell(o,n,r,h,{lugs:sn?8:6,hoop:sn&&F3[2]==='#59626d'?'#8d98a5':F3[2]}));
+  if(m==='s'){tripod(a,b,.15,.2,-1.57);mast(a,b,.04,c-.05,2);tilt([a,b,c-.06],[0,0,1]);for(let i=0;i<3;i++){const t=i*2.094+.5,x=Math.cos(t)*(r+.012),y=Math.sin(t)*(r+.012);T([a,b,c-.05],[a+x*.94,b+y*.94,c-.03],.62);T([a+x*.94,b+y*.94,c-.03],[a+x,b+y,c+.012],.62);rev([a+x,b+y,c-.012],[0,0,1],[[0,.012,GO],[.035,.013,GO]],GO)}fs()}
+  else if(m==='f')for(let i=0;i<3;i++){const t=i*2.094+.5,x=Math.cos(t),y=Math.sin(t),p=[a+x*(r+.03),b+y*(r+.03)];const q=[a+x*(r+.055),b+y*(r+.055),.014];T([...p,c+h*.72],[...p,.1],.8);T([...p,.1],up([...p,.1],q,.034),.8);foot([...p,.1],q);rev([...p,c+h*.36],[0,0,1],[[0,.016,CR],[.012,.021,CR],[.045,.021,CR],[.057,.016,CR]]);wing([...p,c+h*.36+.028],t)}
+  else if(m==='r'&&K.pad){const z=c+h*.4,f=id[0]==='f',A=f?[a+r*1.02,b,z]:[a,b+r*1.02,z],E=f?[.62+(.3-b)*.1875,b,.7]:[a,.3,.7],Q=[E[0],E[1],z];if(f)T(A,E,1,'#8d98a5');else{T(A,Q,1,'#8d98a5');T(Q,E,1.1,'#2c323a')}rev([E[0],E[1],.665],[0,0,1],[[0,.028,GO],[.008,.034,GO],[.062,.034,GO],[.07,.028,GO]],'#343b45')}
+  else if(m==='r'){const y=K.R.q?.57:Math.abs(a)>.42?.42:.46,z=K.R.q?1:.93,e=[a+(K.R.q?.09*Math.sign(a||1):0),y,z];T([a,b+r*.9,c+h*.45],[a,b+r*.9+.05,z],.85);T([a,b+r*.9+.05,z],e,.85);tilt([a,b+r*.9+.05,z],[0,.4,1])}
+  else{const z=K.B[0][2]*2+.01,x=K.B.length>1?a*.9:a*.35;T([x,b+.06,z-.02],[x,b+.06,c+h*.35],1.05);rev([x,b+.06,z-.012],[0,0,1],[[0,.034,CR],[.014,.034,CR],[.03,.022,CR],[.05,.022,CR]]);T([x,b+.06,c+h*.35],[a-(a-x)*.2,b+.05,c+h*.4],.95);tilt([x,b+.06,c+h*.35],[0,0,1],1.6)}});
+ // cymbales et pieds
+ K.C.forEach(([id,a,b,c,r,d,kd,ft])=>{const sw=st.sw&&st.sw[id]||0,n=kitAx(a,b,d+sw),o=[a,b,c],hat=kd==='hat';
+  if(hat){tripod(a,b,.19,.24,Math.atan2(kitHv(k)[1],kitHv(k)[0])+1.047);mast(a,b,.04,c-.03,2);rev([a,b,c-.04],[0,0,1],[[0,.02,CR],[.012,.034,'#33373f'],[.026,.034,'#33373f']]);cym([a,b,c],[0,0,1],r,'low');tag('H:hh',()=>cym([a,b,c+(st.hh?.05:.018)],[0,0,1],r,'hat'));pole(a,b,c+.06,c+.17,.5);rev([a,b,c+.075],[0,0,1],[[0,.018,GO],[.018,.018,CR],[.034,.015,CR]]);wing([a,b,c+.1],-.9);{const v=kitHv(k);pedal([a+v[0]*.05,b+v[1]*.05],v,st.hh?1:0)};return}
+  const g0=ft.length>2?ft[2]:0,top=[ft[0],ft[1],g0?Math.max(g0+.1,c-.3):c-.24],n1=kitAx(a,b,d),u=kitV(o,n1,-.085);let bas;const pd=false,tw=a>0?-.6:2.2;
+  {if(!g0){tripod(ft[0],ft[1],.21,.29,a>0?.2:.9);mast(ft[0],ft[1],.04,top[2],3,tw)}else{if(!K.R.q)rev([ft[0],ft[1],g0-.035],[0,0,1],[[0,.022,CR],[.01,.03,CR],[.06,.03,CR],[.07,.022,CR]]);if(K.pad)T([ft[0],ft[1],g0+.035],top,1.15,'#2c323a');else mast(ft[0],ft[1],g0+.035,top[2],1);if(top[2]-g0>.2)ringC(ft[0],ft[1],g0+(top[2]-g0)*.5,.022,tw)}
+   const v=[0,1,2].map(i=>top[i]+(top[i]-u[i])*(g0?.16:r>.15?.5:.2));const f=Math.min(1,r/Math.hypot(...sub(top,u))),e=kitV(u,sub(top,u),f);T(v,e,.72,CH,'butt');tilt(top,[0,0,1],tw);const k0=parts.length;T(kitV(u,sub(top,u),Math.min(1,f+.03)),u,.72,CH,'butt');tilt(u,sub(u,top),tw);T(u,kitV(o,n1,-.012),.6);rev(kitV(o,n1,-.045),n1,[[0,.013,GO],[.008,.017,GO],[.04,.017,GO]],GO);bas=parts.splice(k0)}
+  if(K.pad){const A=kitV(o,n1,-.05),Z=[ft[0]+.02,ft[1]-.02,g0?g0+.05:.5],L=[];for(let i=0;i<=8;i++){const t=i/8,M=[A[0]*.7+Z[0]*.3,A[1]*.7+Z[1]*.3,Math.min(A[2],top[2])-.16];L.push([0,1,2].map(k=>A[k]*(1-t)*(1-t)+2*M[k]*t*(1-t)+Z[k]*t*t))}add(L,()=>{const q=L.map(W);g.strokeStyle='#0d0f12';g.lineWidth=.5;g.lineCap=g.lineJoin='round';g.beginPath();q.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke();g.lineCap=lc},.004)}
+  tag('C:'+id,()=>cym(o,n,r,kd,st.hit===id,bas))});
+ if(K.pad){const z=.76,x0=-.6,x1=-.36;bx(x0,x1,.2,.25,z,z+.17,'#23272e',null,{0:(q,L,l)=>{rc(q,x0+.01,.01,x1-.01,.16,'#15181c',O,.3);rc(q,x0+.025,.075,x0+.125,.14,'#1c6fd0',O,.3);rc(q,x0+.035,.115,x0+.095,.125,'#d8ecff');rc(q,x0+.035,.09,x0+.115,.1,'#7db9f2');for(let i=0;i<4;i++)rc(q,x0+.028+i*.026,.03,x0+.046+i*.026,.05,'#59636f');dot(q,x1-.05,.05,.026,'#3a424c',O);dot(q,x1-.075,.12,.012,'#ff5a4f',O);dot(q,x1-.035,.12,.012,'#3fb4ff',O)}});T([-.48,.27,.7],[-.48,.27,z+.08],1,'#2c323a')}
+ if(it.pd){const[a,b]=KPD,z=.86,n=kitAx(a,b,24),l=Math.hypot(KSA-a,-KSB-b),u=[(KSA-a)/l,(-KSB-b)/l],e2=[-u[1],u[0],0],e1=[u[0]*n[2],u[1]*n[2],-Math.hypot(n[0],n[1])],w=.19,d=.155,h=.045,c=[a,b,z],at=(x,y,t)=>[0,1,2].map(i=>c[i]+e2[i]*x+e1[i]*y+n[i]*t);
+  tripod(a,b,.2,.26,1.05);T([a,b,.04],[a,b,z*.6],1.3,'#2c323a');T([a,b,z*.6],[a,b,z-.05],.95,'#2c323a');ringC(a,b,z*.6,.024,2.6);rev(kitV(c,n,-.045),n,[[0,.03,GO],[.012,.06,GO],[.04,.06,GO]],'#343b45');
+  const C=[-1,1].flatMap(x=>[-1,1].flatMap(y=>[0,h].map(t=>at(x*w,y*d,t))));add(C,()=>{poly(hull2(C.map(W)),MASK?O:'#23272e',O,CK*2);if(MASK)return;
+   for(const[m,q] of [[e2,[[w,-d],[w,d]]],[e2.map(v=>-v),[[-w,-d],[-w,d]]],[e1,[[-w,d],[w,d]]],[e1.map(v=>-v),[[-w,-d],[w,-d]]]])if(V(m)>0)poly([at(...q[0],0),at(...q[1],0),at(...q[1],h),at(...q[0],h)].map(W),lit('#343a43',wn(...m)),'rgba(8,10,14,.6)',.25);
+   const A=W(at(-w,-d,h)),B=W(at(w,-d,h)),Z=W(at(-w,d,h)),X=(x,y,p,q,c)=>{g.fillStyle=c;g.fillRect(x,y,p,q)},o=(x,y,k,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,k,0,7);g.fill()};g.save();g.transform((B[0]-A[0])/120,(B[1]-A[1])/120,(Z[0]-A[0])/98,(Z[1]-A[1])/98,...A);
+   X(0,0,120,98,'#4a515b');X(0,0,120,1.6,'#7b8592');
+   g.fillStyle='#eef2f6';g.font='800 8px Inter,system-ui,sans-serif';g.textAlign='left';g.textBaseline='middle';g.fillText('SAMPLER',5,22,32);X(5,27.5,20,1.6,'#3fc8d8');
+   for(let i=0;i<5;i++){o(9+i*10.5,10,4,'#15181c');o(8.4+i*10.5,9.2,2.5,'#d5dce4')}for(let i=0;i<4;i++)X(42+i*8,20,5.5,4,i?'#8d98a5':'#ff5a4f');
+   X(75,4,25,23,'#0b0d10');X(77,6,21,19,'#12466e');X(79,8.5,13,2.4,'#d8ecff');for(let i=0;i<6;i++)X(79+i*3,22-(3+i*5%8),2,3+i*5%8,'#59c2ff');o(110,12,5,'#15181c');o(109.4,11.2,3.4,'#aeb8c2');X(105,21,10,3.5,'#8d98a5');
+   X(2,32,116,64,'#0d0f12');for(let j=0;j<2;j++)for(let i=0;i<4;i++){const x=4+i*28.4,y=34+j*30.8;X(x,y,26.8,29.2,'#2a2e35');X(x,y,26.8,1.1,'#59626e');X(x,y,.9,29.2,'#454d58')}
+   g.restore();poly([[-w,-d],[w,-d],[w,d],[-w,d]].map(q=>W(at(...q,h))),null,'rgba(200,214,230,.4)',.22)})}
+ if(it.mk)kitMics({flat,up,mark:n=>{for(const q of parts.slice(-n))q.sn=1},rev,sub,un,K,T,add,W,O,V,basis,ring,CK,lc});
+ const D0=dk(0,1),cut=half==null?null:q=>{const a=(q.mn[0]+q.mx[0])/2,b=(q.mn[1]+q.mx[1])/2;return q.sn?-1:q.id!=='S'&&q.id!=='U'&&dk(a-KSA,b+KSB)>0?1:0};
+ if(pick){if(pick.seat){drawParts(parts.filter(q=>q.sn||pick.seat>1&&q.id==='U'),dk(1,0),dk(0,1));return}if(pick.l){for(const i of pick.l)parts[i].draw();return} // pièces voulues, dans l'ordre donné
+  const o=[],box=q=>{const b=[1e9,1e9,-1e9,-1e9];for(const a of [q.mn[0],q.mx[0]])for(const e of [q.mn[1],q.mx[1]])for(const c of [q.mn[2],q.mx[2]]){const p=S(a,e,c);b[0]=Math.min(b[0],p[0]);b[1]=Math.min(b[1],p[1]);b[2]=Math.max(b[2],p[0]);b[3]=Math.max(b[3],p[1])}return b};
+  drawParts(parts.map((q,i)=>({mn:q.mn,mx:q.mx,draw(){if(cut(q)===half)o.push({i,id:q.id,b:box(q)})}})),dk(1,0),dk(0,1));pick.o=o;return}
+ drawParts(cut?parts.filter(q=>cut(q)===half):parts,dk(1,0),dk(0,1))}
+// micros : grosse caisse sur petit pied, pinces sur les fûts, charleston et deux micros au-dessus sur perches
+function kitMics({flat,up,mark,rev,sub,un,K,T,add,W,O,V,basis,ring,CK,lc}){const NO='#2b3038',CA='#1b1e23',CH='#c3ccd5',NI='#c9d0d8',GR='#aeb7c1';
+ const bend=(P0,P1,P2,w)=>{const L=[];for(let i=0;i<=10;i++){const t=i/10;L.push([0,1,2].map(k=>P0[k]*(1-t)*(1-t)+2*P1[k]*t*(1-t)+P2[k]*t*t))}add(L,()=>{const q=L.map(W);for(const[c,v,d] of [[O,w+.7,0],[MASK?O:'#3a424c',w,0],[MASK?O:'rgba(255,255,255,.4)',w*.25,-w*.2]]){g.strokeStyle=c;g.lineWidth=v;g.lineCap=g.lineJoin='round';g.beginPath();q.forEach((p,i)=>i?g.lineTo(p[0]+d,p[1]+d):g.moveTo(p[0]+d,p[1]+d));g.stroke()}},.01)};
+ // micros : dynamique (corps noir, grille argent), de grosse caisse (cloche), statique (crayon nickelé)
+ const dyn=(p,q,k)=>rev(p,sub(q,p),[[0,.011*k,CA],[.018*k,.014*k,NO],[.075*k,.021*k,NI],[.083*k,.0245*k,GR,1],[.108*k,.0245*k,GR,1],[.12*k,.017*k,GR]],'#8b95a1');
+ const pen=(p,q)=>rev(p,sub(q,p),[[0,.012,'#9aa5b1'],[.03,.012,'#23272e'],[.036,.019,'#2b3038'],[.135,.019,'#59636f'],[.142,.0195,'#2b3038'],[.175,.0195,'#4a535f',1]],'#59636f');
+ // pied à perche, tout noir : trépied, tube en deux parties, articulation à molette, longue perche qui dépasse derrière
+ const nt=(p,q,w)=>add([p,q],()=>{const A=W(p),B=W(q);g.lineCap='round';line(A,B,O,w+.6);if(!MASK){line(A,B,'#363d47',w);line([A[0]-w*.2,A[1]-w*.14],[B[0]-w*.2,B[1]-w*.14],'rgba(190,204,220,.6)',w*.26)}g.lineCap=lc},.008);
+ // câble souple passant par les points donnés
+ const wire=L=>add(L,()=>{const q=L.map(W),go=(c,w,d)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(q[0][0]+d,q[0][1]+d);for(let i=1;i<q.length-1;i++){const e=i===q.length-2?q[i+1]:[(q[i][0]+q[i+1][0])/2,(q[i][1]+q[i+1][1])/2];g.quadraticCurveTo(q[i][0]+d,q[i][1]+d,e[0]+d,e[1]+d)}g.stroke();g.lineCap=lc};go(O,.62,0);if(!MASK)go('rgba(150,164,180,.55)',.16,-.1)},.01);
+ const stand=(x,y,z,u)=>{const hb=.34,c=[x,y,z],d=un(sub(u,c)),bk=kitV(c,d,-.32),h=un([d[0],d[1],0]),sd=[-h[1],h[0],0],at=(t,v,w=0)=>{const p=kitV(c,d,t);return[p[0]+sd[0]*w,p[1]+sd[1]*w,p[2]+v]},l=Math.hypot(...sub(u,c));
+  for(let i=0;i<3;i++){const t=i*2.094+(x>0?Math.PI:0),e=[x+Math.cos(t)*.22,y+Math.sin(t)*.22,.014];nt([x+Math.cos(t)*.018,y+Math.sin(t)*.018,hb],up([x,y,hb],e,.034),.8);flat([x,y,hb],e,.9)}
+  nt([x,y,.12],[x,y,z*.56],1.15);nt([x,y,z*.56],[x,y,z-.03],.8);rev([x,y,hb-.03],[0,0,1],[[0,.024,NO],[.06,.024,NO]]);rev([x,y,z*.56-.035],[0,0,1],[[0,.022,NO],[.06,.022,NO]]);
+  nt(bk,u,.8);rev([x,y,z-.05],[0,0,1],[[0,.02,NO],[.03,.028,NO],[.075,.028,NO],[.085,.016,NO]]);
+  {const k=kitV(c,sd,.03);rev(k,sd,[[0,.012,NO],[.03,.012,NO],[.031,.024,'#3a424c'],[.052,.024,'#3a424c']])}
+  // micro fin tenu par sa pince, en travers du bout de la perche
+  const m=[u[0]+h[0]*.035,u[1]+h[1]*.035,u[2]],ax=un([h[0]*.16,h[1]*.16,-1]),tp=kitV(m,ax,-.1);
+  rev(tp,ax,[[-.055,.009,'#23272e'],[-.045,.013,'#9aa5b1'],[0,.013,'#23272e'],[.006,.019,'#2b3038'],[.165,.019,'#59636f'],[.172,.0195,'#2b3038'],[.215,.0195,'#4a535f',1]],'#59636f');
+  rev(kitV(u,d,-.03),d,[[0,.014,NO],[.02,.022,NO],[.05,.022,NO]]);
+  const w0=kitV(tp,ax,-.05);wire([w0,[w0[0],w0[1],w0[2]+.07],[w0[0]-h[0]*.09,w0[1]-h[1]*.09,w0[2]+.13],[w0[0]-h[0]*.2,w0[1]-h[1]*.2,w0[2]+.02],at(l*.62,.05,.012),at(l*.42,-.025,.02),at(l*.22,.02,.02),at(.05,-.03,.03),[x+sd[0]*.04,y+sd[1]*.04,z-.16],[x+sd[0]*.012,y+sd[1]*.012,z*.72],[x+sd[0]*.03,y+sd[1]*.03,z*.5],[x+sd[0]*.012,y+sd[1]*.012,hb+.03]])};
+ for(const[a,b,r,L,an] of K.B){const t=an*Math.PI/180,hole=K.head!=='#eef0f2',n=[Math.sin(t),Math.cos(t)],at=(u,v,z)=>[a+n[0]*v+n[1]*u,b+n[1]*v-n[0]*u,z],h=hole?-r*.46:0,z=r*.66,e=hole?1:-1,k=.56,S0=at(h+e*.1,L+.2,0),x=S0[0],y=S0[1];
+  // comme devant les amplis, en plus petit : socle rond, petit mât, bras, micro droit et fin ; le câble descend le long du mât et finit sous le socle
+  wire([at(h,L+.03+.244*k,z),at(h-e*.005,L+.24,z-.005),at(h+e*.03,L+.265,z*.72),at(h+e*.085,L+.235,z*.45),at(h+e*.11,L+.225,.07),at(h+e*.1,L+.215,.03)]);
+  rev([x,y,.004],[0,0,1],[[0,.07,'#14171b'],[.007,.07,'#2b333d'],[.017,.066,'#3a424d'],[.021,.017,NO],[.03,.015,NO]],'#3a424d');nt([x,y,.032],[x,y,z+.015],.8);
+  nt(at(h+e*.13,L+.21,z+.032),at(h+e*.008,L+.1,z+.022),.55);rev([x,y,z+.004],[0,0,1],[[0,.016,NO],[.038,.016,NO]]);
+  rev(at(h,L+.03+.244*k,z),[-n[0],-n[1],0],[[0,.013,'#aeb8c2'],[.042,.015,'#aeb8c2'],[.043,.022,'#4a5461'],[.168,.031,'#c3cad2'],[.182,.036,'#c3cad2'],[.184,.036,'#2b3038',1],[.232,.036,'#2b3038',1],[.244,.025,'#2b3038']].map(q=>[q[0]*k,q[1]*k*1.12,q[2],q[3]]),'#59636f')}
+ for(const[id,a,b,c,r,h,d] of K.T){const n=kitAx(a,b,d),l=Math.hypot(a-KSA,b+KSB)||1;let u=[(a-KSA)/l,(b+KSB)/l,0];if(id==='sn'){const t=.5;u=[u[0]*Math.cos(t)-u[1]*Math.sin(t),u[0]*Math.sin(t)+u[1]*Math.cos(t),0]}const dn=u[0]*n[0]+u[1]*n[1];u=un(u.map((v,i)=>v-n[i]*dn));
+  const e=kitV([a,b,c],n,h),m=(x,z)=>kitV(kitV(e,u,x),n,z),tip=m(r*.56,.035),bk=m(r*.56+.085,.125),f=m(r+.022,-.03);
+  rev(f,n,[[0,.019,NO],[.05,.019,NO]]);bend(m(r+.022,.02),m(r+.05,.15),bk,.62);dyn(bk,tip,1);if(id==='sn')mark(3)}
+ const H=K.C.find(q=>q[6]==='hat');if(H){const a=H[1],b=H[2],z=H[3],t=[a,b+.12,z+.25];rev([a,b,z-.27],[0,0,1],[[0,.021,NO],[.05,.021,NO]]);bend([a,b+.01,z-.245],[a,b+.46,z-.02],t,.75);pen([t[0],t[1]+.005,t[2]+.03],[a,b+.08,z+.09])}
+ const big=K.C.length>9,w=big?1.38:.95,zt=big?2.4:2.15;for(const e of [-1,1]){const u=[e*w*.42,.04,zt];const m=(K.mc||[[-1.22,.08],[1.22,-.08]])[e<0?0:1];stand(m[0],m[1],zt-(e<0?.32:.12),u)}}
+// ---- jeu du batteur, calé sur beat.pos. Chaque main reste de son côté (sinon les bras paraissent croisés) ; n = croche ; hi = passage fort, décidé une fois par mesure
+const drumHi=(m,n)=>{const b=Math.floor(n/8),H=m._hb||(m._hb=new Map());let v=H.get(b);if(v==null){if(H.size>60)H.clear();const q=((b%16)+16)%16;H.set(b,v=mood.on||INS.on||liveOn?bandEn()>.6:q>=8)}return v};
+const drumKit=t=>{const K=DRK[t];if(K._s)return K._s;const has=id=>K.C.some(c=>c[0]===id),a=K.T.filter(q=>q[0]!=='sn').sort((p,q)=>p[1]-q[1]),L=a.filter(q=>q[1]<.05&&q[1]>-.9).map(q=>q[0]),R=a.filter(q=>q[1]>=.05&&q[1]<.95).map(q=>q[0]);return K._s={dy:K.dy,L:L.length?L:['sn'],R,cl:'c1',cr:has('c2')?'c2':'rd',x:has('c2')?'c2':'rd'}};
+function drumEv(n,lf,m){const S=drumKit(m.kitIt.t),q=((n%64)+64)%64,hi=drumHi(m,n),J=S.dy==='jazz';if(q===0)return lf?[S.cl,1]:[S.cr,1];
+ const r0=J?60:56;if(q>=r0){const i=q-r0,k=64-r0;if((i%2===0)!==!!lf)return null;const l=lf?S.L:S.R;return[l[Math.min(l.length-1,Math.floor(i/k*l.length))],.5+.4*i/k]} // roulement : tous les toms, du plus aigu au plus grave
+ if(J)return lf?(q%4===2?['sn',.4]:null):q%4!==1?['rd',q%4===3?.35:.5]:null;
+ if(q%2)return null;if(lf)return q%4===2?['sn',1]:null;
+ return hi?(q%8===4&&S.dy==='metal'?[S.x,1]:['rd',.8]):['hh',.5]}
+// grosse caisse : pied qui frappe à la double croche n (0 droit, 1 gauche), ou -1
+function kickEv(n,m){const S=drumKit(m.kitIt.t),b=((n%16)+16)%16,hi=drumHi(m,Math.floor(n/2)),two=DRK[m.kitIt.t].B.length>1;if(S.dy==='jazz')return b%4===0?0:-1;if(two&&hi)return b%2;return b===0||b===8||hi&&(b===6||b===10)?0:-1}
+// état montré par le kit : battes, charleston, pad touché, balancement des cymbales (quelques crans : une petite image par cran)
+const kitM=new WeakMap(),kitP=new WeakMap();
+function kitState(it,m){let q=kitM.get(it);if(q&&q.f===lvF)return q.s;const s={k:[0,0],hh:0,hit:null,sw:{}},p=beat.pos;
+ if(m&&bandSil<.4){const k=Math.floor(p*4),v=kickEv(k,m);if(v>=0&&p*4-k<.5)s.k[DRK[it.t].B.length>1?1-v:0]=1;s.hh=DRK[it.t].dy==='jazz'?(Math.floor(p)%2===1&&p%1<.5?0:1):Math.floor(p*2)%2;
+  const n=Math.floor(p*2);for(const lf of [1,0])for(let i=n,c=0;c<10;i--,c++){const e=drumEv(i,lf,m);if(!e)continue;const t=p-i/2;if(t<.22)s.hit=e[0];if(e[0]==='hh'||s.sw[e[0]]!=null)continue;s.sw[e[0]]=Math.round(e[1]*Math.exp(-t/1.1)*Math.cos(t*7.5)*3)*3}}
+ if(!q)kitM.set(it,q={});q.f=lvF;q.s=s;return s}
+const kitArm=it=>({_arm:it,kit:1,k:1,e:ext(it)}),kitMan=it=>band.find(m=>m.kitIt===it);
+// pendant le show : la moitié du kit, faite de petites images gardées (pièces fixes regroupées, une image par cran pour ce qui bouge)
+function kitShow(it,half){const m=kitMan(it),st=kitState(it,m),over=()=>{if(half&&m&&m._over&&m._no!==lvF&&!MASK)m._over(g)};
+ const M=icM;if(!icOn||icKey!==icLast||!M||M.b||M.c){const p={};drawKit(it,half,st,p);const L=p.o,z=kitCut(L);drawKit(it,half,st,{l:L.slice(0,z).map(q=>q.i)});over();drawKit(it,half,st,{l:L.slice(z).map(q=>q.i)});return}
+ const a=M.a,key=[icKey,it.x,it.y,it.z,it.r,it.fin,it.mk,it.pd].join('|');let A=kitP.get(it);if(!A)kitP.set(it,A=[]);let E=A[half];
+ if(!E||E.key!==key){const p={};drawKit(it,half,{},p);const z=kitCut(p.o),G=[];p.o.forEach((q,i)=>{if(i===z)G.push({over:1});const dy=q.id&&q.id.length>1,l=G[G.length-1];if(!dy&&l&&l.l&&!l.id){l.l.push(q.i);l.b=[Math.min(l.b[0],q.b[0]),Math.min(l.b[1],q.b[1]),Math.max(l.b[2],q.b[2]),Math.max(l.b[3],q.b[3])]}else G.push({l:[q.i],b:q.b,id:dy?q.id:null,im:new Map()})});if(z>=p.o.length)G.push({over:1});A[half]=E={key,G}}
+ const own=g===mg;for(const q of E.G){if(q.over){if(own)toW();over();continue}
+  const i=q.id?q.id.slice(2):'',v=!q.id?0:q.id[0]==='K'?st.k[+i]:q.id[0]==='H'?st.hh:q.id[0]==='P'?(st.hit===i?1:0):st.sw[i]||0;let e=q.im.get(v);
+  if(!e){const x0=Math.floor(a*(q.b[0]-9)+M.e),y0=Math.floor(a*(q.b[1]-9)+M.f),w=Math.ceil(a*(q.b[2]+9)+M.e)-x0,h=Math.ceil(a*(q.b[3]+9)+M.f)-y0;if(x0+w<=0||y0+h<=0||x0>=cv.width||y0>=cv.height)e={};
+   else{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),old=g,mk=MASK;x.setTransform(a,0,0,a,M.e-x0,M.f-y0);x.lineJoin='round';x.lineCap='butt';g=x;MASK=false;try{drawKit(it,half,st,{l:q.l})}finally{g=old;MASK=mk}e={c,x:x0,y:y0,w,h}}q.im.set(v,e)}
+  if(!e.c)continue;if(own){toPx();g.drawImage(e.c,e.x,e.y)}else g.drawImage(e.c,(e.x-M.e)/a,(e.y-M.f)/M.d,e.w/a,e.h/M.d)}
+ if(own)toW()}
+// les bras et les baguettes se reposent par-dessus les fûts, mais sous les cymbales plus proches de nous
+const kitCut=L=>{let z=0;L.forEach((q,i)=>{if(q.id==='T'||q.id&&q.id[0]==='P'&&!['hh','c1','rd'].includes(q.id.slice(2)))z=i+1});return z};
+// points frappés, dans le monde : milieu des peaux, bord des cymbales côté batteur
+function kitHits(it){const K=DRK[it.t],f=F[it.r],cx=it.x+fw(it)/2,cy=it.y+fd(it)/2,W=p=>[cx-f[1]*p[0]+f[0]*p[1],cy+f[0]*p[0]+f[1]*p[1],it.z+p[2]],H={};
+ for(const[id,a,b,c,r,h,d] of K.T)H[id]=W(kitV([a,b,c],kitAx(a,b,d),h+.01));
+ for(const[id,a,b,c,r,d,kd] of K.C){const l=Math.hypot(a-KSA,b+KSB)||1,x=(KSA-a)/l,y=-(b+KSB)/l,t=d*Math.PI/180,q=r*.72;H[id]=W([a+x*q*Math.cos(t),b+y*q*Math.cos(t),c-Math.sin(t)*q+(kd==='hat'?.04:.02)])}return H}
+
+// pieds du batteur : droit sur la pédale de grosse caisse, gauche sur celle du charleston (ou sur la 2e grosse caisse pendant la double pédale). Hanche, genou et cheville dans le repère du kit
+// sens de la pédale du charleston : vers le tabouret, un peu ouverte
+const kitHv=t=>{const H=kitHat(t),x=(KSA-H[1])*.42,y=-KSB-H[2],l=Math.hypot(x,y);return[x/l,y/l]};
+const kitHat=t=>DRK[t].C.find(q=>q[6]==='hat')||DRK[t].C.find(q=>q[0]==='hh');
+function kitLegs(it,m){const K=DRK[it.t],st=kitState(it,m),two=K.B.length>1,R=K.B[two?1:0],H=kitHat(it.t),n=Math.floor(beat.pos*2),go=two&&bandSil<.4&&drumHi(m,n)?1:0,dt=Math.max(0,Math.min(.1,T-(m._lt??T)));m._lt=T;m._lf=Math.max(0,Math.min(1,(m._lf??go)+(go?1:-1)*dt*4));
+ const w=Math.round(m._lf*6)/6,v=kitHv(it.t),kick=(q,h)=>{const t=q[4]*Math.PI/180;return[q[0]*.88-Math.sin(t)*.14,q[1]-.095-Math.cos(t)*.14,.045+(h?0:.02),-t]},hat=[H[1]+v[0]*.19,H[2]+v[1]*.19,.045+(st.hh?.02:0),Math.atan2(v[0],-v[1])],k0=kick(K.B[0],st.k[0]),L=hat.map((q,i)=>q+(k0[i]-q)*w);L[2]+=.12*Math.sin(w*Math.PI);
+ const leg=(e,F)=>{const h=[KSA+e*.09,-KSB+.03,KSZ+.03],a=[F[0],F[1]-.03,F[2]+.13],d=a.map((q,i)=>q-h[i]),l=Math.hypot(...d),n=d.map(q=>q/l);let o=[e*(e<0?.45:.12),.4,.8];const k=o[0]*n[0]+o[1]*n[1]+o[2]*n[2];o=o.map((q,i)=>q-n[i]*k);const ol=Math.hypot(...o),b=Math.sqrt(Math.max(.004,.36*.36-l*l/4));return[h,a.map((q,i)=>(q+h[i])/2+o[i]/ol*b),a]};
+ const f=F[it.r],cx=it.x+fw(it)/2,cy=it.y+fd(it)/2,W=p=>P(cx-f[1]*p[0]+f[0]*p[1],cy+f[0]*p[0]+f[1]*p[1],it.z+p[2]);return{k:[w,st.k[0],st.k[1],st.hh,K.pad&&st.hit==='sn',it.fin,it.mk].join(),R:leg(1,kick(R,st.k[two?1:0])).map(W),L:leg(-1,L).map(W),da:[kick(R,1)[3],L[3]]}}
 // ================= SPRITES SVG HAUTE PRÉCISION (instruments) =================
 // Géométrie calculée en projection isométrique canonique, émise en SVG, chargée via new Image() et dessinée avec drawImage.
 // Deux vues par instrument (face / dos) ; le miroir horizontal couvre les deux autres orientations.
@@ -2046,53 +2285,12 @@ function svgSprite(key,build,scale=5){
  img.onload=()=>{sp.ready=true;if(--spritesPending===0)spritesLoaded()};img.onerror=()=>{if(--spritesPending===0)spritesLoaded()};
  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);SPRITES[key]=sp;
 }
-function spritesLoaded(){if(typeof thumbs!=='undefined'){for(const k of ['drums','mic'])delete thumbs[k];if(typeof renderItems==='function')renderItems()}}
+function spritesLoaded(){if(typeof thumbs!=='undefined'){for(const k of ['mic'])delete thumbs[k];if(typeof renderItems==='function')renderItems()}}
 // dessin d'un sprite selon l'orientation de l'objet et l'angle de caméra
 function drawSprite(name,r,cx,cy,z){const f=F[r],o=P(cx,cy,z),e=P(cx+f[0],cy+f[1],z),fx=e[0]-o[0],fy=e[1]-o[1];
  const front=fy>0,mirror=front?fx>0:fx<0,spM=mirror&&SPRITES[name+(front?'F':'B')+'M'],sp=spM&&spM.ready?spM:SPRITES[name+(front?'F':'B')];if(!sp||!sp.ready)return false;
  g.save();g.translate(o[0],o[1]);if(mirror)g.scale(-1,1);g.drawImage(sp.img,sp.vx,sp.vy,sp.vw,sp.vh);g.restore();return true}
 const KR=32*Math.SQRT2,KRy=16*Math.SQRT2; // demi-axes d'un cercle horizontal de 1 m
-// ---------- batterie ----------
-function buildKit(A,back,mu=-1){const s=back?-1:1,W=(u,v,z)=>A.T(s*u*mu,s*v,z);const RED='#8e1b22';const parts=[];
- const add=(u,v,zz,fn)=>parts.push({d:s*u*mu+s*v+zz*.35,fn});
- const steel='#b0bec5';
- const tripod=(u,v,z0,h)=>{for(let i=0;i<3;i++){const a=i*2.094+.5;A.line(W(u,v,.2),W(u+Math.cos(a)*.16,v+Math.sin(a)*.16,0),'#7d8893',.9)}A.line(W(u,v,0.04),W(u,v,h),steel,1.1)};
- const drum=(u,v,z,r,h,shell)=>{const c0=W(u,v,z),c1=W(u,v,z+h),rx=r*KR,ry=r*KRy;
-  A.ell(c0,rx,ry,'#2a0a0d','#121216',.5);
-  A.poly([[c1[0]-rx,c1[1]],[c1[0]+rx,c1[1]],[c0[0]+rx,c0[1]],[c0[0]-rx,c0[1]]],A.lin([c1[0]-rx,0],[c1[0]+rx,0],[[0,sh(shell,-.55)],[.3,sh(shell,.22)],[.5,shell],[1,sh(shell,-.62)]]));
-  A.line([c1[0]-rx,c1[1]],[c0[0]-rx,c0[1]],'#121216',.5);A.line([c1[0]+rx,c1[1]],[c0[0]+rx,c0[1]],'#121216',.5);
-  A.raw(`M${A.f2(c0[0]-rx)} ${A.f2(c0[1])}A${A.f2(rx)} ${A.f2(ry)} 0 0 0 ${A.f2(c0[0]+rx)} ${A.f2(c0[1])}`,null,'#d6dde5',.7);
-  for(let i=0;i<7;i++){const a=.3+i*(Math.PI-.6)/6,dx=Math.cos(a)*rx,dy=Math.sin(a)*ry;A.line([c1[0]+dx,c1[1]+dy+1],[c0[0]+dx,c0[1]+dy-1],'#c2ccd6',.45,.5)}
-  A.ell(c1,rx+.35,ry+.2,null,'#121216',.5);A.ell(c1,rx,ry,A.rad([c1[0]-rx*.25,c1[1]-ry*.35],rx,[[0,'#fbf8f0'],[1,'#d6cfbf']]),'#e3e8ee',.6)};
- const cym=(u,v,z,r)=>{const c=W(u,v,z),rx=r*KR,ry=r*KRy;
-  A.ell(c,rx,ry,A.rad([c[0]-rx*.15,c[1]-ry*.3],rx,[[0,'#f6dc86'],[.5,'#d4af37'],[1,'#8d6e23']]),'#6b521a',.45);
-  A.ell(c,rx*.62,ry*.62,null,'rgba(255,240,190,.35)',.4);A.ell([c[0],c[1]-.8],rx*.2,ry*.25,'#e6c35a','#9a7a26',.3);A.ell([c[0],c[1]-1],rx*.06,ry*.08,'#fff2c0')};
- const pedal=(u,v)=>{A.poly([W(u-.05,v-.1,.012),W(u+.05,v-.1,.012),W(u+.05,v+.1,.05),W(u-.05,v+.1,.05)],'#3b3f46','#121216',.4);A.line(W(u-.05,v+.1,.012),W(u+.05,v+.1,.012),'#121216',.6)};
- // tabouret
- add(0,-.62,.3,()=>{tripod(0,-.62,0,.44);drum(0,-.62,.44,.15,.07,'#222226')});
- // caisse claire
- add(-.34,-.24,.5,()=>{tripod(-.34,-.24,0,.5);drum(-.34,-.24,.5,.17,.12,'#c7ccd3')});
- // tom basse sur 3 pieds
- add(.46,-.24,.4,()=>{for(let i=0;i<3;i++){const a=i*2.094+.3;A.line(W(.46+Math.cos(a)*.16,-.24+Math.sin(a)*.16,.3),W(.46+Math.cos(a)*.21,-.24+Math.sin(a)*.21,0),steel,.9)}drum(.46,-.24,.16,.19,.32,RED)});
- // grosse caisse, axe strictement le long de la grille, pieds pique
- add(0,-.32,.05,()=>{pedal(0,-.36);A.line(W(0,-.24,.06),W(0,-.12,.3),'#b0bec5',.8);A.ell(W(0,-.12,.31),1.3,1.3,'#ececec','#121216',.3)});
- add(0,.1,.32,()=>{const r=.28,v0=-.18,v1=.28;for(const k of [-1,1])A.line(W(k*.24,.22,.1),W(k*.36,.4,0),steel,1.1);
-  const C=(v,a)=>W(Math.cos(a)*r,v,r+Math.sin(a)*r);const pts=[];for(let i=0;i<48;i++){const a=i/48*Math.PI*2;pts.push(C(v0,a),C(v1,a))}
-  pts.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],hi=[];
-  for(const p of pts){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}for(const p of [...pts].reverse()){while(hi.length>1&&cr(hi[hi.length-2],hi[hi.length-1],p)<=0)hi.pop();hi.push(p)}
-  const hull=lo.slice(0,-1).concat(hi.slice(0,-1));let y0=1e9,y1=-1e9;for(const p of hull){y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}
-  A.poly(hull,A.lin([0,y0],[0,y1],[[0,sh(RED,.2)],[.45,RED],[1,sh(RED,-.6)]]),'#121216',.5);
-  for(let i=0;i<8;i++){const a=-.3-i*.33;A.line(C(v0+.04,a),C(v1-.04,a),'#c2ccd6',.45,.5)}
-  const frontVis=!back;const vh=frontVis?v1:v0,head=[],inner=[];for(let i=0;i<40;i++){const a=i/40*Math.PI*2;head.push(C(vh,a));inner.push(W(Math.cos(a)*r*.42,vh,r+Math.sin(a)*r*.42))}
-  A.poly(head,frontVis?'#16161a':A.rad(C(vh,1.9),r*KR,[[0,'#fbf8f0'],[1,'#d6cfbf']]),'#d6dde5',1.1);
-  if(frontVis){A.poly(inner,'#24242a');const pc=W(r*.48,vh,r*.62);A.ell(pc,2.2,2.2,'#050506')}});
- // toms médiums posés symétriquement sur la grosse caisse
- for(const k of [-1,1])add(k*.15,.05,.95,()=>{A.line(W(k*.15,.05,.56),W(k*.15,.05,.66),steel,1.1);drum(k*.15,.05,.64,.11,.12,RED)});
- // charleston, crash, ride : tige verticale depuis la cloche
- add(-.64,-.12,1.1,()=>{pedal(-.64,-.34);tripod(-.64,-.12,0,.96);cym(-.64,-.12,.94,.17);cym(-.64,-.12,.99,.17)});
- add(-.5,.4,1.4,()=>{tripod(-.5,.4,0,1.24);cym(-.5,.4,1.24,.21)});
- add(.62,.22,1.3,()=>{tripod(.62,.22,0,1.1);cym(.62,.22,1.1,.24)});
- parts.sort((a,b)=>a.d-b.d);for(const p of parts)p.fn()}
 // ---------- micro sur pied ----------
 // v3.63.0 : tubes chromés, trépied et contrepoids noirs, micro sans fil (donc aucun câble à faire disparaître quand le chanteur part avec).
 // La pince (clip) et la grille ne bougent pas : la main et la bouche du chanteur sont réglées dessus
@@ -2112,7 +2310,7 @@ function buildMic(A,back,vide){const s=back?-1:1,W=(u,v,z)=>A.T(s*u,s*v,z),O='#0
  const G=q(8.3,0);A.ell(G,2.65,2.35,A.rad([G[0]-.7,G[1]-.8],3.2,[[0,CL],[.5,'#bcc6d0'],[1,'#6f7a86']]),O,.6,`transform="rotate(${A.f2(Math.atan2(uy,ux)*180/Math.PI)} ${A.f2(G[0])} ${A.f2(G[1])})"`);
  for(const k of [-1.2,-.4,.4,1.2]){const h=2.1*Math.sqrt(1-(k/2.65)**2);A.line(q(8.3+k,-h),q(8.3+k,h),'rgba(50,58,68,.45)',.22);A.line(q(8.3-h*1.1,k),q(8.3+h*1.1,k),'rgba(50,58,68,.4)',.2)}
  A.poly([q(5.9,-1.75),q(5.9,1.75),q(6.9,1.95),q(6.9,-1.95)],'#3a424c',O,.45)}
-for(const b of [0,1]){const t=b?'B':'F';svgSprite('kit'+t,A=>buildKit(A,b));svgSprite('kit'+t+'M',A=>buildKit(A,b,1));svgSprite('mic'+t,A=>buildMic(A,b),12);svgSprite('micv'+t,A=>buildMic(A,b,1),12);}
+for(const b of [0,1]){const t=b?'B':'F';svgSprite('mic'+t,A=>buildMic(A,b),12);svgSprite('micv'+t,A=>buildMic(A,b,1),12);}
 const ltOf=it=>{const o=at('obj',it.x,it.y);return o&&o.t==='lowtruss'&&it.mode==='hang'?o:null};
 // ---------- projecteurs en volume : solides orientés, ombrés selon leurs vraies faces ----------
 const vdot=n=>n[0]*SX+n[1]*SY+n[2]*1.067,mad=(o,...q)=>{const r=[...o];for(let i=0;i<q.length;i+=2)for(let k=0;k<3;k++)r[k]+=q[i][k]*q[i+1];return r};
@@ -2280,7 +2478,7 @@ function setScene0(sc){if(sc==='live'){liveOn=!liveOn;scene='auto';LXS.man=null;
  if(liveOn&&sc!=='imag'){liveOn=false;padLive()}
  if(sc==='imag'){if(!stats.vcams){toast('Aucune caméra reliée à une régie vidéo');return}imagMode=camPad=!imagMode;$('padImag').classList.toggle('on',imagMode);toast(imagMode?'Caméras live (IMAG) sur le mur LED':'Visuels graphiques sur le mur LED');return}
  scene=(sc===scene||!SCENES[sc])?'auto':sc;LXS.man=null;if(scene==='strobe')climaxN++;for(const b of document.querySelectorAll('.pad'))if(b.dataset.s!=='imag')b.classList.toggle('on',b.dataset.s===scene);toast(SCNAME[scene])}
-function soloTarget(){const d=(items.some(i=>i.t==='followspot')&&starOf())||band.find(m=>m.role==='drum')||band.find(m=>m.role==='sing')||band[0];return d?[d.x,d.y,d.z,d]:[SC[0],SC[1],surfH(Math.floor(SC[0]),Math.floor(SC[1])),null]}
+function soloTarget(){const d=(items.some(i=>i.t==='followspot')&&starOf())||band.find(m=>m.role==='drum')||band.find(m=>m.role==='sing')||band[0];return d?[d.x,d.y,d.z,d]:[SC[0],SC[1],surfP(SC[0],SC[1]),null]}
 function sceneAim(it,i,cx,cy,hang,t){const s=scene==='auto'&&envId==='tv'?'studio':scene;
  if(s==='studio'){const m=band.length?band[i%band.length]:null;return m?[m.x+Math.sin(t*.3+i)*.15,m.y+.2+Math.cos(t*.25+i)*.1,m.z]:[SC[0],SC[1],null]}
  if(s==='warm')return[cx+Math.sin(t*.35+i*.45)*2.2,(hang?cy+3.2:cy+2)+Math.cos(t*.27+i*.3),null];
@@ -2339,7 +2537,7 @@ function micHand(W,D,skin,sd=1){const m=P(...o.mouth),h=[W[0],W[1]],l=Math.hypot
 function hand(W,D,kind,skin,sd){if(kind==='none')return;if(kind==='mic')return micHand(W,D,skin,Math.cos(o.a)>0?-sd:sd);if(kind==='wave')return waveHand(W,D,skin,sd);const l=Math.hypot(D[0],D[1])||1,x=D[0]/l,y=D[1]/l,at=(a,b)=>[W[0]+(x*a-y*b)*S,W[1]+(y*a+x*b)*S],Z={sd:.16,line:.5,dx:.7},T=(a,b,c,d,w=.8)=>fin(tube([at(a,sd*b),at(c,sd*d)],[w,w*.85]),skin,{sd:.1,hi:0,line:.5}),K=q=>fin(curve(q.map(p=>at(...p))),skin,Z);
  if(kind==='open'){T(.9,.7,2.7,2.5);K([[-.8,-1.1],[1.2,-1.65],[3.6,-1.75],[5.1,-.8],[5.1,.8],[3.6,1.75],[1.2,1.65],[-.8,1.1]])}
  else if(kind==='fret'){K([[-1.2,-1.7],[.4,-2.1],[2,-1.6],[2.3,.2],[1.7,1.7],[0,2],[-1.3,1.5]]);for(const a of[-.1,1])st(at(a,-1.7*sd),at(a+.05,-.4*sd),mx(skin,'#8a3f2a',.4),.3)}
- else if(kind==='relax')K([[-.8,-1],[1.5,-1.45],[3.9,-1],[4.2,.5],[1.8,1.4],[-.8,1.05]]);
+ else if(kind==='grip'){K([[.3,-1.5],[1.1,-1.95],[2.9,-1.7],[3.5,-.6],[3.4,1],[2.7,1.75],[1,1.85],[.3,1.4]]);st(at(1.9,-1.2*sd),at(2.1,.5*sd),dk(skin,.42),.4)} else if(kind==='relax')K([[-.8,-1],[1.5,-1.45],[3.9,-1],[4.2,.5],[1.8,1.4],[-.8,1.05]]);
  else{K([[-.8,-1.1],[1,-1.8],[3.2,-1.5],[3.3,1.4],[1,1.8],[-.8,1.1]]);st(at(1.7,-1.3*sd),at(2,.5*sd),dk(skin,.42),.4)}}
 const hull=q=>{q.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const h=l=>{const o=[];for(const p of l){while(o.length>1&&(o[o.length-1][0]-o[o.length-2][0])*(p[1]-o[o.length-2][1])-(o[o.length-1][1]-o[o.length-2][1])*(p[0]-o[o.length-2][0])<=0)o.pop();o.push(p)}o.pop();return o};const a=[...h(q),...h(q.slice().reverse())],p=new Path2D();a.forEach((c,i)=>i?p.lineTo(...c):p.moveTo(...c));p.closePath();return p};
 // chaussure en volume : semelle claire (0 a 1,5) puis dessus (1,5 a la cheville)
@@ -2350,11 +2548,11 @@ function shoe(A,to,k){const h=o.boots?1.3:0,q=(a,w,v)=>[A[0]+(a*to[0]+w*R[0])*S,
 function leg(k){const w=o.fem?.92:1,J=o.seat?[[k*4.4,25.2,7],[k*4.9,15.8,8.2]]:null,h=P(k*2.6,26.5,0),B=o.kn||0,U=v=>v/(1-B/25),x=o.wx||0,kq=o.kneel||0,tk=o.tk||0,fs=o.fs&&o.fs[0]===k?o.fs:null,fu=k>0&&!o.fs&&o.fup||0,mm=(a,b,t)=>a.map((q,i)=>q+(b[i]-q)*t); // U : hauteur réelle quand le bassin descend
  let kb=[k*(3.2+x*.55+B*.12),14.2,.9+(B>1.5?(B-1.5)*.9:0)],ab=[k*(3.4+(o.wide||0)+x),B>1.5?U(4.3):4.3,0];
  if(kq){kb=mm(kb,[k*4.2,U(2.6),5.6],kq);ab=mm(ab,[k*3.6,U(4.3),-6],kq)}if(tk){kb=mm(kb,[k*5.4,17,5],tk);ab=mm(ab,[k*4.4,11,-4.5],tk)}if(fu){kb=mm(kb,[k*4.6,20.5,7],fu);ab=mm(ab,[k*4.2,14.5,8.5],fu)}
- const kn=J?P(...J[0]):P(...kb),an=J?P(...J[1]):P(...ab),A=[h,kn,an],c=o.pants;
+ const lg=o.lg&&o.lg(k);if(lg){h[0]=lg[0][0];h[1]=lg[0][1]}const kn=lg?lg[1]:J?P(...J[0]):P(...kb),an=lg?lg[2]:J?P(...J[1]):P(...ab),A=[h,kn,an],c=o.pants;
  if(o.ft){const e=o.ft(k);an[0]=e[0];an[1]=e[1];kn[0]=h[0]*.46+e[0]*.54+F[0]*1.3*S;kn[1]=h[1]*.46+e[1]*.54+F[1]*1.3*S} // pieds plantés au sol pendant que le corps pivote (cadreurs)
  if(o.wd){const t=((o.wp+(k>0?.5:0))%1+1)%1,e=t<.5?0:(r=>r*r*(3-2*r))((t-.5)*2),u=t<.5?1-4*t:-1+2*e,li=t<.5?0:Math.sin(e*Math.PI)*(2.4+5*(o.run||0));an[0]+=o.wd[0]*u;an[1]+=o.wd[1]*u-li*S;kn[0]+=o.wd[0]*u*.55;kn[1]+=o.wd[1]*u*.55-li*.7*S} // marche : pied planté, puis levé et reposé devant
  if(fs){const q=fs[3],e=[CX+(fs[1]-Math.sin(o.a)*2.1)*S,CY+(fs[2]-Math.cos(o.a)*1.1-4.3)*S];an[0]+=(e[0]-an[0])*q;an[1]+=(e[1]-an[1])*q;const l=Math.hypot(an[0]-h[0],an[1]-h[1])/S,b=Math.sqrt(Math.max(0,121-l*l/4))*.85*q;kn[0]=(h[0]+an[0])/2+F[0]*b*S+R[0]*k*.7*S;kn[1]=(h[1]+an[1])/2+F[1]*b*.8*S-b*.25*S} // pied avancé sur une pédale : genou plié vers l'avant
- const fa=o.fa??o.a,to=[Math.sin(fa)*.9+k*.12*Math.cos(fa),.5*Math.cos(fa)];if(kq>.5&&!o.dress){const S2=()=>{if(Math.cos(o.a)<0)fin(tube([kn,an],[2.25*w,1.75]),c,{sd:.26});shoe(an,to.map(q=>q*.45),k);if(Math.cos(o.a)>=0)fin(tube([kn,an],[2.25*w,1.75]),c,{sd:.26})},T2=()=>fin(tube([h,kn],[3.15*w,2.4*w]),c,{sd:.26});if(Math.cos(o.a)>=0){S2();T2()}else{T2();S2()}return} // à genoux : tibia au sol, cuisse par-dessus de face
+ const fa=(o.fa??o.a)+(o.lda?o.lda[k>0?1:0]:0),to=[Math.sin(fa)*.9+k*.12*Math.cos(fa),.5*Math.cos(fa)];if(kq>.5&&!o.dress){const S2=()=>{if(Math.cos(o.a)<0)fin(tube([kn,an],[2.25*w,1.75]),c,{sd:.26});shoe(an,to.map(q=>q*.45),k);if(Math.cos(o.a)>=0)fin(tube([kn,an],[2.25*w,1.75]),c,{sd:.26})},T2=()=>fin(tube([h,kn],[3.15*w,2.4*w]),c,{sd:.26});if(Math.cos(o.a)>=0){S2();T2()}else{T2();S2()}return} // à genoux : tibia au sol, cuisse par-dessus de face
  shoe(an,to,k);
  if(o.dress||o.short){fin(tube(A,[2.4*w,1.75*w,1.15]),o.tights||o.skin,{sd:.26});if(!o.dress)fin(tube(cut(A,0,.42),[3.1,2.8,2.7].slice(0,2)),c,{sd:.26});return}
  const slim=o.wideLeg?1.35:1;fin(tube(A,[3.15*w,2.25*w*slim,1.85*slim],1),c,{sd:.26,clipDraw(){const d=dk(c,.32),l=lt(c,.14);
@@ -2377,7 +2575,7 @@ function arm(k){let d=o.arms[k<0?0:1];if(!d)return;if(d.z===-1&&!d.hs&&dep(k,0)<
  else{if(!pk)hand(A[2],D,d.grip||'fist',o.skin,hs);const B=pk?cut(A,0,.95):A;fin(tube(B,[1.95*w,1.5*w,1.1],1,2),o.skin,{sd:.26,line:.5,clipDraw(){if(o.watch&&k>0)hem(A,3,1.6,o.watch,1.1)}});
   if(!o.tank){const C=cut(A,0,.4);fin(tube(C,[2.45*w,2.45*w],1,1),c,{sd:.26,clipDraw(){hem(C,3,.95,dk(c,.3),.32)}})}}
  if(pk){const B=cut(A,0,.97);hem(B,1.6,-.15,dk(o.hoodie||o.jacket?c:o.pants,.55),.55)}
- if(d.fin)d.fin({...TL(),H:A[2]})}
+ if(d.fin)d.fin({...TL(),H:A[2],D,hs})}
 // haut du bras seul, et l'avant-bras jusqu'au plan de la guitare (guitariste vu de dos, bras de notre côté)
 function upArm(k){const A=reach(k,o.arms[k<0?0:1]),e=Math.abs(Math.sin(o.a))>.8?.76:.5,w=o.fem?.86:1,c=slv(),long=o.jacket||o.hoodie;if(long){fin(tube(cut(A,0,e),[2.5,2.05,1.9],1,2),c,{sd:.28});return}fin(tube(cut(A,0,e),[1.95*w,1.5*w,1.3],1,2),o.skin,{sd:.26,line:.5});if(!o.tank){const C=cut(A,0,.4);fin(tube(C,[2.45*w,2.45*w],1,1),c,{sd:.26,clipDraw(){hem(C,3,.95,dk(c,.3),.32)}})}}
 const TL=()=>({P,st,fin,tube,curve,hand,E,dk,lt})
@@ -2419,7 +2617,7 @@ function head0(ph){const f=Math.cos(o.a)>0,tl=o.tilt||0,c=P(0,50.3-(o.nod||0)*1.
  if(ph===0){ // cheveux derrière le corps (de face)
   if(f){if(H==='long'||H==='rock')hf([[-4.1,-4],[4.1,-4],[5,3],[5.4,9],[3.6,12],[0,11.4],[-3.8,12.2],[-5.4,9],[-5,3]],dk(h,.18));if(H==='afro')afro()}return}
  function afro(){const q=[];for(let i=0;i<22;i++){const a=i/22*6.283,r=6.1+(i%2)*.75+Math.sin(i*2.7)*.25;q.push([Math.cos(a)*r,-1.9+Math.sin(a)*r*.93])}hf(q,h,{dx:1.6});if(S*K>=1.7)for(let i=0;i<26;i++){const a=i*2.4,r=Math.sqrt(i/26)*5.3,p=[Math.cos(a)*r,-2+Math.sin(a)*r*.9];lock([p[0]-.5,p[1]],[p[0]+.5,p[1]],[p[0],p[1]-.75],p[0]<0&&p[1]<-1?hl:hd,.26)}}
- const nk=P(0,47.4,.2),nb=P(0,43.4,0);fin(tube([nk,nb],[1.75,2.05]),dk(sk,.14),{sd:.2,hi:0,line:.45});
+ const nk=P(0,47.4,.2),nb=P(0,o.jacket&&!o.vest&&!f?45.2:43.4,0);fin(tube([nk,nb],[1.75,2.05]),dk(sk,.14),{sd:.2,hi:0,line:.45});
  if(o.hoodie&&!f){const q=curve([P(-3.6,45.6),P(3.6,45.6),P(4.4,42.6),P(2.4,39.4),P(-2.4,39.4),P(-4.4,42.6)]);fin(q,dk(o.top,.06),{sd:.28,line:.45,clipDraw(){st(P(-3,44),P(3,44),dk(o.top,.4),.5,P(0,41.4))}})}
  if(o.jacket&&!o.vest&&!f){fin(curve([P(-3.4,45.8),P(3.4,45.8),P(3.8,43.2),P(0,42.4),P(-3.8,43.2)]),lt(o.jacket,.06),{sd:.2,line:.42})}
  if(o.hoodie&&f){fin(curve([P(-4.4,45.6),P(-2.4,46.4),P(-2,43.6),P(0,42.2),P(2,43.6),P(2.4,46.4),P(4.4,45.6),P(3.6,42.2),P(0,40.8),P(-3.6,42.2)]),dk(o.top,.06),{sd:.25,line:.42})}
@@ -2461,13 +2659,13 @@ function init(G,cx,cy,s,O,k0){g=G;K=k0;S=s*(O.k||1);CX=cx;CY=cy;o=O;R=[Math.cos(
 function draw(G,cx,cy,s,O,k0=1){init(G,cx,cy,s,O,k0);
  g.save();g.lineCap='round';
  const A=[-1,1].filter(k=>o.arms[k<0?0:1]).map(k=>{const d=o.arms[k<0?0:1];return{k,z:d.z===.3&&(dep(k,0)<-.7||d.grip==='pocket'&&(o.hoodie||o.jacket)&&Math.cos(o.a)<0&&dep(k,0)<.7)?-1:d.z===-1&&!d.hs&&dep(k,0)>.7?.3:d.z??dep(k*6,d.h[2]*1.4)}}).concat(o.ex||[]).sort((a,b)=>a.z-b.z),up=q=>{const d=q.k&&o.arms[q.k<0?0:1];return d&&(d.top||d.h&&d.h[1]>50)},go=q=>q.fn?q.fn(TL()):arm(q.k);
- const low=()=>{shade(cx,cy+(o.air||0)*S);const kf=o.fs?(Math.cos(o.a)>0?o.fs[0]:-o.fs[0]):dep(1,0)>0?1:-1;leg(-kf);leg(kf)};
+ const low=()=>{shade(cx,cy+(o.air||0)*S);const kf=o.fs?(Math.cos(o.a)>0?o.fs[0]:-o.fs[0]):dep(1,0)>0?1:-1;leg(-kf);if(o.mid)o.mid(g,Math.cos(o.a)<0?2:1);leg(kf)};
  // musicien ou technicien sur place : ombre, jambes et chaussures gardées en image (même cadre que l'image de la personne, voir pvDraw)
- const lc=!o.wd&&o.lc;if(o.bust);else if(lc){const kk=(o.kn||0).toFixed(2)+'|'+o.a.toFixed(2);let c=lc.get(kk);if(!c){const w=lc.w,h=lc.h,M=g.getTransform(),old=g;c=document.createElement('canvas');c.width=w;c.height=h;g=c.getContext('2d');g.setTransform(M);g.lineCap='round';low();g=old;if(lc.size>12)lc.clear();lc.set(kk,c)}g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(c,0,0);g.restore()}else low();
+ const lc=!o.wd&&o.lc;if(o.bust);else if(lc){const kk=(o.kn||0).toFixed(2)+'|'+o.a.toFixed(2)+(o.lgk||'');let c=lc.get(kk);if(!c){const w=lc.w,h=lc.h,M=g.getTransform(),old=g;c=document.createElement('canvas');c.width=w;c.height=h;g=c.getContext('2d');g.setTransform(M);g.lineCap='round';low();g=old;if(lc.size>12)lc.clear();lc.set(kk,c)}g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(c,0,0);g.restore()}else low();
  const Ra=R,hd=p=>{R=Rt;head(p);R=Ra};hd(0);for(const q of A)if(q.z<0)go(q);R=Rt;torso();R=Ra;for(const k of[-1,1])if(o.arms[k<0?0:1]?.up)A.push({z:.6,fn:()=>upArm(k)});A.sort((a,b)=>a.z-b.z);const late=A.filter(q=>q.z>=0);
  if(Math.cos(o.a)>0){const top=q=>q.k&&(o.arms[q.k<0?0:1].grip==='mic'||up(q)&&dep(q.k,0)>-.3); // de face : épaules et bras sous la tête, sauf la main au micro et un bras levé du côté proche
   for(const q of late)if(!top(q))go(q);hd(1);for(const q of late)if(top(q))go(q)}else{for(const q of late)if(!up(q))go(q);hd(1);for(const q of late)if(up(q))go(q)}
- if(o.over){const v=[S,K,CX,CY,R,F,Rt,o],ks=A.filter(q=>q.z>=0&&q.k&&o.arms[q.k<0?0:1].hs&&!o.arms[q.k<0?0:1].free).map(q=>q.k);const ov=(G2,k1)=>{g=G2;[S,K,CX,CY,R,F,Rt,o]=v;g.save();const M=g.getTransform(),y0=(Math.round(M.d*(CY-36*S)+M.f)-M.f)/M.d;g.beginPath();g.rect(CX-60*S,y0,120*S,60*S);if(k1!=null){const h=o.arms[k1<0?0:1].hs,t=CY+(h[1]-6)*S;if(t<y0)g.rect(CX+(h[0]-11)*S,t,22*S,y0-t)}g.clip();g.lineCap='round';for(const k of ks)if(k1==null||k===k1)arm(k);g.restore()};ov.ks=ks.map(k=>[k]);o.over(ks.length&&Math.cos(o.a)>0?ov:null)}
+ if(o.over){const v=[S,K,CX,CY,R,F,Rt,o],ks=A.filter(q=>q.z>=0&&q.k&&o.arms[q.k<0?0:1].hs&&!o.arms[q.k<0?0:1].free).map(q=>q.k);const ov=(G2,k1)=>{g=G2;[S,K,CX,CY,R,F,Rt,o]=v;g.save();const M=g.getTransform(),y0=(Math.round(M.d*(CY-(o.seat?75:36)*S)+M.f)-M.f)/M.d;g.beginPath();g.rect(CX-60*S,y0,120*S,60*S);if(k1!=null){const h=o.arms[k1<0?0:1].hs,t=CY+(h[1]-6)*S;if(t<y0)g.rect(CX+(h[0]-11)*S,t,22*S,y0-t)}g.clip();g.lineCap='round';for(const k of ks)if(k1==null||k===k1)arm(k);if(o.seat){R=Rt;head(1)}g.restore()};ov.ks=ks.map(k=>[k]);o.over(ks.length&&Math.cos(o.a)>0?ov:null)}
  g.restore()}
 // personnage en pièces séparées, triées avec le matériel qu'il tient (crewKit : cadreurs, poursuite). Chaque pièce remet l'état : un écran de retour dessine d'autres personnes entre deux
 draw.kit=(cx,cy,s,O,k0)=>{const on=fn=>(...q)=>{init(q[0],cx,cy,s,O,k0);g.save();g.lineCap='round';fn(...q);g.restore()},hd=p=>{const Ra=R;R=Rt;head(p);R=Ra},
@@ -2556,11 +2754,11 @@ function person(x,y,z,o){let a=pubA({x,y,z,fx:o.fx??0,fy:o.fy??1});const[sx,sy]=
   q.ex.push({z:f?2:-3,fn:t=>{insDraw(V.id,o.gf||0,(u,v,w=0)=>at(V.g(u,v,w/.035)),s,Math.cos(a-V.y)<0,false);const h=at(fr),n=V.g(10,0,0),m=V.g(16,0,0),l=Math.hypot(m[0]-n[0],m[1]-n[1])||1;t.hand([h[0],h[1]+.9*s],[-(m[0]-n[0])/l*.25,-1],'fret',o.skin,1)}},
    {z:-2.5,fn:()=>gtrStrap(V,a,at,s,false)},{z:.4,fn:()=>gtrStrap(V,a,at,s,true)});
  }
- else if(seat){const st=(t0,lf)=>{const sd=scr(lf?1:-1),{d,l}=t0||{d:[sd*6,-3],l:0},vx=sd*10.8-d[0],vy=-14.5-d[1],n=Math.hypot(vx,vy)||1,H=[d[0]+vx/n*10+sd*l*1.5,d[1]+vy/n*10.5-l*4.5],S0=[sd*5.8,-16.6];
+ else if(seat){const st=(t0,lf)=>{const sd=scr(lf?1:-1),{d,l:l0}=t0||{d:[sd*6,-3],l:0},l=l0*(1-.62*(t0&&t0.x||0)),ku=lf?1:-1,xh=t0&&t0.x||0,au=lf?8+xh:-8+7*xh,ad=lf?3:3+4*xh,av=lf?12-1.5*xh:12+3.5*xh,vx=au*Math.cos(a)+ad*Math.sin(a)-d[0],vy=-av-au*.4*Math.sin(a)+ad*.5*Math.cos(a)-d[1],n=Math.hypot(vx,vy)||1,H=[d[0]+vx/n*10+sd*l*1.5,d[1]+vy/n*10.5-l*4.5],S0=[sd*5.8,-16.6];
    let hx=H[0]-S0[0],hy=H[1]-S0[1],q=Math.hypot(hx,hy)||1;if(q<12){H[0]=S0[0]+hx*12/q;H[1]=S0[1]+hy*12/q;hx*=12/q;hy*=12/q;q=12} // main jamais trop près de l'épaule : l'avant-bras se replierait sur la manche et la cacherait
-   const dx=d[0]-H[0],dy=d[1]-H[1]-l*4.5,th=Math.atan2(Math.abs(dx),dy)+l*1.7,k=dx<0?-1:1,tx=k*Math.sin(th),ty=Math.cos(th),c=Math.sqrt(Math.max(1,108-q*q/4))*.42,nk=(-hy*sd+hx)>=0?1:-1; // coude vers l'extérieur et vers le bas
-   return{hs:H,eo:[hx/2-hy/q*c*nk,hy/2+hx/q*c*nk],grip:'fist',z:f?3:.6,fin:t=>{const h=t.H,e=[h[0]+tx*11*s,h[1]+ty*11*s],b=[h[0]-tx*2*s,h[1]-ty*2*s];t.st(b,e,'#2a1c10',1.7);t.st(b,e,'#e8d4a6',1)}}};
-  q.arms=two(st(o._dl,1),st(o._dr,0))}
+   const dx=d[0]-H[0],dy=d[1]-H[1]-l*4.5,th=Math.atan2(Math.abs(dx),dy)+l*1.7,k=dx<0?-1:1,tx=k*Math.sin(th),ty=Math.cos(th),c=Math.sqrt(Math.max(1,108-q*q/4))*(hx*sd<0?.62:.42),nk=Math.abs(hx)>5?(hx>0?1:-1):-hy*sd+hx>=0?1:-1; // coude vers l'extérieur et vers le bas
+   return{hs:H,eo:[hx/2-hy/q*c*nk,hy/2+hx/q*c*nk],grip:'fist',z:f?(lf?3:3.1):ku*Math.sin(a)<0&&hx*sd>3?.6:-1,fin:t=>{const h=t.H,e=[h[0]+tx*11*s,h[1]+ty*11*s],dl=Math.hypot(...t.D)||1,u=[t.D[0]/dl,t.D[1]/dl],G=[h[0]+u[0]*1.9*s,h[1]+u[1]*1.9*s],L=Math.hypot(e[0]-G[0],e[1]-G[1])||1,X=(e[0]-G[0])/L,Y=(e[1]-G[1])/L;drumStick(t,G,X,Y,L/s,Math.abs(X*u[0]+Y*u[1])>.75?1.3:2.9,s);t.hand(h,t.D,'grip',o.skin,t.hs)}}};
+  q.arms=two(st(o._dl,1),st(o._dr,0));if(o.hk)q.over=fn=>{o.hk._over=fn};if(o.kitIt&&o.s==null){const G=kitLegs(o.kitIt,o.hk||o);q.lgk=G.k;q.lda=G.da;q.lg=k=>k>0?G.L:G.R;q.mid=(G2,n)=>{const old=g,h=kitState(o.kitIt,o.hk||o).hit;g=G2;try{drawKit(o.kitIt,null,{hit:h==='sn'?h:null},{seat:n})}finally{g=old}}}}
  else if(ro==='keys'||ro==='dj'||ro==='tech'){const ph=o.ph||0,k1=o._k1||[-5,-29],k2=o._k2||[5,-29],t=[k1,k2].sort((p,r)=>p[0]-r[0]),dx=t[1][0]-t[0][0],dy=t[1][1]-t[0][1],dl=Math.hypot(dx,dy)||1,sl=(v,p)=>{const q=Math.tanh(2.6*Math.sin(T*v+p))*1.5;return[dx/dl*q,dy/dl*q]}, // technicien : la main glisse le long du pupitre, s'arrête, repart ; sans suivre la musique
    mv=ro==='keys'?[[Math.sin(T*9+1)*.7,0],[Math.sin(T*8)*.7,0]]:ro==='dj'?[[Math.sin(T*2.6)*.9,0],[Math.sin(T*2.1+1)*.9,0]]:[sl(.55,ph),sl(.41,ph*2+1)];
   const kr=ro==='keys'&&o.s==null&&o._k1; // k1 : sa main gauche (graves), k2 : sa main droite, quel que soit l'angle (avec une main par étage, l'ordre à l'écran tromperait)
@@ -2652,9 +2850,8 @@ function buildShowPeople(){
    c.z=.045;c.fx=-f[0];c.fy=-f[1];if(Math.random()<.6){c.role='rail';c.kb=[-.2,.2].map(h=>[c.x-f[1]*h-f[0]*(b+.08),c.y+f[0]*h-f[1]*(b+.08),1.21])}crowd.push(c)}}
  const P1=(it,dx,dy,o)=>{const f=F[it.r];band.push({x:it.x+dx+(it.ox||0),y:it.y+dy+(it.oy||0),z:it.z,fx:f[0],fy:f[1],shirt:rnd(['#26282f','#34363f','#5a2a2e','#e8eaee','#9a2a34','#2f4a5a']),jacket:Math.random()<.45?rnd(['#2b2c34','#2b2c34','#4a2f28']):null,torn:Math.random()<.35,fem:Math.random()<.35,pants:rnd(['#24272f','#33405a','#3a3b42']),skin:rnd(SKINS),hair:rnd(HAIRS),hs:rnd(['long','rocker','mohawk','short','afro','pony','buzz']),shades:Math.random()<.3,beard:Math.random()<.3,sneak:Math.random()<.4,ph:Math.random()*6,...o})};
  const GP=gtrPairs();for(const it of items){const f=F[it.r],sd=[-f[1],f[0]];
-  if(it.t==='drums'){const c=[it.x+fw(it)/2,it.y+fd(it)/2],dz=it.z,Lf=[f[1],-f[0]],K=(l,v,zz)=>[c[0]+Lf[0]*l+f[0]*v,c[1]+Lf[1]*l+f[1]*v,dz+zz];P1(it,fw(it)/2-f[0]*.5,fd(it)/2-f[1]*.5,{role:'drum',arms:'play',z:it.z+.45,
-   kit:{sn:K(.34,-.24,.62),hh:K(.64,-.12,.97),cr:K(.5,.4,1.24),tm:K(.15,.05,.78),rd:K(-.5,.06,1.13),tr:K(-.15,.05,.78),ft:K(-.46,-.24,.5)}})}
-  if(D[it.t].amp){const G=GP.find(q=>q.amp===it);if(G){const v=dirOf(it),mi=midOf(it),gx=mi[0]+v[0]*1.1,gy=mi[1]+v[1]*1.1;P1(it,.5+v[0]*1.1,.5+v[1]*1.1,{fx:v[0],fy:v[1],role:'gtr',arms:'play',bass:D[it.t].amp==='b',gm:G.gm,gf:G.gf,stIt:G.st||null,z:surfH(Math.floor(gx),Math.floor(gy))})}}
+  if(D[it.t].kit)P1(it,fw(it)/2-f[1]*KSA-f[0]*KSB,fd(it)/2+f[0]*KSA-f[1]*KSB,{role:'drum',arms:'play',z:it.z+KSZ,kitIt:it,kit:kitHits(it)});
+  if(D[it.t].amp){const G=GP.find(q=>q.amp===it);if(G){const v=dirOf(it),mi=midOf(it),gx=mi[0]+v[0]*1.1,gy=mi[1]+v[1]*1.1;P1(it,.5+v[0]*1.1,.5+v[1]*1.1,{fx:v[0],fy:v[1],role:'gtr',arms:'play',bass:D[it.t].amp==='b',gm:G.gm,gf:G.gf,stIt:G.st||null,z:surfP(gx,gy)})}}
   if(it.t==='mic'&&!band.some(b=>Math.abs(b.x-(midOf(it)[0]-f[0]*.52))<.6&&Math.abs(b.y-(midOf(it)[1]-f[1]*.52))<.6))P1(it,.5-f[0]*.52,.5-f[1]*.52,{role:'sing',arms:'down',micIt:it,mic:[midOf(it)[0]-f[0]*.3,midOf(it)[1]-f[1]*.3,it.z+1.42]});
   if(D[it.t].dj){const C=DJK[it.t],c=[it.x+fw(it)/2,it.y+fd(it)/2],up=C.up||0;P1(it,fw(it)/2-f[0]*C.bk,fd(it)/2-f[1]*C.bk,{role:'dj',arms:'play',phones:1,deskIt:it,z:it.z+up,kb:[-1,1].map(q=>[c[0]+sd[0]*q*C.d-f[0]*.12,c[1]+sd[1]*q*C.d-f[1]*.12,it.z+C.z])})}
  }
@@ -2678,13 +2875,15 @@ function buildCrew(){crew=[];
 }
 // jeu du batteur, lu sur beat.pos : chaque main reste de son côté (sinon les bras paraissent croisés). Droite : tom basse sur chaque temps ; gauche : caisse claire sur 2 et 4.
 // Toutes les 8 mesures : roulement sur les toms (2 derniers temps), puis crash et ride. n = croche ; rend [fût, ampleur] ou null
-function drumEv(n,lf){const q=((n%64)+64)%64;if(q===0)return lf?['cr',1]:['rd',1];if(q>=60)return lf?['tm',.7]:['tr',.7];if(q%2)return null;return lf?(q%4===2?['sn',1]:null):['ft',.55]}
 // d : point frappé, l : hauteur de la baguette (0 = contact). Entre deux coups la main attend bas, s'arme dans le temps qui précède, puis tombe juste sur le temps
-function drumHand(m,L,lf,ac,o){const p=beat.pos*2,sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};let a=Math.floor(p),b=a+1;while(!drumEv(a,lf))a--;while(!drumEv(b,lf))b++;const A=drumEv(a,lf),B=drumEv(b,lf),e=sm((p-a)/(b-a)),q=L(m.kit[A[0]]),w=L(m.kit[B[0]]),t=(b-p)/2,f=Math.min(1,t/.28);
- o=o||{d:[0,0],l:0};o.d[0]=q[0]+(w[0]-q[0])*e;o.d[1]=q[1]+(w[1]-q[1])*e;o.l=ac*(1-(1-f)*(1-f))*sm((p-a)/.5)*(.4+(B[1]-.4)*sm(1-(t-.28)/.6));return o}
+// baguette : manche rond, corps effilé vers le bout, petite olive ; G = milieu du poing, (X,Y) = sens, L = longueur devant, b = talon
+function drumStick(t,G,X,Y,L,b,s){const q=(a,w)=>[G[0]+(X*a-Y*w)*s,G[1]+(Y*a+X*w)*s],C=[[-b,.36],[-b+.22,.58],[L*.45,.58],[L*.8,.38],[L-1.05,.25],[L-.85,.42],[L-.45,.47],[L-.12,.3],[L,.08]],p=new Path2D();[...C.map(c=>q(c[0],c[1])),...C.slice().reverse().map(c=>q(c[0],-c[1]))].forEach((c,i)=>i?p.lineTo(...c):p.moveTo(...c));p.closePath();
+ t.fin(p,'#dba765',{sd:.2,hi:0,line:.42});t.st(q(-b+.4,-.2),q(L*.72,-.14),'#f3d09a',.26);t.st(q(L-.97,-.24),q(L-.97,.24),'#7a4d1e',.26)}
+function drumHand(m,L,lf,ac,o){const p=beat.pos*2,sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};let a=Math.floor(p),b=a+1;while(!drumEv(a,lf,m))a--;while(!drumEv(b,lf,m))b++;const A=drumEv(a,lf,m),B=drumEv(b,lf,m),e=sm((p-a)/(b-a)),q=L(m.kit[A[0]]),w=L(m.kit[B[0]]),t=(b-p)/2,f=Math.min(1,t/.28);
+ o=o||{d:[0,0],l:0};o.d[0]=q[0]+(w[0]-q[0])*e;o.d[1]=q[1]+(w[1]-q[1])*e;o.l=ac*(1-(1-f)*(1-f))*sm((p-a)/.5)*(.4+(B[1]-.4)*sm(1-(t-.28)/.6));o.x=(A[0]==='hh')*(1-e)+(B[0]==='hh')*e;return o}
 // cibles des mains (batterie, clavier) en coordonnées locales du personnage, recalculées à chaque image
 function bandTargets(m,s){const[sx,sy]=P(m.x,m.y,m.z);const L=w=>{const q=P(...w);return[(q[0]-sx)/s,(q[1]-sy)/s]};
- if(m.role==='drum'&&m.kit){const ac=INS.on?.3+.7*Math.max(INS.cymb,INS.kick):1;m._dl=drumHand(m,L,1,ac,m._dl);m._dr=drumHand(m,L,0,ac,m._dr)} // live : l'ampleur des frappes suit la batterie entendue
+ if(m.role==='drum'&&m.kit){const ac=INS.on?.3+.7*Math.max(INS.cymb,INS.kick):1;m._dl=drumHand(m,L,1,ac,m._dl);m._dr=drumHand(m,L,0,ac,m._dr);m._dl.x=m._dr.x} // live : l'ampleur des frappes suit la batterie entendue
  if(m.kb){m._k1=L(m.kb[0]);m._k2=L(m.kb[1])}}
 
 // ---- musiciens qui bougent pendant le show (v3.41.0, refait en v3.61.0) : plan du plateau par cases de 25 cm avec la vraie emprise du matériel (tightExt),
@@ -2694,11 +2893,11 @@ let bandSil=0,bandLP=-1,folSel=-1,bandBar=-1,bandTb='',bandN=0,bandSolo=null;
 const BG=.25,BR=.2;
 function bandEn(){if(bandSil>1)return 0;if(INS.on)return Math.min(1,.3+.7*Math.max(INS.kick,INS.cymb,INS.gtr,INS.vox));if(mood.on)return mood.e;return beat.drop?1:.5}
 // plan du plateau à la hauteur z : ok = case libre, cp = zone d'un seul tenant
-function bandGrid(z){let x0=99,y0=99,x1=0,y1=0;const lv=(x,y)=>(at('deck',x,y)||at('riser',x,y))&&Math.abs(surfH(x,y)-z)<.06;for(let y=0;y<GH;y++)for(let x=0;x<GW;x++)if(lv(x,y)){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x+1);y1=Math.max(y1,y+1)}if(x1<=x0)return null;
+function bandGrid(z){let x0=99,y0=99,x1=0,y1=0;const lv=(x,y)=>(at('deck',x,y)||at('riser',x,y))&&Math.abs(surfH(x,y)-z)<.06;const lp=(x,y)=>!!at('deck',Math.floor(x),Math.floor(y))&&Math.abs(surfP(x,y)-z)<.06;for(let y=0;y<GH;y++)for(let x=0;x<GW;x++)if(lv(x,y)||halfC(x,y)){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x+1);y1=Math.max(y1,y+1)}if(x1<=x0)return null;
  const w=Math.round((x1-x0)/BG),h=Math.round((y1-y0)/BG),ok=new Uint8Array(w*h),cp=new Int16Array(w*h),obs=[],pds=[];
  for(const i of items){const l=layerOf(i);if(l!=='obj'&&l!=='stk'&&l!=='tot'&&l!=='hoist'||i.mode==='hang')continue;const e=tightExt(i);if(e[5]>z+.05&&e[2]<z+1.7)D[i.t].ped?pds.push(obb(i)):obs.push(e)}
  for(const o of band)if(o.role==='drum'||o.role==='keys'||o.role==='dj')for(const[a,b] of o.kbs?o.kbs.map(k=>k.p):[[o.x,o.y]])obs.push([a-.35,b-.35,0,a+.35,b+.35,9]);
- for(let k=0;k<w*h;k++){const x=x0+(k%w+.5)*BG,y=y0+((k/w|0)+.5)*BG;ok[k]=[[-BR,-BR],[BR,-BR],[-BR,BR],[BR,BR]].every(([a,b])=>lv(Math.floor(x+a),Math.floor(y+b)))&&!obs.some(e=>x>e[0]-BR&&x<e[3]+BR&&y>e[1]-BR&&y<e[4]+BR)&&!pds.some(o=>{const X=x-o.c[0],Y=y-o.c[1];return Math.abs(X*o.u[0]+Y*o.u[1])<o.a+.2&&Math.abs(X*o.f[0]+Y*o.f[1])<o.b+.2})?1:0} // pédaliers : leur vrai rectangle, même tournés
+ for(let k=0;k<w*h;k++){const x=x0+(k%w+.5)*BG,y=y0+((k/w|0)+.5)*BG;ok[k]=[[-BR,-BR],[BR,-BR],[-BR,BR],[BR,BR]].every(([a,b])=>lp(x+a,y+b))&&!obs.some(e=>x>e[0]-BR&&x<e[3]+BR&&y>e[1]-BR&&y<e[4]+BR)&&!pds.some(o=>{const X=x-o.c[0],Y=y-o.c[1];return Math.abs(X*o.u[0]+Y*o.u[1])<o.a+.2&&Math.abs(X*o.f[0]+Y*o.f[1])<o.b+.2})?1:0} // pédaliers : leur vrai rectangle, même tournés
  let n=0;for(let k=0;k<w*h;k++)if(ok[k]&&!cp[k]){n++;const q=[k];cp[k]=n;while(q.length){const c=q.pop(),cx=c%w;for(const d of [cx?c-1:-1,cx<w-1?c+1:-1,c-w,c+w])if(d>=0&&d<w*h&&ok[d]&&!cp[d]){cp[d]=n;q.push(d)}}}
  return{x0,y0,w,h,ok,cp}}
 const bgC=(G,x,y)=>{const a=Math.floor((x-G.x0)/BG),b=Math.floor((y-G.y0)/BG);return a<0||b<0||a>=G.w||b>=G.h?-1:b*G.w+a},bgP=(G,k)=>[G.x0+(k%G.w+.5)*BG,G.y0+((k/G.w|0)+.5)*BG];
@@ -2834,7 +3033,7 @@ function bandSort(){if(!order||!showing||!band.some(m=>m.path&&(m._ox==null||Mat
  const rest=order.filter(o=>!(o._p&&o.kind==='band')),mine=order.filter(o=>o._p&&o.kind==='band');
  for(const be of mine){const m=be._p,me=bsMeta(be),e=me.e,s2=me.s;m._ox=m.x;m._oy=m.y;let lo=-1,hi=rest.length;
   for(let i=0;i<rest.length;i++){const M=bsMeta(rest[i]),s1=M.s;if(s1[2]<=s2[0]||s2[2]<=s1[0]||s1[3]<=s2[1]||s2[3]<=s1[1])continue;
-   let r;if(M.pd&&onPed(m,rest[i]))r=false;else if(M.p)r=bsGk(e)<bsGk(M.e);else if(M.flat&&e[2]>=M.e[5]-1e-6)r=false;else if(M.o&&obbSep(pBox(m),M.o))r=obbSep(pBox(m),M.o)<0;else{const ab=bsSep(e,M.te),ba=bsSep(M.te,e);r=ab&&ba?null:ab?true:ba?false:bsGk(e)<bsGk(M.te)}
+   let r;if(m.kitIt&&m.kitIt===(rest[i]._arm||rest[i]))r=!!rest[i]._arm;else if(M.pd&&onPed(m,rest[i]))r=false;else if(M.p)r=bsGk(e)<bsGk(M.e);else if(M.flat&&e[2]>=M.e[5]-1e-6)r=false;else if(M.o&&obbSep(pBox(m),M.o))r=obbSep(pBox(m),M.o)<0;else{const ab=bsSep(e,M.te),ba=bsSep(M.te,e);r=ab&&ba?null:ab?true:ba?false:bsGk(e)<bsGk(M.te)}
    if(r===false)lo=i;else if(r===true&&i<hi)hi=i}
   rest.splice(lo+1,0,be)}
  order=rest}
@@ -3107,7 +3306,7 @@ function drawJib(it){const J=jibPose(it),N=jibN(it);if(jibTo(it)){drawJibBase(it
 // ombre du bras, au sol : peinte avant tous les objets
 function jibShade(it){const J=jibPose(it),q=(s,u)=>{const p=J.A(s);return P(p[0]+J.a[0]*u,p[1]+J.a[1]*u,it.z+.004)};poly([q(-.2,-.1),q(J.L,-.06),q(J.L,.06),q(-.2,.1)],'rgba(8,10,16,.16)');softShadow(J.tip[0],J.tip[1],it.z+.004,.32,.2)}
 // une entrée de l'ordre de dessin : tronçon de bras, base de girafe ou objet entier
-const drawOne=o=>o._arm?(o.rail?drawPlatRail(o._arm,o.k):drawJibSeg(o._arm,o.k)):isJib(o)?drawJibBase(o):isPlat(o)?drawPlatBase(o):drawItem(o);
+const drawOne=o=>o._arm&&o.kit?kitShow(o._arm,1):o.t&&showing&&D[o.t].kit&&kitMan(o)?kitShow(o,0):o._arm?(o.rail?drawPlatRail(o._arm,o.k):drawJibSeg(o._arm,o.k)):isJib(o)?drawJibBase(o):isPlat(o)?drawPlatBase(o):drawItem(o);
 // --- cadreur caméra épaule (ENG) : corps ET caméra en volume dans le même repère (a = sa droite, b = devant, c = hauteur). La caméra repose sur l'épaule droite,
 // œil droit au viseur, main droite dans la poignée de zoom, main gauche sous l'objectif. Pièces triées dans ce repère local : leurs boîtes ne se chevauchent pas.
 function drawShoulder(it){const f0=F[it.r],cx=it.x+.5,cy=it.y+.5,z=it.z;
@@ -3511,7 +3710,7 @@ function addConf(it,n,z0,v0,v1,tilt,spr){const f=F[it.r];for(let i=0;i<n;i++){co
 function updConf(dt){const shot=confFire(),blow=fxActive('blower');if(shot)sfxBang(items.filter(i=>i.t==='confetti').length);if(showing)for(const it of items){if(it.t==='confetti'&&shot)addConf(it,lightQ>.5?170:90,.62,7,19,1.2,.5);if(it.t==='confettixl'&&blow)addConf(it,Math.floor(55*dt+Math.random()),.76,8,15,1.15,.7)}
  if(!conf.length)return;const rb=RB();
  for(const p of conf){if(p.gnd){p.gnd+=dt;continue}const dr=Math.exp(-1.5*dt);p.vx*=dr;p.vy*=dr;p.vz-=9.8*dt;if(p.vz>0)p.vz*=dr;else p.vz=Math.max(p.vz,-p.fall);p.fl+=dt*p.w;p.a+=dt*p.w*.4;
-  p.x+=(p.vx+Math.sin(p.fl*.5)*.5)*dt;p.y+=(p.vy+Math.cos(p.fl*.43)*.5)*dt;p.x=Math.max(rb.x0+.05,Math.min(rb.x1-.05,p.x));p.y=Math.max(rb.y0+.05,Math.min(rb.y1-.05,p.y));p.z+=p.vz*dt;const s=surfH(Math.floor(p.x),Math.floor(p.y));if(p.vz<0&&p.z<=s+.02){p.z=s+.02;p.gnd=.001}}
+  p.x+=(p.vx+Math.sin(p.fl*.5)*.5)*dt;p.y+=(p.vy+Math.cos(p.fl*.43)*.5)*dt;p.x=Math.max(rb.x0+.05,Math.min(rb.x1-.05,p.x));p.y=Math.max(rb.y0+.05,Math.min(rb.y1-.05,p.y));p.z+=p.vz*dt;const s=surfP(p.x,p.y);if(p.vz<0&&p.z<=s+.02){p.z=s+.02;p.gnd=.001}}
  conf=conf.filter(p=>p.gnd<6);const mx=lightQ>.5?600:300;if(conf.length>mx)conf.splice(0,conf.length-mx)}
 function updFire(dt){const on=fxActive('flame');if(showing)for(const it of items)if(it.t==='flame'){const l=hotLv.get(it)||0;hotLv.set(it,l+((on?1:0)-l)*Math.min(1,dt*(on?20:8)));
    if(on){const n=Math.floor(150*dt+Math.random());for(let i=0;i<n;i++)fire.push({o:it,x:it.x+.5+(Math.random()-.5)*.08,y:it.y+.5+(Math.random()-.5)*.08,z:it.z+.4+Math.random()*dt*9,vx:(Math.random()-.5)*.7,vy:(Math.random()-.5)*.7,vz:6.5+Math.random()*4,r:.13,life:0,max:.42+Math.random()*.3,rot:Math.random()*6.3})}}
@@ -3669,7 +3868,7 @@ const behind=(a,b)=>(SX>0?a[3]<=b[0]+1e-6:a[0]>=b[3]-1e-6)||(SY>0?a[4]<=b[1]+1e-
 // place de la lueur de volume a (bb : rectangle écran) : après tout ce qui est derrière elle, avant ce qui est devant.
 // own : l'appareil qui éclaire, ownFront s'il nous tourne le dos ; src : point de départ d'un cône.
 // Si un objet DEVANT a été dessiné avant un objet DERRIÈRE (ex. bord de scène / rideau), sa silhouette est découpée à part (clip).
-const BOXY=new Set(['deck','deck1','deck22','lowdeck','riser','imag','ledpan','ledpanfly','ledwall2','ledwall','ledwallxl','ledfly','sub','sub18','subhorn','generator','amprack','distro','foh','mon','vidreg','djmini','djbooth']);
+const BOXY=new Set(['deck','deck1','deck22','lowdeck','riser','riser3','imag','ledpan','ledpanfly','ledwall2','ledwall','ledwallxl','ledfly','sub','sub18','subhorn','generator','amprack','distro','foh','mon','vidreg','djmini','djbooth']);
 // index par zones de l'écran : une lueur ne consulte que les objets et les gens dont le rectangle touche le sien,
 // au lieu de toute la salle (le coût grandissait comme projecteurs × objets × public)
 const OGC=96;
@@ -3703,7 +3902,7 @@ function emit(k,a,bb,fn,own,ownFront){const q=lightSlot(a,bb,own,ownFront);light
 const LIVE=new Set(['platform','followspot','profile','sweepbar','security','shoulder','bcam','dolly','jib','jibxl',...Object.keys(D).filter(k=>['spot','beam','wash'].includes(D[k].light))]);let masks=new Map(),maskKey='';
 function maskOf(it){const s=Math.min(5,Math.pow(1.25,Math.ceil(Math.log(cam.z*DPR)/Math.log(1.25)))),mk=camA+'|'+s.toFixed(3);if(mk!==maskKey){maskKey=mk;masks=new Map()}
  const L=layerOf(it),nb=L==='air'||L==='hang'?[[1,0],[-1,0],[0,1],[0,-1]].map(([i,j])=>at('air',it.x+i,it.y+j)?1:0).join('')+(at('obj',it.x,it.y)?.t||'')+(ltHost(it)?.r??'')+(h=>isLamp(h)?'l':isLedFly(h)?'e'+h.r:'')(at('hang',it.x,it.y)):L==='hoist'?alongY(it.x,it.y):L==='ring'?ringSlots(it).map(q=>isLamp(at('hang',q[0],q[1]))?1:0).join(''):it.t==='barrier'?(c=>!!at('cov',it.x,it.y)+(c?c.d1+'/'+c.d2+'/'+c.s:''))(barCorner(it)):it.t==='drape'?drapeFade(it)+','+drapeF(it):'';
- const key=[it.t,it.r,it.mode,nb,it.an,it.ox,it.oy].join();let c=masks.get(key);if(!c){const b=vbb(it),o=P(it.x,it.y,it.z),x0=b[0]-24,y0=b[1]-24,w=b[2]-b[0]+48,h=b[3]-b[1]+40,cv2=document.createElement('canvas');cv2.width=Math.ceil(w*s);cv2.height=Math.ceil(h*s);
+ const key=[it.t,it.r,it.mode,nb,it.an,it.ox,it.oy,it.mk].join();let c=masks.get(key);if(!c){const b=vbb(it),o=P(it.x,it.y,it.z),x0=b[0]-24,y0=b[1]-24,w=b[2]-b[0]+48,h=b[3]-b[1]+40,cv2=document.createElement('canvas');cv2.width=Math.ceil(w*s);cv2.height=Math.ceil(h*s);
   const x=cv2.getContext('2d');x.setTransform(s,0,0,s,-x0*s,-y0*s);drawInto(x,[it]);c={c:cv2,x:x0-o[0],y:y0-o[1],w:cv2.width/s,h:cv2.height/s};masks.set(key,c)}return c}
 // silhouette et place d'un objet fixe, gardées tant que la scène, l'angle et l'échelle ne changent pas
 const mkMem=new WeakMap();function mkOf(o){let q=mkMem.get(o);const v=icVer,z=cam.z*DPR;if(q&&q.v===v&&q.a===camA&&q.s===z&&q.ox===o.x&&q.oy===o.y&&q.oz===o.z&&q.r===o.r)return q;
@@ -3723,8 +3922,8 @@ function drawLights(LW,LH,lights,drawPerson,fadeT){lightBegin();emitFrontLight(d
  if(conf.length){if(!confCv)confCv=document.createElement('canvas');x=layerCtx(confCv,LW,LH,M2);lightFlush(2,x,'source-over',drawPerson,fadeT);g.drawImage(confCv,0,0,FWd,FHt)}g.setTransform(M)}
 // tache de lumière posée à plat sur la surface touchée (sol, dessus de praticable ou face verticale), sans déborder dans le vide
 function poolOn(c,ax,rho,stops,box){const z=c[2],u=ax===0?[0,1,0]:[1,0,0],v=ax===2?[0,1,0]:[0,0,1],o=P(...c),U=P(c[0]+u[0],c[1]+u[1],z+u[2]),V=P(c[0]+v[0],c[1]+v[1],z+v[2]);g.save();
- if(ax===2){const i0=Math.floor(c[0]-rho),i1=Math.floor(c[0]+rho),j0=Math.floor(c[1]-rho),j1=Math.floor(c[1]+rho),ok=[];let cut=false;for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++)if(Math.abs(surfH(i,j)-z)<.02)ok.push([i,j]);else cut=true;
-  if(cut&&ok.length){g.beginPath();for(const[i,j] of ok){const q=[P(i,j,z),P(i+1,j,z),P(i+1,j+1,z),P(i,j+1,z)];q.forEach((p,n)=>n?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath()}g.clip()}}
+ if(ax===2){const i0=Math.floor(c[0]-rho),i1=Math.floor(c[0]+rho),j0=Math.floor(c[1]-rho),j1=Math.floor(c[1]+rho),ok=[];let cut=false;for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const q=flatC(i,j,z,.02);ok.push(...q);if(!q.length||q.length<4&&q[0][2]<1)cut=true}
+  if(cut&&ok.length){g.beginPath();for(const o of ok){flatQ(o,z).forEach((p,n)=>n?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath()}g.clip()}}
  else if(box){const q=ax===0?[[c[0],box[1],box[2]],[c[0],box[4],box[2]],[c[0],box[4],box[5]],[c[0],box[1],box[5]]]:[[box[0],c[1],box[2]],[box[3],c[1],box[2]],[box[3],c[1],box[5]],[box[0],c[1],box[5]]];g.beginPath();q.forEach((w,n)=>{const p=P(...w);n?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])});g.closePath();g.clip()}
  g.transform(U[0]-o[0],U[1]-o[1],V[0]-o[0],V[1]-o[1],o[0],o[1]);const gr=g.createRadialGradient(0,0,0,0,0,rho);for(const[t,k] of stops)gr.addColorStop(t,k);g.fillStyle=gr;g.beginPath();g.arc(0,0,rho,0,7);g.fill();g.restore()}
 // ---- lumière de face : le noir du show n'est percé autour d'un musicien que si une poursuite ou une découpe est vraiment sur lui (v3.61.2).
@@ -4070,7 +4269,7 @@ function lsAim(it,cx,cy,hang,off){const ly=LXS.lay.get(it),ps=ly&&ly.pos;if(!ps)
   if(ps.sym==='mirror'&&u>.5)tx=cx-(tx-cx)} // miroir : la moitié droite du groupe reflète la gauche
  if(ps.h!=null)tz=+ps.h;
  if(!hang){tx=cx+(tx-cx)*.8;ty=cy+1.5+(ty-cy-3)*.4;tz=TZ+3}
- if(tz==null)tz=surfH(Math.floor(Math.max(0,Math.min(GW-1,tx))),Math.floor(Math.max(0,Math.min(GH-1,ty))));
+ if(tz==null)tz=surfP(Math.max(0,Math.min(GW-1,tx)),Math.max(0,Math.min(GH-1,ty)));
  let m=LXT.get(it);if(!m){m=[tx,ty,tz];LXT.set(it,m)}const k=Math.min(1,LXS.dt*sk); // la lyre glisse vers sa cible (changement d'effet sans saut)
  m[0]+=(tx-m[0])*k;m[1]+=(ty-m[1])*k;m[2]+=(tz-m[2])*k;LXO[0]=m[0];LXO[1]=m[1];LXO[2]=m[2];return LXO}
 function lsI1(ly,u,i,c){const d=ly&&ly.dim;return d?(LXDIM[d.f]||LXDIM.pulse)(d,u??.5,i)*(ly.g==='base'?1:c&&c.lvl!=null?c.lvl:1):null}
@@ -4145,8 +4344,8 @@ function aimLights(){ // calcule la cible de chaque projecteur
  lights.forEach((it,i)=>{const L=D[it.t].light,hang=it.mode==='hang',cx=it.x+.5,cy=it.y+.5,f=F[it.r];let tx,ty,tz;
   if(GLOWC[L]){it._src=GLOWC[L](it);it._lens=P(...it._src);return}
   if(L==='follow'||L==='sweep'||L==='profile'){const c=L==='follow'?followAim(it).o:[cx,cy,hang?it.z+.2:it.z+.3];it._src=c;it._lens=P(...c);it._tgt=L==='profile'?profileTarget(it,used):[cx+f[0]*3,cy+f[1]*3,0];it._aim=P(...it._tgt);return}
-  if(L==='par'||L==='bar'||L==='strobe'){if(hang){tx=cx+f[0]*1.2;ty=cy+Math.max(1.5,f[1]*1.5);tz=surfH(Math.floor(tx),Math.floor(ty))}else if(L==='bar'){tx=cx+f[0]*.8;ty=cy+f[1]*.8;tz=it.z+4.5}else{tx=cx+f[0]*2;ty=cy+f[1]*2+1;tz=it.z+5}}
-  else if(lse&&!ambOn()&&(L==='spot'||L==='beam'||L==='wash')&&lsAim(it,cx,cy,hang,liveOn&&LV.ok&&L==='beam'?LV.n*1.9:0)){tx=Math.max(0,Math.min(GW,LXO[0]));ty=Math.max(0,Math.min(GH,LXO[1]));tz=LXO[2]??surfH(Math.floor(tx),Math.floor(ty))}
+  if(L==='par'||L==='bar'||L==='strobe'){if(hang){tx=cx+f[0]*1.2;ty=cy+Math.max(1.5,f[1]*1.5);tz=surfP(tx,ty)}else if(L==='bar'){tx=cx+f[0]*.8;ty=cy+f[1]*.8;tz=it.z+4.5}else{tx=cx+f[0]*2;ty=cy+f[1]*2+1;tz=it.z+5}}
+  else if(lse&&!ambOn()&&(L==='spot'||L==='beam'||L==='wash')&&lsAim(it,cx,cy,hang,liveOn&&LV.ok&&L==='beam'?LV.n*1.9:0)){tx=Math.max(0,Math.min(GW,LXO[0]));ty=Math.max(0,Math.min(GH,LXO[1]));tz=LXO[2]??surfP(tx,ty)}
   else if(hang){const ph=t*sp+(liveOn&&LV.ok&&L==='beam'?LV.n*1.9:0)+(ambOn()?AMB.cut*2.3:0); // live : les beams changent de cible à chaque coup
    if(pat6===0){tx=cx+Math.sin(ph*.9)*3;ty=cy+3.5+Math.cos(ph*.45)*1.2} // balayage synchronisé
    else if(pat6===1){const w=ph*1.3-cx*.5;tx=cx+Math.sin(w)*2.6;ty=cy+3.2+Math.cos(w)*1.3} // vague gauche → droite
@@ -4154,17 +4353,17 @@ function aimLights(){ // calcule la cible de chaque projecteur
    else if(pat6===3){tx=SC[0]+Math.sin(t*2+i)*.6;ty=SC[1]+Math.cos(t*2+i)*.4} // focus sur le centre
    else if(pat6===4){tx=SC[0]+(cx-SC[0])*1.9;ty=AUD_Y+3+Math.sin(ph+i*.5)*1.8} // éventail sur le public
    else{tx=cx+Math.sin(ph+i)*2.5;ty=AUD_Y+3+Math.cos(ph*1.3+i)*2.5} // ballyhoo
-   tx=Math.max(0,Math.min(GW,tx));ty=Math.max(0,Math.min(GH,ty));tz=surfH(Math.floor(tx),Math.floor(ty))}
+   tx=Math.max(0,Math.min(GW,tx));ty=Math.max(0,Math.min(GH,ty));tz=surfP(tx,ty)}
   else{tx=cx+Math.sin(t*1.1*sp+i)*3.5;ty=cy+2+Math.cos(t*.8*sp+i*.7)*1.5;tz=TZ+3}
   {const sm=soloM();if(sm&&(L==='spot'||L==='profile'||L==='wash')&&i%2===0){tx=sm.x+Math.sin(t*1.7+i)*.12;ty=sm.y+Math.cos(t*1.3+i)*.1;tz=sm.z+(sm.role==='drum'?.9:1.3)}} // solo : une lyre sur deux sur le soliste
-  if(!soloM()&&(scene!=='auto'||envId==='tv')&&(L==='spot'||L==='beam'||L==='wash')){const o=sceneAim(it,i,cx,cy,hang,t);if(o){tx=Math.max(0,Math.min(GW,o[0]));ty=Math.max(0,Math.min(GH,o[1]));tz=o[2]??surfH(Math.floor(tx),Math.floor(ty))}}
+  if(!soloM()&&(scene!=='auto'||envId==='tv')&&(L==='spot'||L==='beam'||L==='wash')){const o=sceneAim(it,i,cx,cy,hang,t);if(o){tx=Math.max(0,Math.min(GW,o[0]));ty=Math.max(0,Math.min(GH,o[1]));tz=o[2]??surfP(tx,ty)}}
   const lz=hang?it.z+.25:it.z+(L==='bar'?.2:.6);it._src=L==='bar'?barGeo(it).c:L==='strobe'?strGeo(it).c:[cx,cy,lz];it._tgt=[tx,ty,tz];it._aim=P(tx,ty,tz);it._lens=P(cx,cy,lz);
  });
  return lights;
 }
 // volumes qui arrêtent un faisceau : les enceintes sur mât sont en plusieurs morceaux, la lumière passe autour du mât
 const BPARTS={spkstand:[[.36,.3,1.5,2.05]],column:[[.56,.6,0,.66],[.15,.16,.66,2.2]],satstand:[[.62,.62,0,.56],[.7,.4,1.46,2.14]]};for(const k in D)if(D[k].tot)BPARTS[k]=[[.36,.36,0,D[k].h]];BPARTS.djxl=[[3.9,.7,0,.98]];BPARTS.djmain=[[5.6,.7,0,1.3]];
-function beamBoxes(o){if(D[o.t].led){const b=ledBox(o);return[[b[0],b[1],b[2],b[0]+b[3],b[1]+b[4],b[2]+b[5]]]}const q=BPARTS[o.t];return q?q.map(([a,b,z0,z1])=>{const w=(o.r%2?b:a)/2,d=(o.r%2?a:b)/2,x=o.x+fw(o)/2,y=o.y+fd(o)/2;return[x-w,y-d,o.z+z0,x+w,y+d,o.z+z1]}):[tightExt(o)]}
+function beamBoxes(o){if(D[o.t].kit)return[];if(D[o.t].led){const b=ledBox(o);return[[b[0],b[1],b[2],b[0]+b[3],b[1]+b[4],b[2]+b[5]]]}const q=BPARTS[o.t];return q?q.map(([a,b,z0,z1])=>{const w=(o.r%2?b:a)/2,d=(o.r%2?a:b)/2,x=o.x+fw(o)/2,y=o.y+fd(o)/2;return[x-w,y-d,o.z+z0,x+w,y+d,o.z+z1]}):[tightExt(o)]}
 let rayEB=[];
 function rayBoxes(){rayEB=items.filter(o=>{const l=layerOf(o);return o.t==='imag'||D[o.t].led||D[o.t].fly||!(l==='air'||l==='hoist'||l==='hang'||l==='cov'||l==='ring')}).flatMap(o=>beamBoxes(o).map(e=>({o,e})))} // ce qui arrête la lumière, à sa taille réelle
 // premier volume touché entre sw et tw : p = point d'arrivée, t = distance, ax = axe de la face, box = volume, vis = face visible à l'écran
@@ -4200,7 +4399,7 @@ function drawBeams(lights){lights=lsPrism(lights);const lse=lsOn()&&!ambOn();
   const sw=it._lensW||it._src;let tw=it._tgt;
   const fol=L==='follow'&&it._fp?{x:it._fp[0],y:it._fp[1],z:it._fp[2]}:null;if(fol)tw=[fol.x,fol.y,fol.z+1.05];
   if(it._lensW&&(L==='spot'||L==='beam'||L==='wash'||L==='sweep'||L==='par'&&it.mode==='hang')){const dd=[Math.cos(it._tilt)*Math.cos(it._pan),Math.cos(it._tilt)*Math.sin(it._pan),Math.sin(it._tilt)];
-   if(dd[2]<-.05){const zf=surfH(Math.floor(sw[0]+dd[0]*((sw[2]-1)/-dd[2])),Math.floor(sw[1]+dd[1]*((sw[2]-1)/-dd[2])))||0,tt=(sw[2]-zf)/-dd[2];tw=[sw[0]+dd[0]*tt,sw[1]+dd[1]*tt,zf]}else{const tt=7;tw=[sw[0]+dd[0]*tt,sw[1]+dd[1]*tt,sw[2]+dd[2]*tt]}}
+   if(dd[2]<-.05){const zf=surfP(sw[0]+dd[0]*((sw[2]-1)/-dd[2]),sw[1]+dd[1]*((sw[2]-1)/-dd[2]))||0,tt=(sw[2]-zf)/-dd[2];tw=[sw[0]+dd[0]*tt,sw[1]+dd[1]*tt,zf]}else{const tt=7;tw=[sw[0]+dd[0]*tt,sw[1]+dd[1]*tt,sw[2]+dd[2]*tt]}}
   // le faisceau s'arrête sur le premier objet touché (lancer de rayon sur les volumes des objets)
   const hit=rayHit(sw,tw,it,it._host,fol?OVERLOW:L==='profile'&&it._mus?STAGEY:null);tw=hit.p;const hitVis=hit.vis,hAx=hit.ax,hBox=hit.box;
   const S=P(...sw),Tt=P(...tw),dist=Math.hypot(tw[0]-sw[0],tw[1]-sw[1],tw[2]-sw[2])||1,host=it._host||it,bar=L==='bar'?barGeo(it):null,away=bar?!bar.vis:((tw[0]-sw[0])*SX+(tw[1]-sw[1])*SY+(tw[2]-sw[2])*1.067)/dist<-.35; // away : l'appareil nous tourne le dos, il cache sa propre optique
@@ -4243,7 +4442,7 @@ function drawBeams(lights){lights=lsPrism(lights);const lse=lsOn()&&!ambOn();
   if(L==='sweep'){const hp=u=>fan.map(([ox,oy])=>[S[0]+dx*u+ox*(1+u*.35),S[1]+dy*u+oy*(1+u*.35)]);
    if(hitVis&&hAx===2){const e=[tw[0]-.4,tw[1]-.4,tw[2],tw[0]+.4,tw[1]+.4,tw[2]];emit(0,e,[Tt[0]-40,Tt[1]-24,Tt[0]+40,Tt[1]+24],()=>{const h=hp(1),rr=SWC?Math.max(2,SWC.sp*1.35*.5):W;h.forEach((q,i)=>{const c=SWC?SWC.cols[i]:col;for(const[k,a] of [[1.8,inten*.22],[1,Math.min(.85,inten)]]){g.fillStyle=rgba(c,a);g.beginPath();g.ellipse(q[0],q[1],rr*k,rr*k*.5,0,0,7);g.fill()}})},host)}
    emit(0,[...sw,...sw],[S[0]-36,S[1]-30,S[0]+36,S[1]+30],()=>{const h=hp(0),r=SWC?Math.max(1.2,SWC.sp*.34):2.4;h.forEach((q,i)=>{const c=SWC?SWC.cols[i]:col;g.fillStyle=rgba(c,.95);g.beginPath();g.ellipse(q[0],q[1],r,r*.8,0,0,7);g.fill();g.fillStyle=rgba('#ffffff',.85);g.beginPath();g.ellipse(q[0],q[1],r*.45,r*.36,0,0,7);g.fill()})},host,away);return}
-  if(L==='profile'||L==='follow'){const q0=it._tgt,c=it._mus?[q0[0],q0[1],surfH(Math.floor(q0[0]),Math.floor(q0[1]))+.004]:[tw[0],tw[1],tw[2]+.004];
+  if(L==='profile'||L==='follow'){const q0=it._tgt,c=it._mus?[q0[0],q0[1],surfP(q0[0],q0[1])+.004]:[tw[0],tw[1],tw[2]+.004];
    if(fol)followPool(fol,tw[0]-sw[0],tw[1]-sw[1],col,Math.min(.4,inten*.48),host);
    else if(it._mus||hAx===2&&it.mode==='hang'){const r=it._mus?.7:W/45,q=P(...c),e=[c[0]-r*.6,c[1]-r*.6,c[2],c[0]+r*.6,c[1]+r*.6,c[2]];emit(0,e,[q[0]-r*48,q[1]-r*25,q[0]+r*48,q[1]+r*25],()=>goboPool(c,r,col,Math.min(.6,inten*(it._mus?.6:1.2)),it._mus?null:it.id%3),host);if(it._mus)emit(1,e,[q[0]-r*48,q[1]-r*25,q[0]+r*48,q[1]+r*25],()=>goboPool(c,r,'#000000',Math.min(.6,inten*1.5),null),host)}
    else if(hitVis&&hAx!==2)emit(0,[...tw,...tw],[Tt[0]-W,Tt[1]-W,Tt[0]+W,Tt[1]+W],()=>poolOn(tw,hAx,W/45,[[0,rgba(col,.5*inten)],[.92,rgba(col,.45*inten)],[1,rgba(col,0)]],hBox),host);
@@ -4346,7 +4545,7 @@ function ballGlow(it,first){const{R,c}=ballGeo(it),rb=RB(),pp=pal(),big=R>.3,lv=
  const yw=SY>0?rb.y0:rb.y1,xw=SX>0?rb.x0:rb.x1,WH=envId==='club'?5:8,o0=P(0,0,0),wa=[P(0,1,0),P(1,0,0)].map(q=>[q[0]-o0[0],q[1]-o0[1]]); // wa : direction écran de chaque mur
  for(let i=0;i<N;i++){const el=-1.42+1.62*Math.pow((i+.5)/N,.62),az=i*2.39996+rot,ce=Math.cos(el),dv=[ce*Math.cos(az),ce*Math.sin(az),Math.sin(el)];let t=dv[2]<-.02?c[2]/-dv[2]:1e9,wall=null;
   for(const[ax,w] of [[0,rb.x0],[0,rb.x1],[1,rb.y0],[1,rb.y1]]){const q=(w-c[ax])/dv[ax];if(q>0&&q<t){t=q;wall=ax?(w===yw?1:2):(w===xw?0:2)}}
-  if(wall===2||t>26)continue;let p=mad(c,dv,t);if(wall===null){const zf=surfH(Math.floor(p[0]),Math.floor(p[1]));if(zf>0){t=(c[2]-zf)/-dv[2];p=mad(c,dv,t);if(Math.abs(surfH(Math.floor(p[0]),Math.floor(p[1]))-zf)>.01)continue}p[2]=zf+.004}else if(p[2]<.1||p[2]>WH-.1)continue;
+  if(wall===2||t>26)continue;let p=mad(c,dv,t);if(wall===null){const zf=surfP(p[0],p[1]);if(zf>0){t=(c[2]-zf)/-dv[2];p=mad(c,dv,t);if(Math.abs(surfP(p[0],p[1])-zf)>.01)continue}p[2]=zf+.004}else if(p[2]<.1||p[2]>WH-.1)continue;
   const r=.06+.011*t,q=P(...p),a=lv*Math.min(1,1.25/(1+t*t*.012))*(.65+.35*Math.sin(T*3+i*1.7)),bb=[q[0]-r*46,q[1]-r*46,q[0]+r*46,q[1]+r*46];if(a<.04||offView(bb))continue;
   const sl=lightSlot([p[0]-r,p[1]-r,p[2],p[0]+r,p[1]+r,p[2]+(wall===null?0:r)],bb);lightPut(0,sl.slot,bb);let G=grp.get(sl.key);if(!G)grp.set(sl.key,G={sl,bb:[...bb],l:[]});G.bb=[Math.min(G.bb[0],bb[0]),Math.min(G.bb[1],bb[1]),Math.max(G.bb[2],bb[2]),Math.max(G.bb[3],bb[3])];G.l.push([q,r,a,cols[i%3],wall])}
  for(const{sl,bb,l} of grp.values())(LB.q[0][sl.slot]||(LB.q[0][sl.slot]=[])).push(clipped(sl.clip,bb,()=>{for(const[q,r,a,cl,wall] of l)for(const[k,al] of [[1.45,.28],[.85,.8]]){g.fillStyle=rgba(cl,Math.min(1,a*al));g.beginPath();
@@ -4403,7 +4602,7 @@ function drawUv(it){const{b,ff,c}=uvGeo(it),r=it.r;box(...b,'#1b1d24',{top:'#2a2
 const lumOf=h=>{const[r,gg,b]=hex3(h);return(r*.3+gg*.59+b*.11)/255};
 function uvGlow(it,first,all){const{b,ff,c}=uvGeo(it),f=F[it.r],S=P(...c),lv=(scene==='strobe'?(strobeOn()?1:.3):scene==='warm'||scene==='follow'?.45:1)*(.9+.1*beat.kick),R=120;
  emit(0,[...c,...c],[S[0]-R,S[1]-R,S[0]+R,S[1]+R],()=>{blot(S,R,'#5b2bff',.34*lv);if(ff){fquad(b,ff,.04,.14,.96,.86,rgba('#6a3cff',.8*lv));fquad(b,ff,.07,.42,.93,.58,rgba('#d9ccff',.9*lv))}},it,!ff);
- const px=c[0]+f[0]*2,py=c[1]+f[1]*2,zf=surfH(Math.floor(px),Math.floor(py)),r=2.5,q=P(px,py,zf);emit(0,[px-r*.6,py-r*.6,zf,px+r*.6,py+r*.6,zf],[q[0]-r*45,q[1]-r*23,q[0]+r*45,q[1]+r*23],()=>poolOn([px,py,zf+.004],2,r,[[0,rgba('#4a1fff',.5*lv)],[.5,rgba('#4a1fff',.22*lv)],[1,rgba('#4a1fff',0)]]));
+ const px=c[0]+f[0]*2,py=c[1]+f[1]*2,zf=surfP(px,py),r=2.5,q=P(px,py,zf);emit(0,[px-r*.6,py-r*.6,zf,px+r*.6,py+r*.6,zf],[q[0]-r*45,q[1]-r*23,q[0]+r*45,q[1]+r*23],()=>poolOn([px,py,zf+.004],2,r,[[0,rgba('#4a1fff',.5*lv)],[.5,rgba('#4a1fff',.22*lv)],[1,rgba('#4a1fff',0)]]));
  if(!first)return;const ph=beat.pos*Math.PI*2,nb=band.length; // les vêtements clairs deviennent fluorescents, les sombres prennent un léger reflet violet
  band.concat(crowd).forEach((m,mi)=>{let e=0;for(const u of all){const g0=F[u.r],dx=m.x-u.x-.5,dy=m.y-u.y-.5,d=Math.hypot(dx,dy),fr=(dx*g0[0]+dy*g0[1])/(d||1);if(fr>-.1)e=Math.max(e,Math.min(1,1.35-d*.12)*(.55+.45*fr))}e*=lv;const j=ordBox.at.get(m);if(e<.08||j==null)return;
   const cl=m.jacket||m.shirt||'#222222',lt=lumOf(cl)>.5,s=m.s||1,dr=m.role==='drum',bn=mi<nb||m.kb?0:Math.max(0,Math.sin(ph/2+m.ph))*beat.kick*(.12+m.hype*.12)*ZH,b0=P(m.x,m.y,m.z),x=b0[0],y=b0[1]-bn-(dr?16:41)*s,h=(dr?13:15.5)*s,w=5.6*s;if(!lt&&lightQ<=.5)return;
@@ -4414,16 +4613,16 @@ const GLOWC={tote:it=>[it.x+.5,it.y+.5,it.z+D[it.t].h/2],ring:it=>[it.x+D[it.t].
 // découpe : le musicien le plus proche dans son axe (chacun le sien), sinon un motif projeté au sol
 const bmOf=new WeakMap(); // musicien visé par chaque découpe : jamais rangé dans l'objet (snap le sauvegarderait)
 function profileTarget(it,used){const f=F[it.r],cx=it.x+.5,cy=it.y+.5;let bm=null,bs=1e9;for(const m of band){const dx=m.x-cx,dy=m.y-cy,d=Math.hypot(dx,dy)||1,q=(dx*f[0]+dy*f[1])/d;if(q<.45||d>9)continue;const s=d*.12+(1-q)*2+(used.get(m)||0)*3;if(s<bs){bs=s;bm=m}}
- it._mus=!!bm;bmOf.set(it,bm);if(bm){used.set(bm,(used.get(bm)||0)+1);return[bm.x,bm.y,bm.z+(it.mode==='hang'?.6:1)]}if(it.mode!=='hang')return[cx+f[0]*3,cy+f[1]*3,it.z+3.2];const tx=cx+f[0]*2.6,ty=cy+f[1]*2.6;return[tx,ty,surfH(Math.floor(tx),Math.floor(ty))]}
+ it._mus=!!bm;bmOf.set(it,bm);if(bm){used.set(bm,(used.get(bm)||0)+1);return[bm.x,bm.y,bm.z+(it.mode==='hang'?.6:1)]}if(it.mode!=='hang')return[cx+f[0]*3,cy+f[1]*3,it.z+3.2];const tx=cx+f[0]*2.6,ty=cy+f[1]*2.6;return[tx,ty,surfP(tx,ty)]}
 const OVERLOW=o=>!(o.t==='imag'||D[o.t].led||D[o.t].fly); // la poursuite passe au-dessus des barrières, des enceintes et des gens
-const STAGEY=o=>o.t==='mic'||o.t==='drums'||D[o.t].kbd||D[o.t].fam==='kmod'||D[o.t].ped||D[o.t].fam==='wedge'; // ce que tient ou entoure l'artiste n'arrête pas la lumière qui le vise
+const STAGEY=o=>o.t==='mic'||D[o.t].kit||D[o.t].kbd||D[o.t].fam==='kmod'||D[o.t].ped||D[o.t].fam==='wedge'; // ce que tient ou entoure l'artiste n'arrête pas la lumière qui le vise
 // tache à bord net, pleine ou en forme de motif (gobo)
 // tache de la poursuite : ovale allongé dans le sens de la lumière, un peu derrière l'artiste, bords doux
 const FOLC=[[1.16,.05],[1.06,.07],[.95,.09],[.8,.09],[.62,.07],[.42,.05]]; // faisceau de la poursuite : discret (v3.61.2), six épaisseurs pour un bord fondu sans marches
-function followPool(m,vx,vy,col,a,host){const l=Math.hypot(vx,vy)||1,ux=vx/l,uy=vy/l,zs=surfH(Math.floor(m.x),Math.floor(m.y)),z=zs+.004,A=1.08,B=.74,c=[m.x+ux*.3,m.y+uy*.3],o=P(c[0],c[1],z),U=P(c[0]+ux*A,c[1]+uy*A,z),V=P(c[0]-uy*B,c[1]+ux*B,z),hx=Math.hypot(U[0]-o[0],V[0]-o[0]),hy=Math.hypot(U[1]-o[1],V[1]-o[1]);
- for(const k of [1,0])emit(k,[c[0]-.6,c[1]-.6,z,c[0]+.6,c[1]+.6,z],[o[0]-hx,o[1]-hy,o[0]+hx,o[1]+hy],()=>{g.save();g.beginPath();for(let i=Math.floor(c[0]-A);i<=c[0]+A;i++)for(let j=Math.floor(c[1]-A);j<=c[1]+A;j++)if(Math.abs(surfH(i,j)-zs)<.03)[P(i,j,z),P(i+1,j,z),P(i+1,j+1,z),P(i,j+1,z)].forEach((p,n)=>n?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.clip();
+function followPool(m,vx,vy,col,a,host){const l=Math.hypot(vx,vy)||1,ux=vx/l,uy=vy/l,zs=surfP(m.x,m.y),z=zs+.004,A=1.08,B=.74,c=[m.x+ux*.3,m.y+uy*.3],o=P(c[0],c[1],z),U=P(c[0]+ux*A,c[1]+uy*A,z),V=P(c[0]-uy*B,c[1]+ux*B,z),hx=Math.hypot(U[0]-o[0],V[0]-o[0]),hy=Math.hypot(U[1]-o[1],V[1]-o[1]);
+ for(const k of [1,0])emit(k,[c[0]-.6,c[1]-.6,z,c[0]+.6,c[1]+.6,z],[o[0]-hx,o[1]-hy,o[0]+hx,o[1]+hy],()=>{g.save();g.beginPath();for(let i=Math.floor(c[0]-A);i<=c[0]+A;i++)for(let j=Math.floor(c[1]-A);j<=c[1]+A;j++)for(const o of flatC(i,j,zs,.03))flatQ(o,z).forEach((p,n)=>n?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.clip();
   g.transform(U[0]-o[0],U[1]-o[1],V[0]-o[0],V[1]-o[1],o[0],o[1]);const gr=g.createRadialGradient(0,0,0,0,0,1);const v=k?Math.min(.85,a*3.4):a;for(const[t,q] of [[0,1],[.45,.9],[.78,.7],[.9,.38],[1,0]])gr.addColorStop(t,rgba(col,v*q));g.fillStyle=gr;g.beginPath();g.arc(0,0,1,0,7);g.fill();g.restore()},host)}
-function goboPool(c,rho,col,a,pat){const z=c[2],o=P(...c),U=P(c[0]+1,c[1],z),V=P(c[0],c[1]+1,z);g.save();g.beginPath();for(let i=Math.floor(c[0]-rho);i<=c[0]+rho;i++)for(let j=Math.floor(c[1]-rho);j<=c[1]+rho;j++)if(Math.abs(surfH(i,j)-z)<.03)[P(i,j,z),P(i+1,j,z),P(i+1,j+1,z),P(i,j+1,z)].forEach((p,n)=>n?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.clip();
+function goboPool(c,rho,col,a,pat){const z=c[2],o=P(...c),U=P(c[0]+1,c[1],z),V=P(c[0],c[1]+1,z);g.save();g.beginPath();for(let i=Math.floor(c[0]-rho);i<=c[0]+rho;i++)for(let j=Math.floor(c[1]-rho);j<=c[1]+rho;j++)for(const o of flatC(i,j,z,.03))flatQ(o,z).forEach((p,n)=>n?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.clip();
  g.transform(U[0]-o[0],U[1]-o[1],V[0]-o[0],V[1]-o[1],o[0],o[1]);const disc=(x,y,r)=>{g.moveTo(x+r,y);g.arc(x,y,r,0,7)};
  g.fillStyle=rgba(col,a*(pat==null?.28:.16));g.beginPath();g.arc(0,0,rho*1.05,0,7);g.fill();g.fillStyle=rgba(col,a);g.beginPath();
  if(pat==null)disc(0,0,rho);else if(pat===0){for(let i=0;i<10;i++){const t=i*.6283,r=rho*(i%2?.4:.95);g.lineTo(Math.cos(t)*r,Math.sin(t)*r)}}
@@ -4895,7 +5094,7 @@ function cablePath(c){const byId=id=>items.find(i=>i.id===id);const a=byId(c.a),
  const pa=midOf(a),pb=midOf(b);let pts=[pa,pb],routed=false;
  if((pa[1]>=AUD_Y)!==(pb[1]>=AUD_Y)){/* passe par la goulotte */let best=null;for(const ch of rampChains()){if(!ch.aud)continue;for(const seq of [ch.pts,[...ch.pts].reverse()]){const L=Math.hypot(pa[0]-seq[0][0],pa[1]-seq[0][1])+Math.hypot(pb[0]-seq[seq.length-1][0],pb[1]-seq[seq.length-1][1]);if(!best||L<best.L)best={L,seq}}}
   if(best){pts=[pa,...best.seq,pb];routed=true}}
- return{pts:pts.map(p=>[p[0],p[1],surfH(Math.floor(p[0]),Math.floor(p[1]))+.02]),routed};
+ return{pts:pts.map(p=>[p[0],p[1],surfP(p[0],p[1])+.02]),routed};
 }
 function drawCables(){
  const byId=id=>items.find(i=>i.id===id);
@@ -4915,16 +5114,17 @@ function prism(x,y,z,w,d,h,fill,stroke,lw){const t=[P(x,y,z+h),P(x+w,y,z+h),P(x+
  poly([P(x,yy,z),P(x+w,yy,z),P(x+w,yy,z+h),P(x,yy,z+h)],fill,stroke,lw);poly([P(xx,y,z),P(xx,y+d,z),P(xx,y+d,z+h),P(xx,y,z+h)],fill,stroke,lw);poly(t,fill,stroke,lw)}
 function footprint(x,y,z,w,d,col,lw,fa){poly([P(x,y,z),P(x+w,y,z),P(x+w,y+d,z),P(x,y+d,z)],col.replace(/[\d.]+\)$/,(fa||.18)+')'),col,lw||2)}
 // ombre douce sous les objets posés (ancrage au sol)
+const kitSha=t=>{const K=DRK[t];return K._h||(K._h=[...K.B.map(q=>[q[0],q[1]+q[3]/2,q[2]*1.45]),...K.T.map(q=>[q[1],q[2],q[7]==='f'?q[4]*1.15:q[4]*.95]),...K.C.filter(q=>q[7].length<3).map(q=>[q[7][0],q[7][1],.17]),...(K.R?K.R.p.map(p=>[p[0],p[1],.13]):[]),[KSA,-KSB,.2]])};
 const insOut=it=>showing&&!THUMB&&band.some(m=>m.stIt===it);
 function dropShadow(it){if(frO(it)&&ofD!==it){const sf=['mic','spkstand'].includes(it.t)||D[it.t].ins;if(sf){const a=P(0,0,0),b=P(it.ox||0,it.oy||0,0);g.save();g.translate(b[0]-a[0],b[1]-a[1]);ofD=it;try{dropShadow(it)}finally{ofD=null;g.restore()}return}
   const b=obb(it),jb=D[it.t].amp?.08/b.b:1,ja=D[it.t].amp?-.36/b.b:-1,q0=unrotW(0,0),q1=unrotW(1,0),l=Math.min(.45,.1+D[it.t].h*.12),C=[[-1,ja],[1,ja],[1,jb],[-1,jb]].map(([i,j])=>[b.c[0]+b.u[0]*b.a*i+b.f[0]*b.b*j,b.c[1]+b.u[1]*b.a*i+b.f[1]*b.b*j]);let S=C;
-  for(const k of [1,.7,.4,.15]){const D2=C.map(p=>[p[0]+(q1[0]-q0[0])*l*k,p[1]+(q1[1]-q0[1])*l*k]);if(it.z<.01||D2.every(p=>Math.abs(surfH(Math.floor(p[0]),Math.floor(p[1]))-it.z)<.01)){S=C.concat(D2);break}}
+  for(const k of [1,.7,.4,.15]){const D2=C.map(p=>[p[0]+(q1[0]-q0[0])*l*k,p[1]+(q1[1]-q0[1])*l*k]);if(it.z<.01||D2.every(p=>Math.abs(surfP(p[0],p[1])-it.z)<.01)){S=C.concat(D2);break}}
   poly(hull2(S.map(p=>P(p[0],p[1],it.z+.005))),'rgba(10,12,18,.28)');return}
  const L=layerOf(it);if(L==='air'||L==='hang'||L==='hoist'||L==='cov'||L==='drape'||L==='ring'||it.t==='security'||it.t==='shoulder')return;
  if(it.t==='bcam'||it.t==='followspot'){softShadow(it.x+.5,it.y+.5,it.z+.005,.42);return}if(it.t==='dolly')return;if(D[it.t].arm){const q=jibPv(it);softShadow(q[0],q[1],it.z+.005,1.05,.4);return}
  if(FIX[it.t]){if(!at('tot',it.x,it.y))softShadow(it.x+.5,it.y+.5,it.z+.005,.24*(FIX[it.t].k||1));return}
- if(['drums','mic'].includes(it.t)||D[it.t].ins){const cx=it.x+fw(it)/2,cy=it.y+fd(it)/2,z=it.z+.005,f=F[it.r],U=[-f[1],f[0]],Lq=(u,v)=>[cx+U[0]*u+f[0]*v,cy+U[1]*u+f[1]*v];
-  const pts=it.t==='drums'?[[0,.12,.42],[-.34,-.24,.18],[.46,-.24,.22],[0,-.62,.17],[-.64,-.12,.17],[-.5,.4,.17],[.62,.22,.17],[0,-.36,.1]]:it.t==='mic'?[[0,0,.2]]:[[0,-.08,.2],[0,.06,.12]];
+ if(it.t==='mic'||D[it.t].kit||D[it.t].ins){const cx=it.x+fw(it)/2,cy=it.y+fd(it)/2,z=it.z+.005,f=F[it.r],U=[-f[1],f[0]],Lq=(u,v)=>[cx+U[0]*u+f[0]*v,cy+U[1]*u+f[1]*v];
+  const pts=D[it.t].kit?(it.pd?[...kitSha(it.t),[...KPD,.2]]:kitSha(it.t)):it.t==='mic'?[[0,0,.2]]:[[0,-.08,.2],[0,.06,.12]];
   for(const[u,v,rr] of pts){const q=Lq(u,v);softShadow(q[0],q[1],z,rr)}return}
  if(it.t==='djmain'){const f=F[it.r],s=[-f[1],f[0]],cx=it.x+fw(it)/2,cy=it.y+fd(it)/2,q0=unrotW(0,0),q1=unrotW(1,0),C=[[-2.8,-.35],[-1.9,-.98],[2.45,-.93],[2.8,-.35],[2.8,-.05],[1.2,.55],[-1.2,.55],[-2.8,-.05]].map(([a,b])=>[cx+s[0]*a+f[0]*b,cy+s[1]*a+f[1]*b]);
   poly(hull2([...C,...C.map(p=>[p[0]+(q1[0]-q0[0])*.2,p[1]+(q1[1]-q0[1])*.2])].map(p=>P(p[0],p[1],it.z+.005))),'rgba(10,12,18,.28)');return}
@@ -4933,7 +5133,7 @@ function dropShadow(it){if(frO(it)&&ofD!==it){const sf=['mic','spkstand'].includ
  // ombre = emprise RÉELLE de l'objet étirée le long d'un axe de la grille, toujours vers la droite de l'écran : elle touche l'objet et ne recouvre jamais ce qui est derrière
  const S0=SHW[it.t]||[D[it.t].w,D[it.t].d],rw=it.r%2?S0[1]:S0[0],rd=it.r%2?S0[0]:S0[1],cx=it.x+fw(it)/2,cy=it.y+fd(it)/2,z=it.z+.005,h=D[it.t].h;
  const o=Math.min(.45,.1+h*.12),q0=unrotW(0,0),q1=unrotW(1,0),ux=q1[0]-q0[0],uy=q1[1]-q0[1],x0=cx-rw/2,y0=cy-rd/2,X0=Math.min(x0,x0+ux*o),Y0=Math.min(y0,y0+uy*o),X1=Math.max(x0+rw,x0+rw+ux*o),Y1=Math.max(y0+rd,y0+rd+uy*o);
- let ax=X0,ay=Y0,bx=X1,by=Y1;if(it.z>0&&it.t!=='riser'){ // pas d'ombre dans le vide au bord d'un praticable
+ let ax=X0,ay=Y0,bx=X1,by=Y1;if(it.z>0&&D[it.t].m!=='riser'){ // pas d'ombre dans le vide au bord d'un praticable
   let flush=true;for(let i=0;i<fw(it);i++)for(let j=0;j<fd(it);j++)if(Math.abs(surfH(it.x+i+ux,it.y+j+uy)-it.z)>.01)flush=false;
   if(!flush){ax=Math.max(ax,it.x);ay=Math.max(ay,it.y);bx=Math.min(bx,it.x+fw(it));by=Math.min(by,it.y+fd(it))}}
  poly([P(ax,ay,z),P(bx,ay,z),P(bx,by,z),P(ax,by,z)],`rgba(10,12,18,${it.t==='barrier'?.16:.28})`)}
@@ -4954,7 +5154,7 @@ const W2=()=>g.setTransform(cam.z*DPR,0,0,cam.z*DPR,cam.x*DPR,cam.y*DPR),ID=()=>
 // Pas de cache pour ce qui s'anime (ICANIM, projecteurs, lasers, subs, LIVE) : tools/tests/cache.py vérifie la liste.
 let icVer=0,icKey='',icLast='',icN=0,icM=null,icMem=new WeakMap();
 const ICANIM=new Set(['mic','foh','mon','lightdesk','vidreg','djmini','djbooth','djxl','djmain','ledpan','ledpanfly','ledwall2','ledwall','ledwallxl','ledfly','imag','mirrorball','mirrorballxl','hazer','drape','bcam','dolly','shoulder','matrix','ledtube','ledtubemini','uvbar','lowtruss','flame','sparkular']);
-const icOk=t=>!(ICANIM.has(t)||LIVE.has(t)||D[t].light&&!D[t].tot&&!D[t].ring||D[t].laser||D[t].bass||D[t].ped);
+const icOk=t=>!(ICANIM.has(t)||LIVE.has(t)||D[t].light&&!D[t].tot&&!D[t].ring||D[t].laser||D[t].bass||D[t].ped||showing&&D[t].kit);
 // régies et pendrillons : leurs écrans s'animent (vumètres, spectre, voyants) ; leur image est refaite 12 fois par seconde au lieu de 60,
 // à des instants décalés d'une régie à l'autre (pas toutes dans la même image)
 const ICSLOW=new Set(['foh','mon','lightdesk','vidreg','drape','djmini','djbooth','djxl','djmain']),ICHZ=12; // pendrillons : ondulation lente (5 s)
@@ -5135,7 +5335,7 @@ let pvCur=null,pvLeg=null;const micFist=[];const pvMem=new WeakMap();
 function pvDraw(kind,p,drawPerson){if(!icOn){drawPerson(kind,p);return}
  if(kind==='crowd'){if(crowdQuick(p))return;toW();pvCur=p;try{drawPerson(kind,p)}finally{pvCur=null}return}toW();
  // image calée au pixel sur les pieds : la pose est refaite 30 fois par seconde (musiciens) ou 15 (techniciens, sur place), la position à chaque image
- const M=icM,a=M.a,[sx,sy]=P(p.x,p.y,p.z),ix=Math.round(a*sx+M.e),iy=Math.round(a*sy+M.f),ox=Math.ceil(42*a),oy=Math.ceil(80*a),w=2*ox,h=oy+Math.ceil(24*a),x0=ix-ox,y0=iy-oy;
+ const M=icM,a=M.a,[sx,sy]=P(p.x,p.y,p.z),ix=Math.round(a*sx+M.e),iy=Math.round(a*sy+M.f),ox=Math.ceil(42*a),oy=Math.ceil(80*a),w=2*ox,h=oy+Math.ceil((p.role==='drum'?42:24)*a),x0=ix-ox,y0=iy-oy;
  if(x0+w<=0||y0+h<=0||x0>=cv.width||y0>=cv.height){pvMem.delete(p);p._no=lvF;p._hand=p._over=null;return}if(!(w>=1&&h>=1)||w*h>4e6){pvMem.delete(p);drawPerson(kind,p);return}
  let e=pvMem.get(p);const tk=a+'|'+camA+'|'+Math.floor(T*(kind==='crew'?15:30)+(p.ph||0)*5);
  if(e&&e.own&&e.tk===tk){e.f=lvF;e.d[0]=x0;e.d[1]=y0;g.setTransform(1,0,0,1,0,0);g.drawImage(e.own,0,0,w,h,x0,y0,w,h);sT(g,M);return}
@@ -5192,7 +5392,7 @@ function render(){fxBuilt=0;crAtlas();
 // contour lumineux autour de la silhouette réelle (visible même si l'objet est en partie caché)
 const slots={sel:{},hov:{},mov:{}};
 function outline(slot,list,col,lw,fill){
- const s0=Math.min(6,cam.z*DPR),key=[camA,Math.round(Math.log(s0)/.18),col,DPR,...list.map(i=>[i.t,i.x,i.y,i.r,i.z,i.mode,i.an,i.ox,i.oy,isJib(i)?jibPose(i).c.map(v=>v.toFixed(2))+jibPose(i).dn.toFixed(2):''])].join();
+ const s0=Math.min(6,cam.z*DPR),key=[camA,Math.round(Math.log(s0)/.18),col,DPR,...list.map(i=>[i.t,i.x,i.y,i.r,i.z,i.mode,i.an,i.ox,i.oy,i.mk,isJib(i)?jibPose(i).c.map(v=>v.toFixed(2))+jibPose(i).dn.toFixed(2):''])].join();
  if(slot.key!==key){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const it of list){const b=drawnBox(it);x0=Math.min(x0,b[0]);y0=Math.min(y0,b[1]);x1=Math.max(x1,b[2]);y1=Math.max(y1,b[3])}
   x0-=34;x1+=34;y0-=34;y1+=24;const s=Math.min(s0,2400/(x1-x0),2400/(y1-y0)),w=Math.ceil((x1-x0)*s),h=Math.ceil((y1-y0)*s),mk=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
   const a=mk(),ax=a.getContext('2d');ax.setTransform(s,0,0,s,-x0*s,-y0*s);drawInto(ax,list);
@@ -5207,7 +5407,7 @@ function dirArrow(o,z){if(!D[o.t].rot)return;const fr=frO(o)?2*obb(o).b:0,w=fr||
  const tri=(k,col)=>{line(c,e,col,k);g.fillStyle=col;g.beginPath();for(const[r,q] of [[k*1.6,0],[9+k,Math.PI-.5],[9+k,Math.PI+.5]])g.lineTo(e[0]+r*Math.cos(n+q),e[1]+r*Math.sin(n+q));g.closePath();g.fill()};tri(4.5,'#0b0d10');tri(2.2,'#ffcf3f')}
 // fil à plomb sous un objet accroché : montre au-dessus de quelle case il se trouve
 const inAir=o=>['air','hoist','hang','drape','ring'].includes(layerOf(o));
-function plumb(o,col){if(!inAir(o))return;const lh=ltHost(o),w=fw(o),d=fd(o),z=lh?lh.z:surfH(Math.floor(o.x+w/2),Math.floor(o.y+d/2));footprint(o.x,o.y,z+.01,w,d,col,1.4,.1);g.setLineDash([4,5]);line(P(o.x+w/2,o.y+d/2,o.z),P(o.x+w/2,o.y+d/2,z),col,1.3);g.setLineDash([])}
+function plumb(o,col){if(!inAir(o))return;const lh=ltHost(o),w=fw(o),d=fd(o),z=lh?lh.z:surfP(o.x+w/2,o.y+d/2);footprint(o.x,o.y,z+.01,w,d,col,1.4,.1);g.setLineDash([4,5]);line(P(o.x+w/2,o.y+d/2,o.z),P(o.x+w/2,o.y+d/2,z),col,1.3);g.setLineDash([])}
 function drawSel(){const c=carried(sel);plumb(sel,'rgba(255,207,63,.8)');if(!inAir(sel))footA(sel,'rgba(255,207,63,.9)',1.4,.12);
  outline(slots.sel,[sel,...c],'#ffcf3f',2.6,.1+.08*Math.sin(T*5));dirArrow(sel,sel.z+.02)}
 function drawMoving(){const m=moving,o=m.it,gh=ghost;if(gh)fineGrid(gh);g.setLineDash([5,5]);footA(o,'rgba(232,238,245,.7)',1.4,.08);g.setLineDash([]);if(!gh||!gh.parts)return;
@@ -5229,7 +5429,7 @@ function kbHint(){const t=moving?moving.it.t:tool;if(!t||!D[t]||!D[t].kbd||!ghos
  if(G.st.length>1){g.setLineDash([5,4]);for(const q of G.st)line(c,P(q.c[0],q.c[1],q.z+.01),'rgba(255,207,63,.85)',1.5);g.setLineDash([])}
  hintMan(c)}
 // ampli ou instrument en main : qui jouera quoi (trait entre l'ampli et son stand), et place du musicien
-function gtHint(){const t=moving?moving.it.t:tool;if(!t||!D[t]||!(D[t].ins||D[t].amp)||!ghost||!ghost.ok)return;const me={...ghost,t,id:-1},G=gtrPairs([me]).find(q=>q.amp===me||q.st===me);if(!G)return;const a=midOf(G.amp),v=dirOf(G.amp),x=a[0]+v[0]*1.1,y=a[1]+v[1]*1.1,c=P(x,y,surfH(Math.floor(x),Math.floor(y))+.01);
+function gtHint(){const t=moving?moving.it.t:tool;if(!t||!D[t]||!(D[t].ins||D[t].amp)||!ghost||!ghost.ok)return;const me={...ghost,t,id:-1},G=gtrPairs([me]).find(q=>q.amp===me||q.st===me);if(!G)return;const a=midOf(G.amp),v=dirOf(G.amp),x=a[0]+v[0]*1.1,y=a[1]+v[1]*1.1,c=P(x,y,surfP(x,y)+.01);
  if(G.st){const b=midOf(G.st);g.setLineDash([5,4]);line(P(a[0],a[1],G.amp.z+.01),P(b[0],b[1],G.st.z+.01),'rgba(255,207,63,.9)',1.6);line(c,P(b[0],b[1],G.st.z+.01),'rgba(255,207,63,.9)',1.6);g.setLineDash([])}hintMan(c)}
 function editOverlays(){
  kbHint();gtHint();
@@ -5240,13 +5440,13 @@ function editOverlays(){
  if(moving)drawMoving();else if(sel)drawSel();
  if(cableStart){const a=cableStart;outline(slots.sel,[a],'#ff9f0a',2.4,.2);if(hover){const A=P(...midOf(a),a.z);g.setLineDash([5,4]);line(A,[hover.wx,hover.wy],'#ff9f0a',2);g.setLineDash([])}}
  if(ghost&&!moving&&isFree(ghost.t)&&(gridS<1||frO(ghost))){const ok=ghost.ok;fineGrid(ghost);footO(ghost,ok?'rgba(90,209,255,1)':'rgba(255,90,79,1)',2.4,.3);g.globalAlpha=ok?.8:.35;drawItem(ghost);g.globalAlpha=1;dirArrow(ghost,ghost.z+.02)}
- else if(ghost&&!moving){const d=D[ghost.t],w=ghost.r%2?d.d:d.w,dd=ghost.r%2?d.w:d.d;const col=ghost.ok?'rgba(79,179,232,1)':'rgba(255,90,79,1)';
+ else if(ghost&&!moving){if(isHF(ghost.t))fineGrid(ghost);const d=D[ghost.t],w=ghost.r%2?d.d:d.w,dd=ghost.r%2?d.w:d.d;const col=ghost.ok?'rgba(79,179,232,1)':'rgba(255,90,79,1)';
   const fz=d.m==='hang'||ghost.mode==='hang'?(ghost.ok?ghost.z+d.h:TZ):d.m==='hoist'?TZ:ghost.z;
-  footprint(ghost.x,ghost.y,fz,w,dd,col,3,.35);if(d.m==='ring'){const c=[ghost.x+w/2,ghost.y+dd/2],zf=surfH(Math.floor(c[0]),Math.floor(c[1]));footprint(ghost.x,ghost.y,zf,w,dd,col,1.6,.1);g.setLineDash([5,4]);line(P(c[0],c[1],ghost.z),P(c[0],c[1],zf),'#ffcf3f',1.5);g.setLineDash([])} // au-dessus de quelle zone du sol
+  footprint(ghost.x,ghost.y,fz,w,dd,col,3,.35);if(d.m==='ring'){const c=[ghost.x+w/2,ghost.y+dd/2],zf=surfP(c[0],c[1]);footprint(ghost.x,ghost.y,zf,w,dd,col,1.6,.1);g.setLineDash([5,4]);line(P(c[0],c[1],ghost.z),P(c[0],c[1],zf),'#ffcf3f',1.5);g.setLineDash([])} // au-dessus de quelle zone du sol
   if(fz!==ghost.z&&!(d.m==='hang'||ghost.mode==='hang'))footprint(ghost.x,ghost.y,ghost.z,w,dd,col,2,.2);
   if(ghost.ok){g.globalAlpha=.4;drawItem({id:-1,t:ghost.t,x:ghost.x,y:ghost.y,r:ghost.r,z:ghost.z,mode:ghost.mode});g.globalAlpha=1;
    const gz=ghost.z;g.setLineDash([6,4]);g.lineDashOffset=-T*24;prism(ghost.x,ghost.y,gz,w,dd,Math.min(d.h,3.2),'rgba(79,179,232,.16)','rgba(143,208,255,.95)',1.6);g.setLineDash([]);g.lineDashOffset=0}
-  if(ghost.ok&&(ghost.mode==='hang'||d.m==='hang')){const a=P(ghost.x+w/2,ghost.y+dd/2,ghost.z+d.h),b=P(ghost.x+w/2,ghost.y+dd/2,surfH(Math.floor(ghost.x+w/2),Math.floor(ghost.y+dd/2)));g.setLineDash([5,4]);line(a,b,'#ffcf3f',1.5);g.setLineDash([]);
+  if(ghost.ok&&(ghost.mode==='hang'||d.m==='hang')){const a=P(ghost.x+w/2,ghost.y+dd/2,ghost.z+d.h),b=P(ghost.x+w/2,ghost.y+dd/2,surfP(ghost.x+w/2,ghost.y+dd/2));g.setLineDash([5,4]);line(a,b,'#ffcf3f',1.5);g.setLineDash([]);
    for(const p of [a,b]){g.strokeStyle='#ffcf3f';g.lineWidth=2.5;g.beginPath();g.moveTo(p[0]-7,p[1]-4);g.lineTo(p[0]+7,p[1]+4);g.moveTo(p[0]+7,p[1]-4);g.lineTo(p[0]-7,p[1]+4);g.stroke()}}
   if(ghost.t==='truss'&&!towAt(ghost.x,ghost.y)){const c=[ghost.x+.5,ghost.y+.5],a=P(...c,TZ),b=P(...c,surfH(ghost.x,ghost.y));g.setLineDash([5,4]);line(a,b,'rgba(255,207,63,.75)',1.4);g.setLineDash([]);line([b[0]-7,b[1]-3.5],[b[0]+7,b[1]+3.5],'#ffcf3f',2.2);line([b[0]+7,b[1]-3.5],[b[0]-7,b[1]+3.5],'#ffcf3f',2.2)} // à l'aplomb de quelle case du sol
   if(ghost.snap&&ghost.ok){const c=P(ghost.x+w/2,ghost.y+dd/2,fz);g.strokeStyle='#ffcf3f';g.lineWidth=2;g.beginPath();g.arc(c[0],c[1],12+Math.sin(T*8)*2,0,7);g.stroke()}

@@ -24,6 +24,7 @@ Décision du propriétaire (2026-12-18) : **seulement les tests liés au changem
 | Dessin d'un objet, caméra, `drawItem`, `Rig`, sprites | `angles.py` + captures `shot.py` (4 angles), `cache.py` si l'objet s'anime | 1 min |
 | Cache de dessin : `icDraw`, `lvDraw`, `crowdDraw`, `ICANIM`, ordre de dessin de `render` | `cache.py` | 1 min |
 | Presets, `ENVS`, catalogue `D` (prix, kW, kg), `computeStats` | `presets.py` | 1 min |
+| Batteries, batteur, praticables batterie, pas de 50 cm (`DRK`, `drawKit`, `drumEv`, `isHF`, `occK`, `surfP`, `canPlace`) | `batteries.py` (en 4 parties à la fois : `0 1`, `2 3`, `pas`, `show`), `deplacer.py`, `grille.py`, `pedales.py`, `presets.py`, `cache.py fest` | 2 min |
 | Pédales d'effet, trajets des musiciens (`PEDK`, `drawPed`, `bandPed`, `bandGrid`, `bandGo`) | `pedales.py`, `guitares.py`, `claviers.py`, `presets.py`, `cache.py fest` | 2 min |
 | Guitares, basses, amplis, rack, guitariste (`GTM`, `insDraw`, `drawAmp`, `gtrPairs`, `gtrPose`, `gtrStrap`, `bassPlay`) | `guitares.py`, `grille.py`, `deplacer.py`, `presets.py`, `cache.py fest` | 3 min |
 | Claviers, modules, claviériste (`isKb`, `drawKbd`, `KBK`, `kbGroups`, `kbStep`, `deskFront`) | `claviers.py`, `grille.py`, `dj.py`, `presets.py`, `cache.py fest` | 3 min |
