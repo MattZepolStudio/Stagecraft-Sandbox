@@ -53,6 +53,9 @@ async def main():
         # totem sur scène : le praticable s'en va, tout descend
         r = await ev("(()=>{const p=__sc.put;p('deck22',5,5,0);p('totem1',5,5,0);keepSurf=true;p('wash',5,5,0);keepSurf=false;const z=__sc.items.map(i=>i.z);deleteItem(__sc.items[0]);return[z,__sc.items.map(i=>i.z)]})()")
         ok(r == [[0, 1, 2], [0, 1]], f'totem sur un praticable {r}')
+        # cercle à ruban LED : la scène reste dessinée, au montage puis pendant le show (jusqu'à la v3.74.0, il était pris pour un mur LED et tout disparaissait)
+        r = await ev("(()=>{freeMode=true;for(const i of [...__sc.items])if(__sc.items.includes(i))deleteItem(i);return __sc.put('ringled4',6,6,0)?1:0})()"); ok(r == 1, 'cercle à ruban LED posé'); await pg.wait_for_timeout(500)
+        await pg.evaluate("document.querySelector('#show').click()"); await pg.wait_for_timeout(1500); ok(await ev('showing') and not errs, 'show avec un cercle à ruban LED')
         ok(not errs, f'erreurs de page : {errs[:2] or "aucune"}')
         await b.close()
     print('pieces OK' if not bad else f'pieces : {len(bad)} problème(s)')

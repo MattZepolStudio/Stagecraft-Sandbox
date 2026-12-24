@@ -359,7 +359,7 @@ body.showing #showHud{display:flex}
 <script>
 {
 // ================= VERSION =================
-const VERSION='3.74.0';
+const VERSION='3.74.1';
 for(const el of document.querySelectorAll('.ver'))el.textContent='v'+VERSION;
 // ================= CONSTANTES =================
 const TW=64,TH=32,ZH=30,TZ=6,AUD_Y=12,BACK_Y=3,START=150000,BASE_KW=10;
@@ -422,8 +422,8 @@ const D={
  totemb3:{n:'Totem noir 3 m',fam:'totem',tot:'b',c:'struct',w:1,d:1,h:3,cost:270,kg:21,m:'totem',desc:"Totem en alu noir, plus discret derrière les lumières. Vise le dessus pour y poser un projecteur, un laser ou un strobe."},
  ring3:{n:'Cercle alu 3 m',fam:'ring',ring:6,c:'struct',w:3,d:3,h:.35,cost:4200,kw:2,kg:55,sup:400,m:'ring',desc:"Pont circulaire suspendu à 4,60 m, livré avec ses quatre moteurs. 6 emplacements tout autour : approche un projecteur, il s’accroche tout seul."},
  ring4:{n:'Cercle alu 4 m',fam:'ring',ring:8,c:'struct',w:4,d:4,h:.35,cost:4900,kw:2,kg:70,sup:400,m:'ring',desc:"Pont circulaire suspendu à 4,60 m, livré avec ses quatre moteurs. 8 emplacements tout autour : approche un projecteur, il s’accroche tout seul."},
- ringled3:{n:'Cercle à ruban LED 3 m',fam:'ring',ring:6,led:1,c:'struct',w:3,d:3,h:.35,cost:5000,kw:2.3,kg:55,sup:400,lm:6000,lights:2,light:'ring',m:'ring',desc:"Pont circulaire suspendu à 4,60 m, livré avec ses quatre moteurs. 6 emplacements tout autour : approche un projecteur, il s’accroche tout seul. Son ruban LED tourne en rythme pendant le show."},
- ringled4:{n:'Cercle à ruban LED 4 m',fam:'ring',ring:8,led:1,c:'struct',w:4,d:4,h:.35,cost:5700,kw:2.3,kg:70,sup:400,lm:6000,lights:2,light:'ring',m:'ring',desc:"Pont circulaire suspendu à 4,60 m, livré avec ses quatre moteurs. 8 emplacements tout autour : approche un projecteur, il s’accroche tout seul. Son ruban LED tourne en rythme pendant le show."},
+ ringled3:{n:'Cercle à ruban LED 3 m',fam:'ring',ring:6,rub:1,c:'struct',w:3,d:3,h:.35,cost:5000,kw:2.3,kg:55,sup:400,lm:6000,lights:2,light:'ring',m:'ring',desc:"Pont circulaire suspendu à 4,60 m, livré avec ses quatre moteurs. 6 emplacements tout autour : approche un projecteur, il s’accroche tout seul. Son ruban LED tourne en rythme pendant le show."},
+ ringled4:{n:'Cercle à ruban LED 4 m',fam:'ring',ring:8,rub:1,c:'struct',w:4,d:4,h:.35,cost:5700,kw:2.3,kg:70,sup:400,lm:6000,lights:2,light:'ring',m:'ring',desc:"Pont circulaire suspendu à 4,60 m, livré avec ses quatre moteurs. 8 emplacements tout autour : approche un projecteur, il s’accroche tout seul. Son ruban LED tourne en rythme pendant le show."},
  hoist:{n:'Moteur de levage',c:'struct',w:1,d:1,h:.4,cost:900,kw:1.5,kg:60,m:'hoist',sup:750,desc:'Palan accroché au plafond de la salle : ajoute 750 kg de capacité à un pont (charge de travail). En plein air, prends une tour de levage.'},
  drape:{n:'Pendrillon',c:'struct',w:1,d:1,h:TZ-.05,cost:150,m:'hang',rot:1,paint:1,desc:'Tissu noir mat ignifugé à accrocher sous un pont, pour habiller la cage de scène et cacher les coulisses. La flèche indique le côté extérieur. Si des projecteurs partagent le pont, il se place tout seul derrière eux.'},
  security:{n:'Agent de sécurité',c:'struct',w:1,d:1,h:1.8,cost:250,m:'ground',rot:1,desc:'Agent en gilet fluo, à placer dans la fosse derrière les crash-barrières. La flèche indique le public.'},
@@ -1678,7 +1678,7 @@ function ringHalf(it,near,L){const{cx,cy,R,n}=ringGeo(it),a0=ringA0(near),rf=nea
   if(k<m){const u=a0+Math.PI*(k+1)/m,z=(r0,b0,r1,b1,c,w,l)=>l.push(k%2?[pt(t,r1,b1),pt(u,r0,b0),c,w]:[pt(t,r0,b0),pt(u,r1,b1),c,w]);z(rf,0,rf,1,AL.wb,AL.wb2,bk);z(rf,0,rn,0,AL.wb,AL.wb2,bk);z(rf,1,rn,1,AL.w,AL.ww,ft);z(rn,0,rn,1,AL.w,AL.ww,ft)}}
  L=L.filter(o=>{const t=rel(Math.atan2(o.y+.5-cy,o.x+.5-cx)),e=1e-3,edge=t<e||t>TAU-e||Math.abs(t-Math.PI)<e;return edge?near:(t<Math.PI)}).map(mountOf);
  aluWeb(bk);tube(rf,0,AL.b,AL.Wb,1);for(const q of L)drawCollar(q,false);aluWeb(ft);tube(rf,1,AL.m,AL.W);tube(rn,0,AL.m,AL.W);for(const q of L)drawCollar(q,true);tube(rn,1,AL.f,AL.W);
- if(D[it.t].led){const p=ringLed(it,near,40);arcLine(p,'#0b0d10',4.6);arcLine(p,'#1d2228',3.8);arcLine(p,'#e6edf5',2.2);if(!MASK&&!showing)for(let i=0;i<40;i++)line(p[i],p[i+1],rgba(mixHex('#4fc3f7','#d05cf0',Math.abs(i/20-1)),.8),1.9)}g.lineJoin=lj}
+ if(D[it.t].rub){const p=ringLed(it,near,40);arcLine(p,'#0b0d10',4.6);arcLine(p,'#1d2228',3.8);arcLine(p,'#e6edf5',2.2);if(!MASK&&!showing)for(let i=0;i<40;i++)line(p[i],p[i+1],rgba(mixHex('#4fc3f7','#d05cf0',Math.abs(i/20-1)),.8),1.9)}g.lineJoin=lj}
 function drawRing(it){const{cx,cy,R}=ringGeo(it),L=THUMB?[]:ringSlots(it).map(q=>at('hang',q[0],q[1])).filter(isLamp);ringHalf(it,false,L);ringHalf(it,true,L);if(THUMB)return;
  ringMotors(it)}
 const ringMotors=it=>{const{cx,cy,R}=ringGeo(it);[0,1,2,3].map(i=>{const a=Math.PI/8+i*Math.PI/2;return[cx+Math.cos(a)*R,cy+Math.sin(a)*R,[[-Math.sin(a),Math.cos(a),0],[Math.cos(a),Math.sin(a),0],.15]]}).sort((a,b)=>SX*a[0]+SY*a[1]-SX*b[0]-SY*b[1]).forEach(q=>drawHoist(q[0],q[1],it.z+.35,q[2]))};
